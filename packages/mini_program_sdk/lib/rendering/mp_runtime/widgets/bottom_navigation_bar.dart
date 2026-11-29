@@ -58,44 +58,166 @@ class _MpBottomNavigationBarState extends State<_MpBottomNavigationBar> {
         selection is int && selection >= 0 && selection < items.length
         ? selection
         : 0;
-    final theme = Theme.of(context);
-    final barTheme = NavigationBarTheme.of(context);
-    Color? color(String key) => node.props[key] == null
-        ? null
-        : _mpColor(
-            node.props[key] as String,
-            fallback: theme.colorScheme.onSurface,
-          );
-    final selectedColor = color('selectedItemColor');
-    final unselectedColor = color('unselectedItemColor');
-    Color? itemColor(Set<WidgetState> states) {
-      if (states.contains(WidgetState.disabled)) return null;
+    final theme = bindings.theme ?? const _MpThemeData();
+    Color color(String key, String role, Color fallback) => _mpThemeColor(
+      (node.props[key] as String?) ?? role,
+      theme,
+      fallback: fallback,
+    );
+    final primary = _mpThemeToken(
+      theme,
+      'primary',
+      fallback: const Color(0xFF0B7A75),
+    );
+    final background = color(
+      'backgroundColor',
+      'navigationSurface',
+      const Color(0xFFFFFFFF),
+    );
+    final selectedColor = color(
+      'selectedItemColor',
+      'navigationSelected',
+      primary,
+    );
+    final unselectedColor = color(
+      'unselectedItemColor',
+      'navigationText',
+      const Color(0xFF475569),
+    );
+    final disabledColor = _mpThemeToken(
+      theme,
+      'textMuted',
+      fallback: const Color(0xFF64748B),
+    );
+    final indicator = color(
+      'indicatorColor',
+      'navigationIndicator',
+      Color.alphaBlend(primary.withValues(alpha: 0.14), background),
+    );
+    final focus = _mpThemeToken(theme, 'focus', fallback: primary);
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(theme.radius('navigation', 10)),
+    );
+    TextStyle labelStyle(Color color, bool selected) => _mpThemeTextStyle(
+      theme,
+      'navigationLabel',
+      defaultColor: color,
+      defaultSize: 13,
+      defaultWeight: selected ? 'semibold' : 'medium',
+    ).copyWith(color: color);
+    Color itemColor(Set<WidgetState> states) {
+      if (states.contains(WidgetState.disabled)) return disabledColor;
       return states.contains(WidgetState.selected)
           ? selectedColor
           : unselectedColor;
     }
 
+    Color? overlay(Set<WidgetState> states) {
+      if (states.contains(WidgetState.disabled)) return null;
+      if (states.contains(WidgetState.focused)) {
+        return focus.withValues(alpha: 0.20);
+      }
+      if (states.contains(WidgetState.pressed)) {
+        return focus.withValues(alpha: 0.14);
+      }
+      if (states.contains(WidgetState.hovered)) {
+        return focus.withValues(alpha: 0.08);
+      }
+      return null;
+    }
+
+    if (node.type == 'tabBar') {
+      return ColoredBox(
+        color: background,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          primary: false,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < items.length; i++) ...[
+                if (i > 0) SizedBox(width: theme.space('tabGap', 6)),
+                Semantics(
+                  selected: i == selected,
+                  child: TextButton(
+                    onPressed: (items[i] as Map)['enabled'] == true && !_running
+                        ? () => unawaited(_select(i))
+                        : null,
+                    style: ButtonStyle(
+                      minimumSize: WidgetStatePropertyAll(
+                        Size(48, _double(node, 'height', fallback: 48)),
+                      ),
+                      padding: WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(
+                          horizontal: theme.space('controlHorizontal', 16),
+                        ),
+                      ),
+                      textStyle: WidgetStatePropertyAll(
+                        labelStyle(
+                          i == selected ? selectedColor : unselectedColor,
+                          i == selected,
+                        ),
+                      ),
+                      backgroundColor: WidgetStatePropertyAll(
+                        i == selected ? indicator : Colors.transparent,
+                      ),
+                      foregroundColor: WidgetStateProperty.resolveWith(
+                        (states) => states.contains(WidgetState.disabled)
+                            ? disabledColor
+                            : i == selected
+                            ? selectedColor
+                            : unselectedColor,
+                      ),
+                      overlayColor: WidgetStateProperty.resolveWith(overlay),
+                      side: WidgetStateProperty.resolveWith(
+                        (states) => states.contains(WidgetState.focused)
+                            ? BorderSide(color: focus, width: 2)
+                            : BorderSide.none,
+                      ),
+                      shape: WidgetStatePropertyAll(shape),
+                      visualDensity: VisualDensity.standard,
+                      splashFactory: NoSplash.splashFactory,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if ((items[i] as Map)['icon']
+                            case final String icon) ...[
+                          Icon(_mpIconData(icon), size: 18),
+                          const SizedBox(width: 6),
+                        ],
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 240),
+                          child: Text(
+                            bindings.resolveString(
+                              (items[i] as Map)['label'] as String,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
     return NavigationBarTheme(
-      data: barTheme.copyWith(
-        iconTheme: selectedColor == null && unselectedColor == null
-            ? null
-            : WidgetStateProperty.resolveWith((states) {
-                final base = barTheme.iconTheme?.resolve(states);
-                final override = itemColor(states);
-                return override == null
-                    ? base
-                    : (base ?? const IconThemeData()).copyWith(color: override);
-              }),
-        labelTextStyle: selectedColor == null && unselectedColor == null
-            ? null
-            : WidgetStateProperty.resolveWith((states) {
-                final base = barTheme.labelTextStyle?.resolve(states);
-                final override = itemColor(states);
-                return override == null
-                    ? base
-                    : (base ?? theme.textTheme.labelMedium ?? const TextStyle())
-                          .copyWith(color: override);
-              }),
+      data: NavigationBarThemeData(
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(color: itemColor(states), size: 24),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => labelStyle(
+            itemColor(states),
+            states.contains(WidgetState.selected),
+          ),
+        ),
       ),
       // The surrounding Mp.page/safeArea owns display insets, as for Mp.appBar.
       child: MediaQuery.removePadding(
@@ -117,8 +239,15 @@ class _MpBottomNavigationBarState extends State<_MpBottomNavigationBar> {
                 onDestinationSelected: (index) => unawaited(_select(index)),
                 height: _double(node, 'height', fallback: 80),
                 elevation: _double(node, 'elevation', fallback: 0),
-                backgroundColor: color('backgroundColor'),
-                indicatorColor: color('indicatorColor'),
+                backgroundColor: background,
+                indicatorColor: indicator,
+                indicatorShape: shape,
+                shadowColor: _mpThemeToken(
+                  theme,
+                  'navigationShadow',
+                  fallback: Colors.transparent,
+                ),
+                overlayColor: WidgetStateProperty.resolveWith(overlay),
                 surfaceTintColor: Colors.transparent,
                 labelBehavior: switch (_string(node, 'labelBehavior')) {
                   'onlyShowSelected' =>

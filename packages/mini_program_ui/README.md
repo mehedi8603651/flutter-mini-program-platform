@@ -31,13 +31,59 @@ Requires UI `0.3.2`, SDK `0.7.2`, and contracts `0.3.19` or newer compatible ver
 
 ## Bottom navigation
 
-`Mp.bottomNavigationBar(...)` describes a standalone Material 3 navigation bar
+`Mp.bottomNavigationBar(...)` describes a standalone themed navigation bar
 with 2–5 `MpBottomNavigationItem`s. Selection can bind to live state; destinations
 run existing actions. It supports selected icons, disabled items, label visibility,
 colors, and height. Place it below an expanded content area using existing layouts.
 Requires UI `0.3.1` and SDK `0.7.1`; no new dependencies or native setup.
 See the [bottom navigation guide](https://github.com/mehedi8603651/flutter-mini-program-platform/blob/main/docs/bottom_navigation_bars.md)
 for a complete state-preserving section example.
+
+## Mini-program design system
+
+Wrap content in `Mp.theme` to supply scoped colors, typography, spacing, and
+corner radii. Put the theme in `Mp.page(child: ...)` for a whole screen, or nest
+one around a single component. Nested themes extend the parent by token, and
+typography overrides extend the parent variant by property.
+
+| Theme map | Control tokens |
+| --- | --- |
+| `colors` | `primary`, `onPrimary`, `primaryHover`, `primaryPressed`, `surface`, `surfaceMuted`, `text`, `textMuted`, `border`, `focus`, `danger` |
+| Navigation colors | `navigationSurface`, `navigationIndicator`, `navigationSelected`, `navigationText`, `navigationShadow` |
+| `typography` | `button`, `input`, `fieldLabel`, `fieldHint`, `fieldError`, `navigationLabel` (uses the navigation colors for its foreground) |
+| `spacing` | `controlHorizontal`, `controlVertical`, `card`, `fieldGap`, `tabGap` |
+| `radii` | `control`, `card`, `navigation` |
+
+Explicit component properties take precedence over theme defaults. For example,
+`Mp.card(paddingAll: 20, borderRadius: 6, child: ...)` changes just one card.
+Buttons accept `enabled: false` or a full boolean binding such as
+`enabled: '{{state.ready}}'`. `Mp.tabBar` accepts two to eight `MpTabItem`s
+with optional icons. Give each item an action and bind `selectedIndex` if your
+selection lives in state. Tabs and bottom navigation share the same design tokens.
+
+```dart
+Mp.theme(
+  colors: {'primary': '#075E54', 'heroEnd': '#12675F'},
+  radii: {'control': 14, 'card': 18},
+  spacing: {'controlHorizontal': 16, 'card': 16},
+  child: Mp.container(
+    paddingAll: 24,
+    borderRadius: 22,
+    clip: true,
+    gradient: const MpLinearGradient(
+      colors: ['primary', 'heroEnd'],
+      direction: MpGradientDirection.diagonal,
+    ),
+    shadows: const [MpBoxShadow(blurRadius: 14, offsetY: 6)],
+    child: Mp.text('Studio overview', color: '#FFFFFF', size: 26),
+  ),
+)
+```
+
+Gradients accept two to eight literal colors or theme color names. A surface
+can have up to four shadows. Clipping shapes the contents and leaves the
+exterior shadow visible. Use an SDK build with this design-system support to
+render artifacts that use the new fields and tab nodes.
 
 ## App bars
 

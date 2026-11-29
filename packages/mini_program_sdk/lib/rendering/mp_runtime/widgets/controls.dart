@@ -59,10 +59,15 @@ class _MpTapButtonState extends State<_MpTapButton> {
             decoration: BoxDecoration(
               color: background,
               border: Border.all(color: border),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(
+                widget.theme?.radius('control', 8) ?? 8,
+              ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.theme?.space('controlHorizontal', 16) ?? 16,
+                vertical: widget.theme?.space('controlVertical', 11) ?? 11,
+              ),
               child: Center(
                 widthFactor: 1,
                 child: Text(
@@ -110,101 +115,119 @@ class _MpButtonState extends State<_MpButton> {
       widget.node.props['label'] as String,
     );
     final styled = widget.node.type == 'button';
+    final node = widget.node;
+    final theme = widget.bindings.theme ?? const _MpThemeData();
+    final enabled =
+        !node.props.containsKey('enabled') ||
+        widget.bindings.resolveValue(node.props['enabled']) == true;
     final colors = _mpButtonColors(
       primary: widget.primary,
-      enabled: true,
+      enabled: enabled,
       hoveredOrFocused: _hovered || _focused,
       pressed: _pressed,
-      theme: widget.bindings.theme,
+      theme: theme,
     );
-    final background = styled
-        ? _mpColor(
-            widget.node.props['backgroundColor'] as String?,
-            fallback: colors.background,
-          )
-        : colors.background;
-    final pressedBackground = _pressed
+    Color asColor(String key, Color fallback) {
+      final value = node.props[key] as String?;
+      return enabled && value != null
+          ? _mpThemeColor(value, theme, fallback: fallback)
+          : fallback;
+    }
+
+    final background = asColor('backgroundColor', colors.background);
+    final pressedBackground =
+        enabled && _pressed && node.props['backgroundColor'] != null
         ? Color.lerp(background, const Color(0xFF000000), 0.14)!
         : background;
-    final foreground = styled
-        ? _mpColor(
-            widget.node.props['foregroundColor'] as String?,
-            fallback: colors.foreground,
-          )
-        : colors.foreground;
-    final border = styled
-        ? _mpColor(
-            widget.node.props['borderColor'] as String?,
-            fallback: colors.border,
-          )
-        : colors.border;
-    final borderWidth = styled
-        ? (widget.node.props['borderWidth'] as num).toDouble()
-        : 1.0;
-    final borderRadius = styled
-        ? (widget.node.props['borderRadius'] as num).toDouble()
-        : 8.0;
-    final height = styled
-        ? (widget.node.props['height'] as num).toDouble()
-        : null;
+    final foreground = asColor('foregroundColor', colors.foreground);
+    final showFocus = enabled && _focused;
+    final border = showFocus
+        ? _mpThemeToken(theme, 'focus', fallback: const Color(0xFF0B7A75))
+        : asColor('borderColor', colors.border);
+    final borderWidth = _double(node, 'borderWidth', fallback: 1);
+    final style =
+        _mpThemeTextStyle(
+          theme,
+          'button',
+          defaultColor: foreground,
+          defaultSize: 15,
+          defaultWeight: 'semibold',
+        ).copyWith(
+          color: !enabled || node.props['foregroundColor'] != null
+              ? foreground
+              : null,
+          fontSize: _optionalDouble(node, 'fontSize'),
+          fontWeight: node.props['fontWeight'] == null
+              ? null
+              : _mpFontWeight(node.props['fontWeight'] as String),
+        );
+
+    void activate() {
+      if (!enabled) return;
+      unawaited(
+        _MpActionDispatcher.dispatch(
+          context,
+          node.props['action'] as _MpAction,
+          widget.bindings,
+          const _MpActionCallContext(userGesture: true),
+        ),
+      );
+    }
 
     return Semantics(
       button: true,
+      enabled: enabled,
       label: label,
+      onTap: enabled ? activate : null,
+      excludeSemantics: true,
       child: FocusableActionDetector(
-        mouseCursor: SystemMouseCursors.click,
+        enabled: enabled,
+        mouseCursor: enabled
+            ? SystemMouseCursors.click
+            : SystemMouseCursors.basic,
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              activate();
+              return null;
+            },
+          ),
+        },
         onShowHoverHighlight: (value) => setState(() => _hovered = value),
         onShowFocusHighlight: (value) => setState(() => _focused = value),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (_) => setState(() => _pressed = true),
-          onTapCancel: () => setState(() => _pressed = false),
-          onTapUp: (_) => setState(() => _pressed = false),
-          onTap: () => unawaited(
-            _MpActionDispatcher.dispatch(
-              context,
-              widget.node.props['action'] as _MpAction,
-              widget.bindings,
-              const _MpActionCallContext(userGesture: true),
-            ),
-          ),
+          onTapDown: enabled ? (_) => setState(() => _pressed = true) : null,
+          onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
+          onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
+          onTap: enabled ? activate : null,
           child: SizedBox(
-            height: height,
+            height: _optionalDouble(node, 'height'),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: pressedBackground,
-                border: Border.all(color: border, width: borderWidth),
-                borderRadius: BorderRadius.circular(borderRadius),
+                border: Border.all(
+                  color: border,
+                  width: showFocus ? math.max(2.0, borderWidth) : borderWidth,
+                ),
+                borderRadius: BorderRadius.circular(
+                  _double(
+                    node,
+                    'borderRadius',
+                    fallback: theme.radius('control', 8),
+                  ),
+                ),
               ),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: styled ? 8 : 16,
-                  vertical: styled ? 0 : 11,
+                  horizontal: theme.space('controlHorizontal', styled ? 8 : 16),
+                  vertical: styled ? 0 : theme.space('controlVertical', 11),
                 ),
                 child: Center(
                   widthFactor: 1,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      style: styled
-                          ? TextStyle(
-                              color: foreground,
-                              fontSize: (widget.node.props['fontSize'] as num)
-                                  .toDouble(),
-                              fontWeight: _mpFontWeight(
-                                widget.node.props['fontWeight'] as String,
-                              ),
-                            )
-                          : _mpThemeTextStyle(
-                              widget.bindings.theme,
-                              'button',
-                              defaultColor: foreground,
-                              defaultSize: 15,
-                              defaultWeight: 'semibold',
-                            ),
-                    ),
+                    child: Text(label, maxLines: 1, style: style),
                   ),
                 ),
               ),

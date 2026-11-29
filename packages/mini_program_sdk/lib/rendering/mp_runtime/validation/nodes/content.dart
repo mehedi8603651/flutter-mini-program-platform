@@ -335,13 +335,31 @@ extension _MpContentNodeValidation on MpScreenValidator {
     required List<_MpNode> children,
     required String path,
   }) {
-    _validateNoProps(props, path: '$path.props');
+    _validateObjectKeys(props, const {
+      'paddingAll',
+      'borderRadius',
+      'backgroundColor',
+    }, path: '$path.props');
     if (children.length != 1) {
       _fail('Mp card requires exactly one child.', path: '$path.children');
     }
     return _MpNode(
       type: 'card',
-      props: const <String, dynamic>{},
+      props: {
+        for (final metric in ['paddingAll', 'borderRadius'])
+          if (props.containsKey(metric))
+            metric: _boundedNumber(
+              props[metric],
+              path: '$path.props.$metric',
+              minimum: 0,
+              maximum: 128,
+            ),
+        if (props.containsKey('backgroundColor'))
+          'backgroundColor': _themeTypographyColor(
+            props['backgroundColor'],
+            path: '$path.props.backgroundColor',
+          ),
+      },
       children: children,
     );
   }

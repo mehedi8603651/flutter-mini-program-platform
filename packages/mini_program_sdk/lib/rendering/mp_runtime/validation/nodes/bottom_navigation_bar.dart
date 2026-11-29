@@ -2,16 +2,18 @@ part of '../../../mp_screen_renderer.dart';
 
 extension _MpBottomNavigationBarValidation on MpScreenValidator {
   _MpNode _parseBottomNavigationBarNode({
+    required String type,
     required Map<String, dynamic> props,
     required List<_MpNode> children,
     required String path,
   }) {
-    _validateObjectKeys(props, const <String>{
+    final tabs = type == 'tabBar';
+    _validateObjectKeys(props, <String>{
       'items',
       'selectedIndex',
-      'labelBehavior',
+      if (!tabs) 'labelBehavior',
       'height',
-      'elevation',
+      if (!tabs) 'elevation',
       'backgroundColor',
       'indicatorColor',
       'selectedItemColor',
@@ -19,9 +21,13 @@ extension _MpBottomNavigationBarValidation on MpScreenValidator {
     }, path: '$path.props');
     _validateNoChildren(children, path: '$path.children');
     final rawItems = props['items'];
-    if (rawItems is! List || rawItems.length < 2 || rawItems.length > 5) {
+    if (rawItems is! List ||
+        rawItems.length < 2 ||
+        rawItems.length > (tabs ? 8 : 5)) {
       _fail(
-        'Mp bottomNavigationBar requires two to five items.',
+        tabs
+            ? 'Mp tabBar requires two to eight items.'
+            : 'Mp bottomNavigationBar requires two to five items.',
         path: '$path.props.items',
       );
     }
@@ -33,9 +39,9 @@ extension _MpBottomNavigationBarValidation on MpScreenValidator {
         _fail('Mp navigation item must be an object.', path: itemPath);
       }
       final item = Map<String, dynamic>.from(rawItem);
-      _validateObjectKeys(item, const {
+      _validateObjectKeys(item, {
         'icon',
-        'selectedIcon',
+        if (!tabs) 'selectedIcon',
         'label',
         'action',
         'enabled',
@@ -48,7 +54,8 @@ extension _MpBottomNavigationBarValidation on MpScreenValidator {
         );
       }
       items.add(<String, dynamic>{
-        'icon': _requiredIconName(item, 'icon', path: itemPath),
+        if (!tabs || item.containsKey('icon'))
+          'icon': _requiredIconName(item, 'icon', path: itemPath),
         if (item.containsKey('selectedIcon'))
           'selectedIcon': _requiredIconName(
             item,
@@ -76,11 +83,9 @@ extension _MpBottomNavigationBarValidation on MpScreenValidator {
         maximum: items.length - 1,
       );
     }
-    final behavior = _requiredStableString(
-      props,
-      'labelBehavior',
-      path: '$path.props',
-    );
+    final behavior = tabs
+        ? 'alwaysShow'
+        : _requiredStableString(props, 'labelBehavior', path: '$path.props');
     if (!const {
       'alwaysShow',
       'onlyShowSelected',
@@ -92,7 +97,7 @@ extension _MpBottomNavigationBarValidation on MpScreenValidator {
       );
     }
     return _MpNode(
-      type: 'bottomNavigationBar',
+      type: type,
       props: <String, dynamic>{
         'items': items,
         'selectedIndex': selectedIndex,
@@ -100,15 +105,16 @@ extension _MpBottomNavigationBarValidation on MpScreenValidator {
         'height': _boundedNumber(
           props['height'],
           path: '$path.props.height',
-          minimum: 64,
+          minimum: tabs ? 48 : 64,
           maximum: 128,
         ),
-        'elevation': _boundedNumber(
-          props['elevation'],
-          path: '$path.props.elevation',
-          minimum: 0,
-          maximum: 24,
-        ),
+        if (!tabs)
+          'elevation': _boundedNumber(
+            props['elevation'],
+            path: '$path.props.elevation',
+            minimum: 0,
+            maximum: 24,
+          ),
         for (final color in [
           'backgroundColor',
           'indicatorColor',
@@ -116,7 +122,10 @@ extension _MpBottomNavigationBarValidation on MpScreenValidator {
           'unselectedItemColor',
         ])
           if (props.containsKey(color))
-            color: _requiredHexColor(props, color, path: '$path.props'),
+            color: _themeTypographyColor(
+              props[color],
+              path: '$path.props.$color',
+            ),
       },
       children: const <_MpNode>[],
     );

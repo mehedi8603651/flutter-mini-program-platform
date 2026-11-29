@@ -162,62 +162,73 @@ class _MpStateTextFieldState extends State<_MpStateTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final borderWidth = _double(widget.node, 'borderWidth', fallback: 1);
+    final node = widget.node;
+    final bindings = widget.bindings;
+    final theme = bindings.theme ?? const _MpThemeData();
+    Color color(String property, String token, Color fallback) => _mpThemeColor(
+      (node.props[property] as String?) ?? token,
+      theme,
+      fallback: fallback,
+    );
+    final focused = _focusNode.hasFocus;
+    final borderWidth = _double(node, 'borderWidth', fallback: focused ? 2 : 1);
     final borderRadius = BorderRadius.circular(
-      _double(widget.node, 'borderRadius', fallback: 8),
+      _double(node, 'borderRadius', fallback: theme.radius('control', 8)),
     );
-    final textColor = _mpColor(
-      _string(widget.node, 'textColor'),
-      fallback: const Color(0xFF111827),
+    final textColor = color('textColor', 'text', const Color(0xFF111827));
+    final hintColor = color('hintColor', 'textMuted', const Color(0xFF6B7280));
+    final style =
+        _mpThemeTextStyle(
+          theme,
+          'input',
+          defaultColor: textColor,
+          defaultSize: 15,
+          defaultWeight: 'regular',
+          defaultHeight: 1.35,
+        ).copyWith(
+          color: node.props.containsKey('textColor') ? textColor : null,
+          fontSize: _optionalDouble(node, 'fontSize'),
+        );
+    final rawHint = node.props['hint'] as String?;
+    final hint = rawHint == null ? null : bindings.resolveString(rawHint);
+    final label = bindings.resolveString(
+      (node.props['label'] as String?) ?? '',
     );
-    final hintColor = _mpColor(
-      _string(widget.node, 'hintColor'),
-      fallback: const Color(0xFF6B7280),
-    );
-    final fontSize = _double(widget.node, 'fontSize', fallback: 15);
-    final hint = widget.node.props['hint'] as String?;
     return _MpFieldFrame(
-      label: widget.node.props['label'] as String? ?? '',
+      label: label,
+      theme: theme,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: _mpColor(
-            _string(widget.node, 'backgroundColor'),
-            fallback: const Color(0xFFFFFFFF),
-          ),
+          color: color('backgroundColor', 'surface', const Color(0xFFFFFFFF)),
           border: Border.all(
-            color: _focusNode.hasFocus
-                ? _mpColor(
-                    _string(widget.node, 'focusedBorderColor'),
-                    fallback: const Color(0xFF0B7A75),
-                  )
-                : _mpColor(
-                    _string(widget.node, 'borderColor'),
-                    fallback: const Color(0xFFD1D5DB),
-                  ),
+            color: focused
+                ? color('focusedBorderColor', 'focus', const Color(0xFF0B7A75))
+                : color('borderColor', 'border', const Color(0xFFD1D5DB)),
             width: borderWidth,
           ),
           borderRadius: borderRadius,
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: _double(widget.node, 'paddingHorizontal', fallback: 12),
-            vertical: _double(widget.node, 'paddingVertical', fallback: 10),
+            horizontal: _double(
+              node,
+              'paddingHorizontal',
+              fallback: theme.space('controlHorizontal', 12),
+            ),
+            vertical: _double(
+              node,
+              'paddingVertical',
+              fallback: theme.space('controlVertical', 10),
+            ),
           ),
           child: Stack(
             children: <Widget>[
               if (_controller.text.isEmpty && hint != null)
                 IgnorePointer(
-                  child: Text(
-                    hint,
-                    style: TextStyle(
-                      color: hintColor,
-                      fontSize: fontSize,
-                      height: 1.35,
-                    ),
-                  ),
+                  child: Text(hint, style: style.copyWith(color: hintColor)),
                 ),
               _MpEditableField(
-                label: widget.node.props['label'] as String? ?? '',
+                label: label,
                 child: EditableText(
                   controller: _controller,
                   focusNode: _focusNode,
@@ -235,14 +246,11 @@ class _MpStateTextFieldState extends State<_MpStateTextField> {
                       _int(widget.node, 'maxLength', fallback: 4096),
                     ),
                   ],
-                  style: TextStyle(
-                    color: textColor,
-                    fontSize: fontSize,
-                    height: 1.35,
-                  ),
-                  cursorColor: _mpColor(
-                    _string(widget.node, 'cursorColor'),
-                    fallback: const Color(0xFF0B7A75),
+                  style: style,
+                  cursorColor: color(
+                    'cursorColor',
+                    'focus',
+                    const Color(0xFF0B7A75),
                   ),
                   backgroundCursorColor: hintColor,
                   onChanged: _handleChanged,

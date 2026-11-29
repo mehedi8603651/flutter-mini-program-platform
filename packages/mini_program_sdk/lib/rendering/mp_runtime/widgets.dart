@@ -49,6 +49,7 @@ class _MpNodeView extends StatelessWidget {
         node.type == 'condition' ||
         node.type == 'countdown' ||
         node.type == 'bottomNavigationBar' ||
+        node.type == 'tabBar' ||
         node.stateBindingPaths.isEmpty) {
       return _buildNode(context);
     }
@@ -105,10 +106,8 @@ class _MpNodeView extends StatelessWidget {
         bindings: bindings,
       ),
       'appBar' => _MpAppBar(node: node, bindings: bindings),
-      'bottomNavigationBar' => _MpBottomNavigationBar(
-        node: node,
-        bindings: bindings,
-      ),
+      'bottomNavigationBar' ||
+      'tabBar' => _MpBottomNavigationBar(node: node, bindings: bindings),
       'scrollView' => _MpScrollView(node: node, bindings: bindings),
       'listView' => _MpListView(node: node, bindings: bindings),
       'repeat' => _MpRepeat(node: node, bindings: bindings),
@@ -173,11 +172,19 @@ class _MpNodeView extends StatelessWidget {
         node: node,
         bindings: bindings,
       ),
-      'textInput' => _MpTextInputField(node: node, multiline: false),
+      'textInput' => _MpTextInputField(
+        node: node,
+        multiline: false,
+        bindings: bindings,
+      ),
       'searchInput' => _MpSearchInputField(node: node, bindings: bindings),
       'searchField' => _MpStateSearchField(node: node, bindings: bindings),
       'stateTextField' => _MpStateTextField(node: node, bindings: bindings),
-      'textArea' => _MpTextInputField(node: node, multiline: true),
+      'textArea' => _MpTextInputField(
+        node: node,
+        multiline: true,
+        bindings: bindings,
+      ),
       'dropdown' => _MpDropdownField(node: node),
       'checkbox' => _MpCheckboxField(node: node),
       'radioGroup' => _MpRadioGroupField(node: node),

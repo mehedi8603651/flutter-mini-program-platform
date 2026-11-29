@@ -1,6 +1,7 @@
 import '../../core/mp_action.dart';
 import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
+import 'decoration_models.dart';
 import 'responsive_models.dart';
 
 MpNode buildColumnNode({required List<MpNode> children}) {
@@ -176,7 +177,17 @@ MpNode buildContainerNode({
   String? borderColor,
   num? borderWidth,
   num? borderRadius,
+  MpLinearGradient? gradient,
+  List<MpBoxShadow> shadows = const [],
+  bool clip = false,
 }) {
+  if (shadows.length > 4) {
+    throw ArgumentError.value(
+      shadows.length,
+      'shadows',
+      'Use at most four shadows.',
+    );
+  }
   final padding = widgetSpacing(
     all: paddingAll,
     horizontal: paddingHorizontal,
@@ -190,9 +201,8 @@ MpNode buildContainerNode({
     'container',
     props: <String, Object?>{
       if (backgroundColor != null)
-        'backgroundColor': widgetColor(backgroundColor, 'backgroundColor'),
-      if (borderColor != null)
-        'borderColor': widgetColor(borderColor, 'borderColor'),
+        'backgroundColor': themeTypographyColor(backgroundColor),
+      if (borderColor != null) 'borderColor': themeTypographyColor(borderColor),
       if (borderRadius != null)
         'borderRadius': nonNegativeWidgetNumber(borderRadius, 'borderRadius'),
       if (borderWidth != null)
@@ -200,6 +210,9 @@ MpNode buildContainerNode({
       if (height != null) 'height': nonNegativeWidgetNumber(height, 'height'),
       if (padding.isNotEmpty) 'padding': padding,
       if (width != null) 'width': nonNegativeWidgetNumber(width, 'width'),
+      if (gradient != null) 'gradient': gradient,
+      if (shadows.isNotEmpty) 'shadows': shadows,
+      if (clip) 'clip': true,
     },
     children: <MpNode>[child],
   );

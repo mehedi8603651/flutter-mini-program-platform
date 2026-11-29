@@ -336,6 +336,17 @@ String themeTokenName(String value, String name) {
   return token;
 }
 
+num widgetDesignMetric(num value, String name) {
+  if (!value.isFinite || value < 0 || value > 128) {
+    throw ArgumentError.value(
+      value,
+      name,
+      'Use a finite number from 0 to 128.',
+    );
+  }
+  return value;
+}
+
 String themeTypographyColor(String value) {
   final color = requiredWidgetString(value, 'color');
   if (_hexColorPattern.hasMatch(color)) {

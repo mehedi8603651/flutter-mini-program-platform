@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Extend `Mp.theme` with spacing and corner radii, and add themed tabs, button enablement, card overrides, and reusable gradient, shadow, and clipping options.
 - Add optional `itemKeyPath` to repeated, lazy, and backend collections to preserve row widget identity as data changes.
 
 ## 0.3.3

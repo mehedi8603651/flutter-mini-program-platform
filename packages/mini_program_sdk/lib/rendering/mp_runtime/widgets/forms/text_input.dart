@@ -1,10 +1,15 @@
 part of '../../../mp_screen_renderer.dart';
 
 class _MpTextInputField extends StatefulWidget {
-  const _MpTextInputField({required this.node, required this.multiline});
+  const _MpTextInputField({
+    required this.node,
+    required this.multiline,
+    required this.bindings,
+  });
 
   final _MpNode node;
   final bool multiline;
+  final _MpRenderBindings bindings;
 
   @override
   State<_MpTextInputField> createState() => _MpTextInputFieldState();
@@ -91,17 +96,23 @@ class _MpTextInputFieldState extends State<_MpTextInputField> {
   @override
   Widget build(BuildContext context) {
     final error = _form?.error(_name);
+    final theme = widget.bindings.theme ?? const _MpThemeData();
     return _MpFieldFrame(
       label: _string(widget.node, 'label'),
       hint: widget.node.props['hint'] as String?,
       error: error,
+      theme: theme,
       child: DecoratedBox(
         decoration: _fieldDecoration(
           error: error,
           focused: _focusNode.hasFocus,
+          theme: theme,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          padding: EdgeInsets.symmetric(
+            horizontal: theme.space('controlHorizontal', 12),
+            vertical: theme.space('controlVertical', 2),
+          ),
           child: _MpEditableField(
             label: _string(widget.node, 'label'),
             child: EditableText(
@@ -117,13 +128,28 @@ class _MpTextInputFieldState extends State<_MpTextInputField> {
               maxLines: widget.multiline
                   ? widget.node.props['maxLines'] as int? ?? 6
                   : 1,
-              style: const TextStyle(
-                color: Color(0xFF111827),
-                fontSize: 15,
-                height: 1.35,
+              style: _mpThemeTextStyle(
+                theme,
+                'input',
+                defaultColor: _mpThemeToken(
+                  theme,
+                  'text',
+                  fallback: const Color(0xFF111827),
+                ),
+                defaultSize: 15,
+                defaultWeight: 'regular',
+                defaultHeight: 1.35,
               ),
-              cursorColor: const Color(0xFF0B7A75),
-              backgroundCursorColor: const Color(0xFFE5E7EB),
+              cursorColor: _mpThemeToken(
+                theme,
+                'focus',
+                fallback: const Color(0xFF0B7A75),
+              ),
+              backgroundCursorColor: _mpThemeToken(
+                theme,
+                'surfaceMuted',
+                fallback: const Color(0xFFE5E7EB),
+              ),
               onChanged: (value) {
                 MiniProgramInteractionSurface.userInput(context);
                 _form?.setValue(_name, value);

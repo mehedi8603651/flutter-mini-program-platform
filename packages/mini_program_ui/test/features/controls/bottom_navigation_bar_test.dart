@@ -135,7 +135,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.bottomNavigationBar(items: items, backgroundColor: 'red'),
+        () => Mp.bottomNavigationBar(items: items, backgroundColor: '#FFF'),
         throwsArgumentError,
       );
       expect(

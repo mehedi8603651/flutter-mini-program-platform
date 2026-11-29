@@ -121,7 +121,7 @@ void _mpBottomNavigationBarTests() {
           {'elevation': -1},
           {'elevation': 25},
           {'elevation': double.infinity},
-          {'backgroundColor': 'red'},
+          {'backgroundColor': '#FFF'},
           {'indicatorColor': null},
           {'selectedItemColor': '{{state.color}}'},
           {'unselectedItemColor': '#12'},

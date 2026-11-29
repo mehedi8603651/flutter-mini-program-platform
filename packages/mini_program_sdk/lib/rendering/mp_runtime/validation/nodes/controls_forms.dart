@@ -34,13 +34,22 @@ extension _MpControlFormNodeValidation on MpScreenValidator {
     _validateObjectKeys(props, const <String>{
       'label',
       'action',
+      'enabled',
     }, path: '$path.props');
     _requiredString(props, 'label', path: '$path.props');
     final action = _parseAction(props['action'], path: '$path.props.action');
     _validateNoChildren(children, path: '$path.children');
     return _MpNode(
       type: type,
-      props: <String, dynamic>{'label': props['label'], 'action': action},
+      props: <String, dynamic>{
+        'label': props['label'],
+        'action': action,
+        if (props.containsKey('enabled'))
+          'enabled': _requiredBooleanOrBindingValue(
+            props['enabled'],
+            path: '$path.props.enabled',
+          ),
+      },
       children: const <_MpNode>[],
     );
   }
@@ -53,6 +62,7 @@ extension _MpControlFormNodeValidation on MpScreenValidator {
     _validateObjectKeys(props, const <String>{
       'label',
       'action',
+      'enabled',
       'height',
       'backgroundColor',
       'foregroundColor',
@@ -68,42 +78,41 @@ extension _MpControlFormNodeValidation on MpScreenValidator {
       props: <String, dynamic>{
         'label': _requiredString(props, 'label', path: '$path.props'),
         'action': _parseAction(props['action'], path: '$path.props.action'),
+        if (props.containsKey('enabled'))
+          'enabled': _requiredBooleanOrBindingValue(
+            props['enabled'],
+            path: '$path.props.enabled',
+          ),
         'height': _requiredPositiveNumber(props, 'height', path: '$path.props'),
-        'backgroundColor': _requiredHexColor(
-          props,
+        for (final color in [
           'backgroundColor',
-          path: '$path.props',
-        ),
-        'foregroundColor': _requiredHexColor(
-          props,
           'foregroundColor',
-          path: '$path.props',
-        ),
-        'borderColor': _requiredHexColor(
-          props,
           'borderColor',
-          path: '$path.props',
-        ),
-        'borderWidth': _requiredNonNegativeNumber(
-          props,
-          'borderWidth',
-          path: '$path.props',
-        ),
-        'borderRadius': _requiredNonNegativeNumber(
-          props,
-          'borderRadius',
-          path: '$path.props',
-        ),
-        'fontSize': _requiredPositiveNumber(
-          props,
-          'fontSize',
-          path: '$path.props',
-        ),
-        'fontWeight': _optionalTextWeight(
-          props,
-          'fontWeight',
-          path: '$path.props',
-        )!,
+        ])
+          if (props.containsKey(color))
+            color: _themeTypographyColor(
+              props[color],
+              path: '$path.props.$color',
+            ),
+        for (final metric in ['borderWidth', 'borderRadius'])
+          if (props.containsKey(metric))
+            metric: _requiredNonNegativeNumber(
+              props,
+              metric,
+              path: '$path.props',
+            ),
+        if (props.containsKey('fontSize'))
+          'fontSize': _requiredPositiveNumber(
+            props,
+            'fontSize',
+            path: '$path.props',
+          ),
+        if (props.containsKey('fontWeight'))
+          'fontWeight': _optionalTextWeight(
+            props,
+            'fontWeight',
+            path: '$path.props',
+          ),
       },
       children: const <_MpNode>[],
     );
@@ -504,32 +513,26 @@ extension _MpControlFormNodeValidation on MpScreenValidator {
           'borderColor',
           'focusedBorderColor',
         ])
-          key: _requiredHexColor(props, key, path: '$path.props'),
-        'borderWidth': _requiredNonNegativeNumber(
-          props,
+          if (props.containsKey(key))
+            key: _themeTypographyColor(props[key], path: '$path.props.$key'),
+        for (final metric in [
           'borderWidth',
-          path: '$path.props',
-        ),
-        'borderRadius': _requiredNonNegativeNumber(
-          props,
           'borderRadius',
-          path: '$path.props',
-        ),
-        'fontSize': _requiredPositiveNumber(
-          props,
-          'fontSize',
-          path: '$path.props',
-        ),
-        'paddingHorizontal': _requiredNonNegativeNumber(
-          props,
           'paddingHorizontal',
-          path: '$path.props',
-        ),
-        'paddingVertical': _requiredNonNegativeNumber(
-          props,
           'paddingVertical',
-          path: '$path.props',
-        ),
+        ])
+          if (props.containsKey(metric))
+            metric: _requiredNonNegativeNumber(
+              props,
+              metric,
+              path: '$path.props',
+            ),
+        if (props.containsKey('fontSize'))
+          'fontSize': _requiredPositiveNumber(
+            props,
+            'fontSize',
+            path: '$path.props',
+          ),
       },
       children: const <_MpNode>[],
     );

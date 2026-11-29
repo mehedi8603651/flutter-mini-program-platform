@@ -44,13 +44,20 @@ compatible versions.
 ## Bottom navigation
 
 The SDK validates and renders standalone `Mp.bottomNavigationBar` nodes using
-Material 3 `NavigationBar`. Only referenced live-state paths rebuild the bar.
+Flutter's `NavigationBar` interaction behavior and mini-program theme defaults
+for its colors, typography, indicator shape, and feedback. Only referenced
+live-state paths rebuild the bar.
 Item actions control selection and content; pending actions suppress duplicate
-taps. Disabled destinations, selected icons, label visibility, host-theme defaults,
+taps. Disabled destinations, selected icons, label visibility, scoped theme defaults,
 and explicit colors are supported. Long labels truncate with accessible full
 labels; very narrow layouts scroll horizontally to keep destinations usable.
 Use UI `0.3.1` and SDK `0.7.1`. See the
 [bottom navigation guide](https://github.com/mehedi8603651/flutter-mini-program-platform/blob/main/docs/bottom_navigation_bars.md).
+
+`Mp.tabBar` uses the same selection actions and theme tokens for a scrollable
+row of label-first tabs. Theme spacing and radii also style buttons, text
+inputs, and cards. `Mp.container` supports bounded gradients and shadows plus
+rounded clipping of its contents.
 
 ## App bars
 

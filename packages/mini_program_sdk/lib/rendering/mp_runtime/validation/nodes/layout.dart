@@ -289,20 +289,21 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
       'borderColor',
       'borderWidth',
       'borderRadius',
+      'gradient',
+      'shadows',
+      'clip',
     }, path: '$path.props');
     _validateSingleChild(children, nodeType: 'container', path: path);
     final parsedProps = <String, dynamic>{
       if (props.containsKey('backgroundColor'))
-        'backgroundColor': _requiredHexColor(
-          props,
-          'backgroundColor',
-          path: '$path.props',
+        'backgroundColor': _themeTypographyColor(
+          props['backgroundColor'],
+          path: '$path.props.backgroundColor',
         ),
       if (props.containsKey('borderColor'))
-        'borderColor': _requiredHexColor(
-          props,
-          'borderColor',
-          path: '$path.props',
+        'borderColor': _themeTypographyColor(
+          props['borderColor'],
+          path: '$path.props.borderColor',
         ),
       if (props.containsKey('borderRadius'))
         'borderRadius': _optionalNonNegativeNumberValue(
@@ -326,8 +327,75 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
           props['width'],
           path: '$path.props.width',
         ),
+      if (props.containsKey('gradient'))
+        'gradient': _parseContainerGradient(
+          props['gradient'],
+          '$path.props.gradient',
+        ),
+      if (props.containsKey('shadows'))
+        'shadows': _parseContainerShadows(
+          props['shadows'],
+          '$path.props.shadows',
+        ),
+      if (props.containsKey('clip'))
+        'clip': _requiredBoolValue(props['clip'], path: '$path.props.clip'),
     };
     return _MpNode(type: 'container', props: parsedProps, children: children);
+  }
+
+  Map<String, dynamic> _parseContainerGradient(Object? value, String path) {
+    if (value is! Map) {
+      _fail('Mp gradient must be an object.', path: path);
+    }
+    final gradient = Map<String, dynamic>.from(value);
+    _validateObjectKeys(gradient, const {'colors', 'direction'}, path: path);
+    final colors = gradient['colors'];
+    if (colors is! List || colors.length < 2 || colors.length > 8) {
+      _fail('Mp gradient requires two to eight colors.', path: '$path.colors');
+    }
+    final direction = _requiredStableString(gradient, 'direction', path: path);
+    if (!const {'horizontal', 'vertical', 'diagonal'}.contains(direction)) {
+      _fail('Mp gradient direction is invalid.', path: '$path.direction');
+    }
+    return {
+      'colors': [
+        for (var i = 0; i < colors.length; i++)
+          _themeTypographyColor(colors[i], path: '$path.colors[$i]'),
+      ],
+      'direction': direction,
+    };
+  }
+
+  List<Map<String, dynamic>> _parseContainerShadows(
+    Object? value,
+    String path,
+  ) {
+    if (value is! List || value.length > 4) {
+      _fail('Mp shadows must be a list of at most four shadows.', path: path);
+    }
+    return [
+      for (var i = 0; i < value.length; i++)
+        _parseContainerShadow(value[i], '$path[$i]'),
+    ];
+  }
+
+  Map<String, dynamic> _parseContainerShadow(Object? value, String path) {
+    if (value is! Map) {
+      _fail('Mp shadow must be an object.', path: path);
+    }
+    final shadow = Map<String, dynamic>.from(value);
+    const metrics = ['blurRadius', 'spreadRadius', 'offsetX', 'offsetY'];
+    _validateObjectKeys(shadow, const {'color', ...metrics}, path: path);
+    return {
+      'color': _themeTypographyColor(shadow['color'], path: '$path.color'),
+      for (final metric in metrics)
+        metric: _boundedNumber(
+          shadow[metric],
+          path: '$path.$metric',
+          minimum: metric == 'blurRadius' ? 0 : -128,
+          maximum: 128,
+        ),
+    };
   }
 
   _MpNode _parseScrollViewNode({

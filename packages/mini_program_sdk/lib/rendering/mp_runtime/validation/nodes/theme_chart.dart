@@ -86,6 +86,8 @@ extension _MpThemeChartNodeValidation on MpScreenValidator {
     _validateObjectKeys(props, const <String>{
       'colors',
       'typography',
+      'spacing',
+      'radii',
     }, path: '$path.props');
     _validateSingleChild(children, nodeType: 'theme', path: path);
     return _MpNode(
@@ -101,6 +103,9 @@ extension _MpThemeChartNodeValidation on MpScreenValidator {
             props['typography'],
             path: '$path.props.typography',
           ),
+        for (final key in ['spacing', 'radii'])
+          if (props.containsKey(key))
+            key: _parseThemeMetrics(props[key], path: '$path.props.$key'),
       },
       children: children,
     );

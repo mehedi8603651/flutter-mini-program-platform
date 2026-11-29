@@ -18,17 +18,17 @@ MpNode buildStateTextFieldNode({
   Duration debounce = Duration.zero,
   MpAction? onChanged,
   MpAction? onSubmitted,
-  String textColor = '#FF111827',
-  String hintColor = '#FF6B7280',
-  String cursorColor = '#FF0B7A75',
-  String backgroundColor = '#FFFFFFFF',
-  String borderColor = '#FFD1D5DB',
-  String focusedBorderColor = '#FF0B7A75',
-  num borderWidth = 1,
-  num borderRadius = 8,
-  num fontSize = 15,
-  num paddingHorizontal = 12,
-  num paddingVertical = 10,
+  String? textColor,
+  String? hintColor,
+  String? cursorColor,
+  String? backgroundColor,
+  String? borderColor,
+  String? focusedBorderColor,
+  num? borderWidth,
+  num? borderRadius,
+  num? fontSize,
+  num? paddingHorizontal,
+  num? paddingVertical,
 }) {
   if (initialValue.length > maxLength) {
     throw ArgumentError.value(
@@ -96,26 +96,25 @@ MpNode buildStateTextFieldNode({
       'debounceMs': debounceMs,
       if (onChanged != null) 'onChanged': onChanged,
       if (onSubmitted != null) 'onSubmitted': onSubmitted,
-      'textColor': widgetColor(textColor, 'textColor'),
-      'hintColor': widgetColor(hintColor, 'hintColor'),
-      'cursorColor': widgetColor(cursorColor, 'cursorColor'),
-      'backgroundColor': widgetColor(backgroundColor, 'backgroundColor'),
-      'borderColor': widgetColor(borderColor, 'borderColor'),
-      'focusedBorderColor': widgetColor(
-        focusedBorderColor,
-        'focusedBorderColor',
-      ),
-      'borderWidth': nonNegativeWidgetNumber(borderWidth, 'borderWidth'),
-      'borderRadius': nonNegativeWidgetNumber(borderRadius, 'borderRadius'),
-      'fontSize': positiveWidgetNumber(fontSize, 'fontSize'),
-      'paddingHorizontal': nonNegativeWidgetNumber(
-        paddingHorizontal,
-        'paddingHorizontal',
-      ),
-      'paddingVertical': nonNegativeWidgetNumber(
-        paddingVertical,
-        'paddingVertical',
-      ),
+      for (final entry in {
+        'textColor': textColor,
+        'hintColor': hintColor,
+        'cursorColor': cursorColor,
+        'backgroundColor': backgroundColor,
+        'borderColor': borderColor,
+        'focusedBorderColor': focusedBorderColor,
+      }.entries)
+        if (entry.value != null) entry.key: themeTypographyColor(entry.value!),
+      for (final entry in {
+        'borderWidth': borderWidth,
+        'borderRadius': borderRadius,
+        'paddingHorizontal': paddingHorizontal,
+        'paddingVertical': paddingVertical,
+      }.entries)
+        if (entry.value != null)
+          entry.key: nonNegativeWidgetNumber(entry.value!, entry.key),
+      if (fontSize != null)
+        'fontSize': positiveWidgetNumber(fontSize, 'fontSize'),
     },
   );
 }

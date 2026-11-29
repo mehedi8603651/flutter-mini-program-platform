@@ -2,9 +2,23 @@ import '../../core/mp_action.dart';
 import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
 
-MpNode buildCardNode({required MpNode child}) {
-  return MpNode('card', children: <MpNode>[child]);
-}
+MpNode buildCardNode({
+  required MpNode child,
+  num? paddingAll,
+  num? borderRadius,
+  String? backgroundColor,
+}) => MpNode(
+  'card',
+  props: {
+    if (paddingAll != null)
+      'paddingAll': widgetDesignMetric(paddingAll, 'paddingAll'),
+    if (borderRadius != null)
+      'borderRadius': widgetDesignMetric(borderRadius, 'borderRadius'),
+    if (backgroundColor != null)
+      'backgroundColor': themeTypographyColor(backgroundColor),
+  },
+  children: [child],
+);
 
 MpNode buildAlertNode({
   required String title,

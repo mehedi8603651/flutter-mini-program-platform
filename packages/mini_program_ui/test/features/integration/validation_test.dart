@@ -713,7 +713,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.container(backgroundColor: 'red', child: Mp.text('Hi')),
+        () => Mp.container(backgroundColor: '#FFF', child: Mp.text('Hi')),
         throwsArgumentError,
       );
       expect(() => Mp.divider(thickness: -1), throwsArgumentError);

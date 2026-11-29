@@ -1,5 +1,26 @@
 part of '../../../mp_screen_renderer.dart';
 
+Map<String, dynamic> _parseThemeMetrics(Object? value, {required String path}) {
+  if (value is! Map || value.length > 64) {
+    _fail(
+      'Mp theme metrics must be an object with at most 64 entries.',
+      path: path,
+    );
+  }
+  return {
+    for (final entry in value.entries)
+      _requiredThemeTokenNameValue(
+        entry.key,
+        path: '$path.<key>',
+      ): _boundedNumber(
+        entry.value,
+        path: '$path.${entry.key}',
+        minimum: 0,
+        maximum: 128,
+      ),
+  };
+}
+
 Map<String, dynamic> _parseThemeColors(Object? value, {required String path}) {
   if (value is! Map) {
     _fail('Mp theme colors must be an object.', path: path);

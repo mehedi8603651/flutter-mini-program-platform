@@ -36,6 +36,7 @@ import 'features/forms/form_models.dart';
 import 'features/forms/form_nodes.dart';
 import 'features/layout/app_bar_nodes.dart';
 import 'features/layout/layout_nodes.dart';
+import 'features/layout/decoration_models.dart';
 import 'features/layout/responsive_models.dart';
 import 'features/lazy/lazy_nodes.dart';
 import 'features/lifecycle/lifecycle_nodes.dart';
@@ -79,7 +80,8 @@ export 'features/composition/action_actions.dart' show MpActionActions;
 export 'features/controls/floating_action_button_nodes.dart'
     show MpFloatingActionButton;
 export 'features/controls/bottom_navigation_bar_nodes.dart'
-    show MpBottomNavigationItem;
+    show MpBottomNavigationItem, MpTabItem;
+export 'features/layout/decoration_models.dart';
 export 'features/data/data_actions.dart' show MpDataActions;
 export 'features/display/display_nodes.dart' show MpDisplay;
 export 'features/forms/form_models.dart' show MpOption;
@@ -283,7 +285,15 @@ abstract final class Mp {
     required MpNode child,
     Map<String, String>? colors,
     Map<String, Map<String, Object?>>? typography,
-  }) => buildThemeNode(child: child, colors: colors, typography: typography);
+    Map<String, num>? spacing,
+    Map<String, num>? radii,
+  }) => buildThemeNode(
+    child: child,
+    colors: colors,
+    typography: typography,
+    spacing: spacing,
+    radii: radii,
+  );
 
   /// Creates fixed empty space.
   static MpNode sizedBox({num? width, num? height}) =>
@@ -348,6 +358,9 @@ abstract final class Mp {
     String? borderColor,
     num? borderWidth,
     num? borderRadius,
+    MpLinearGradient? gradient,
+    List<MpBoxShadow> shadows = const [],
+    bool clip = false,
   }) => buildContainerNode(
     child: child,
     width: width,
@@ -363,6 +376,9 @@ abstract final class Mp {
     borderColor: borderColor,
     borderWidth: borderWidth,
     borderRadius: borderRadius,
+    gradient: gradient,
+    shadows: shadows,
+    clip: clip,
   );
 
   /// Creates a nested or section-level scroll view.
@@ -648,6 +664,26 @@ abstract final class Mp {
     unselectedItemColor: unselectedItemColor,
   );
 
+  /// Creates a themed tab selector. Selection and content are controlled by
+  /// [selectedIndex] and each item's action.
+  static MpNode tabBar({
+    required List<MpTabItem> items,
+    Object selectedIndex = 0,
+    num height = 48,
+    String? backgroundColor,
+    String? indicatorColor,
+    String? selectedItemColor,
+    String? unselectedItemColor,
+  }) => buildTabBarNode(
+    items: items,
+    selectedIndex: selectedIndex,
+    height: height,
+    backgroundColor: backgroundColor,
+    indicatorColor: indicatorColor,
+    selectedItemColor: selectedItemColor,
+    unselectedItemColor: unselectedItemColor,
+  );
+
   /// Shows or hides [child] while optionally preserving layout/state.
   static MpNode visibility({
     required MpNode child,
@@ -871,7 +907,17 @@ abstract final class Mp {
   );
 
   /// Creates a simple card container.
-  static MpNode card({required MpNode child}) => buildCardNode(child: child);
+  static MpNode card({
+    required MpNode child,
+    num? paddingAll,
+    num? borderRadius,
+    String? backgroundColor,
+  }) => buildCardNode(
+    child: child,
+    paddingAll: paddingAll,
+    borderRadius: borderRadius,
+    backgroundColor: backgroundColor,
+  );
 
   /// Creates a single-line text input controlled by the SDK form state.
   static MpNode textInput({
@@ -911,17 +957,17 @@ abstract final class Mp {
     Duration debounce = Duration.zero,
     MpAction? onChanged,
     MpAction? onSubmitted,
-    String textColor = '#FF111827',
-    String hintColor = '#FF6B7280',
-    String cursorColor = '#FF0B7A75',
-    String backgroundColor = '#FFFFFFFF',
-    String borderColor = '#FFD1D5DB',
-    String focusedBorderColor = '#FF0B7A75',
-    num borderWidth = 1,
-    num borderRadius = 8,
-    num fontSize = 15,
-    num paddingHorizontal = 12,
-    num paddingVertical = 10,
+    String? textColor,
+    String? hintColor,
+    String? cursorColor,
+    String? backgroundColor,
+    String? borderColor,
+    String? focusedBorderColor,
+    num? borderWidth,
+    num? borderRadius,
+    num? fontSize,
+    num? paddingHorizontal,
+    num? paddingVertical,
   }) => buildStateTextFieldNode(
     stateKey: stateKey,
     label: label,
@@ -1087,13 +1133,16 @@ abstract final class Mp {
   static MpNode primaryButton({
     required String label,
     required MpAction action,
-  }) => buildPrimaryButtonNode(label: label, action: action);
+    Object enabled = true,
+  }) => buildPrimaryButtonNode(label: label, action: action, enabled: enabled);
 
   /// Creates the secondary button style.
   static MpNode secondaryButton({
     required String label,
     required MpAction action,
-  }) => buildSecondaryButtonNode(label: label, action: action);
+    Object enabled = true,
+  }) =>
+      buildSecondaryButtonNode(label: label, action: action, enabled: enabled);
 
   /// Makes an arbitrary child dispatch an action when tapped.
   static MpNode tap({
@@ -1107,17 +1156,19 @@ abstract final class Mp {
   static MpNode button({
     required String label,
     required MpAction action,
+    Object enabled = true,
     num height = 56,
-    String backgroundColor = '#252525',
-    String foregroundColor = '#F5F5F5',
-    String borderColor = '#252525',
-    num borderWidth = 0,
-    num borderRadius = 8,
-    num fontSize = 18,
-    String fontWeight = 'medium',
+    String? backgroundColor,
+    String? foregroundColor,
+    String? borderColor,
+    num? borderWidth,
+    num? borderRadius,
+    num? fontSize,
+    String? fontWeight,
   }) => buildButtonNode(
     label: label,
     action: action,
+    enabled: enabled,
     height: height,
     backgroundColor: backgroundColor,
     foregroundColor: foregroundColor,

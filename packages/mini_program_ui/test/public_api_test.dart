@@ -2,6 +2,43 @@ import 'package:mini_program_ui/mini_program_ui.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('design theme and container serialize bounded decoration values', () {
+    final theme = Mp.theme(
+      spacing: {'card': 16},
+      radii: {'card': 21},
+      child: Mp.container(
+        clip: true,
+        gradient: const MpLinearGradient(
+          colors: ['primary', '#112233'],
+          direction: MpGradientDirection.diagonal,
+        ),
+        shadows: const [MpBoxShadow(offsetX: -4)],
+        child: Mp.text('Design'),
+      ),
+    );
+    expect(theme.props['spacing'], {'card': 16});
+    expect(theme.props['radii'], {'card': 21});
+    expect(theme.children.single.props['gradient'], {
+      'colors': ['primary', '#112233'],
+      'direction': 'diagonal',
+    });
+    expect(theme.children.single.props['clip'], isTrue);
+    expect(
+      () => Mp.theme(
+        radii: {'control': double.infinity},
+        child: Mp.text('Invalid'),
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => Mp.container(
+        gradient: const MpLinearGradient(colors: ['primary']),
+        child: Mp.text('Invalid'),
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('collection builders serialize optional stable item field paths', () {
     final row = Mp.text('{{item.name}}');
     final nodes = [

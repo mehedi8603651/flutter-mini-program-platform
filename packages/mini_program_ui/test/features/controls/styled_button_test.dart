@@ -12,7 +12,9 @@ void main() {
         foregroundColor: '#FFF5F5F5',
         borderColor: '#FF252525',
         borderRadius: 999,
+        borderWidth: 0,
         fontSize: 30,
+        fontWeight: 'medium',
       ).toJson(),
       <String, Object?>{
         'type': 'button',

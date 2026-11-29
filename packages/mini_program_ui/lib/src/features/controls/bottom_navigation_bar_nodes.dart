@@ -47,6 +47,57 @@ final class MpBottomNavigationItem implements MpJsonEncodable {
   }
 }
 
+/// A label-first tab with an optional icon and a developer-defined action.
+final class MpTabItem implements MpJsonEncodable {
+  const MpTabItem({
+    required this.label,
+    required this.action,
+    this.icon,
+    this.enabled = true,
+  });
+
+  final String label;
+  final MpAction action;
+  final String? icon;
+  final bool enabled;
+
+  @override
+  Map<String, Object?> toJson() => {
+    'label': MpBottomNavigationItem._label(label),
+    'action': action.toJson(),
+    'enabled': enabled,
+    if (icon != null) 'icon': widgetIconName(icon!, 'icon'),
+  };
+}
+
+MpNode buildTabBarNode({
+  required List<MpTabItem> items,
+  required Object selectedIndex,
+  required num height,
+  String? backgroundColor,
+  String? indicatorColor,
+  String? selectedItemColor,
+  String? unselectedItemColor,
+}) {
+  if (items.length < 2 || items.length > 8) {
+    throw ArgumentError.value(items, 'items', 'Use from two to eight items.');
+  }
+  return MpNode(
+    'tabBar',
+    props: {
+      'items': items,
+      'selectedIndex': _selection(selectedIndex, items.length),
+      'height': _bounded(height, 'height', 48, 128),
+      ..._navigationColors(
+        backgroundColor,
+        indicatorColor,
+        selectedItemColor,
+        unselectedItemColor,
+      ),
+    },
+  );
+}
+
 MpNode buildBottomNavigationBarNode({
   required List<MpBottomNavigationItem> items,
   Object selectedIndex = 0,
@@ -60,20 +111,6 @@ MpNode buildBottomNavigationBarNode({
 }) {
   if (items.length < 2 || items.length > 5) {
     throw ArgumentError.value(items, 'items', 'Use from two to five items.');
-  }
-  final Object selection;
-  if (selectedIndex is int &&
-      selectedIndex >= 0 &&
-      selectedIndex < items.length) {
-    selection = selectedIndex;
-  } else if (selectedIndex is String && selectedIndex.length <= 512) {
-    selection = widgetBindingExpression(selectedIndex, 'selectedIndex');
-  } else {
-    throw ArgumentError.value(
-      selectedIndex,
-      'selectedIndex',
-      'Use an item index or a full binding.',
-    );
   }
   if (!const {
     'alwaysShow',
@@ -90,21 +127,46 @@ MpNode buildBottomNavigationBarNode({
     'bottomNavigationBar',
     props: <String, Object?>{
       'items': items,
-      'selectedIndex': selection,
+      'selectedIndex': _selection(selectedIndex, items.length),
       'labelBehavior': labelBehavior,
       'height': _bounded(height, 'height', 64, 128),
       'elevation': _bounded(elevation, 'elevation', 0, 24),
-      for (final entry in <String, String?>{
-        'backgroundColor': backgroundColor,
-        'indicatorColor': indicatorColor,
-        'selectedItemColor': selectedItemColor,
-        'unselectedItemColor': unselectedItemColor,
-      }.entries)
-        if (entry.value != null)
-          entry.key: widgetColor(entry.value!, entry.key),
+      ..._navigationColors(
+        backgroundColor,
+        indicatorColor,
+        selectedItemColor,
+        unselectedItemColor,
+      ),
     },
   );
 }
+
+Object _selection(Object value, int itemCount) {
+  if (value is int && value >= 0 && value < itemCount) return value;
+  if (value is String && value.length <= 512) {
+    return widgetBindingExpression(value, 'selectedIndex');
+  }
+  throw ArgumentError.value(
+    value,
+    'selectedIndex',
+    'Use an item index or a full binding.',
+  );
+}
+
+Map<String, Object?> _navigationColors(
+  String? background,
+  String? indicator,
+  String? selected,
+  String? unselected,
+) => {
+  for (final entry in {
+    'backgroundColor': background,
+    'indicatorColor': indicator,
+    'selectedItemColor': selected,
+    'unselectedItemColor': unselected,
+  }.entries)
+    if (entry.value != null) entry.key: themeTypographyColor(entry.value!),
+};
 
 num _bounded(num value, String name, num minimum, num maximum) {
   if (!value.isFinite || value < minimum || value > maximum) {

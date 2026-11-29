@@ -5,6 +5,8 @@ MpNode buildThemeNode({
   required MpNode child,
   Map<String, String>? colors,
   Map<String, Map<String, Object?>>? typography,
+  Map<String, num>? spacing,
+  Map<String, num>? radii,
 }) {
   final normalizedColors = _themeColors(colors);
   final normalizedTypography = _themeTypography(typography);
@@ -13,9 +15,26 @@ MpNode buildThemeNode({
     props: <String, Object?>{
       if (normalizedColors.isNotEmpty) 'colors': normalizedColors,
       if (normalizedTypography.isNotEmpty) 'typography': normalizedTypography,
+      if (spacing != null && spacing.isNotEmpty)
+        'spacing': _themeMetrics(spacing, 'spacing'),
+      if (radii != null && radii.isNotEmpty)
+        'radii': _themeMetrics(radii, 'radii'),
     },
     children: <MpNode>[child],
   );
+}
+
+Map<String, num> _themeMetrics(Map<String, num> metrics, String name) {
+  if (metrics.length > 64) {
+    throw ArgumentError.value(metrics.length, name, 'Use at most 64 tokens.');
+  }
+  return {
+    for (final entry in metrics.entries)
+      themeTokenName(entry.key, '$name.key'): widgetDesignMetric(
+        entry.value,
+        '$name.${entry.key}',
+      ),
+  };
 }
 
 Map<String, Object?> _themeColors(Map<String, String>? colors) {

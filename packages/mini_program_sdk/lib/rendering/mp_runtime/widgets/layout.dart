@@ -58,10 +58,7 @@ class _MpPage extends StatelessWidget {
     }
     final backgroundColor = node.props['backgroundColor'] as String?;
     return ColoredBox(
-      color: _mpColor(
-        backgroundColor,
-        fallback: Theme.of(context).scaffoldBackgroundColor,
-      ),
+      color: _mpColor(backgroundColor, fallback: const Color(0xFFF8FAFC)),
       child: child,
     );
   }
@@ -183,7 +180,13 @@ class _MpContainer extends StatelessWidget {
       child = Padding(padding: padding, child: child);
     }
 
-    final decoration = _containerDecoration(node);
+    final decoration = _containerDecoration(node, bindings.theme);
+    if (_bool(node, 'clip')) {
+      child = ClipRRect(
+        borderRadius: decoration?.borderRadius ?? BorderRadius.zero,
+        child: child,
+      );
+    }
     if (decoration != null) {
       child = DecoratedBox(decoration: decoration, child: child);
     }
@@ -291,28 +294,77 @@ class _MpPositioned extends StatelessWidget {
   }
 }
 
-BoxDecoration? _containerDecoration(_MpNode node) {
+BoxDecoration? _containerDecoration(_MpNode node, _MpThemeData? theme) {
   final backgroundColor = node.props['backgroundColor'] as String?;
   final borderColor = node.props['borderColor'] as String?;
   final borderWidth = _optionalDouble(node, 'borderWidth');
   final borderRadius = _optionalDouble(node, 'borderRadius');
+  final gradient = node.props['gradient'] as Map<String, dynamic>?;
+  final shadows = node.props['shadows'] as List<Map<String, dynamic>>?;
   if (backgroundColor == null &&
       borderColor == null &&
       borderWidth == null &&
-      borderRadius == null) {
+      borderRadius == null &&
+      gradient == null &&
+      shadows == null) {
     return null;
   }
   return BoxDecoration(
     color: backgroundColor == null
         ? null
-        : _mpColor(backgroundColor, fallback: const Color(0xFFFFFFFF)),
+        : _mpThemeColor(
+            backgroundColor,
+            theme,
+            fallback: const Color(0xFFFFFFFF),
+          ),
     border: borderColor == null && borderWidth == null
         ? null
         : Border.all(
-            color: _mpColor(borderColor, fallback: const Color(0xFFE5E7EB)),
+            color: _mpThemeColor(
+              borderColor ?? 'border',
+              theme,
+              fallback: const Color(0xFFE5E7EB),
+            ),
             width: borderWidth ?? 1,
           ),
     borderRadius: BorderRadius.circular(borderRadius ?? 0),
+    gradient: gradient == null ? null : _mpLinearGradient(gradient, theme),
+    boxShadow: shadows
+        ?.map(
+          (shadow) => BoxShadow(
+            color: _mpThemeColor(
+              shadow['color'] as String,
+              theme,
+              fallback: const Color(0x22000000),
+            ),
+            blurRadius: (shadow['blurRadius'] as num).toDouble(),
+            spreadRadius: (shadow['spreadRadius'] as num).toDouble(),
+            offset: Offset(
+              (shadow['offsetX'] as num).toDouble(),
+              (shadow['offsetY'] as num).toDouble(),
+            ),
+          ),
+        )
+        .toList(growable: false),
+  );
+}
+
+LinearGradient _mpLinearGradient(
+  Map<String, dynamic> spec,
+  _MpThemeData? theme,
+) {
+  final (begin, end) = switch (spec['direction']) {
+    'horizontal' => (Alignment.centerLeft, Alignment.centerRight),
+    'diagonal' => (Alignment.topLeft, Alignment.bottomRight),
+    _ => (Alignment.topCenter, Alignment.bottomCenter),
+  };
+  return LinearGradient(
+    begin: begin,
+    end: end,
+    colors: [
+      for (final color in spec['colors'] as List<String>)
+        _mpThemeColor(color, theme, fallback: const Color(0xFFFFFFFF)),
+    ],
   );
 }
 

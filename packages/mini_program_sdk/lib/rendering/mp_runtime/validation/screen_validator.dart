@@ -428,7 +428,8 @@ class MpScreenValidator {
         children: parsedChildren,
         path: path,
       ),
-      'bottomNavigationBar' => _parseBottomNavigationBarNode(
+      'bottomNavigationBar' || 'tabBar' => _parseBottomNavigationBarNode(
+        type: type,
         props: props,
         children: parsedChildren,
         path: path,

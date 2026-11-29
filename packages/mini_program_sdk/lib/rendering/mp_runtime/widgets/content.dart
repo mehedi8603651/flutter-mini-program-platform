@@ -156,11 +156,12 @@ class _MpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = bindings.theme ?? const _MpThemeData();
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: _mpThemeToken(
-          bindings.theme,
-          'surface',
+        color: _mpThemeColor(
+          (node.props['backgroundColor'] as String?) ?? 'surface',
+          theme,
           fallback: const Color(0xFFFFFFFF),
         ),
         border: Border.all(
@@ -170,10 +171,14 @@ class _MpCard extends StatelessWidget {
             fallback: const Color(0xFFE5E7EB),
           ),
         ),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(
+          _double(node, 'borderRadius', fallback: theme.radius('card', 8)),
+        ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: EdgeInsets.all(
+          _double(node, 'paddingAll', fallback: theme.space('card', 14)),
+        ),
         child: _MpNodeView(node: node.children.single, bindings: bindings),
       ),
     );

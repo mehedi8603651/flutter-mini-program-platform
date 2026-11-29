@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Apply scoped design tokens to buttons, text inputs, cards, and navigation. Render themed tabs and validated container gradients, shadows, and clipping.
 - Update rendered state bindings when the referenced paths change, without rebuilding unrelated widgets.
 - Preserve rows with stable item IDs during reorder and paginated refresh, including their text input focus.
 - Commit live-state batches before notifying watchers so subscribing during a notification cannot roll back accepted changes.

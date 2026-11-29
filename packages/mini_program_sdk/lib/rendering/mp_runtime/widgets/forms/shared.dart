@@ -21,17 +21,19 @@ class _MpFieldFrame extends StatelessWidget {
     required this.child,
     this.hint,
     this.error,
+    this.theme,
   });
 
   final String label;
   final String? hint;
   final String? error;
   final Widget child;
+  final _MpThemeData? theme;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.only(bottom: theme?.space('fieldGap', 12) ?? 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -39,10 +41,16 @@ class _MpFieldFrame extends StatelessWidget {
           if (label.isNotEmpty) ...<Widget>[
             Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFF111827),
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+              style: _mpThemeTextStyle(
+                theme,
+                'fieldLabel',
+                defaultColor: _mpThemeToken(
+                  theme,
+                  'text',
+                  fallback: const Color(0xFF111827),
+                ),
+                defaultSize: 14,
+                defaultWeight: 'semibold',
               ),
             ),
             const SizedBox(height: 6),
@@ -52,14 +60,37 @@ class _MpFieldFrame extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               hint!,
-              style: const TextStyle(color: Color(0xFF6B7280), fontSize: 12),
+              style: _mpThemeTextStyle(
+                theme,
+                'fieldHint',
+                defaultColor: _mpThemeToken(
+                  theme,
+                  'textMuted',
+                  fallback: const Color(0xFF6B7280),
+                ),
+                defaultSize: 12,
+                defaultWeight: 'regular',
+              ),
             ),
           ],
           if (error != null) ...<Widget>[
             const SizedBox(height: 4),
-            Text(
-              error!,
-              style: const TextStyle(color: Color(0xFFB91C1C), fontSize: 12),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error!,
+                style: _mpThemeTextStyle(
+                  theme,
+                  'fieldError',
+                  defaultColor: _mpThemeToken(
+                    theme,
+                    'danger',
+                    fallback: const Color(0xFFB91C1C),
+                  ),
+                  defaultSize: 12,
+                  defaultWeight: 'regular',
+                ),
+              ),
             ),
           ],
         ],
@@ -68,17 +99,22 @@ class _MpFieldFrame extends StatelessWidget {
   }
 }
 
-BoxDecoration _fieldDecoration({String? error, bool focused = false}) {
+BoxDecoration _fieldDecoration({
+  String? error,
+  bool focused = false,
+  _MpThemeData? theme,
+}) {
   return BoxDecoration(
-    color: const Color(0xFFFFFFFF),
+    color: _mpThemeToken(theme, 'surface', fallback: const Color(0xFFFFFFFF)),
     border: Border.all(
       color: error != null
-          ? const Color(0xFFDC2626)
+          ? _mpThemeToken(theme, 'danger', fallback: const Color(0xFFDC2626))
           : focused
-          ? const Color(0xFF0B7A75)
-          : const Color(0xFFD1D5DB),
+          ? _mpThemeToken(theme, 'focus', fallback: const Color(0xFF0B7A75))
+          : _mpThemeToken(theme, 'border', fallback: const Color(0xFFD1D5DB)),
+      width: focused ? 2 : 1,
     ),
-    borderRadius: BorderRadius.circular(8),
+    borderRadius: BorderRadius.circular(theme?.radius('control', 8) ?? 8),
   );
 }
 

@@ -6,10 +6,19 @@ class _MpThemeData {
   const _MpThemeData({
     this.colors = const <String, String>{},
     this.typography = const <String, _MpTypographyStyle>{},
+    this.spacing = const <String, num>{},
+    this.radii = const <String, num>{},
   });
 
   final Map<String, String> colors;
   final Map<String, _MpTypographyStyle> typography;
+  final Map<String, num> spacing;
+  final Map<String, num> radii;
+
+  double space(String name, double fallback) =>
+      spacing[name]?.toDouble() ?? fallback;
+  double radius(String name, double fallback) =>
+      radii[name]?.toDouble() ?? fallback;
 
   factory _MpThemeData.fromNode(_MpNode node) {
     final rawColors =
@@ -19,6 +28,8 @@ class _MpThemeData {
         node.props['typography'] as Map<String, dynamic>? ??
         const <String, dynamic>{};
     return _MpThemeData(
+      spacing: (node.props['spacing'] as Map?)?.cast<String, num>() ?? const {},
+      radii: (node.props['radii'] as Map?)?.cast<String, num>() ?? const {},
       colors: <String, String>{
         for (final entry in rawColors.entries) entry.key: entry.value as String,
       },
@@ -34,9 +45,12 @@ class _MpThemeData {
   _MpThemeData merge(_MpThemeData child) {
     return _MpThemeData(
       colors: <String, String>{...colors, ...child.colors},
+      spacing: {...spacing, ...child.spacing},
+      radii: {...radii, ...child.radii},
       typography: <String, _MpTypographyStyle>{
         ...typography,
-        ...child.typography,
+        for (final entry in child.typography.entries)
+          entry.key: typography[entry.key]?.merge(entry.value) ?? entry.value,
       },
     );
   }
@@ -63,6 +77,13 @@ class _MpTypographyStyle {
   final String? weight;
   final double? lineHeight;
   final String? color;
+
+  _MpTypographyStyle merge(_MpTypographyStyle child) => _MpTypographyStyle(
+    size: child.size ?? size,
+    weight: child.weight ?? weight,
+    lineHeight: child.lineHeight ?? lineHeight,
+    color: child.color ?? color,
+  );
 }
 
 class _MpTheme extends StatelessWidget {
