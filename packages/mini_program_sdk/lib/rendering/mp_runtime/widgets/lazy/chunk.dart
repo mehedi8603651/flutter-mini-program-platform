@@ -462,9 +462,11 @@ class _MpLazyChunkState extends State<_MpLazyChunk> {
     }
 
     final itemTemplate = widget.node.props['itemTemplate'] as _MpNode;
+    final keys = _mpItemKeys(_items, widget.node);
     final children = <Widget>[
       for (var index = 0; index < _items.length; index += 1)
         _MpNodeView(
+          key: keys?[index],
           node: itemTemplate,
           bindings: widget.bindings.copyWith(
             scope: scope,

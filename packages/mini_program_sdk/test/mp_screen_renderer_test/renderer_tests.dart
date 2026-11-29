@@ -257,6 +257,119 @@ void _mpScreenRendererTests() {
       expect(find.byType(Icon), findsNWidgets(10));
     });
 
+    testWidgets('state bindings update only consumers in their own scope', (
+      tester,
+    ) async {
+      final backendStore = MiniProgramBackendStore();
+      final first = MpStateManager()
+        ..set('count', 1)
+        ..set('items', [
+          {'name': 'Alpha'},
+        ]);
+      final second = MpStateManager()
+        ..set('count', 90)
+        ..set('items', [
+          {'name': 'Other'},
+        ]);
+      final screen = _jsonMap(
+        MpProgram(
+          screens: {
+            'coupon_home': () => Mp.column(
+              children: [
+                Mp.text('Count {{state.count}}'),
+                Mp.text('Item {{state.items[0].name}}'),
+              ],
+            ),
+          },
+        ).buildScreensJson()['coupon_home']!,
+      );
+      await tester.pumpWidget(
+        Column(
+          children: [
+            for (final state in [first, second])
+              Expanded(
+                child: _scopedApp(
+                  backendStore: backendStore,
+                  stateManager: state,
+                  screenJson: screen,
+                ),
+              ),
+          ],
+        ),
+      );
+      final unaffected = tester.widget<Text>(find.text('Item Alpha'));
+      first.set('count', 2);
+      await tester.pump();
+      expect(find.text('Count 2'), findsOneWidget);
+      expect(find.text('Count 90'), findsOneWidget);
+      expect(tester.widget<Text>(find.text('Item Alpha')), same(unaffected));
+
+      first.set('items', [
+        {'name': 'Beta'},
+      ]);
+      await tester.pump();
+      expect(find.text('Item Beta'), findsOneWidget);
+      expect(find.text('Item Other'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      first.dispose();
+      second.dispose();
+      backendStore.dispose();
+    });
+
+    testWidgets('a focused repeated row follows its item through reorder', (
+      tester,
+    ) async {
+      const a = {'id': 'a', 'name': 'Row A'};
+      const b = {'id': 'b', 'name': 'Row B'};
+      final state = MpStateManager()..set('rows', [a, b]);
+      final backendStore = MiniProgramBackendStore();
+      final screen = _jsonMap(
+        MpProgram(
+          screens: {
+            'coupon_home': () => Mp.repeat(
+              source: '{{state.rows}}',
+              itemKeyPath: 'id',
+              itemTemplate: Mp.column(
+                children: [
+                  Mp.text('{{item.name}}'),
+                  Mp.stateTextField(stateKey: 'draft', label: 'Notes'),
+                ],
+              ),
+            ),
+          },
+        ).buildScreensJson()['coupon_home']!,
+      );
+      await tester.pumpWidget(
+        _scopedApp(
+          backendStore: backendStore,
+          stateManager: state,
+          screenJson: screen,
+        ),
+      );
+      await tester.pump();
+      FocusNode focusAt(int index) => tester
+          .widget<EditableText>(find.byType(EditableText).at(index))
+          .focusNode;
+      final aFocus = focusAt(0)..requestFocus();
+      await tester.pump();
+      expect(aFocus.hasFocus, isTrue);
+
+      state.set('rows', [b, a]);
+      await tester.pump();
+      expect(
+        tester.getTopLeft(find.text('Row B')).dy,
+        lessThan(tester.getTopLeft(find.text('Row A')).dy),
+      );
+      expect(focusAt(1), same(aFocus));
+      expect(aFocus.hasFocus, isTrue);
+      expect(focusAt(0).hasFocus, isFalse);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.dispose();
+      backendStore.dispose();
+    });
+
     testWidgets('condition reacts to bound state without stateBuilder', (
       tester,
     ) async {
@@ -2207,6 +2320,89 @@ void _mpScreenRendererTests() {
         'coupons/page?limit=1&cursor=coupon-1',
       );
 
+      backendStore.dispose();
+    });
+
+    testWidgets('a paged refresh keeps focus on the same keyed item', (
+      tester,
+    ) async {
+      const a = {'id': 'a', 'label': 'Row Alpha'};
+      const b = {'id': 'b', 'label': 'Row Beta'};
+      final refreshed = Completer<MiniProgramBackendResult>();
+      final connector = _FutureBackendConnector(
+        responses: [
+          MiniProgramBackendResult.success(
+            data: {
+              'items': [a, b],
+            },
+          ),
+          refreshed.future,
+        ],
+      );
+      final backendStore = MiniProgramBackendStore();
+      final state = MpStateManager();
+      final screen = _jsonMap(
+        MpProgram(
+          screens: {
+            'coupon_home': () => Mp.pagedBackendBuilder(
+              requestId: 'paged',
+              endpoint: 'items',
+              itemKeyPath: 'id',
+              loading: Mp.text('Refreshing rows'),
+              itemTemplate: Mp.column(
+                children: [
+                  Mp.text('{{item.label}}'),
+                  Mp.stateTextField(stateKey: 'draft', label: 'Notes'),
+                ],
+              ),
+            ),
+          },
+        ).buildScreensJson()['coupon_home']!,
+      );
+      await tester.pumpWidget(
+        _scopedApp(
+          backendStore: backendStore,
+          backendConnector: connector,
+          stateManager: state,
+          screenJson: screen,
+        ),
+      );
+      await tester.pumpAndSettle();
+      FocusNode focusAt(int index) => tester
+          .widget<EditableText>(find.byType(EditableText).at(index))
+          .focusNode;
+      final focus = focusAt(0)..requestFocus();
+      await tester.pump();
+
+      final request = backendStore.runPagedQuery(
+        connector: connector,
+        miniProgramId: 'coupon',
+        query: const MiniProgramPagedBackendQuery(
+          requestId: 'paged',
+          endpoint: 'items',
+          forceRefresh: true,
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Refreshing rows'), findsOneWidget);
+      expect(focusAt(0), same(focus));
+      expect(focus.hasFocus, isTrue);
+
+      refreshed.complete(
+        MiniProgramBackendResult.success(
+          data: {
+            'items': [b, a],
+          },
+        ),
+      );
+      await request;
+      await tester.pump();
+      expect(find.text('Refreshing rows'), findsNothing);
+      expect(focusAt(1), same(focus));
+      expect(focus.hasFocus, isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.dispose();
       backendStore.dispose();
     });
 

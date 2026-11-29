@@ -414,9 +414,13 @@ abstract final class Mp {
   );
 
   /// Repeats [itemTemplate] for every item resolved by [source].
+  ///
+  /// Set [itemKeyPath] to an item field with a unique string or integer ID to
+  /// retain the item's widget state when the collection changes.
   static MpNode repeat({
     required String source,
     required MpNode itemTemplate,
+    String? itemKeyPath,
     MpNode? empty,
     MpNode? separator,
     num spacing = 0,
@@ -426,6 +430,7 @@ abstract final class Mp {
   }) => buildRepeatNode(
     source: source,
     itemTemplate: itemTemplate,
+    itemKeyPath: itemKeyPath,
     empty: empty,
     separator: separator,
     spacing: spacing,
@@ -438,6 +443,7 @@ abstract final class Mp {
   static MpNode forEach({
     required String source,
     required MpNode itemTemplate,
+    String? itemKeyPath,
     MpNode? empty,
     MpNode? separator,
     num spacing = 0,
@@ -447,6 +453,7 @@ abstract final class Mp {
   }) => repeat(
     source: source,
     itemTemplate: itemTemplate,
+    itemKeyPath: itemKeyPath,
     empty: empty,
     separator: separator,
     spacing: spacing,
@@ -1222,6 +1229,7 @@ abstract final class Mp {
     MpNode? child,
     MpNode? itemTemplate,
     String? itemsPath,
+    String? itemKeyPath,
   }) => buildBackendBuilderNode(
     requestId: requestId,
     endpoint: endpoint,
@@ -1235,6 +1243,7 @@ abstract final class Mp {
     child: child,
     itemTemplate: itemTemplate,
     itemsPath: itemsPath,
+    itemKeyPath: itemKeyPath,
   );
 
   /// Creates a paged Publisher API data builder.
@@ -1242,6 +1251,7 @@ abstract final class Mp {
     required String requestId,
     required String endpoint,
     required MpNode itemTemplate,
+    String? itemKeyPath,
     int limit = 20,
     String? initialCursor,
     String cursorParam = 'cursor',
@@ -1261,6 +1271,7 @@ abstract final class Mp {
     requestId: requestId,
     endpoint: endpoint,
     itemTemplate: itemTemplate,
+    itemKeyPath: itemKeyPath,
     limit: limit,
     initialCursor: initialCursor,
     cursorParam: cursorParam,

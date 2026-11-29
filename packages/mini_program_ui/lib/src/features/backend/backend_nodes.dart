@@ -15,6 +15,7 @@ MpNode buildBackendBuilderNode({
   MpNode? child,
   MpNode? itemTemplate,
   String? itemsPath,
+  String? itemKeyPath,
 }) => MpNode(
   'backendBuilder',
   props: <String, Object?>{
@@ -30,6 +31,7 @@ MpNode buildBackendBuilderNode({
     if (empty != null) 'empty': empty,
     if (child != null) 'child': child,
     if (itemTemplate != null) 'itemTemplate': itemTemplate,
+    if (itemKeyPath != null) 'itemKeyPath': collectionItemKeyPath(itemKeyPath),
     if (itemsPath != null)
       'itemsPath': requiredAuthoringString(itemsPath, 'itemsPath'),
   },
@@ -39,6 +41,7 @@ MpNode buildPagedBackendBuilderNode({
   required String requestId,
   required String endpoint,
   required MpNode itemTemplate,
+  String? itemKeyPath,
   int limit = 20,
   String? initialCursor,
   String cursorParam = 'cursor',
@@ -60,6 +63,7 @@ MpNode buildPagedBackendBuilderNode({
     'requestId': requiredAuthoringString(requestId, 'requestId'),
     'endpoint': requiredAuthoringString(endpoint, 'endpoint'),
     'itemTemplate': itemTemplate,
+    if (itemKeyPath != null) 'itemKeyPath': collectionItemKeyPath(itemKeyPath),
     'limit': positiveInt(limit, 'limit'),
     if (initialCursor != null)
       'initialCursor': requiredAuthoringString(initialCursor, 'initialCursor'),

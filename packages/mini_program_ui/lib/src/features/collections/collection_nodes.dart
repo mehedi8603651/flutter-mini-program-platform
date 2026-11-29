@@ -1,3 +1,4 @@
+import '../../core/authoring_validation.dart';
 import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
 
@@ -40,6 +41,7 @@ MpNode buildListViewNode({
 MpNode buildRepeatNode({
   required String source,
   required MpNode itemTemplate,
+  String? itemKeyPath,
   MpNode? empty,
   MpNode? separator,
   num spacing = 0,
@@ -54,6 +56,8 @@ MpNode buildRepeatNode({
     props: <String, Object?>{
       if (empty != null) 'empty': empty,
       'itemTemplate': itemTemplate,
+      if (itemKeyPath != null)
+        'itemKeyPath': collectionItemKeyPath(itemKeyPath),
       'limit': repeatLimit(limit),
       if (separator != null) 'separator': separator,
       'source': widgetBindingExpression(source, 'source'),

@@ -330,6 +330,19 @@ Do not use `Mp.lazy.chunk` for login pages, small settings pages, static about
 pages, single detail pages, payment forms, fixed menus, or small local JSON
 lists.
 
+`Mp.text('Visible rows: {{state.count}}')` updates when `count` changes.
+Rendered properties that already accept state bindings subscribe to their
+referenced keys automatically. `Mp.stateBuilder` still provides an explicit
+subscription boundary when a whole subtree needs to track a set of keys.
+
+Use `itemKeyPath: 'id'` on `Mp.repeat`, `Mp.lazy.chunk`,
+`Mp.backendBuilder` with an item template, or `Mp.pagedBackendBuilder`
+to preserve the local state and focus of rows that stay in the collection.
+A nested item field such as `meta.id` also works. IDs must be unique nonempty
+strings or integers. Missing and duplicate IDs render without reusing a row's
+local widget state. A row removed from the collection is disposed, so keep any
+data it needs after reinsertion in program state.
+
 `Mp.pagedBackendBuilder` remains available for direct backend-bound paged
 lists:
 

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Update rendered state bindings when the referenced paths change, without rebuilding unrelated widgets.
+- Preserve rows with stable item IDs during reorder and paginated refresh, including their text input focus.
 - Commit live-state batches before notifying watchers so subscribing during a notification cannot roll back accepted changes.
 - Ignore results from superseded Publisher API queries and page loads so late responses cannot replace newer UI data.
 

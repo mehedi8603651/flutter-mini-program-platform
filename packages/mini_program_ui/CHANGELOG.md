@@ -1,3 +1,7 @@
+## Unreleased
+
+- Add optional `itemKeyPath` to repeated, lazy, and backend collections to preserve row widget identity as data changes.
+
 ## 0.3.3
 
 - Add pure-Dart `Mp.nfc.getState`, `Mp.nfc.read`, and app-owned `Mp.nfc.cancel` actions for optional foreground NDEF reading.

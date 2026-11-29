@@ -110,6 +110,7 @@ extension _MpLazyBackendNodeValidation on MpScreenValidator {
       'hasMoreState',
       'id',
       'initialActions',
+      'itemKeyPath',
       'itemTemplate',
       'itemsState',
       'loadingMore',
@@ -159,6 +160,12 @@ extension _MpLazyBackendNodeValidation on MpScreenValidator {
           name: 'initialActions',
           path: '$path.props.initialActions',
         ),
+        if (props.containsKey('itemKeyPath'))
+          'itemKeyPath': _dataFieldPath(
+            props,
+            'itemKeyPath',
+            path: '$path.props',
+          ),
         'itemsState': _requiredStateKey(
           props,
           'itemsState',
@@ -266,6 +273,7 @@ extension _MpLazyBackendNodeValidation on MpScreenValidator {
       'error',
       'empty',
       'child',
+      'itemKeyPath',
       'itemTemplate',
       'itemsPath',
     }, path: '$path.props');
@@ -293,6 +301,12 @@ extension _MpLazyBackendNodeValidation on MpScreenValidator {
         'itemsPath': _requiredStableString(
           props,
           'itemsPath',
+          path: '$path.props',
+        ),
+      if (props.containsKey('itemKeyPath'))
+        'itemKeyPath': _dataFieldPath(
+          props,
+          'itemKeyPath',
           path: '$path.props',
         ),
     };
@@ -323,6 +337,7 @@ extension _MpLazyBackendNodeValidation on MpScreenValidator {
     _validateObjectKeys(props, const <String>{
       'requestId',
       'endpoint',
+      'itemKeyPath',
       'itemTemplate',
       'limit',
       'initialCursor',
@@ -353,6 +368,12 @@ extension _MpLazyBackendNodeValidation on MpScreenValidator {
         path: '$path.props',
       ),
       'endpoint': _requiredStableString(props, 'endpoint', path: '$path.props'),
+      if (props.containsKey('itemKeyPath'))
+        'itemKeyPath': _dataFieldPath(
+          props,
+          'itemKeyPath',
+          path: '$path.props',
+        ),
       'limit':
           _optionalPositiveInt(props['limit'], path: '$path.props.limit') ?? 20,
       if (props.containsKey('initialCursor'))

@@ -25,15 +25,12 @@ class _MpScreen {
 }
 
 class _MpNode {
-  const _MpNode({
-    required this.type,
-    required this.props,
-    required this.children,
-  });
+  _MpNode({required this.type, required this.props, required this.children});
 
   final String type;
   final Map<String, dynamic> props;
   final List<_MpNode> children;
+  late final Set<String> stateBindingPaths = _stateBindingPaths(props);
 }
 
 class _MpAction {

@@ -1,3 +1,4 @@
+import '../../core/authoring_validation.dart';
 import '../../core/mp_action.dart';
 import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
@@ -89,6 +90,7 @@ MpNode buildLazySectionNode({
 MpNode buildLazyChunkNode({
   required String id,
   required MpNode itemTemplate,
+  String? itemKeyPath,
   required List<MpAction> initialActions,
   required List<MpAction> loadMoreActions,
   required String itemsState,
@@ -141,6 +143,8 @@ MpNode buildLazyChunkNode({
       'id': requiredWidgetString(id, 'id'),
       'initialActions': requiredWidgetList(initialActions, 'initialActions'),
       'itemTemplate': itemTemplate,
+      if (itemKeyPath != null)
+        'itemKeyPath': collectionItemKeyPath(itemKeyPath),
       'itemsState': lazyStateKey(itemsState, 'itemsState'),
       if (loadingMore != null) 'loadingMore': loadingMore,
       'loadMoreActions': requiredWidgetList(loadMoreActions, 'loadMoreActions'),

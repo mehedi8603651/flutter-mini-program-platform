@@ -33,6 +33,22 @@ String stableAuthoringString(String value, String name) {
   return stable;
 }
 
+final _itemKeyPathPattern = RegExp(
+  r'^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$',
+);
+
+String collectionItemKeyPath(String value) {
+  final path = stableAuthoringString(value, 'itemKeyPath');
+  if (!_itemKeyPathPattern.hasMatch(path)) {
+    throw ArgumentError.value(
+      value,
+      'itemKeyPath',
+      'Expected a dotted field path.',
+    );
+  }
+  return path;
+}
+
 String requiredActionName(String value, String name) {
   final normalized = stableAuthoringString(value, name);
   if (!_actionNamePattern.hasMatch(normalized)) {

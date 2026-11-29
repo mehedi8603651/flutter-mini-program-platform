@@ -2,6 +2,53 @@ import 'package:mini_program_ui/mini_program_ui.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('collection builders serialize optional stable item field paths', () {
+    final row = Mp.text('{{item.name}}');
+    final nodes = [
+      Mp.repeat(
+        source: '{{state.rows}}',
+        itemTemplate: row,
+        itemKeyPath: ' meta.id ',
+      ),
+      Mp.forEach(
+        source: '{{state.rows}}',
+        itemTemplate: row,
+        itemKeyPath: 'meta.id',
+      ),
+      Mp.backendBuilder(
+        requestId: 'records',
+        endpoint: 'items',
+        itemTemplate: row,
+        itemKeyPath: 'meta.id',
+      ),
+      Mp.pagedBackendBuilder(
+        requestId: 'paged',
+        endpoint: 'items',
+        itemTemplate: row,
+        itemKeyPath: 'meta.id',
+      ),
+      Mp.lazy.chunk(
+        id: 'chunk',
+        itemTemplate: row,
+        itemKeyPath: 'meta.id',
+        initialActions: [Mp.state.set('rows', [])],
+        loadMoreActions: [Mp.state.set('rows', [])],
+        itemsState: 'rows',
+      ),
+    ];
+    for (final node in nodes) {
+      expect(node.props['itemKeyPath'], 'meta.id');
+    }
+    expect(
+      () => Mp.repeat(
+        source: '{{state.rows}}',
+        itemTemplate: row,
+        itemKeyPath: '{{item.id}}',
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('the supported barrel exposes the stable authoring surface', () {
     const namespaces = <Object>[
       MpActionActions(),

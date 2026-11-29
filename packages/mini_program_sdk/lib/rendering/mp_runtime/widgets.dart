@@ -32,6 +32,7 @@ enum _MpParentKind { normal, stack }
 
 class _MpNodeView extends StatelessWidget {
   const _MpNodeView({
+    super.key,
     required this.node,
     required this.bindings,
     this.parentKind = _MpParentKind.normal,
@@ -43,6 +44,23 @@ class _MpNodeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final state = bindings.scope?.stateManager;
+    if (state == null ||
+        node.type == 'condition' ||
+        node.type == 'countdown' ||
+        node.type == 'bottomNavigationBar' ||
+        node.stateBindingPaths.isEmpty) {
+      return _buildNode(context);
+    }
+    return AnimatedBuilder(
+      animation: Listenable.merge(
+        node.stateBindingPaths.map(state.watch).toList(),
+      ),
+      builder: (context, _) => _buildNode(context),
+    );
+  }
+
+  Widget _buildNode(BuildContext context) {
     return switch (node.type) {
       'column' => _MpColumn(node: node, bindings: bindings),
       'row' => _MpRow(node: node, bindings: bindings),

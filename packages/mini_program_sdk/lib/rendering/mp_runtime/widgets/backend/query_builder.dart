@@ -128,17 +128,17 @@ class _MpBackendBuilderState extends State<_MpBackendBuilder> {
           const SizedBox.shrink();
     }
 
+    final keys = _mpItemKeys(rawItems, widget.node);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        for (final rawItem in rawItems)
+        for (var index = 0; index < rawItems.length; index++)
           _MpNodeView(
+            key: keys?[index],
             node: itemTemplate,
             bindings: widget.bindings.copyWith(
               scope: scope,
-              item: rawItem is Map
-                  ? Map<String, dynamic>.from(rawItem)
-                  : <String, dynamic>{'value': rawItem},
+              item: _mpItemBinding(rawItems[index]),
             ),
           ),
       ],

@@ -51,16 +51,26 @@ class _MpRepeat extends StatelessWidget {
     final limit = _int(node, 'limit', fallback: 100);
     final visibleCount = resolved.length < limit ? resolved.length : limit;
     final horizontal = _string(node, 'direction') == 'horizontal';
+    final keys = _mpItemKeys(resolved.take(visibleCount), node);
     final children = <Widget>[];
     for (var index = 0; index < visibleCount; index += 1) {
       final rowBindings = bindings.copyWith(
         item: _mpItemBinding(resolved[index]),
         index: index,
       );
-      children.add(_MpNodeView(node: itemTemplate, bindings: rowBindings));
+      final key = keys?[index];
+      children.add(
+        _MpNodeView(key: key, node: itemTemplate, bindings: rowBindings),
+      );
       if (index < visibleCount - 1) {
         if (separator != null) {
-          children.add(_MpNodeView(node: separator, bindings: rowBindings));
+          children.add(
+            _MpNodeView(
+              key: key == null ? null : ValueKey<Key>(key),
+              node: separator,
+              bindings: rowBindings,
+            ),
+          );
         } else if (spacing > 0) {
           children.add(
             horizontal ? SizedBox(width: spacing) : SizedBox(height: spacing),
@@ -88,6 +98,32 @@ class _MpRepeat extends StatelessWidget {
     final height = _optionalDouble(node, 'height');
     return height == null ? column : SizedBox(height: height, child: column);
   }
+}
+
+List<Key>? _mpItemKeys(Iterable<Object?> items, _MpNode node) {
+  final path = node.props['itemKeyPath'] as String?;
+  if (path == null) return null;
+  final ids = items
+      .map((item) {
+        final value = _readPath(item is Map ? item : {'value': item}, path);
+        return value is int || (value is String && value.trim().isNotEmpty)
+            ? value
+            : null;
+      })
+      .toList(growable: false);
+  final seen = <Object>{};
+  final duplicates = <Object>{};
+  for (final id in ids) {
+    if (id != null && !seen.add(id)) duplicates.add(id);
+  }
+  // Ambiguous IDs should never reuse another row's focus or controller.
+  return [
+    for (final id in ids)
+      if (id != null && !duplicates.contains(id))
+        ValueKey<Object>(id)
+      else
+        UniqueKey(),
+  ];
 }
 
 class _MpGrid extends StatelessWidget {

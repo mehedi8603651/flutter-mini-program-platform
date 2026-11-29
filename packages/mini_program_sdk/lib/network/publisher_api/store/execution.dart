@@ -62,7 +62,7 @@ extension _MiniProgramBackendExecution on MiniProgramBackendStore {
     _pagedSnapshots[requestId] = MiniProgramPagedBackendSnapshot.loading(
       requestId: requestId,
       endpoint: query.endpoint,
-      previous: append ? previous : null,
+      previous: previous,
       loadingMore: append,
     );
     _notifyIfActive();

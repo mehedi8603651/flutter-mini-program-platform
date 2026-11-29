@@ -44,6 +44,7 @@ final class MpLazy {
   MpNode chunk({
     required String id,
     required MpNode itemTemplate,
+    String? itemKeyPath,
     required List<MpAction> initialActions,
     required List<MpAction> loadMoreActions,
     required String itemsState,
@@ -66,6 +67,7 @@ final class MpLazy {
   }) => buildLazyChunkNode(
     id: id,
     itemTemplate: itemTemplate,
+    itemKeyPath: itemKeyPath,
     initialActions: initialActions,
     loadMoreActions: loadMoreActions,
     itemsState: itemsState,

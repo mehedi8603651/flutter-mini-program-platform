@@ -109,15 +109,15 @@ class _MpPagedBackendBuilderState extends State<_MpPagedBackendBuilder> {
           const SizedBox.shrink();
     }
 
+    final keys = _mpItemKeys(snapshot.items, widget.node);
     final children = <Widget>[
-      for (final rawItem in snapshot.items)
+      for (var index = 0; index < snapshot.items.length; index++)
         _MpNodeView(
+          key: keys?[index],
           node: widget.node.props['itemTemplate'] as _MpNode,
           bindings: widget.bindings.copyWith(
             scope: scope,
-            item: rawItem is Map
-                ? Map<String, dynamic>.from(rawItem)
-                : <String, dynamic>{'value': rawItem},
+            item: _mpItemBinding(snapshot.items[index]),
           ),
         ),
     ];
@@ -137,6 +137,14 @@ class _MpPagedBackendBuilderState extends State<_MpPagedBackendBuilder> {
       );
       if (loadingMore != null) {
         children.add(loadingMore);
+      }
+    } else if (snapshot.isLoading) {
+      final loading = _renderTemplate(
+        scope,
+        widget.node.props['loading'] as _MpNode?,
+      );
+      if (loading != null) {
+        children.add(loading);
       }
     } else if (snapshot.hasMore) {
       final loadMore = _renderTemplate(

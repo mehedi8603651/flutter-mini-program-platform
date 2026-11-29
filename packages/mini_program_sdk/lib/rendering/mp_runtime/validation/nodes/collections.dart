@@ -49,6 +49,7 @@ extension _MpCollectionNodeValidation on MpScreenValidator {
   }) {
     _validateObjectKeys(props, const <String>{
       'empty',
+      'itemKeyPath',
       'itemTemplate',
       'limit',
       'separator',
@@ -72,6 +73,12 @@ extension _MpCollectionNodeValidation on MpScreenValidator {
       path: '$path.props',
     );
     final parsedProps = <String, dynamic>{
+      if (props.containsKey('itemKeyPath'))
+        'itemKeyPath': _dataFieldPath(
+          props,
+          'itemKeyPath',
+          path: '$path.props',
+        ),
       'limit': _optionalRepeatLimit(props['limit'], path: '$path.props.limit'),
       'source': source,
       'spacing':

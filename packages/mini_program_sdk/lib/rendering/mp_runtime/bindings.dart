@@ -82,37 +82,51 @@ class _MpRenderBindings {
     }
 
     if (matches.length == 1 && matches.single.group(0) == value) {
-      return _readPath(_bindingData(), matches.single.group(1)!.trim()) ?? '';
+      return _resolvePath(matches.single.group(1)!) ?? '';
     }
 
     var resolvedValue = value;
     for (final match in matches) {
       final raw = match.group(0)!;
-      final path = match.group(1)!.trim();
       resolvedValue = resolvedValue.replaceAll(
         raw,
-        _stringify(_readPath(_bindingData(), path)),
+        _stringify(_resolvePath(match.group(1)!)),
       );
     }
     return resolvedValue;
   }
 
-  Map<String, dynamic> _bindingData() {
+  Object? _resolvePath(String rawPath) {
+    final path = _normalizeBindingPath(rawPath);
+    final dot = path.indexOf('.');
+    final root = dot < 0 ? path : path.substring(0, dot);
+    final tail = dot < 0 ? null : path.substring(dot + 1);
     final activeScope = scope;
-    final authSnapshot = activeScope?.authController?.snapshot(
-      activeScope.miniProgramId,
-    );
-    return <String, dynamic>{
-      'backend':
-          activeScope?.backendStore.toBindingData() ?? <String, dynamic>{},
-      'route': activeScope?.routeParams ?? <String, dynamic>{},
-      'state':
-          activeScope?.stateManager?.toBindingData() ?? <String, dynamic>{},
-      if (item != null) 'item': item!,
-      if (index != null) 'index': index!,
-      if (form != null) 'form': form!,
-      if (authSnapshot != null) 'auth': authSnapshot.toBindingData(),
+    final state = activeScope?.stateManager;
+    final stateKey = _stateBindingKey(path);
+    if (stateKey != null && state != null) {
+      final value = state.get<Object?>(stateKey);
+      final rest = tail!.substring(stateKey.length);
+      if (rest.isEmpty) return value;
+      if (rest.startsWith('.')) return _readPath(value, rest.substring(1));
+      return _readPath({'value': value}, 'value$rest');
+    }
+
+    final Object? data = switch (root) {
+      'auth' =>
+        activeScope?.authController
+            ?.snapshot(activeScope.miniProgramId)
+            .toBindingData(),
+      'backend' =>
+        activeScope?.backendStore.toBindingData() ?? <String, dynamic>{},
+      'route' => activeScope?.routeParams ?? <String, dynamic>{},
+      'state' => state?.toBindingData() ?? <String, dynamic>{},
+      'item' => item,
+      'index' => index,
+      'form' => form,
+      _ => null,
     };
+    return tail == null ? data : _readPath(data, tail);
   }
 }
 
@@ -253,24 +267,33 @@ String _stringify(Object? value) {
   return jsonEncode(value);
 }
 
+String _normalizeBindingPath(String path) =>
+    path.split('.').map((segment) => segment.trim()).join('.');
+
+final _stateBindingKeyPrefix = RegExp(
+  r'^state\.([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*)(?=\.|\[\d+\]|$)',
+);
+
+String? _stateBindingKey(String normalizedPath) =>
+    _stateBindingKeyPrefix.firstMatch(normalizedPath)?.group(1);
+
 Set<String> _stateBindingPaths(Object? value) {
-  if (value is! String) {
-    return const <String>{};
-  }
   final paths = <String>{};
-  for (final match in _MpRenderBindings._bindingPattern.allMatches(value)) {
-    final bindingPath = match.group(1)!.trim();
-    if (!bindingPath.startsWith('state.')) {
-      continue;
-    }
-    var statePath = bindingPath.substring('state.'.length);
-    final listIndex = statePath.indexOf('[');
-    if (listIndex >= 0) {
-      statePath = statePath.substring(0, listIndex);
-    }
-    if (statePath.isNotEmpty) {
-      paths.add(statePath);
+  void collect(Object? member) {
+    if (member is String) {
+      for (final match in _MpRenderBindings._bindingPattern.allMatches(
+        member,
+      )) {
+        final key = _stateBindingKey(_normalizeBindingPath(match.group(1)!));
+        if (key != null) paths.add(key);
+      }
+    } else if (member is Map) {
+      member.values.forEach(collect);
+    } else if (member is List) {
+      member.forEach(collect);
     }
   }
+
+  collect(value);
   return paths;
 }
