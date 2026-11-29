@@ -34,6 +34,125 @@ void main() {
     expect(store.snapshot('home').isIdle, isTrue);
   });
 
+  test('a superseded refresh cannot publish or notify listeners', () async {
+    final store = MiniProgramBackendStore();
+    addTearDown(store.dispose);
+    final older = Completer<MiniProgramBackendResult>();
+    final newer = Completer<MiniProgramBackendResult>();
+    const query = MiniProgramBackendQuery(
+      requestId: 'search',
+      endpoint: 'search',
+      forceRefresh: true,
+    );
+
+    final first = store.runQuery(
+      connector: _CompleterBackendConnector(older),
+      miniProgramId: 'coupon',
+      query: query,
+    );
+    final second = store.runQuery(
+      connector: _CompleterBackendConnector(newer),
+      miniProgramId: 'coupon',
+      query: query,
+    );
+    newer.complete(MiniProgramBackendResult.success(data: {'value': 'new'}));
+    final latest = await second;
+    final revision = store.revision;
+
+    older.complete(MiniProgramBackendResult.success(data: {'value': 'old'}));
+    expect(await first, same(latest));
+    expect(store.snapshot('search').data['value'], 'new');
+    expect(store.revision, revision);
+  });
+
+  test('a loading listener joins the request that notified it', () async {
+    final store = MiniProgramBackendStore();
+    addTearDown(store.dispose);
+    final pending = Completer<MiniProgramBackendResult>();
+    final connector = _DeferredBackendConnector(pending);
+    Future<MiniProgramBackendSnapshot> request() => store.runQuery(
+      connector: connector,
+      miniProgramId: 'coupon',
+      query: const MiniProgramBackendQuery(
+        requestId: 'home',
+        endpoint: 'home/bootstrap',
+      ),
+    );
+    late Future<MiniProgramBackendSnapshot> joined;
+    void join() {
+      store.removeListener(join);
+      joined = request();
+    }
+
+    store.addListener(join);
+    final started = request();
+    pending.complete(MiniProgramBackendResult.success());
+
+    expect(joined, same(started));
+    expect((await started).isSuccess, isTrue);
+    expect(connector.calls, hasLength(1));
+  });
+
+  test('a pending load-more cannot overwrite a refreshed first page', () async {
+    final store = MiniProgramBackendStore();
+    addTearDown(store.dispose);
+    const query = MiniProgramPagedBackendQuery(
+      requestId: 'coupons',
+      endpoint: 'coupons/list',
+      forceRefresh: true,
+    );
+    final older = Completer<MiniProgramBackendResult>();
+    final connector = _RecordingBackendConnector(
+      responses: [
+        MiniProgramBackendResult.success(
+          data: {
+            'items': [
+              {'id': 'first'},
+            ],
+            'nextCursor': 'first',
+            'hasMore': true,
+          },
+        ),
+        MiniProgramBackendResult.success(
+          data: {
+            'items': [
+              {'id': 'refreshed'},
+            ],
+          },
+        ),
+      ],
+    );
+    await store.runPagedQuery(
+      connector: connector,
+      miniProgramId: 'coupon',
+      query: query,
+    );
+    final loadMore = store.loadMoreByRequestId(
+      connector: _CompleterBackendConnector(older),
+      miniProgramId: 'coupon',
+      requestId: 'coupons',
+    );
+    final refreshed = await store.runPagedQuery(
+      connector: connector,
+      miniProgramId: 'coupon',
+      query: query,
+    );
+    older.complete(
+      MiniProgramBackendResult.success(
+        data: {
+          'items': [
+            {'id': 'stale'},
+          ],
+        },
+      ),
+    );
+
+    expect(await loadMore, same(refreshed));
+    expect(store.pagedSnapshot('coupons').items, [
+      {'id': 'refreshed'},
+    ]);
+  });
+
   test('paged first page stores items and pagination bindings', () async {
     final store = MiniProgramBackendStore();
     final connector = _RecordingBackendConnector(

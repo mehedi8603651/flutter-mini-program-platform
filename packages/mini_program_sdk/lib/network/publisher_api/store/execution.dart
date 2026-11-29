@@ -6,7 +6,7 @@ extension _MiniProgramBackendExecution on MiniProgramBackendStore {
     required String miniProgramId,
     required MiniProgramBackendQuery query,
     required String requestId,
-    required int generation,
+    required bool Function() isCurrent,
     MiniProgramBackendRequestInterceptor? requestInterceptor,
   }) async {
     final previous = _snapshots[requestId];
@@ -18,41 +18,34 @@ extension _MiniProgramBackendExecution on MiniProgramBackendStore {
     );
     _notifyIfActive();
 
+    final MiniProgramBackendResult result;
     if (connector == null) {
-      final snapshot = MiniProgramBackendSnapshot.fromResult(
-        MiniProgramBackendResult.failed(
-          requestId: requestId,
-          endpoint: query.endpoint,
-          method: query.method,
-          message:
-              'Publisher API is not configured for mini-program "$miniProgramId".',
-          errorCode: 'publisher_backend_not_configured',
-        ),
+      result = MiniProgramBackendResult.failed(
         requestId: requestId,
-        previous: previous,
+        endpoint: query.endpoint,
+        method: query.method,
+        message:
+            'Publisher API is not configured for mini-program "$miniProgramId".',
+        errorCode: 'publisher_backend_not_configured',
       );
-      _snapshots[requestId] = snapshot;
-      _notifyIfActive();
-      return snapshot;
+    } else {
+      var request = query.toRequest(miniProgramId: miniProgramId);
+      if (requestInterceptor != null) {
+        request = await requestInterceptor(request);
+      }
+      result = await connector.call(request);
     }
-
-    var request = query.toRequest(miniProgramId: miniProgramId);
-    if (requestInterceptor != null) {
-      request = await requestInterceptor(request);
+    if (!isCurrent()) {
+      return snapshot(requestId);
     }
-    final result = await connector.call(request);
-    if (_disposed || generation != _generation) {
-      return _snapshots[requestId] ??
-          MiniProgramBackendSnapshot.idle(requestId);
-    }
-    final snapshot = MiniProgramBackendSnapshot.fromResult(
+    final next = MiniProgramBackendSnapshot.fromResult(
       result,
       requestId: requestId,
       previous: previous,
     );
-    _snapshots[requestId] = snapshot;
+    _snapshots[requestId] = next;
     _notifyIfActive();
-    return snapshot;
+    return next;
   }
 
   Future<MiniProgramPagedBackendSnapshot> _runPagedQuery({
@@ -60,7 +53,7 @@ extension _MiniProgramBackendExecution on MiniProgramBackendStore {
     required String miniProgramId,
     required MiniProgramPagedBackendQuery query,
     required String requestId,
-    required int generation,
+    required bool Function() isCurrent,
     required bool append,
     required Object? cursor,
     MiniProgramBackendRequestInterceptor? requestInterceptor,
@@ -74,34 +67,28 @@ extension _MiniProgramBackendExecution on MiniProgramBackendStore {
     );
     _notifyIfActive();
 
+    final MiniProgramBackendResult result;
     if (connector == null) {
-      final snapshot = MiniProgramPagedBackendSnapshot.fromResult(
-        MiniProgramBackendResult.failed(
-          requestId: requestId,
-          endpoint: query.endpoint,
-          method: 'GET',
-          message:
-              'Publisher API is not configured for mini-program "$miniProgramId".',
-          errorCode: 'publisher_backend_not_configured',
-        ),
+      result = MiniProgramBackendResult.failed(
         requestId: requestId,
-        query: query,
-        append: append,
-        previous: previous,
+        endpoint: query.endpoint,
+        method: 'GET',
+        message:
+            'Publisher API is not configured for mini-program "$miniProgramId".',
+        errorCode: 'publisher_backend_not_configured',
       );
-      _pagedSnapshots[requestId] = snapshot;
-      _notifyIfActive();
-      return snapshot;
+    } else {
+      var request = query.toRequest(
+        miniProgramId: miniProgramId,
+        cursor: cursor,
+      );
+      if (requestInterceptor != null) {
+        request = await requestInterceptor(request);
+      }
+      result = await connector.call(request);
     }
-
-    var request = query.toRequest(miniProgramId: miniProgramId, cursor: cursor);
-    if (requestInterceptor != null) {
-      request = await requestInterceptor(request);
-    }
-    final result = await connector.call(request);
-    if (_disposed || generation != _generation) {
-      return _pagedSnapshots[requestId] ??
-          MiniProgramPagedBackendSnapshot.idle(requestId);
+    if (!isCurrent()) {
+      return pagedSnapshot(requestId);
     }
     final snapshot = MiniProgramPagedBackendSnapshot.fromResult(
       result,

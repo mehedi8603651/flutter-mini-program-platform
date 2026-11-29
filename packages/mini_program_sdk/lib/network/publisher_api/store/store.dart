@@ -50,15 +50,18 @@ class MiniProgramBackendStore extends ChangeNotifier {
       }
     }
 
-    final future = _runQuery(
-      connector: connector,
-      miniProgramId: miniProgramId,
-      query: query,
-      requestId: requestId,
-      generation: _generation,
-      requestInterceptor: requestInterceptor,
+    return _runTracked(
+      _inFlight,
+      requestId,
+      (isCurrent) => _runQuery(
+        connector: connector,
+        miniProgramId: miniProgramId,
+        query: query,
+        requestId: requestId,
+        isCurrent: isCurrent,
+        requestInterceptor: requestInterceptor,
+      ),
     );
-    return _trackQueryFuture(requestId, future);
   }
 
   Future<MiniProgramPagedBackendSnapshot> runPagedQuery({
@@ -80,17 +83,20 @@ class MiniProgramBackendStore extends ChangeNotifier {
     }
 
     _pagedQueries[requestId] = query;
-    final future = _runPagedQuery(
-      connector: connector,
-      miniProgramId: miniProgramId,
-      query: query,
-      requestId: requestId,
-      generation: _generation,
-      append: false,
-      cursor: query.initialCursor,
-      requestInterceptor: requestInterceptor,
+    return _runTracked(
+      _pagedInFlight,
+      requestId,
+      (isCurrent) => _runPagedQuery(
+        connector: connector,
+        miniProgramId: miniProgramId,
+        query: query,
+        requestId: requestId,
+        isCurrent: isCurrent,
+        append: false,
+        cursor: query.initialCursor,
+        requestInterceptor: requestInterceptor,
+      ),
     );
-    return _trackPagedFuture(requestId, future);
   }
 
   Future<MiniProgramPagedBackendSnapshot> loadMore({
@@ -114,17 +120,20 @@ class MiniProgramBackendStore extends ChangeNotifier {
       return Future<MiniProgramPagedBackendSnapshot>.value(previous);
     }
     _pagedQueries[requestId] = query;
-    final future = _runPagedQuery(
-      connector: connector,
-      miniProgramId: miniProgramId,
-      query: query,
-      requestId: requestId,
-      generation: _generation,
-      append: true,
-      cursor: previous.nextCursor,
-      requestInterceptor: requestInterceptor,
+    return _runTracked(
+      _pagedInFlight,
+      requestId,
+      (isCurrent) => _runPagedQuery(
+        connector: connector,
+        miniProgramId: miniProgramId,
+        query: query,
+        requestId: requestId,
+        isCurrent: isCurrent,
+        append: true,
+        cursor: previous.nextCursor,
+        requestInterceptor: requestInterceptor,
+      ),
     );
-    return _trackPagedFuture(requestId, future);
   }
 
   Future<MiniProgramPagedBackendSnapshot> loadMoreByRequestId({

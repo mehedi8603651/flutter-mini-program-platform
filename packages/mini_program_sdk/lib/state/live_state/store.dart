@@ -89,17 +89,14 @@ class MpStore {
     if (_values.isEmpty) {
       return;
     }
-    final changedPaths = _values.keys.toList(growable: false);
+    final changedPaths = _values.keys.toSet();
     _values.clear();
     if (_batchDepth > 0) {
       _pendingChangedPaths.addAll(changedPaths);
       return;
     }
     _branchMetrics.clear();
-    _revision++;
-    for (final watcher in _watchers.values) {
-      watcher.value = null;
-    }
+    _notifyStoreChangedPaths(this, changedPaths);
   }
 
   /// Applies synchronous updates atomically and coalesces watcher changes.

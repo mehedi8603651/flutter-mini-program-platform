@@ -1,29 +1,30 @@
 part of '../../mini_program_backend_store.dart';
 
 extension _MiniProgramBackendInFlight on MiniProgramBackendStore {
-  Future<MiniProgramBackendSnapshot> _trackQueryFuture(
+  Future<T> _runTracked<T>(
+    Map<String, Future<T>> inFlight,
     String requestId,
-    Future<MiniProgramBackendSnapshot> future,
+    Future<T> Function(bool Function() isCurrent) run,
   ) {
-    _inFlight[requestId] = future;
-    future.whenComplete(() {
-      if (identical(_inFlight[requestId], future)) {
-        _inFlight.remove(requestId);
-      }
-    });
-    return future;
-  }
+    final completer = Completer<T>();
+    final future = completer.future;
+    final generation = _generation;
 
-  Future<MiniProgramPagedBackendSnapshot> _trackPagedFuture(
-    String requestId,
-    Future<MiniProgramPagedBackendSnapshot> future,
-  ) {
-    _pagedInFlight[requestId] = future;
-    future.whenComplete(() {
-      if (identical(_pagedInFlight[requestId], future)) {
-        _pagedInFlight.remove(requestId);
-      }
-    });
+    // Loading listeners can synchronously start another request or clear the
+    // store, so register ownership before publishing the loading snapshot.
+    inFlight[requestId] = future;
+    bool isCurrent() =>
+        !_disposed &&
+        generation == _generation &&
+        identical(inFlight[requestId], future);
+
+    completer.complete(
+      run(isCurrent).whenComplete(() {
+        if (isCurrent()) {
+          inFlight.remove(requestId);
+        }
+      }),
+    );
     return future;
   }
 }

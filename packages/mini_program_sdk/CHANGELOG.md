@@ -1,3 +1,8 @@
+## Unreleased
+
+- Commit live-state batches before notifying watchers so subscribing during a notification cannot roll back accepted changes.
+- Ignore results from superseded Publisher API queries and page loads so late responses cannot replace newer UI data.
+
 ## 0.7.4
 
 - Add an optional foreground interaction controller that observes the current mini-program's live semantics and operates existing taps, text fields, scrolling, selection controls, owned panels, and Back without per-action AI descriptions.

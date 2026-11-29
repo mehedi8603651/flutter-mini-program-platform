@@ -118,6 +118,34 @@ void main() {
       expect(notifications, 1);
     });
 
+    test('adding a watcher during a batch notification keeps the commit', () {
+      final store = MpStore()
+        ..set('first', 0)
+        ..set('second', 0);
+      addTearDown(store.dispose);
+      final first = store.watch('first');
+      final second = store.watch('second');
+      final seen = <Object?>[];
+      first.addListener(() {
+        seen.add(store.watch('third').value);
+      });
+      second.addListener(() => seen.add(second.value));
+      final revision = store.revision;
+
+      store.batchUpdates(() {
+        store.set('first', 1);
+        store.set('second', 2);
+        store.set('third', 3);
+      });
+
+      expect(store.get<int>('first'), 1);
+      expect(store.get<int>('second'), 2);
+      expect(first.value, 1);
+      expect(second.value, 2);
+      expect(seen, [3, 2]);
+      expect(store.revision, revision + 1);
+    });
+
     test('enforces every live-state limit and preserves prior values', () {
       final valueLimited = MpStore(
         policy: const MiniProgramLiveStatePolicy(

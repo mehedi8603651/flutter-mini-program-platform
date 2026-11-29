@@ -8,29 +8,26 @@ void _batchStoreUpdates(MpStore store, void Function() updates) {
     pendingPaths: Set<String>.from(store._pendingChangedPaths),
   );
   store._batchDepth += 1;
-  var depthDecremented = false;
+  final Set<String> changedPaths;
   try {
     updates();
-    store._batchDepth -= 1;
-    depthDecremented = true;
-    if (store._batchDepth > 0) {
+    if (store._batchDepth > 1) {
       return;
     }
-    final changedPaths = Set<String>.from(store._pendingChangedPaths);
+    changedPaths = Set<String>.from(store._pendingChangedPaths);
     final metrics = _calculateBranchMetrics(store._values);
     _validateMetrics(metrics, store._policy);
     store._branchMetrics
       ..clear()
       ..addAll(metrics);
     store._pendingChangedPaths.clear();
-    _notifyStoreChangedPaths(store, changedPaths);
   } catch (_) {
-    if (!depthDecremented) {
-      store._batchDepth -= 1;
-    }
     _restoreStoreCheckpoint(store, checkpoint);
     rethrow;
+  } finally {
+    store._batchDepth -= 1;
   }
+  _notifyStoreChangedPaths(store, changedPaths);
 }
 
 void _applySingleStoreChange(
@@ -74,7 +71,7 @@ void _applySingleStoreChange(
     }
     rethrow;
   }
-  _notifyStoreRelated(store, changedKey);
+  _notifyStoreChangedPaths(store, <String>{changedKey});
 }
 
 void _notifyStoreChangedPaths(MpStore store, Set<String> changedPaths) {
@@ -82,12 +79,16 @@ void _notifyStoreChangedPaths(MpStore store, Set<String> changedPaths) {
     return;
   }
   store._revision++;
-  for (final entry in store._watchers.entries) {
-    if (changedPaths.any((changed) => _pathsRelated(entry.key, changed))) {
-      entry.value.value = _cloneStateValue(
-        _readStatePath(store._values, entry.key),
-      );
-    }
+  // Listeners can subscribe to other paths while being notified.
+  final watchers = store._watchers.entries
+      .where(
+        (entry) => changedPaths.any((key) => _pathsRelated(entry.key, key)),
+      )
+      .toList(growable: false);
+  for (final entry in watchers) {
+    entry.value.value = _cloneStateValue(
+      _readStatePath(store._values, entry.key),
+    );
   }
 }
 
@@ -101,15 +102,4 @@ void _restoreStoreCheckpoint(MpStore store, _BatchCheckpoint checkpoint) {
   store._pendingChangedPaths
     ..clear()
     ..addAll(checkpoint.pendingPaths);
-}
-
-void _notifyStoreRelated(MpStore store, String changedKey) {
-  store._revision++;
-  for (final entry in store._watchers.entries) {
-    if (_pathsRelated(entry.key, changedKey)) {
-      entry.value.value = _cloneStateValue(
-        _readStatePath(store._values, entry.key),
-      );
-    }
-  }
 }
