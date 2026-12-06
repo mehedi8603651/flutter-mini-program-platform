@@ -90,13 +90,12 @@ void main() {
     expect(scaffold.backgroundColor, Colors.black);
   });
 
-  testWidgets('Mp router passes params and returns pop results', (
+  testWidgets('Mp router returns the result and restores the scroll position', (
     tester,
   ) async {
     await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: MiniProgramHost(
+      MaterialApp(
+        home: MiniProgramHost(
           miniProgramId: 'mp_router_test',
           sdkVersion: '1.0.0',
           source: const _RouterMpSource(),
@@ -108,8 +107,12 @@ void main() {
 
     await tester.pumpAndSettle();
 
+    ScrollPosition position() =>
+        tester.state<ScrollableState>(find.byType(Scrollable)).position;
+    position().jumpTo(880);
+    await tester.pumpAndSettle();
+    final before = position().pixels;
     expect(find.text('Saved: '), findsOneWidget);
-
     await tester.tap(find.text('Open detail'));
     await tester.pumpAndSettle();
 
@@ -119,6 +122,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Saved: true'), findsOneWidget);
+    expect(position().pixels, before);
+
+    await tester.tap(find.text('Open detail'));
+    await tester.pumpAndSettle();
+    expect(find.text('Product: p1'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Product: p1'), findsNothing);
+    expect(position().pixels, before);
   });
 
   testWidgets('router.replace remounts lifecycle nodes on the same screen', (
@@ -412,9 +424,13 @@ class _RouterMpSource implements MiniProgramSource {
       'schemaVersion': 1,
       'screenId': 'mp_router_home',
       'root': <String, dynamic>{
-        'type': 'column',
-        'props': <String, dynamic>{},
+        'type': 'scrollSections',
+        'props': <String, dynamic>{'scrollKey': 'products'},
         'children': <Object?>[
+          <String, dynamic>{
+            'type': 'sizedBox',
+            'props': <String, dynamic>{'height': 880},
+          },
           <String, dynamic>{
             'type': 'text',
             'props': <String, dynamic>{'data': 'Saved: {{route.result.saved}}'},
@@ -433,6 +449,10 @@ class _RouterMpSource implements MiniProgramSource {
               },
             },
             'children': <Object?>[],
+          },
+          <String, dynamic>{
+            'type': 'sizedBox',
+            'props': <String, dynamic>{'height': 900},
           },
         ],
       },

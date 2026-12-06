@@ -19,6 +19,11 @@ class _MpScreenView extends StatelessWidget {
     if (screen.root.type == 'page') {
       return _MpNodeView(node: screen.root, bindings: bindings);
     }
+    if (screen.root.type == 'scrollSections') {
+      return SafeArea(
+        child: _MpNodeView(node: screen.root, bindings: bindings),
+      );
+    }
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
@@ -109,6 +114,9 @@ class _MpNodeView extends StatelessWidget {
       'bottomNavigationBar' ||
       'tabBar' => _MpBottomNavigationBar(node: node, bindings: bindings),
       'scrollView' => _MpScrollView(node: node, bindings: bindings),
+      'scrollSections' => _MpScrollSections(node: node, bindings: bindings),
+      'animatedOpacity' ||
+      'animatedSize' => _MpMotion(node: node, bindings: bindings),
       'listView' => _MpListView(node: node, bindings: bindings),
       'repeat' => _MpRepeat(node: node, bindings: bindings),
       'lineChart' => _MpLineChart(node: node, bindings: bindings),

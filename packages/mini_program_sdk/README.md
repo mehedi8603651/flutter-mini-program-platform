@@ -353,3 +353,10 @@ per-action AI descriptions. The SDK adds no model client or provider dependency;
 foreground lifecycle, host permissions, and native human-gesture requirements
 remain enforced. Separate Android tasks can use `MiniProgramInteractionChannel`.
 See the [foreground interaction guide](https://github.com/mehedi8603651/flutter-mini-program-platform/blob/main/docs/foreground_ai_interaction.md) for setup, limits, and emulator/live-model tests.
+
+### Scroll sections and motion
+
+`Mp.scrollSections` renders ordinary content, pinned headers, and lazy lists
+or grids in one vertical viewport. Each SDK navigation entry owns its scroll
+offset storage. State-bound `Mp.animatedOpacity` and `Mp.animatedSize` use
+the host's Flutter accessibility settings for reduced motion.

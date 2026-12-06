@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Render section-based scroll views, preserve their offsets across Back navigation, and honor reduced motion for opacity and size transitions.
+
 - Apply scoped design tokens to buttons, text inputs, cards, and navigation. Render themed tabs and validated container gradients, shadows, and clipping.
 - Update rendered state bindings when the referenced paths change, without rebuilding unrelated widgets.
 - Preserve rows with stable item IDs during reorder and paginated refresh, including their text input focus.

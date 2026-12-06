@@ -42,6 +42,7 @@ class _MpAction {
 
 class _MpValidationState {
   int nodeCount = 0;
+  final scrollKeys = <String>{};
 }
 
 class _MpActionCallContext {

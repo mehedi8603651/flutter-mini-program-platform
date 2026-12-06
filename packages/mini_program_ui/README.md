@@ -85,6 +85,46 @@ can have up to four shadows. Clipping shapes the contents and leaves the
 exterior shadow visible. Use an SDK build with this design-system support to
 render artifacts that use the new fields and tab nodes.
 
+## Scroll sections and motion
+
+Use `Mp.scrollSections` as a screen root or inside a bounded part of an
+`Mp.page`. Ordinary widgets become scrolling sections. Add
+`Mp.pinnedHeader` for content that stays at the top, and `Mp.sliverList` or
+`Mp.sliverGrid` to render rows or tiles on demand from a full list binding.
+Use a different `scrollKey` for each viewport on the same screen. On Back,
+the SDK restores the pixel offset of the previous mini-program route.
+
+```dart
+Mp.scrollSections(
+  scrollKey: 'menu',
+  sections: [
+    Mp.heading('Lunch menu'),
+    Mp.pinnedHeader(child: categoryBar),
+    Mp.sliverGrid(
+      source: '{{state.menu.items}}',
+      itemKeyPath: 'id',
+      itemExtent: 144,
+      columns: 2,
+      limit: 200,
+      itemTemplate: Mp.card(child: Mp.text('{{item.name}}')),
+      empty: Mp.text('No dishes in this category'),
+    ),
+  ],
+)
+```
+
+Place pinned headers and lazy sections directly in `sections`. Give each
+dynamic item a stable ID through `itemKeyPath` to keep a mounted row's UI
+state when it moves. Use live state for edits that should survive when a row
+scrolls out of the viewport. The grid takes a fixed row height and 1–6 columns.
+Both lazy sections accept up to 500 items per section, with a default of 100.
+
+`Mp.animatedOpacity` accepts a number from 0 to 1 or a full binding. A zero
+target keeps the child's layout space and excludes it from taps, focus, and
+accessibility. Wrap changing content in `Mp.animatedSize` to animate layout
+changes, such as a cart summary appearing after the first item is added.
+Both respect reduced-motion settings and accept durations from 0 to 1000 ms.
+
 ## App bars
 
 `Mp.appBar(...)` lets mini-program developers own their header's title, leading

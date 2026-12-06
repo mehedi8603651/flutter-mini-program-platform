@@ -26,6 +26,7 @@ part 'mp_screen_renderer_test/app_bar_tests.dart';
 part 'mp_screen_renderer_test/bottom_navigation_bar_tests.dart';
 part 'mp_screen_renderer_test/overlay_tests.dart';
 part 'mp_screen_renderer_test/design_system_tests.dart';
+part 'mp_screen_renderer_test/scroll_motion_tests.dart';
 part 'mp_screen_renderer_test/test_fixtures.dart';
 
 void main() {
@@ -44,4 +45,5 @@ void main() {
   _mpBottomNavigationBarTests();
   _mpOverlayTests();
   _mpDesignSystemTests();
+  _mpScrollMotionTests();
 }

@@ -16,6 +16,7 @@ import 'features/gallery/gallery_actions.dart';
 import 'features/microphone/microphone_actions.dart';
 import 'features/charts/chart_nodes.dart';
 import 'features/collections/collection_nodes.dart';
+import 'features/collections/scroll_section_nodes.dart';
 import 'features/composition/action_actions.dart';
 import 'features/content/display_nodes.dart';
 import 'features/content/image_models.dart';
@@ -36,6 +37,7 @@ import 'features/forms/form_models.dart';
 import 'features/forms/form_nodes.dart';
 import 'features/layout/app_bar_nodes.dart';
 import 'features/layout/layout_nodes.dart';
+import 'features/layout/motion_nodes.dart';
 import 'features/layout/decoration_models.dart';
 import 'features/layout/responsive_models.dart';
 import 'features/lazy/lazy_nodes.dart';
@@ -401,6 +403,72 @@ abstract final class Mp {
     paddingRight: paddingRight,
     paddingBottom: paddingBottom,
   );
+
+  /// Combines banners, pinned headers and lazy sections in one viewport.
+  ///
+  /// Use a distinct [scrollKey] for each viewport on a screen.
+  static MpNode scrollSections({
+    required String scrollKey,
+    required List<MpNode> sections,
+  }) => buildScrollSectionsNode(scrollKey: scrollKey, sections: sections);
+
+  /// Pins a header to the top of its owning [scrollSections] viewport.
+  static MpNode pinnedHeader({required MpNode child}) =>
+      buildPinnedHeaderNode(child: child);
+
+  /// Builds only the items near the viewport from a list binding.
+  static MpNode sliverList({
+    required String source,
+    required MpNode itemTemplate,
+    String? itemKeyPath,
+    MpNode? empty,
+    int limit = 100,
+    num spacing = 0,
+  }) => buildSliverCollectionNode(
+    source: source,
+    itemTemplate: itemTemplate,
+    itemKeyPath: itemKeyPath,
+    empty: empty,
+    limit: limit,
+    spacing: spacing,
+  );
+
+  /// Builds a lazy grid with a fixed number of columns and row height.
+  static MpNode sliverGrid({
+    required String source,
+    required MpNode itemTemplate,
+    required num itemExtent,
+    int columns = 2,
+    String? itemKeyPath,
+    MpNode? empty,
+    int limit = 100,
+    num spacing = 8,
+  }) => buildSliverCollectionNode(
+    source: source,
+    itemTemplate: itemTemplate,
+    itemKeyPath: itemKeyPath,
+    empty: empty,
+    limit: limit,
+    spacing: spacing,
+    columns: columns,
+    itemExtent: itemExtent,
+  );
+
+  /// Fades to a number between 0 and 1 or a full binding to that number.
+  /// At zero opacity, the child keeps its space and cannot receive input.
+  static MpNode animatedOpacity({
+    required Object opacity,
+    required MpNode child,
+    int durationMs = 200,
+  }) => buildAnimatedOpacityNode(
+    opacity: opacity,
+    child: child,
+    durationMs: durationMs,
+  );
+
+  /// Animates changes in the size of [child], including conditional content.
+  static MpNode animatedSize({required MpNode child, int durationMs = 200}) =>
+      buildAnimatedSizeNode(child: child, durationMs: durationMs);
 
   /// Creates a small or medium section-level list.
   static MpNode listView({

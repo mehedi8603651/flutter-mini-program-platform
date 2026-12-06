@@ -236,6 +236,7 @@ class MpScreenValidator {
     required String path,
     required int depth,
     required _MpValidationState state,
+    String? parentType,
   }) {
     if (depth > maxDepth) {
       _fail(
@@ -260,6 +261,12 @@ class MpScreenValidator {
     }, path: path);
 
     final type = _requiredStableString(json, 'type', path: path);
+    if ((type == 'pinnedHeader' ||
+            type == 'sliverList' ||
+            type == 'sliverGrid') &&
+        parentType != 'scrollSections') {
+      _fail('Mp $type must be directly inside scrollSections.', path: path);
+    }
     final props = _optionalMap(json['props'], path: '$path.props');
     _MpBindingResolver.validateSafeBindings(props, path: '$path.props');
     final children = _optionalChildren(
@@ -282,10 +289,28 @@ class MpScreenValidator {
           path: '$path.children[$index]',
           depth: depth + 1,
           state: state,
+          parentType: type,
         ),
     ];
 
     return switch (type) {
+      'scrollSections' => _parseScrollSectionsNode(
+        props,
+        parsedChildren,
+        path,
+        state,
+      ),
+      'pinnedHeader' => _parsePinnedHeaderNode(props, parsedChildren, path),
+      'sliverList' || 'sliverGrid' => _parseSliverCollectionNode(
+        type: type,
+        props: props,
+        children: parsedChildren,
+        path: path,
+        depth: depth,
+        state: state,
+      ),
+      'animatedOpacity' ||
+      'animatedSize' => _parseMotionNode(type, props, parsedChildren, path),
       'column' || 'row' => _parseSimpleContainer(
         type: type,
         props: props,

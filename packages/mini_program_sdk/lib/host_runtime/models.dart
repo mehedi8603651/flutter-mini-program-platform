@@ -10,7 +10,9 @@ class _RenderedMiniProgramScreen {
     this.downloadedAssetCount = 0,
     this.failedAssetCount = 0,
     Object? navigationIdentity,
+    PageStorageBucket? pageStorage,
   }) : navigationIdentity = navigationIdentity ?? Object(),
+       pageStorage = pageStorage ?? PageStorageBucket(),
        failure = null;
 
   _RenderedMiniProgramScreen.failure({
@@ -18,8 +20,10 @@ class _RenderedMiniProgramScreen {
     required this.failure,
     this.routeParams = const <String, dynamic>{},
     Object? navigationIdentity,
+    PageStorageBucket? pageStorage,
   }) : screenJson = null,
        navigationIdentity = navigationIdentity ?? Object(),
+       pageStorage = pageStorage ?? PageStorageBucket(),
        usedStaleCache = false,
        cachedAssetCount = 0,
        downloadedAssetCount = 0,
@@ -29,6 +33,7 @@ class _RenderedMiniProgramScreen {
   final Map<String, dynamic>? screenJson;
   final Map<String, dynamic> routeParams;
   final Object navigationIdentity;
+  final PageStorageBucket pageStorage;
   final MiniProgramFailure? failure;
   final bool usedStaleCache;
   final int cachedAssetCount;
@@ -48,6 +53,7 @@ class _RenderedMiniProgramScreen {
         failure: failure!,
         routeParams: updatedParams,
         navigationIdentity: navigationIdentity,
+        pageStorage: pageStorage,
       );
     }
     return _RenderedMiniProgramScreen.content(
@@ -59,6 +65,7 @@ class _RenderedMiniProgramScreen {
       downloadedAssetCount: downloadedAssetCount,
       failedAssetCount: failedAssetCount,
       navigationIdentity: navigationIdentity,
+      pageStorage: pageStorage,
     );
   }
 }

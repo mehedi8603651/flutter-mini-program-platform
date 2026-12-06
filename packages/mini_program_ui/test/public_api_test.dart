@@ -2,6 +2,54 @@ import 'package:mini_program_ui/mini_program_ui.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('scroll sections and motion serialize and check their bounds', () {
+    final item = Mp.text('{{item.name}}');
+    final view = Mp.scrollSections(
+      scrollKey: 'menu',
+      sections: [
+        Mp.pinnedHeader(child: Mp.text('Categories')),
+        Mp.sliverGrid(
+          source: '{{state.items}}',
+          itemKeyPath: 'id',
+          itemExtent: 120,
+          itemTemplate: Mp.animatedOpacity(
+            opacity: '{{item.opacity}}',
+            child: item,
+          ),
+        ),
+      ],
+    );
+    final json = view.toJson();
+    final sections = json['children'] as List;
+    expect(json['props'], {'scrollKey': 'menu'});
+    expect(sections.first['type'], 'pinnedHeader');
+    expect(sections.last['props'], {
+      'source': '{{state.items}}',
+      'itemKeyPath': 'id',
+      'limit': 100,
+      'spacing': 8,
+      'columns': 2,
+      'itemExtent': 120,
+      'itemTemplate': {
+        'type': 'animatedOpacity',
+        'props': {'opacity': '{{item.opacity}}', 'durationMs': 200},
+        'children': [item.toJson()],
+      },
+    });
+    expect(
+      () => Mp.sliverList(source: 'literal', itemTemplate: item),
+      throwsArgumentError,
+    );
+    expect(
+      () => Mp.animatedOpacity(opacity: 2, child: item),
+      throwsArgumentError,
+    );
+    expect(
+      () => Mp.animatedSize(child: item, durationMs: 1001),
+      throwsArgumentError,
+    );
+  });
+
   test('design theme and container serialize bounded decoration values', () {
     final theme = Mp.theme(
       spacing: {'card': 16},

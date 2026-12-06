@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add scroll sections with pinned headers and lazy lists or grids, plus state-driven opacity and size transitions.
+
 - Extend `Mp.theme` with spacing and corner radii, and add themed tabs, button enablement, card overrides, and reusable gradient, shadow, and clipping options.
 - Add optional `itemKeyPath` to repeated, lazy, and backend collections to preserve row widget identity as data changes.
 

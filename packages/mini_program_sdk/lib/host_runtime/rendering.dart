@@ -121,17 +121,20 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
                 try {
                   rendered = KeyedSubtree(
                     key: ObjectKey(currentScreen.navigationIdentity),
-                    child: _rendererRegistry
-                        .resolve(manifest)
-                        .render(
-                          MiniProgramRenderRequest(
-                            context: context,
-                            manifest: manifest,
-                            screenId: currentScreen.screenId,
-                            screenJson: currentScreen.screenJson!,
-                            logger: widget.logger,
+                    child: PageStorage(
+                      bucket: currentScreen.pageStorage,
+                      child: _rendererRegistry
+                          .resolve(manifest)
+                          .render(
+                            MiniProgramRenderRequest(
+                              context: context,
+                              manifest: manifest,
+                              screenId: currentScreen.screenId,
+                              screenJson: currentScreen.screenJson!,
+                              logger: widget.logger,
+                            ),
                           ),
-                        ),
+                    ),
                   );
                 } catch (error, stackTrace) {
                   return _buildError(
