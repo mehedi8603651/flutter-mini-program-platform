@@ -74,6 +74,9 @@ abstract final class CapabilityIds {
   /// Host can temporarily override the active mini-program window brightness.
   static const CapabilityId displayBrightness = 'display.brightness';
 
+  /// Host can typeset math through an installed LaTeX renderer.
+  static const CapabilityId renderLatex = 'render.latex';
+
   /// Stable ordering used by scaffolds and human-readable output.
   static const List<CapabilityId> standardValues = <CapabilityId>[
     auth,
@@ -103,6 +106,7 @@ abstract final class CapabilityIds {
     mapsOpenDirections,
     bluetoothBle,
     nfcRead,
+    renderLatex,
   ];
 
   static final RegExp _capabilityIdPattern = RegExp(

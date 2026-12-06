@@ -91,7 +91,8 @@ extension CliHostPartnerCommands on CliContext {
       )
       ..addOption(
         'platform',
-        help: 'Host platform to configure. Current value: android.',
+        help:
+            'Host platform to configure. Android capabilities require android.',
       )
       ..addOption(
         'project-root',
@@ -108,7 +109,8 @@ extension CliHostPartnerCommands on CliContext {
       _stdout.writeln(
         'Usage: miniprogram host capability init '
         '<location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|bluetooth|nfc|audio|video> '
-        '--platform android [options]',
+        '--platform android [options]\n'
+        '       miniprogram host capability init latex [options]',
       );
       _stdout.writeln(parser.usage);
       return 0;
@@ -119,7 +121,9 @@ extension CliHostPartnerCommands on CliContext {
       );
     }
     final platform = results.option('platform')?.trim() ?? '';
-    if (platform.isEmpty) {
+    final capability = results.rest.single.trim().toLowerCase();
+    if (platform.isEmpty &&
+        capability != MiniProgramHostCapabilityInstaller.latexCapability) {
       throw const FormatException(
         'host capability init requires --platform android.',
       );
@@ -129,7 +133,7 @@ extension CliHostPartnerCommands on CliContext {
       MiniProgramHostCapabilityInitRequest(
         projectRootPath:
             results.option('project-root') ?? currentWorkingDirectory(),
-        capability: results.rest.single,
+        capability: capability,
         platform: platform,
       ),
     );
@@ -144,6 +148,7 @@ extension CliHostPartnerCommands on CliContext {
       'flashlight' => 'Android CameraManager flashlight support',
       'display-brightness' => 'Android temporary window brightness support',
       'qr' => 'Android CameraX and ML Kit QR scanner support',
+      'latex' => 'Flutter LaTeX rendering support',
       'clipboard' => 'Android plain-text clipboard support',
       'vibration' => 'Android system haptic feedback',
       'phone' => 'Android user-controlled phone dialer',

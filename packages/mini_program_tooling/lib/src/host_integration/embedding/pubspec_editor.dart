@@ -1,4 +1,39 @@
 import 'package:path/path.dart' as path;
+import 'package:pub_semver/pub_semver.dart';
+
+String ensureEmbeddingLatexDependency(String source) {
+  final section = RegExp(
+    r'^dependencies:\s*\r?\n(?:(?:[ \t]+[^\r\n]*|#[^\r\n]*|)\r?\n)*',
+    multiLine: true,
+  ).firstMatch(source)?.group(0);
+  final existing = RegExp(
+    r'^  flutter_math_katex:[ \t]*([^\r\n#]*)',
+    multiLine: true,
+  ).firstMatch(section ?? '');
+  var constraint = '^0.1.2';
+  if (existing != null) {
+    final value = existing[1]!.trim();
+    if (value.isEmpty || value.startsWith('{')) return source;
+    final parsed = VersionConstraint.parse(
+      value.replaceAll("'", '').replaceAll('"', ''),
+    );
+    final compatible = parsed.intersect(VersionConstraint.parse('>=0.1.2'));
+    if (compatible == parsed) return source;
+    if (compatible.isEmpty) {
+      throw const FormatException(
+        'flutter_math_katex must allow version 0.1.2 or later for MathText.',
+      );
+    }
+    if (parsed != VersionConstraint.any) constraint = compatible.toString();
+  }
+  return _upsertPackageSection(
+    source,
+    sectionName: 'dependencies',
+    managedPackages: {
+      'flutter_math_katex': ['  flutter_math_katex: "$constraint"'],
+    },
+  );
+}
 
 String extractEmbeddingPubspecField(
   String source,

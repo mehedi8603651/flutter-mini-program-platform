@@ -8,7 +8,11 @@ class _MpText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = bindings.resolveString(_string(node, 'data'));
+    final isLatex = node.type == 'mathText' || node.type == 'formula';
+    final source = _string(node, 'data');
+    final data = !isLatex || _MpBindingResolver.isLatexDataBinding(source)
+        ? bindings.resolveString(source)
+        : source;
     final isHeading = node.type == 'heading';
     final defaultColor = isHeading
         ? const Color(0xFF111827)
@@ -40,22 +44,45 @@ class _MpText extends StatelessWidget {
     final resolvedHeight = explicitProps.contains('lineHeight')
         ? _optionalDouble(node, 'lineHeight') ?? defaultHeight
         : variant?.lineHeight ?? toolbarTextStyle?.height ?? defaultHeight;
+    final style = TextStyle(
+      color: resolvedColor,
+      fontSize: resolvedSize,
+      fontWeight: !explicitProps.contains('weight') && variant?.weight == null
+          ? toolbarTextStyle?.fontWeight ?? _mpFontWeight(resolvedWeight)
+          : _mpFontWeight(resolvedWeight),
+      height: resolvedHeight,
+    );
+    final textAlign = _mpTextAlign(_string(node, 'align'));
+    final direction = _mpTextDirection(_string(node, 'textDirection'), data);
+    if (isLatex) {
+      if (data.length > MiniProgramLatexLimits.maxSourceLength) {
+        return Text('LaTeX content is too long.', style: style);
+      }
+      final renderer = MiniProgramSdkScope.maybeOf(context)?.latexRenderer;
+      if (renderer != null && data.isNotEmpty) {
+        return Directionality(
+          textDirection: direction,
+          child: Builder(
+            builder: (context) => renderer(
+              context,
+              data: data,
+              display: node.type == 'formula',
+              style: style,
+              textAlign: textAlign,
+            ),
+          ),
+        );
+      }
+    }
     return Text(
       data,
       maxLines: node.props['maxLines'] as int?,
       overflow: _mpTextOverflow(_string(node, 'overflow')),
       softWrap: _bool(node, 'softWrap'),
-      textAlign: _mpTextAlign(_string(node, 'align')),
-      textDirection: _mpTextDirection(_string(node, 'textDirection'), data),
+      textAlign: textAlign,
+      textDirection: direction,
       locale: _mpLocale(node.props['locale'] as String?),
-      style: TextStyle(
-        color: resolvedColor,
-        fontSize: resolvedSize,
-        fontWeight: !explicitProps.contains('weight') && variant?.weight == null
-            ? toolbarTextStyle?.fontWeight ?? _mpFontWeight(resolvedWeight)
-            : _mpFontWeight(resolvedWeight),
-        height: resolvedHeight,
-      ),
+      style: style,
     );
   }
 }

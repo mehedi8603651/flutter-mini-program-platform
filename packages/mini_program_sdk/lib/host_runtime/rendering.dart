@@ -46,6 +46,7 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
           miniProgramId: manifest.id,
           hostBridge: widget.hostBridge,
           capabilityRegistry: widget.capabilityRegistry,
+          latexRenderer: widget.latexRenderer,
           backendConnector: _activeBackendConnector,
           locationProvider: widget.locationProvider,
           locationPolicy: _locationPolicyFor(manifest.id),

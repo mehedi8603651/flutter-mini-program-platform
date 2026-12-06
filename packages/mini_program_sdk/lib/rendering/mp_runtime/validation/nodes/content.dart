@@ -1,6 +1,33 @@
 part of '../../../mp_screen_renderer.dart';
 
 extension _MpContentNodeValidation on MpScreenValidator {
+  _MpNode _parseMathNode(
+    String type,
+    Map<String, dynamic> props,
+    List<_MpNode> children,
+    String path,
+  ) {
+    _validateObjectKeys(props, {
+      'data',
+      'size',
+      'color',
+      'weight',
+      'align',
+      'variant',
+      if (type == 'mathText') 'lineHeight',
+    }, path: '$path.props');
+    _validateNoChildren(children, path: '$path.children');
+    final parsed = _parseTextProps(type: type, props: props, path: path);
+    if ((parsed['data'] as String).length >
+        MiniProgramLatexLimits.maxSourceLength) {
+      _fail(
+        'LaTeX content exceeds the maximum length.',
+        path: '$path.props.data',
+      );
+    }
+    return _MpNode(type: type, props: parsed, children: const <_MpNode>[]);
+  }
+
   _MpNode _parseTextNode({
     required String type,
     required Map<String, dynamic> props,

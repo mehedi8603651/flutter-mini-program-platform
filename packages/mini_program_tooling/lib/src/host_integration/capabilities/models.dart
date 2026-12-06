@@ -2,7 +2,7 @@ class MiniProgramHostCapabilityInitRequest {
   const MiniProgramHostCapabilityInitRequest({
     required this.projectRootPath,
     required this.capability,
-    required this.platform,
+    this.platform = '',
   });
 
   final String projectRootPath;

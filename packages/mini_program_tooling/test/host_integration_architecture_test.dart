@@ -62,6 +62,8 @@ void main() {
         'capabilities/gallery/installer.dart',
         'capabilities/gallery/source_editors.dart',
         'capabilities/gallery/source_files.dart',
+        'capabilities/latex/installer.dart',
+        'capabilities/latex/renderer_template.dart',
         'capabilities/location/android_channel_template.dart',
         'capabilities/location/dart_provider_template.dart',
         'capabilities/location/installer.dart',

@@ -7,6 +7,54 @@ import 'package:mini_program_contracts/mini_program_contracts.dart'
 import 'package:mini_program_sdk/mini_program_sdk.dart';
 
 void main() {
+  testWidgets('LaTeX requires a renderer and passes the styled formula', (
+    tester,
+  ) async {
+    const capabilities = [CapabilityIds.renderLatex];
+    final delivered = <(String, bool, Color?)>[];
+    Future<void> open({MiniProgramLatexRenderer? renderer}) async {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MiniProgramHost(
+            miniProgramId: 'mp_test',
+            sdkVersion: '1.0.0',
+            source: const _MpSource(latex: true),
+            hostBridge: const _HostBridge(),
+            capabilityRegistry: CapabilityRegistry(capabilities),
+            latexRenderer: renderer,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await open();
+    expect(
+      find.text('Missing capabilities: render.latex'),
+      findsOneWidget,
+    );
+    await open(
+      renderer:
+          (
+            context, {
+            required data,
+            required display,
+            required style,
+            required textAlign,
+          }) {
+            delivered.add((data, display, style.color));
+            return Text(data, style: style, textAlign: textAlign);
+          },
+    );
+    expect(
+      delivered,
+      contains((r'\frac{{x+1}}{2}', true, const Color(0xff155e54))),
+    );
+    expect(find.text(r'\frac{{x+1}}{2}'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'MiniProgramHost opens static Mp artifacts without runtime middle-server API config',
     (tester) async {
@@ -331,17 +379,19 @@ void main() {
 }
 
 class _MpSource implements MiniProgramSource {
-  const _MpSource();
+  const _MpSource({this.latex = false});
+
+  final bool latex;
 
   @override
   Future<MiniProgramManifest> loadManifest(String miniProgramId) async {
-    return const MiniProgramManifest(
+    return MiniProgramManifest(
       id: 'mp_test',
       version: '1.0.0',
       entry: 'mp_test_home',
       contractVersion: '1.0.0',
-      sdkVersionRange: SdkVersionRange(value: '>=1.0.0 <2.0.0'),
-      requiredCapabilities: <CapabilityId>[],
+      sdkVersionRange: const SdkVersionRange(value: '>=1.0.0 <2.0.0'),
+      requiredCapabilities: [if (latex) CapabilityIds.renderLatex],
       screenFormat: MiniProgramScreenFormats.mp,
       screenSchemaVersion: 1,
     );
@@ -353,6 +403,16 @@ class _MpSource implements MiniProgramSource {
     required String version,
     required String screenId,
   }) async {
+    if (latex) {
+      return {
+        'schemaVersion': 1,
+        'screenId': 'mp_test_home',
+        'root': {
+          'type': 'formula',
+          'props': {'data': r'\frac{{x+1}}{2}', 'color': '#155E54'},
+        },
+      };
+    }
     return const <String, dynamic>{
       'schemaVersion': 1,
       'screenId': 'mp_test_home',

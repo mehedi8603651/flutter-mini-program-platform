@@ -47,6 +47,7 @@ export 'qr/mini_program_qr.dart';
 export 'share/mini_program_share.dart';
 export 'system/mini_program_system.dart';
 export 'rendering/mini_program_backend_binding_resolver.dart';
+export 'rendering/mini_program_latex_renderer.dart';
 export 'rendering/mini_program_screen_renderer.dart';
 export 'rendering/mp_screen_renderer.dart';
 export 'sdk_context.dart';

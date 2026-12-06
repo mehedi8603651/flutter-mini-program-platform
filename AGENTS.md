@@ -150,6 +150,11 @@ These are system invariants, not preferences:
     a native user gesture. Hosts own their authenticated AI server and model;
     no provider client, network service or API key belongs in the SDK/artifact.
 
+31. LaTeX typesetting uses an optional Flutter host renderer. The core SDK and
+    pure-Dart authoring package have no KaTeX dependency. A host advertises
+    `render.latex` when it installs a renderer. Authors can declare it as
+    required in the mini-program manifest.
+
 ## Repository Map
 
 The trees below list maintained source and important generated boundaries. Flutter platform boilerplate (`android/`, `ios/`, `web/`, and similar generated runner files), package build output, and repetitive test fixtures are grouped instead of listing every generated file.

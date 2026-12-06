@@ -34,6 +34,7 @@ import 'network/mini_program_source.dart';
 import 'network/mini_program_source_exception.dart';
 import 'observability/sdk_logger.dart';
 import 'qr/mini_program_qr.dart';
+import 'rendering/mini_program_latex_renderer.dart';
 import 'share/mini_program_share.dart';
 import 'system/mini_program_system.dart';
 import 'maps/mini_program_maps.dart';
@@ -68,6 +69,7 @@ class MiniProgramHost extends StatefulWidget {
     required this.source,
     required this.hostBridge,
     required this.capabilityRegistry,
+    this.latexRenderer,
     this.visibility = MiniProgramVisibility.foreground,
     this.interactionController,
     this.backendConnector,
@@ -105,6 +107,7 @@ class MiniProgramHost extends StatefulWidget {
   final MiniProgramSource source;
   final HostBridge hostBridge;
   final CapabilityRegistry capabilityRegistry;
+  final MiniProgramLatexRenderer? latexRenderer;
   final MiniProgramVisibility visibility;
   final MiniProgramInteractionController? interactionController;
   final MiniProgramBackendConnector? backendConnector;

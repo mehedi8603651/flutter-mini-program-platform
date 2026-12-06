@@ -1,3 +1,5 @@
+import 'package:mini_program_contracts/mini_program_contracts.dart';
+
 import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
 
@@ -71,6 +73,39 @@ MpNode buildHeadingNode(
       ),
       if (normalizedLevel != 1) 'level': normalizedLevel,
     },
+  );
+}
+
+MpNode buildMathNode(
+  String data, {
+  required bool display,
+  required num? size,
+  required String? color,
+  required String weight,
+  required String align,
+  num? lineHeight,
+  String? variant,
+}) {
+  if (data.length > MiniProgramLatexLimits.maxSourceLength) {
+    throw ArgumentError('LaTeX content exceeds the maximum length.');
+  }
+  return MpNode(
+    display ? 'formula' : 'mathText',
+    props: _textProps(
+      data: data,
+      defaultWeight: 'regular',
+      size: size,
+      color: color,
+      weight: weight,
+      align: align,
+      maxLines: null,
+      overflow: 'clip',
+      softWrap: true,
+      lineHeight: lineHeight,
+      textDirection: 'auto',
+      locale: null,
+      variant: variant,
+    ),
   );
 }
 

@@ -166,6 +166,16 @@ abstract final class _MpBindingResolver {
     return matches.length == 1 && matches.single.group(0) == value;
   }
 
+  // TeX also uses nested braces. For math, a binding replaces the whole value.
+  static bool isLatexDataBinding(String value) {
+    final match = _bindingPattern.firstMatch(value);
+    if (match == null || match.start != 0 || match.end != value.length) {
+      return false;
+    }
+    final root = match.group(1)!.split('.').first.trim();
+    return _allowedRoots.contains(root);
+  }
+
   static void validateSafeBindings(Object? value, {required String path}) {
     if (value is String) {
       _validateStringBindings(value, path: path);

@@ -1,0 +1,15 @@
+name: latex_demo
+description: Local fixture for optional mini-program LaTeX rendering.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  mini_program_ui:
+    path: ../../packages/mini_program_ui
+
+dependency_overrides:
+  mini_program_contracts:
+    path: ../../packages/mini_program_contracts

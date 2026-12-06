@@ -34,6 +34,39 @@ part 'mp_screen_renderer_test/canvas_tests.dart';
 part 'mp_screen_renderer_test/test_fixtures.dart';
 
 void main() {
+  test('validates mixed text and display formulas in an Mp screen', () {
+    final screen = _screenWith((json) {
+      json['root'] = {
+        'type': 'column',
+        'children': [
+          {
+            'type': 'mathText',
+            'props': {'data': r'যেমন \(x^2\) একটি ফাংশন।', 'lineHeight': 1.4},
+          },
+          {
+            'type': 'formula',
+            'props': <String, Object?>{
+              'data': r'\frac{{x+1}}{{2}}',
+              'align': 'center',
+            },
+          },
+        ],
+      };
+    });
+    void validate() => const MpScreenValidator().validate(
+      screen,
+      expectedScreenId: 'coupon_home',
+    );
+    expect(validate, returnsNormally);
+    final children = (screen['root'] as Map)['children'] as List;
+    final props = (children.last as Map)['props'] as Map;
+    props['maxLines'] = 1;
+    expect(validate, throwsA(isA<MiniProgramRenderException>()));
+    props.remove('maxLines');
+    props['data'] = '{{state.token}}';
+    expect(validate, throwsA(isA<MiniProgramRenderException>()));
+  });
+
   _mpScreenValidatorTests();
   _mpScreenRendererTests();
   _mpMediaPlaybackTests();

@@ -268,7 +268,18 @@ class MpScreenValidator {
       _fail('Mp $type must be directly inside scrollSections.', path: path);
     }
     final props = _optionalMap(json['props'], path: '$path.props');
-    _MpBindingResolver.validateSafeBindings(props, path: '$path.props');
+    if (type == 'mathText' || type == 'formula') {
+      final data = props['data'];
+      if (data is String && _MpBindingResolver.isLatexDataBinding(data)) {
+        _MpBindingResolver.validateSafeBindings(data, path: '$path.props.data');
+      }
+      _MpBindingResolver.validateSafeBindings(
+        {...props}..remove('data'),
+        path: '$path.props',
+      );
+    } else {
+      _MpBindingResolver.validateSafeBindings(props, path: '$path.props');
+    }
     final children = _optionalChildren(
       json['children'],
       path: '$path.children',
@@ -314,6 +325,8 @@ class MpScreenValidator {
       'gesture' => _parseGestureNode(props, parsedChildren, path),
       'transform' => _parseTransformNode(props, parsedChildren, path),
       'canvas' => _parseCanvasNode(props, parsedChildren, path),
+      'mathText' ||
+      'formula' => _parseMathNode(type, props, parsedChildren, path),
       'column' || 'row' => _parseSimpleContainer(
         type: type,
         props: props,

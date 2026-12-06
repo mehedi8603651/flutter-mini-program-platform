@@ -20,6 +20,7 @@ import 'network/mini_program_backend_store.dart';
 import 'network/mini_program_source.dart';
 import 'observability/sdk_logger.dart';
 import 'qr/mini_program_qr.dart';
+import 'rendering/mini_program_latex_renderer.dart';
 import 'share/mini_program_share.dart';
 import 'system/mini_program_system.dart';
 import 'maps/mini_program_maps.dart';
@@ -68,6 +69,7 @@ class MiniProgramSdkScope extends InheritedWidget {
     required this.miniProgramId,
     required this.hostBridge,
     required this.capabilityRegistry,
+    this.latexRenderer,
     this.backendConnector,
     this.locationProvider,
     this.locationPolicy = const MiniProgramLocationPolicy(),
@@ -127,6 +129,7 @@ class MiniProgramSdkScope extends InheritedWidget {
   final String miniProgramId;
   final HostBridge hostBridge;
   final CapabilityRegistry capabilityRegistry;
+  final MiniProgramLatexRenderer? latexRenderer;
   final MiniProgramBackendConnector? backendConnector;
   final MiniProgramLocationProvider? locationProvider;
   final MiniProgramLocationPolicy locationPolicy;
@@ -197,6 +200,7 @@ class MiniProgramSdkScope extends InheritedWidget {
     return miniProgramId != oldWidget.miniProgramId ||
         hostBridge != oldWidget.hostBridge ||
         capabilityRegistry != oldWidget.capabilityRegistry ||
+        latexRenderer != oldWidget.latexRenderer ||
         backendConnector != oldWidget.backendConnector ||
         locationProvider != oldWidget.locationProvider ||
         locationPolicy != oldWidget.locationPolicy ||

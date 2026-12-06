@@ -8,7 +8,15 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
       source: widget.source,
       manifestCache: widget.manifestCache ?? InMemoryManifestCache.shared,
       screenCache: widget.screenCache ?? InMemoryScreenCache.shared,
-      capabilityRegistry: widget.capabilityRegistry,
+      capabilityRegistry:
+          widget.latexRenderer == null &&
+              widget.capabilityRegistry.supports(CapabilityIds.renderLatex)
+          ? CapabilityRegistry(
+              widget.capabilityRegistry.supportedCapabilities.where(
+                (capability) => capability != CapabilityIds.renderLatex,
+              ),
+            )
+          : widget.capabilityRegistry,
       featureFlagEvaluator: widget.featureFlagEvaluator,
       logger: widget.logger,
     );

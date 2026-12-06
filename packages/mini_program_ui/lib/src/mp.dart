@@ -254,6 +254,44 @@ abstract final class Mp {
     variant: variant,
   );
 
+  /// Creates a paragraph with inline LaTeX delimited by `\(...\)`.
+  static MpNode mathText(
+    String data, {
+    num? size,
+    String? color,
+    String weight = 'regular',
+    String align = 'start',
+    num? lineHeight,
+    String? variant,
+  }) => buildMathNode(
+    data,
+    display: false,
+    size: size,
+    color: color,
+    weight: weight,
+    align: align,
+    lineHeight: lineHeight,
+    variant: variant,
+  );
+
+  /// Creates a standalone, display-style LaTeX formula.
+  static MpNode formula(
+    String data, {
+    num? size,
+    String? color,
+    String weight = 'regular',
+    String align = 'center',
+    String? variant,
+  }) => buildMathNode(
+    data,
+    display: true,
+    size: size,
+    color: color,
+    weight: weight,
+    align: align,
+    variant: variant,
+  );
+
   /// Creates heading text.
   static MpNode heading(
     String data, {

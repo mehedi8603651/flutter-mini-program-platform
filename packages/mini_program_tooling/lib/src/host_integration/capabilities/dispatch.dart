@@ -5,6 +5,7 @@ import 'file_transfer/installer.dart' as file;
 import 'flashlight/installer.dart' as flashlight;
 import 'display_brightness/installer.dart' as display_brightness;
 import 'location/installer.dart' as location;
+import 'latex/installer.dart' as latex;
 import 'media_playback/installer.dart' as media_playback;
 import 'models.dart';
 import 'qr/installer.dart' as qr;
@@ -20,6 +21,7 @@ const String flashlightCapability = flashlight.flashlightCapability;
 const String displayBrightnessCapability =
     display_brightness.displayBrightnessCapability;
 const String qrCapability = qr.qrCapability;
+const String latexCapability = latex.latexCapability;
 const String shareCapability = share.shareCapability;
 const String audioCapability = media_playback.audioCapability;
 const String videoCapability = media_playback.videoCapability;
@@ -49,6 +51,7 @@ Future<MiniProgramHostCapabilityInitResult> dispatchHostCapability(
       request,
     ),
   qrCapability => qr.initializeMiniProgramHostQrCapability(request),
+  latexCapability => latex.initializeHostLatex(request),
   shareCapability => share.initializeMiniProgramHostShareCapability(request),
   audioCapability || videoCapability =>
     media_playback.initializeMiniProgramHostMediaPlaybackCapability(request),
@@ -56,6 +59,6 @@ Future<MiniProgramHostCapabilityInitResult> dispatchHostCapability(
     'Unsupported host capability "${request.capability}". Supported '
     'capabilities: $locationCapability, $fileCapability, $cameraCapability, '
     '$flashlightCapability, $displayBrightnessCapability, $qrCapability, $shareCapability, '
-    '$audioCapability, $videoCapability, $galleryCapability, $microphoneCapability, clipboard, vibration, phone, maps, bluetooth, nfc.',
+    '$audioCapability, $videoCapability, $galleryCapability, $microphoneCapability, clipboard, vibration, phone, maps, bluetooth, nfc, $latexCapability.',
   ),
 };

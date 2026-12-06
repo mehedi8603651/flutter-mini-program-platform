@@ -70,7 +70,10 @@ class _MpNodeView extends StatelessWidget {
     return switch (node.type) {
       'column' => _MpColumn(node: node, bindings: bindings),
       'row' => _MpRow(node: node, bindings: bindings),
-      'text' || 'heading' => _MpText(node: node, bindings: bindings),
+      'text' ||
+      'heading' ||
+      'mathText' ||
+      'formula' => _MpText(node: node, bindings: bindings),
       'sizedBox' => SizedBox(
         width: (node.props['width'] as num?)?.toDouble(),
         height: (node.props['height'] as num?)?.toDouble(),

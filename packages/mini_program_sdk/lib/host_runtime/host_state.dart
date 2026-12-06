@@ -85,6 +85,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
         widget.source != oldWidget.source ||
         widget.hostBridge != oldWidget.hostBridge ||
         widget.capabilityRegistry != oldWidget.capabilityRegistry ||
+        widget.latexRenderer != oldWidget.latexRenderer ||
         widget.backendConnector != oldWidget.backendConnector ||
         widget.locationProvider != oldWidget.locationProvider ||
         widget.fileTransferProvider != oldWidget.fileTransferProvider ||

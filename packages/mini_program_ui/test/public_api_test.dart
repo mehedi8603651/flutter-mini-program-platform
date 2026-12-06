@@ -2,6 +2,25 @@ import 'package:mini_program_ui/mini_program_ui.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('math nodes serialize style, explicit newlines, and TeX unchanged', () {
+    const paragraph =
+        'একটি ফাংশন।\n'
+        r'যেমন \(x^2\)';
+    expect(Mp.mathText(paragraph, size: 20, lineHeight: 1.4).toJson(), {
+      'type': 'mathText',
+      'props': {'data': paragraph, 'size': 20, 'lineHeight': 1.4},
+      'children': [],
+    });
+    final formula = Mp.formula(r'\frac{x}{2}', color: '#155E54').toJson();
+    expect(formula['type'], 'formula');
+    expect(formula['props'], {
+      'data': r'\frac{x}{2}',
+      'color': '#155E54',
+      'align': 'center',
+    });
+    expect(() => Mp.formula('x' * 4097), throwsArgumentError);
+  });
+
   test('canvas serializes bounded drawing commands and semantic bindings', () {
     final node = Mp.canvas(
       semanticLabel: 'Delivery progress',

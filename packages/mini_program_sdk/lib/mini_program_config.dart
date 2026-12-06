@@ -25,6 +25,7 @@ import 'system/mini_program_system.dart';
 import 'maps/mini_program_maps.dart';
 import 'bluetooth/mini_program_bluetooth.dart';
 import 'nfc/mini_program_nfc.dart';
+import 'rendering/mini_program_latex_renderer.dart';
 import 'rendering/mini_program_screen_renderer.dart';
 
 @immutable
@@ -36,6 +37,7 @@ class MiniProgramConfig {
     required this.capabilityRegistry,
     this.backendConnector,
     this.interactionController,
+    this.latexRenderer,
     this.locationProvider,
     this.fileTransferProvider,
     this.displayBrightnessProvider,
@@ -75,6 +77,7 @@ class MiniProgramConfig {
 
   /// Optional host-owned, foreground UI observation/interaction bridge.
   final MiniProgramInteractionController? interactionController;
+  final MiniProgramLatexRenderer? latexRenderer;
   final MiniProgramLocationProvider? locationProvider;
   final MiniProgramFileTransferProvider? fileTransferProvider;
   final MiniProgramDisplayBrightnessProvider? displayBrightnessProvider;
@@ -108,6 +111,7 @@ class MiniProgramConfig {
       capabilityRegistry: capabilityRegistry,
       backendConnector: backendConnector,
       interactionController: interactionController,
+      latexRenderer: latexRenderer,
       locationProvider: locationProvider,
       fileTransferProvider: fileTransferProvider,
       displayBrightnessProvider: displayBrightnessProvider,

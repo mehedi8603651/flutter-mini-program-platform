@@ -20,6 +20,7 @@ import 'network/mini_program_backend_connector.dart';
 import 'network/mini_program_source.dart';
 import 'observability/sdk_logger.dart';
 import 'qr/mini_program_qr.dart';
+import 'rendering/mini_program_latex_renderer.dart';
 import 'share/mini_program_share.dart';
 import 'system/mini_program_system.dart';
 import 'maps/mini_program_maps.dart';
@@ -39,6 +40,7 @@ class MiniProgramRuntime {
     required this.cacheBundle,
     this.backendConnector,
     this.interactionController,
+    this.latexRenderer,
     this.locationProvider,
     this.fileTransferProvider,
     this.displayBrightnessProvider,
@@ -70,6 +72,7 @@ class MiniProgramRuntime {
   final CapabilityRegistry capabilityRegistry;
   final MiniProgramBackendConnector? backendConnector;
   final MiniProgramInteractionController? interactionController;
+  final MiniProgramLatexRenderer? latexRenderer;
   final MiniProgramLocationProvider? locationProvider;
   final MiniProgramFileTransferProvider? fileTransferProvider;
   final MiniProgramDisplayBrightnessProvider? displayBrightnessProvider;
@@ -102,6 +105,7 @@ class MiniProgramRuntime {
     CapabilityRegistry? capabilityRegistry,
     MiniProgramBackendConnector? backendConnector,
     MiniProgramInteractionController? interactionController,
+    MiniProgramLatexRenderer? latexRenderer,
     MiniProgramLocationProvider? locationProvider,
     MiniProgramFileTransferProvider? fileTransferProvider,
     MiniProgramDisplayBrightnessProvider? displayBrightnessProvider,
@@ -132,6 +136,7 @@ class MiniProgramRuntime {
       source: source ?? this.source,
       hostBridge: hostBridge ?? this.hostBridge,
       capabilityRegistry: capabilityRegistry ?? this.capabilityRegistry,
+      latexRenderer: latexRenderer ?? this.latexRenderer,
       backendConnector: backendConnector ?? this.backendConnector,
       interactionController:
           interactionController ?? this.interactionController,
@@ -216,6 +221,7 @@ class MiniProgramRuntimeScope extends InheritedWidget {
         runtime.source != oldWidget.runtime.source ||
         runtime.hostBridge != oldWidget.runtime.hostBridge ||
         runtime.capabilityRegistry != oldWidget.runtime.capabilityRegistry ||
+        runtime.latexRenderer != oldWidget.runtime.latexRenderer ||
         runtime.backendConnector != oldWidget.runtime.backendConnector ||
         runtime.locationProvider != oldWidget.runtime.locationProvider ||
         runtime.fileTransferProvider !=

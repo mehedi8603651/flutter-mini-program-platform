@@ -24,6 +24,52 @@ void main() {
   });
 
   test(
+    'installs LaTeX without Android files and preserves the adapter',
+    () async {
+      await Directory(p.join(hostRootPath, 'android')).delete(recursive: true);
+      const installer = MiniProgramHostCapabilityInstaller();
+      final request = MiniProgramHostCapabilityInitRequest(
+        projectRootPath: hostRootPath,
+        capability: 'latex',
+      );
+      final first = await installer.initialize(request);
+      expect(first.platform, 'flutter');
+      final integration = p.join(hostRootPath, 'lib', 'mini_program');
+      final adapter = File(p.join(integration, 'app_latex_renderer.dart'));
+      expect(first.createdPaths, [adapter.path]);
+      expect(await adapter.readAsString(), contains('MathText(data'));
+      final host = await File(
+        p.join(integration, 'mini_program_host_setup.dart'),
+      ).readAsString();
+      final runtime = await File(
+        p.join(integration, 'mini_program_runtime_setup.dart'),
+      ).readAsString();
+      expect(
+        host,
+        contains('latexRenderer: mini_program_latex.buildMiniProgramLatex'),
+      );
+      expect(
+        runtime,
+        contains('if (latexRenderer != null) CapabilityIds.renderLatex'),
+      );
+      expect(
+        await File(p.join(hostRootPath, 'pubspec.yaml')).readAsString(),
+        contains('flutter_math_katex: "^0.1.2"'),
+      );
+      await adapter.writeAsString(
+        '// host customization',
+        mode: FileMode.append,
+      );
+      expect((await installer.initialize(request)).alreadyInstalled, isTrue);
+      expect(await adapter.readAsString(), endsWith('// host customization'));
+      expect(
+        await Directory(p.join(hostRootPath, 'android')).exists(),
+        isFalse,
+      );
+    },
+  );
+
+  test(
     'NFC installation preserves host edits and adds no Gradle dependencies',
     () async {
       const installer = MiniProgramHostCapabilityInstaller();

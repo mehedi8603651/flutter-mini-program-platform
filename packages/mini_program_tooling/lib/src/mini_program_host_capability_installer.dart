@@ -7,7 +7,7 @@ export 'host_integration/capabilities/models.dart'
         MiniProgramHostCapabilityInitRequest,
         MiniProgramHostCapabilityInitResult;
 
-/// Installs optional host-owned native capability adapters without accepting
+/// Installs optional host-owned capability adapters without accepting
 /// any mini-program permission policy.
 class MiniProgramHostCapabilityInstaller {
   const MiniProgramHostCapabilityInstaller();
@@ -21,6 +21,7 @@ class MiniProgramHostCapabilityInstaller {
   static const String displayBrightnessCapability =
       capabilities.displayBrightnessCapability;
   static const String qrCapability = capabilities.qrCapability;
+  static const String latexCapability = capabilities.latexCapability;
   static const String clipboardCapability = 'clipboard';
   static const String vibrationCapability = 'vibration';
   static const String phoneCapability = 'phone';
