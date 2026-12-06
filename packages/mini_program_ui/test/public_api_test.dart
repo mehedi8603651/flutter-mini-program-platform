@@ -2,6 +2,92 @@ import 'package:mini_program_ui/mini_program_ui.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('canvas serializes bounded drawing commands and semantic bindings', () {
+    final node = Mp.canvas(
+      semanticLabel: 'Delivery progress',
+      semanticValue: '{{state.percent}}%',
+      commands: [
+        MpDraw.arc(
+          x: 50,
+          y: 50,
+          radius: 40,
+          startDegrees: -90,
+          sweepDegrees: '{{state.sweep}}',
+          stroke: 'primary',
+          strokeWidth: 8,
+        ),
+      ],
+    );
+    expect(node.toJson()['props'], {
+      'viewWidth': 100,
+      'viewHeight': 100,
+      'semanticLabel': 'Delivery progress',
+      'semanticValue': '{{state.percent}}%',
+      'commands': [
+        {
+          'type': 'arc',
+          'x': 50,
+          'y': 50,
+          'radius': 40,
+          'startDegrees': -90,
+          'sweepDegrees': '{{state.sweep}}',
+          'stroke': 'primary',
+          'strokeWidth': 8,
+        },
+      ],
+    });
+    expect(() => Mp.canvas(commands: []), throwsArgumentError);
+    expect(() => MpDraw.circle(x: 0, y: 0, radius: 5), throwsArgumentError);
+    expect(
+      () => MpDraw.circle(x: 0, y: 0, radius: double.infinity, fill: 'primary'),
+      throwsArgumentError,
+    );
+    expect(
+      () => MpDraw.path(
+        points: const [MpCanvasPoint(0, 0), MpCanvasPoint(1, 1)],
+        fill: 'primary',
+      ),
+      throwsArgumentError,
+    );
+  });
+
+  test('gestures and transforms serialize actions and bounded bindings', () {
+    final remove = Mp.state.set('cart.removed', true);
+    final node = Mp.gesture(
+      onSwipeLeft: remove,
+      swipeLeftLabel: 'Remove item',
+      child: Mp.transform(
+        translateX: '{{gesture.delta}}',
+        child: Mp.text('Item'),
+      ),
+    );
+    expect(node.toJson()['props'], {
+      'dragAxis': 'horizontal',
+      'swipeThreshold': 64,
+      'onSwipeLeft': remove.toJson(),
+      'swipeLeftLabel': 'Remove item',
+    });
+    expect(node.children.single.props['translateX'], '{{gesture.delta}}');
+    expect(node.children.single.props['scale'], 1);
+    expect(() => Mp.gesture(child: Mp.text('Empty')), throwsArgumentError);
+    expect(
+      () => Mp.gesture(
+        child: Mp.text('Item'),
+        onSwipeLeft: remove,
+        dragAxis: 'vertical',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => Mp.transform(child: Mp.text('Item'), scale: 0),
+      throwsArgumentError,
+    );
+    expect(
+      () => Mp.transform(child: Mp.text('Item'), rotationDegrees: 'forty'),
+      throwsArgumentError,
+    );
+  });
+
   test('scroll sections and motion serialize and check their bounds', () {
     final item = Mp.text('{{item.name}}');
     final view = Mp.scrollSections(

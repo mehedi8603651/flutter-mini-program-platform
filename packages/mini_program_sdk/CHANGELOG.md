@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Validate and render bounded canvas drawings with reactive paint and screen-reader labels and values.
+
+- Render long press, horizontal swipes and one-axis drags with accessible actions, and apply bounded paint transforms to their children.
+
 - Render section-based scroll views, preserve their offsets across Back navigation, and honor reduced motion for opacity and size transitions.
 
 - Apply scoped design tokens to buttons, text inputs, cards, and navigation. Render themed tabs and validated container gradients, shadows, and clipping.

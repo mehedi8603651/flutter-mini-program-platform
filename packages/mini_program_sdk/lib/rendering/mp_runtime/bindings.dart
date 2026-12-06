@@ -7,6 +7,7 @@ class _MpRenderBindings {
     this.item,
     this.index,
     this.form,
+    this.gesture,
     this.theme,
     this.actionDefinitions = const <String, _MpAction>{},
   });
@@ -18,6 +19,7 @@ class _MpRenderBindings {
   final Map<String, dynamic>? item;
   final int? index;
   final Map<String, dynamic>? form;
+  final Map<String, dynamic>? gesture;
   final _MpThemeData? theme;
   final Map<String, _MpAction> actionDefinitions;
 
@@ -27,6 +29,7 @@ class _MpRenderBindings {
     Map<String, dynamic>? item,
     int? index,
     Map<String, dynamic>? form,
+    Map<String, dynamic>? gesture,
     _MpThemeData? theme,
     Map<String, _MpAction>? actionDefinitions,
   }) {
@@ -36,6 +39,7 @@ class _MpRenderBindings {
       item: item ?? this.item,
       index: index ?? this.index,
       form: form ?? this.form,
+      gesture: gesture ?? this.gesture,
       theme: theme ?? this.theme,
       actionDefinitions: actionDefinitions ?? this.actionDefinitions,
     );
@@ -124,6 +128,7 @@ class _MpRenderBindings {
       'item' => item,
       'index' => index,
       'form' => form,
+      'gesture' => gesture,
       _ => null,
     };
     return tail == null ? data : _readPath(data, tail);
@@ -136,6 +141,7 @@ abstract final class _MpBindingResolver {
     'auth',
     'backend',
     'form',
+    'gesture',
     'index',
     'item',
     'route',

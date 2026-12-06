@@ -125,6 +125,82 @@ accessibility. Wrap changing content in `Mp.animatedSize` to animate layout
 changes, such as a cart summary appearing after the first item is added.
 Both respect reduced-motion settings and accept durations from 0 to 1000 ms.
 
+## Gestures and transforms
+
+Wrap a component in `Mp.gesture` to attach long press, left or right swipe,
+or a drag completion action. A swipe fires after release when the horizontal
+distance reaches `swipeThreshold` (64 logical pixels by default). Otherwise
+`onDragEnd` runs if supplied. Use `dragAxis: 'vertical'` for a vertical drag
+handle. A vertical drag handle competes with a parent vertical scroll view.
+
+```dart
+Mp.gesture(
+  onSwipeLeft: Mp.state.set('cart.show_remove', true),
+  swipeLeftLabel: 'Show remove option',
+  child: Mp.transform(
+    translateX: '{{gesture.delta}}',
+    child: Mp.card(child: Mp.text('Vegetable rice')),
+  ),
+)
+```
+
+`gesture.delta` is the signed distance along the drag axis in logical pixels.
+It is available inside the gesture's child and to its actions.
+`gesture.direction` is `left`, `right`, `up`, or `down` while moving.
+On release or cancellation the child returns to its idle transform. To keep
+a value after release, write it to live state from `onDragEnd`.
+
+Long press exposes a standard accessibility action. Use `longPressHint`
+to describe its result. Name swipe shortcuts with `swipeLeftLabel` and
+`swipeRightLabel` so a screen-reader user can invoke the equivalent action.
+Accessibility swipe shortcuts supply a direction and zero distance. Offer an
+ordinary button for any action that requires a precise drag distance.
+
+`Mp.transform` applies uniform scale, clockwise rotation in degrees, then
+translation in logical pixels. Rotation and scale use the selected alignment
+as the pivot. Each numeric value can bind to gesture or live state. Painting and
+hit testing use the transform while layout keeps the original bounds.
+
+## Custom drawing
+
+`Mp.canvas` draws lines, rectangles, circles, arcs, and paths made of straight
+segments. Coordinate values refer to the declared view size. The runtime scales
+the view uniformly to fit its layout bounds and clips paint at the edges.
+Leave `width` unset to use the available width, or give it a preferred width.
+Use `Mp.center` when placing a smaller canvas in a stretching column.
+
+```dart
+Mp.canvas(
+  width: 140,
+  semanticLabel: 'Delivery progress',
+  semanticValue: '{{state.order.percent}}%',
+  commands: [
+    MpDraw.circle(x: 50, y: 50, radius: 40, stroke: '#DCE8E3', strokeWidth: 8),
+    MpDraw.arc(
+      x: 50,
+      y: 50,
+      radius: 40,
+      startDegrees: -90,
+      sweepDegrees: '{{state.order.sweep}}',
+      stroke: 'primary',
+      strokeWidth: 8,
+    ),
+  ],
+)
+```
+
+Coordinates, stroke widths, and angles accept full bindings. Colors accept
+hex values, scoped theme names, or full bindings to either. An arc starts at
+the right at 0 degrees and positive angles run clockwise. Set the sweep to
+270 and the percent to 75 to show three quarters of the ring. A command whose
+numeric binding is missing or out of range is omitted until it resolves.
+Use `Mp.gesture` and `Mp.transform` around the canvas for interaction.
+
+Commands paint in order. Lines and arcs use stroke. Rectangles, circles, and
+closed paths may use fill, stroke, or both. Each canvas allows 64 commands and
+512 path points in total, with up to 64 points per path. Use a semantic label
+and value for an informative drawing. Omit both for decorative artwork.
+
 ## App bars
 
 `Mp.appBar(...)` lets mini-program developers own their header's title, leading

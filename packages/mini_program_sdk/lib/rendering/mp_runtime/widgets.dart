@@ -115,6 +115,9 @@ class _MpNodeView extends StatelessWidget {
       'tabBar' => _MpBottomNavigationBar(node: node, bindings: bindings),
       'scrollView' => _MpScrollView(node: node, bindings: bindings),
       'scrollSections' => _MpScrollSections(node: node, bindings: bindings),
+      'gesture' => _MpGesture(node: node, bindings: bindings),
+      'transform' => _MpTransform(node: node, bindings: bindings),
+      'canvas' => _MpCanvas(node: node, bindings: bindings),
       'animatedOpacity' ||
       'animatedSize' => _MpMotion(node: node, bindings: bindings),
       'listView' => _MpListView(node: node, bindings: bindings),

@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart'
+    show CustomSemanticsAction, SemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart'
@@ -27,6 +29,8 @@ part 'mp_screen_renderer_test/bottom_navigation_bar_tests.dart';
 part 'mp_screen_renderer_test/overlay_tests.dart';
 part 'mp_screen_renderer_test/design_system_tests.dart';
 part 'mp_screen_renderer_test/scroll_motion_tests.dart';
+part 'mp_screen_renderer_test/gesture_transform_tests.dart';
+part 'mp_screen_renderer_test/canvas_tests.dart';
 part 'mp_screen_renderer_test/test_fixtures.dart';
 
 void main() {
@@ -46,4 +50,6 @@ void main() {
   _mpOverlayTests();
   _mpDesignSystemTests();
   _mpScrollMotionTests();
+  _mpGestureTransformTests();
+  _mpCanvasTests();
 }

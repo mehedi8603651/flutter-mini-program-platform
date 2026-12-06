@@ -36,8 +36,10 @@ import 'features/flashlight/flashlight_actions.dart';
 import 'features/forms/form_models.dart';
 import 'features/forms/form_nodes.dart';
 import 'features/layout/app_bar_nodes.dart';
+import 'features/layout/canvas_nodes.dart';
 import 'features/layout/layout_nodes.dart';
 import 'features/layout/motion_nodes.dart';
+import 'features/layout/interaction_nodes.dart';
 import 'features/layout/decoration_models.dart';
 import 'features/layout/responsive_models.dart';
 import 'features/lazy/lazy_nodes.dart';
@@ -84,6 +86,7 @@ export 'features/controls/floating_action_button_nodes.dart'
 export 'features/controls/bottom_navigation_bar_nodes.dart'
     show MpBottomNavigationItem, MpTabItem;
 export 'features/layout/decoration_models.dart';
+export 'features/layout/canvas_nodes.dart' show MpCanvasPoint, MpDraw;
 export 'features/data/data_actions.dart' show MpDataActions;
 export 'features/display/display_nodes.dart' show MpDisplay;
 export 'features/forms/form_models.dart' show MpOption;
@@ -452,6 +455,72 @@ abstract final class Mp {
     spacing: spacing,
     columns: columns,
     itemExtent: itemExtent,
+  );
+
+  /// Adds long press, swipe, or drag actions to a component.
+  ///
+  /// The child can bind to `{{gesture.delta}}` while dragging. A qualifying
+  /// swipe takes precedence over [onDragEnd].
+  static MpNode gesture({
+    required MpNode child,
+    MpAction? onLongPress,
+    MpAction? onSwipeLeft,
+    MpAction? onSwipeRight,
+    MpAction? onDragEnd,
+    String dragAxis = 'horizontal',
+    num swipeThreshold = 64,
+    String? semanticLabel,
+    String? longPressHint,
+    String? swipeLeftLabel,
+    String? swipeRightLabel,
+  }) => buildGestureNode(
+    child: child,
+    onLongPress: onLongPress,
+    onSwipeLeft: onSwipeLeft,
+    onSwipeRight: onSwipeRight,
+    onDragEnd: onDragEnd,
+    dragAxis: dragAxis,
+    swipeThreshold: swipeThreshold,
+    semanticLabel: semanticLabel,
+    longPressHint: longPressHint,
+    swipeLeftLabel: swipeLeftLabel,
+    swipeRightLabel: swipeRightLabel,
+  );
+
+  /// Translates, scales and rotates a child at paint time.
+  ///
+  /// Numeric values may be full bindings. The layout size stays the same.
+  static MpNode transform({
+    required MpNode child,
+    Object translateX = 0,
+    Object translateY = 0,
+    Object scale = 1,
+    Object rotationDegrees = 0,
+    String alignment = 'center',
+  }) => buildTransformNode(
+    child: child,
+    translateX: translateX,
+    translateY: translateY,
+    scale: scale,
+    rotationDegrees: rotationDegrees,
+    alignment: alignment,
+  );
+
+  /// Draws commands in a coordinate space scaled to the available width.
+  static MpNode canvas({
+    required List<MpDraw> commands,
+    num viewWidth = 100,
+    num viewHeight = 100,
+    num? width,
+    String? semanticLabel,
+    String? semanticValue,
+  }) => buildCanvasNode(
+    commands: commands,
+    viewWidth: viewWidth,
+    viewHeight: viewHeight,
+    width: width,
+    semanticLabel: semanticLabel,
+    semanticValue: semanticValue,
   );
 
   /// Fades to a number between 0 and 1 or a full binding to that number.

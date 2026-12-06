@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Add pure-Dart custom drawing commands with binding-driven geometry, paint, and accessible canvas values.
+
+- Add gesture actions and binding-driven translate, scale, and rotate for any component.
+
 - Add scroll sections with pinned headers and lazy lists or grids, plus state-driven opacity and size transitions.
 
 - Extend `Mp.theme` with spacing and corner radii, and add themed tabs, button enablement, card overrides, and reusable gradient, shadow, and clipping options.

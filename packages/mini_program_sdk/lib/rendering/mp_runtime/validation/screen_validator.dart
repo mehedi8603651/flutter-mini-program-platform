@@ -311,6 +311,9 @@ class MpScreenValidator {
       ),
       'animatedOpacity' ||
       'animatedSize' => _parseMotionNode(type, props, parsedChildren, path),
+      'gesture' => _parseGestureNode(props, parsedChildren, path),
+      'transform' => _parseTransformNode(props, parsedChildren, path),
+      'canvas' => _parseCanvasNode(props, parsedChildren, path),
       'column' || 'row' => _parseSimpleContainer(
         type: type,
         props: props,
