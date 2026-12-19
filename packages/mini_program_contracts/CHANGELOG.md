@@ -1,3 +1,8 @@
+## 0.3.22
+
+- Define the optional `render.latex` capability and its 4,096-character source limit.
+- Export MpScreenLimits for common JSON size, depth, node and child limits across build and runtime.
+
 ## 0.3.21
 
 - Add provider-neutral foreground UI snapshots, bounded element metadata, strict interaction requests, revisions, and execution acknowledgements for host-owned AI controllers.

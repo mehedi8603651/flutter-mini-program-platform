@@ -6,6 +6,117 @@ import 'package:mini_program_sdk/mini_program_sdk.dart'
     hide MiniProgramCachePolicy;
 
 void main() {
+  group('last successful delivery', () {
+    const rule = MiniProgramCacheRule(
+      mode: MiniProgramCacheMode.staleWhileError,
+      maxStaleSeconds: 3600,
+    );
+    const offline = MiniProgramSourceException(
+      message: 'offline',
+      errorCode: MiniProgramErrorCodes.backendUnreachable,
+    );
+    late _MutableMiniProgramSource source;
+    late InMemoryManifestCache manifests;
+    late InMemoryScreenCache screens;
+    setUp(() {
+      source = _MutableMiniProgramSource(
+        manifest: _buildManifest(
+          cachePolicy: const MiniProgramCachePolicy(
+            manifest: rule,
+            entryScreen: rule,
+          ),
+        ),
+        screenJson: _helloScreenJson,
+      );
+      manifests = InMemoryManifestCache();
+      screens = InMemoryScreenCache();
+    });
+    Future<LoadedMiniProgram> load() => const ManifestLoader().load(
+      miniProgramId: 'profile_center',
+      sdkVersion: '1.1.0',
+      source: source,
+      manifestCache: manifests,
+      screenCache: screens,
+      capabilityRegistry: CapabilityRegistry(const [CapabilityIds.auth]),
+      featureFlagEvaluator: const AllowAllFeatureFlagEvaluator(),
+      logger: const DebugPrintSdkLogger(),
+    );
+    Future<MiniProgramDiscoveryState> discover() =>
+        const MiniProgramDiscoveryResolver().resolve(
+          miniProgramId: 'profile_center',
+          source: source,
+          manifestCache: manifests,
+          screenCache: screens,
+          sourceKind: MiniProgramDiscoverySourceKind.remote,
+        );
+    test(
+      'partial update preserves old version until new entry succeeds',
+      () async {
+        await load();
+        source.manifest = source.manifest.copyWith(version: '1.1.0');
+        expect((await discover()).manifest!.version, '1.1.0');
+        source.screenException = offline;
+        expect((await load()).manifest.version, '1.0.0');
+        source.manifestException = offline;
+        expect((await load()).manifest.version, '1.0.0');
+        source.manifestException = null;
+        source.screenException = null;
+        expect((await load()).manifest.version, '1.1.0');
+        source.manifestException = offline;
+        source.screenException = offline;
+        expect((await load()).manifest.version, '1.1.0');
+      },
+    );
+    test('wrong fresh and cached identity never loads a screen', () async {
+      source.manifest = source.manifest.copyWith(id: 'other');
+      expect((await discover()).canOpen, isFalse);
+      await expectLater(load(), throwsA(isA<MiniProgramLoadException>()));
+      expect(await manifests.read('profile_center'), isNull);
+      await manifests.write(
+        CachedManifestEntry(
+          miniProgramId: 'profile_center',
+          manifest: source.manifest,
+          cachedAt: DateTime.now(),
+        ),
+      );
+      source.manifestException = offline;
+      expect((await discover()).manifest, isNull);
+      await expectLater(load(), throwsA(isA<MiniProgramLoadException>()));
+      expect(source.screenCalls, 0);
+    });
+    test(
+      'revoked caching prevents fallback on a failed update and later offline load',
+      () async {
+        await load();
+        source.manifest = source.manifest.copyWith(
+          version: '1.1.0',
+          cachePolicy: const MiniProgramCachePolicy(
+            manifest: MiniProgramCacheRule(mode: MiniProgramCacheMode.noCache),
+            entryScreen: MiniProgramCacheRule(
+              mode: MiniProgramCacheMode.noCache,
+            ),
+          ),
+        );
+        source.screenException = offline;
+        await expectLater(load(), throwsA(isA<MiniProgramLoadException>()));
+        source.manifestException = offline;
+        await expectLater(load(), throwsA(isA<MiniProgramLoadException>()));
+      },
+    );
+    test('invalid entry cannot replace a valid screen', () async {
+      await load();
+      source.screenJson = {
+        'schemaVersion': 1,
+        'screenId': 'home',
+        'root': {'type': 'unknown'},
+      };
+      await expectLater(load(), throwsA(isA<MiniProgramRenderException>()));
+      source.manifestException = offline;
+      source.screenException = offline;
+      expect((await load()).entryScreenJson, _helloScreenJson);
+    });
+  });
+
   group('ManifestLoader cache policy', () {
     test(
       'uses stale manifest and entry screen cache when backend is unreachable',
@@ -46,7 +157,7 @@ void main() {
           await screenCache.read(
             miniProgramId: 'profile_center',
             version: '1.0.0',
-            screenId: 'profile/home',
+            screenId: 'home',
           ),
           isNotNull,
         );
@@ -113,7 +224,7 @@ void main() {
           await screenCache.read(
             miniProgramId: 'profile_center',
             version: '1.0.0',
-            screenId: 'profile/home',
+            screenId: 'home',
           ),
           isNull,
         );
@@ -182,7 +293,7 @@ void main() {
           await screenCache.read(
             miniProgramId: 'profile_center',
             version: '1.0.0',
-            screenId: 'profile/home',
+            screenId: 'home',
           ),
           isNull,
         );
@@ -251,7 +362,7 @@ void main() {
           CachedScreenEntry(
             miniProgramId: 'profile_center',
             version: '1.0.0',
-            screenId: 'profile/home',
+            screenId: 'home',
             screenJson: _helloScreenJson,
             cachedAt: DateTime.now().subtract(const Duration(seconds: 5)),
           ),
@@ -412,8 +523,9 @@ void main() {
 class _MutableMiniProgramSource implements MiniProgramSource {
   _MutableMiniProgramSource({required this.manifest, required this.screenJson});
 
-  final MiniProgramManifest manifest;
-  final Map<String, dynamic> screenJson;
+  MiniProgramManifest manifest;
+  int screenCalls = 0;
+  Map<String, dynamic> screenJson;
   MiniProgramSourceException? manifestException;
   MiniProgramSourceException? screenException;
 
@@ -432,6 +544,7 @@ class _MutableMiniProgramSource implements MiniProgramSource {
     required String version,
     required String screenId,
   }) async {
+    screenCalls++;
     final exception = screenException;
     if (exception != null) {
       throw exception;
@@ -446,7 +559,7 @@ MiniProgramManifest _buildManifest({
   return MiniProgramManifest(
     id: 'profile_center',
     version: '1.0.0',
-    entry: 'profile/home',
+    entry: 'home',
     contractVersion: '1.0.0',
     sdkVersionRange: const SdkVersionRange(value: '>=1.0.0 <2.0.0'),
     requiredCapabilities: const [CapabilityIds.auth],
@@ -455,9 +568,11 @@ MiniProgramManifest _buildManifest({
 }
 
 const Map<String, dynamic> _helloScreenJson = <String, dynamic>{
-  'type': 'scaffold',
-  'body': <String, dynamic>{
-    'type': 'center',
-    'child': <String, dynamic>{'type': 'text', 'data': 'Hello from cache test'},
+  'schemaVersion': 1,
+  'screenId': 'home',
+  'root': {
+    'type': 'text',
+    'props': {'data': 'Hello'},
+    'children': [],
   },
 };

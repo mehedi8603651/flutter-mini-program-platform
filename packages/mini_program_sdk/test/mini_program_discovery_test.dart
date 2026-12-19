@@ -25,7 +25,7 @@ void main() {
         expect(result.status, MiniProgramDiscoveryStatus.live);
         expect(result.canOpen, isTrue);
         expect(result.manifest?.version, '1.1.0');
-        expect(await manifestCache.read('profile_center'), isNotNull);
+        expect(await manifestCache.read('profile_center'), isNull);
       },
     );
 

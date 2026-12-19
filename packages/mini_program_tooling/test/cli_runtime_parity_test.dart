@@ -33,7 +33,8 @@ Commands:
   host run -d <device>
   host endpoint add <mini-program-id> --artifact-base-url <url> [--title <title>]
   host endpoint import <partner-package.json>
-  host capability init <location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|audio|video> --platform android [--project-root <path>]
+  host capability init <location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|bluetooth|nfc|audio|video> --platform android [--project-root <path>]
+  host capability init latex [--project-root <path>]
   embed init [--project-root <path>] [--android-separate-tasks] [--ai-assistant]
   artifact-host init [--root <path>]
   artifact-host start --port 8080

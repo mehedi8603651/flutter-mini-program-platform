@@ -58,6 +58,7 @@ void main() {
         expect(loaded.manifest.id, 'delivery_app');
         expect(loaded.entryScreenJson, _screenJson);
         expect(loaded.publisherBackendContract, isNull);
+        expect(loaded.publisherBackendUnavailable, isTrue);
         expect(source.calls, <String>[
           'manifest',
           'screen',
@@ -225,9 +226,11 @@ class _RecordingLogger implements SdkLogger {
 }
 
 const Map<String, dynamic> _screenJson = <String, dynamic>{
-  'type': 'scaffold',
-  'body': <String, dynamic>{
+  'schemaVersion': 1,
+  'screenId': 'home',
+  'root': {
     'type': 'text',
-    'data': 'Delivery identity fixture',
+    'props': {'data': 'Hello'},
+    'children': [],
   },
 };

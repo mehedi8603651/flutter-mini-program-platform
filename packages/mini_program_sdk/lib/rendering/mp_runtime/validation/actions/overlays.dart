@@ -3,58 +3,25 @@ part of '../../../mp_screen_renderer.dart';
 // Overlay actions contain nodes, whose controls can contain more actions.
 // Bound the complete mixed tree before parsing or encoding it, so a fresh
 // node budget for each panel cannot bypass the screen's resource limits.
-void _validateMpPayloadBudget(Object? payload, {required String path}) {
-  var nodes = 0;
-  var actions = 0;
-  var members = 0;
-  void visit(Object? value, int depth, int nodeDepth) {
-    if (++members > 200000 || depth > 256) {
-      _fail('Mp payload exceeds the structural complexity limit.', path: path);
-    }
-    if (value is Map) {
-      final type = value['type'];
-      if (type is String &&
-          (value.containsKey('props') ||
-              value.containsKey('children') ||
-              value.length == 1)) {
-        if (!type.contains('.') && type != 'sequence') {
-          nodeDepth++;
-          if (nodeDepth > MpScreenValidator.maxDepth) {
-            _fail('Mp screen exceeds the maximum node depth.', path: path);
-          }
-          if (++nodes > MpScreenValidator.maxNodes) {
-            _fail('Mp screen exceeds the maximum node count.', path: path);
-          }
-        } else if (++actions > 4000) {
-          _fail('Mp payload exceeds the maximum action count.', path: path);
-        }
-      }
-      for (final entry in value.entries) {
-        if (entry.key is! String) {
-          _fail('Mp JSON object keys must be strings.', path: path);
-        }
-        visit(entry.value, depth + 1, nodeDepth);
-      }
-    } else if (value is List) {
-      for (final child in value) {
-        visit(child, depth + 1, nodeDepth);
-      }
-    }
-  }
-
-  visit(payload, 0, 0);
+void _validateMpPayloadBudget(
+  Object? payload, {
+  required String path,
+  String screenId = 'action',
+}) {
   try {
-    if (utf8.encode(jsonEncode(payload)).length >
-        MpScreenValidator.maxPayloadBytes) {
-      _fail(
-        'Mp payload exceeds the ${MpScreenValidator.maxPayloadBytes} byte limit.',
-        path: path,
-      );
-    }
-  } on MiniProgramRenderException {
-    rethrow;
-  } catch (_) {
-    _fail('Mp payload must be JSON-safe.', path: path);
+    MpScreenLimits.validate(payload, screenId: screenId, path: path);
+  } on MpScreenLimitException catch (error) {
+    _fail(
+      error.reason,
+      path: error.path,
+      details: {
+        'screenId': error.screenId,
+        'actual': error.actual,
+        error.limitName: error.limit,
+      },
+    );
+  } on FormatException catch (error) {
+    _fail(error.message, path: path);
   }
 }
 

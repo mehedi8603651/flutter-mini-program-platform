@@ -3,8 +3,9 @@ part of '../mp_state.dart';
 void _batchStoreUpdates(MpStore store, void Function() updates) {
   store._ensureActive();
   final checkpoint = _BatchCheckpoint(
-    values: _cloneStateMap(store._values),
-    metrics: Map<String, _StateBranchMetrics>.from(store._branchMetrics),
+    // Nested maps are copied on the write path. Unchanged data stays shared.
+    values: Map.of(store._values),
+    resetGeneration: store.resetGeneration,
     pendingPaths: Set<String>.from(store._pendingChangedPaths),
   );
   store._batchDepth += 1;
@@ -15,7 +16,15 @@ void _batchStoreUpdates(MpStore store, void Function() updates) {
       return;
     }
     changedPaths = Set<String>.from(store._pendingChangedPaths);
-    final metrics = _calculateBranchMetrics(store._values);
+    final metrics = Map.of(store._branchMetrics);
+    for (final key
+        in changedPaths.map((path) => path.split('.').first).toSet()) {
+      if (store._values.containsKey(key)) {
+        metrics[key] = _measureBranch(key, store._values[key]);
+      } else {
+        metrics.remove(key);
+      }
+    }
     _validateMetrics(metrics, store._policy);
     store._branchMetrics
       ..clear()
@@ -37,9 +46,7 @@ void _applySingleStoreChange(
 ) {
   final topLevelKey = changedKey.split('.').first;
   final hadBranch = store._values.containsKey(topLevelKey);
-  final previousBranch = hadBranch
-      ? _cloneStateValue(store._values[topLevelKey])
-      : null;
+  final previousBranch = store._values[topLevelKey];
   final previousMetrics = store._branchMetrics[topLevelKey];
   try {
     update();
@@ -86,19 +93,17 @@ void _notifyStoreChangedPaths(MpStore store, Set<String> changedPaths) {
       )
       .toList(growable: false);
   for (final entry in watchers) {
-    entry.value.value = _cloneStateValue(
+    entry.value.target?.value = _cloneStateValue(
       _readStatePath(store._values, entry.key),
     );
   }
 }
 
 void _restoreStoreCheckpoint(MpStore store, _BatchCheckpoint checkpoint) {
+  store._resetGeneration = checkpoint.resetGeneration;
   store._values
     ..clear()
-    ..addAll(_cloneStateMap(checkpoint.values));
-  store._branchMetrics
-    ..clear()
-    ..addAll(checkpoint.metrics);
+    ..addAll(checkpoint.values);
   store._pendingChangedPaths
     ..clear()
     ..addAll(checkpoint.pendingPaths);

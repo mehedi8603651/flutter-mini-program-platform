@@ -1,3 +1,5 @@
+import 'package:mini_program_contracts/mini_program_contracts.dart';
+
 import '../core/mp_node.dart';
 import 'mp_schema.dart';
 
@@ -62,9 +64,13 @@ final class MpScreenDocument {
   final MpNode root;
 
   /// Serializes this screen document.
-  Map<String, Object?> toJson() => <String, Object?>{
-    'schemaVersion': schemaVersion,
-    'screenId': screenId,
-    'root': root.toJson(),
-  };
+  Map<String, Object?> toJson() {
+    final json = <String, Object?>{
+      'schemaVersion': schemaVersion,
+      'screenId': screenId,
+      'root': root.toJson(),
+    };
+    MpScreenLimits.validate(json, screenId: screenId);
+    return json;
+  }
 }

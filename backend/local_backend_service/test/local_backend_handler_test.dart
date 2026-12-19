@@ -125,6 +125,43 @@ void main() {
     }
   });
 
+  test('serves only versioned assets and optional contract', () async {
+    const root = 'artifacts/profile_center/1.1.0';
+    Future<Response> get(String suffix) async => await handler(
+      Request('GET', Uri.parse('http://localhost/api/$root/$suffix')),
+    );
+    expect((await get('publisher_backend.json')).statusCode, 404);
+    await _writeJsonFile(tempDirectory, '$root/publisher_backend.json', {
+      'appId': 'profile_center',
+      'baseUrl': 'https://api.example.com',
+    });
+    await _writeJsonFile(tempDirectory, '$root/assets/data/menu.json', {
+      'items': [],
+    });
+    await File(
+      '${tempDirectory.path}/$root/assets/icon.png',
+    ).writeAsBytes([1, 2, 3]);
+    for (final name in [
+      'publisher_backend.json',
+      'assets/data/menu.json',
+      'assets/icon.png',
+    ]) {
+      final response = await get(name);
+      expect(response.statusCode, 200);
+      expect(
+        response.headers['content-type'],
+        contains(name.endsWith('png') ? 'image/png' : 'application/json'),
+      );
+      final bytes = await response.read().expand((b) => b).toList();
+      expect(response.contentLength, bytes.length);
+      expect(
+        bytes,
+        await File('${tempDirectory.path}/$root/$name').readAsBytes(),
+      );
+    }
+    expect((await get('assets/%2e%2e%5cmanifest.json')).statusCode, isNot(200));
+    expect((await get('release.json')).statusCode, 404);
+  });
   test('returns health status', () async {
     final response = await handler(
       Request('GET', Uri.parse('http://localhost/health')),

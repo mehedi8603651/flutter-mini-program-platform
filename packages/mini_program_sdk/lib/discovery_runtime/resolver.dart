@@ -16,8 +16,15 @@ class MiniProgramDiscoveryResolver {
   }) async {
     final cachedManifest = await manifestCache.read(miniProgramId);
 
+    MiniProgramDiscoveryState mismatch() => MiniProgramDiscoveryState(
+      miniProgramId: miniProgramId,
+      status: MiniProgramDiscoveryStatus.unavailable,
+      errorCode: MiniProgramErrorCodes.manifestIdentityMismatch,
+      message: 'Manifest app ID does not match the requested mini-program.',
+    );
     try {
       final manifest = await source.loadManifest(miniProgramId);
+      if (manifest.id != miniProgramId) return mismatch();
       if (sourceKind == MiniProgramDiscoverySourceKind.remote) {
         await _updateManifestCache(
           miniProgramId: miniProgramId,
@@ -37,6 +44,11 @@ class MiniProgramDiscoveryResolver {
         manifest: manifest,
       );
     } catch (error) {
+      if (cachedManifest != null &&
+          (cachedManifest.miniProgramId != miniProgramId ||
+              cachedManifest.manifest.id != miniProgramId)) {
+        return mismatch();
+      }
       final sourceException = error is MiniProgramSourceException
           ? error
           : null;

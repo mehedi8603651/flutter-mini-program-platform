@@ -2,10 +2,49 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mini_program_tooling/mini_program_tooling.dart';
+import 'package:mini_program_tooling/src/artifact_pipeline/shared/document_validation.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'artifact verification accepts exactly 500 children and rejects 501',
+    () {
+      void verify(int count) => validateArtifactScreen(
+        {
+          'schemaVersion': 1,
+          'screenId': 'home',
+          'root': {
+            'type': 'column',
+            'children': List.filled(count, {
+              'type': 'text',
+              'props': {'data': 'x'},
+            }),
+          },
+        },
+        expectedScreenId: 'home',
+        expectedSchemaVersion: 1,
+        path: 'home.json',
+      );
+      verify(500);
+      expect(
+        () => verify(501),
+        throwsA(
+          isA<MiniProgramArtifactException>().having(
+            (e) => e.message,
+            'diagnostic',
+            allOf(
+              contains('home'),
+              contains(r'$.root.children'),
+              contains('501'),
+              contains('500'),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
   group('MiniProgramStaticPublisher', () {
     late Directory tempDir;
     late Directory miniProgramRoot;
@@ -208,8 +247,84 @@ void main() {
       expect(release['screensPath'], 'screens/');
       expect(catalog['artifactLayoutVersion'], 1);
       expect(catalog['latestVersion'], '1.0.0');
-    });
+    }, timeout: const Timeout(Duration(minutes: 2)));
 
+    test(
+      'failed clean preserves latest and version when secondary screen exceeds limit',
+      () async {
+        final outputPath = p.join(tempDir.path, 'public_mini_program');
+        await Directory(
+          p.join(outputPath, 'artifacts', 'old_app'),
+        ).create(recursive: true);
+        await File(
+          p.join(outputPath, 'artifacts', 'old_app', 'old.json'),
+        ).writeAsString('{}');
+        await File(p.join(outputPath, 'README.md')).writeAsString('keep me');
+
+        final publisher = MiniProgramStaticPublisher(
+          builder: _FakeMiniProgramBuilder(
+            MiniProgramBuildResult(
+              repoRootPath: tempDir.path,
+              miniProgramId: 'coupon_center',
+              miniProgramRootPath: miniProgramRoot.path,
+              cliSource: 'fake',
+              invocation: const <String>['dart', 'fake'],
+              outputDirectoryPath: p.join(miniProgramRoot.path, 'mp', '.build'),
+              screensDirectoryPath: screensDirectoryPath,
+              entryScreenJsonPath: p.join(
+                screensDirectoryPath,
+                'coupon_center_home.json',
+              ),
+              pubGetRan: false,
+            ),
+          ),
+        );
+
+        final app = p.join(outputPath, 'artifacts', 'coupon_center');
+        await Directory(p.join(app, '1.0.0')).create(recursive: true);
+        for (final name in ['latest.json', '1.0.0/manifest.json']) {
+          await File(p.join(app, name)).writeAsString('old');
+        }
+        await File(p.join(screensDirectoryPath, 'extra.json')).writeAsString(
+          jsonEncode({
+            'schemaVersion': 1,
+            'screenId': 'extra',
+            'root': {
+              'type': 'column',
+              'children': List.filled(501, {'type': 'text'}),
+            },
+          }),
+        );
+        await expectLater(
+          publisher.publish(
+            MiniProgramStaticPublishRequest(
+              repoRootPath: tempDir.path,
+              miniProgramRootPath: miniProgramRoot.path,
+              miniProgramId: 'coupon_center',
+              outputPath: outputPath,
+              clean: true,
+            ),
+          ),
+          throwsA(
+            predicate(
+              (e) =>
+                  e.toString().contains('extra') &&
+                  e.toString().contains('501') &&
+                  e.toString().contains('500'),
+            ),
+          ),
+        );
+        for (final name in ['latest.json', '1.0.0/manifest.json']) {
+          expect(await File(p.join(app, name)).readAsString(), 'old');
+        }
+        expect(
+          await File(
+            p.join(outputPath, 'artifacts', 'old_app', 'old.json'),
+          ).readAsString(),
+          '{}',
+        );
+      },
+    );
     test('clean is app-scoped and preserves unrelated artifacts', () async {
       final outputPath = p.join(tempDir.path, 'public_mini_program');
       await Directory(
@@ -250,6 +365,37 @@ void main() {
       );
 
       expect(result.cleaned, isTrue);
+      final source = File(
+        p.join(screensDirectoryPath, 'coupon_center_home.json'),
+      );
+      await source.writeAsString(
+        (await source.readAsString()).replaceFirst('Coupon Center', 'Changed'),
+      );
+      await expectLater(
+        publisher.publish(
+          MiniProgramStaticPublishRequest(
+            repoRootPath: tempDir.path,
+            miniProgramRootPath: miniProgramRoot.path,
+            miniProgramId: 'coupon_center',
+            outputPath: outputPath,
+            clean: true,
+          ),
+        ),
+        throwsA(isA<MiniProgramPublishException>()),
+      );
+      expect(
+        await File(
+          p.join(
+            outputPath,
+            'artifacts',
+            'coupon_center',
+            '1.2.3',
+            'screens',
+            'coupon_center_home.json',
+          ),
+        ).readAsString(),
+        contains('Coupon Center'),
+      );
       expect(
         await File(
           p.join(outputPath, 'artifacts', 'old_app', 'old.json'),

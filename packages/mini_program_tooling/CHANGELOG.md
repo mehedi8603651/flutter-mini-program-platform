@@ -1,3 +1,8 @@
+## 0.7.23
+
+- Add `miniprogram host capability init latex` for Flutter hosts. Generated projects target UI 0.3.4, SDK 0.8.0 and contracts 0.3.22.
+- Align CLI help and version checks, validate screen budgets, serve local assets and publisher contracts, and stage clean publishes before replacement. Changed content needs a new version.
+
 ## 0.7.22
 
 - Add optional `embed init --android-separate-tasks --ai-assistant`: generate one host-owned assistant session, customizable bubble, text panel, visible Stop/Continue controls and native task clients. Preserve existing MaterialApp/router builders and host-owned AI setup across transactional refreshes.

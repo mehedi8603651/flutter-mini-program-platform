@@ -24,6 +24,12 @@ class _MpScreenView extends StatelessWidget {
         child: _MpNodeView(node: screen.root, bindings: bindings),
       );
     }
+    final viewport = _mpCollectionViewport(
+      screen.root,
+      bindings,
+      const EdgeInsets.all(18),
+    );
+    if (viewport != null) return SafeArea(child: viewport);
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
@@ -41,11 +47,13 @@ class _MpNodeView extends StatelessWidget {
     required this.node,
     required this.bindings,
     this.parentKind = _MpParentKind.normal,
+    this.asSliver = false,
   });
 
   final _MpNode node;
   final _MpRenderBindings bindings;
   final _MpParentKind parentKind;
+  final bool asSliver;
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +90,11 @@ class _MpNodeView extends StatelessWidget {
       'qrCode' => _MpQrCode(node: node, bindings: bindings),
       'videoView' => _MpVideoView(node: node, bindings: bindings),
       'lazy' => _MpLazySection(node: node, bindings: bindings),
-      'lazyChunk' => _MpLazyChunk(node: node, bindings: bindings),
+      'lazyChunk' => _MpLazyChunk(
+        node: node,
+        bindings: bindings,
+        asSliver: asSliver,
+      ),
       'initialize' => _MpInitialize(node: node, bindings: bindings),
       'condition' => _MpCondition(node: node, bindings: bindings),
       'countdown' => _MpCountdown(node: node, bindings: bindings),
@@ -124,7 +136,7 @@ class _MpNodeView extends StatelessWidget {
       'animatedOpacity' ||
       'animatedSize' => _MpMotion(node: node, bindings: bindings),
       'listView' => _MpListView(node: node, bindings: bindings),
-      'repeat' => _MpRepeat(node: node, bindings: bindings),
+      'repeat' => _MpRepeat(node: node, bindings: bindings, asSliver: asSliver),
       'lineChart' => _MpLineChart(node: node, bindings: bindings),
       'refreshIndicator' => _MpNodeView(
         node: node.children.single,
@@ -159,7 +171,7 @@ class _MpNodeView extends StatelessWidget {
       'badge' => _MpBadge(node: node, bindings: bindings),
       'alert' => _MpAlert(node: node, bindings: bindings),
       'avatar' => _MpAvatar(node: node, bindings: bindings),
-      'grid' => _MpGrid(node: node, bindings: bindings),
+      'grid' => _MpGrid(node: node, bindings: bindings, asSliver: asSliver),
       'wrap' => _MpWrap(node: node, bindings: bindings),
       'progress' => _MpProgress(node: node, bindings: bindings),
       'emptyState' => _MpEmptyState(node: node, bindings: bindings),

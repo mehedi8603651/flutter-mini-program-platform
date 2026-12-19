@@ -181,7 +181,7 @@ void main() {
 
   group('discovery availability identity', () {
     test(
-      'reads cache before source and mutates cache only for remote',
+      'discovery never promotes an unopened remote or bundled version',
       () async {
         final events = <String>[];
         final remoteCache = _RecordingManifestCache(events: events);
@@ -200,13 +200,9 @@ void main() {
           sourceKind: MiniProgramDiscoverySourceKind.remote,
         );
 
-        expect(events, <String>[
-          'manifest.read',
-          'source.loadManifest',
-          'manifest.write',
-        ]);
+        expect(events, <String>['manifest.read', 'source.loadManifest']);
         expect(remote.status, MiniProgramDiscoveryStatus.live);
-        expect(remoteCache.written?.cachedAt, DateTime.utc(2026, 7, 16, 10));
+        expect(remoteCache.written, isNull);
 
         events.clear();
         final bundledCache = _RecordingManifestCache(events: events);

@@ -109,7 +109,7 @@ void main() {
       }
     }
 
-    expect(owners, hasLength(88));
+    expect(owners.values.map(_fileName).toSet(), expectedNames);
     expect(_ownerName(owners, '_validateObjectKeys'), 'structure.dart');
     expect(_ownerName(owners, '_requiredString'), 'strings.dart');
     expect(_ownerName(owners, '_boundedNumber'), 'numbers.dart');

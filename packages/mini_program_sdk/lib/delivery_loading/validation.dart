@@ -1,6 +1,28 @@
 part of '../manifest_loader.dart';
 
 extension _ManifestHostValidation on ManifestLoader {
+  void _checkIdentity(String miniProgramId, MiniProgramManifest manifest) {
+    if (manifest.id != miniProgramId) {
+      throw MiniProgramLoadException(
+        MiniProgramFailure(
+          errorCode: MiniProgramErrorCodes.manifestIdentityMismatch,
+          message: 'Manifest app ID does not match the requested mini-program.',
+          details: {'miniProgramId': miniProgramId, 'manifestId': manifest.id},
+        ),
+      );
+    }
+  }
+
+  void _validateScreen(
+    MiniProgramManifest manifest,
+    String screenId,
+    Map<String, dynamic> json,
+  ) {
+    if (manifest.usesMpScreenFormat) {
+      const MpScreenValidator().validate(json, expectedScreenId: screenId);
+    }
+  }
+
   void _validateManifestForHost({
     required MiniProgramManifest manifest,
     required String sdkVersion,

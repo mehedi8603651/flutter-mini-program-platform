@@ -10,8 +10,11 @@ class MpStore {
   }) : _policy = policy;
 
   final Map<String, dynamic> _values = <String, dynamic>{};
-  final Map<String, ValueNotifier<Object?>> _watchers =
-      <String, ValueNotifier<Object?>>{};
+  final _watchers = <String, WeakReference<_StateWatcher>>{};
+  // Active listeners must survive even if callers drop their listenable.
+  final _listening = <_StateWatcher>{};
+  int _resetGeneration = 0;
+  int get resetGeneration => _resetGeneration;
   final Map<String, _StateBranchMetrics> _branchMetrics =
       <String, _StateBranchMetrics>{};
   final Set<String> _pendingChangedPaths = <String>{};
@@ -86,6 +89,7 @@ class MpStore {
   /// Clears all state values for the current mini-program instance.
   void clear() {
     _ensureActive();
+    _resetGeneration++;
     if (_values.isEmpty) {
       return;
     }
@@ -108,12 +112,15 @@ class MpStore {
   ValueListenable<Object?> watch(String key) {
     _ensureActive();
     final normalizedKey = validateStateKey(key);
-    return _watchers.putIfAbsent(
-      normalizedKey,
-      () => ValueNotifier<Object?>(
-        _cloneStateValue(_readStatePath(_values, normalizedKey)),
-      ),
+    final existing = _watchers[normalizedKey]?.target;
+    if (existing != null) return existing;
+    if (_watchers.length % 64 == 63) _pruneWatchers();
+    final watcher = _StateWatcher(
+      _cloneStateValue(_readStatePath(_values, normalizedKey)),
+      _listening,
     );
+    _watchers[normalizedKey] = WeakReference(watcher);
+    return watcher;
   }
 
   /// Returns a defensive copy of the state namespace for binding resolution.
@@ -129,17 +136,38 @@ class MpStore {
     }
     _disposed = true;
     for (final watcher in _watchers.values) {
-      watcher.dispose();
+      watcher.target?.dispose();
     }
     _watchers.clear();
+    _listening.clear();
     _values.clear();
     _branchMetrics.clear();
     _pendingChangedPaths.clear();
   }
 
+  void _pruneWatchers() =>
+      _watchers.removeWhere((_, ref) => ref.target == null);
+
   void _ensureActive() {
     if (_disposed) {
       throw StateError('MpStore has been disposed.');
     }
+  }
+}
+
+class _StateWatcher extends ValueNotifier<Object?> {
+  _StateWatcher(super.value, this._listening);
+  final Set<_StateWatcher> _listening;
+
+  @override
+  void addListener(VoidCallback listener) {
+    super.addListener(listener);
+    _listening.add(this);
+  }
+
+  @override
+  void removeListener(VoidCallback listener) {
+    super.removeListener(listener);
+    if (!hasListeners) _listening.remove(this);
   }
 }

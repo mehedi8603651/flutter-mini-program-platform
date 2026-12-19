@@ -2,6 +2,8 @@
 
 Shared contracts for the portable Flutter mini-program platform.
 
+Use `MpScreenLimits.validate` on a decoded screen before delivery. A limit failure reports the screen ID, JSON path, measured value and limit. Hosts also validate individual node and action semantics.
+
 This package holds the stable language shared by mini-program authoring,
 static artifact delivery, Publisher API backends, host apps, and
 runtime/tooling packages.

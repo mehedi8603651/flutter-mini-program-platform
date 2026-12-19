@@ -27,10 +27,10 @@ These versions are the repository's current development/release line. Check each
 
 | Package | Current version | Role |
 | --- | ---: | --- |
-| `mini_program_contracts` | `0.3.21` | Shared wire models, action names, errors, capabilities, and manifest contracts |
-| `mini_program_ui` | `0.3.3` | Pure-Dart authoring API that serializes UI and actions to JSON |
-| `mini_program_sdk` | `0.7.4` | Flutter host runtime, renderer, state, cache, loading, and host integration |
-| `mini_program_tooling` | `0.7.22` | `miniprogram` CLI, generators, validation, artifacts, preview, and host import |
+| `mini_program_contracts` | `0.3.22` | Shared wire models, action names, errors, capabilities, and manifest contracts |
+| `mini_program_ui` | `0.3.4` | Pure-Dart authoring API that serializes UI and actions to JSON |
+| `mini_program_sdk` | `0.8.0` | Flutter host runtime, renderer, state, cache, loading, and host integration |
+| `mini_program_tooling` | `0.7.23` | `miniprogram` CLI, generators, validation, artifacts, preview, and host import |
 | `mini_program_vscode` | `0.4.1` | VS Code workflows that invoke the CLI |
 
 Dependency direction:
@@ -1235,7 +1235,7 @@ These projects are executable documentation. Their source is authoritative; gene
 mini_programs/
 |-- mp_profile_center/                          # Basic profile/layout/image/navigation example
 |-- mp_rewards_center/                          # Backend bindings, auth builder, lazy chunks, and load-more example
-|-- food_order/                                 # Static multi-screen food-order interaction fixture
+|-- food_order/                                 # Food Order mock API, cart, checkout and retry fixture
 `-- recharge/                                   # Static recharge/form/action fixture
 
 mini_programs/<project>/
@@ -2181,13 +2181,17 @@ When testing there:
 - Do not commit or push the external repository unless the task explicitly requests it.
 - After packages are published, switch consumers back to intentional pub.dev constraints only when requested.
 
+## Runtime stability checks
+
+See [platform stability verification](docs/platform_stability_report.md) for regression suites and measurement limits. Validate manifest identity before policy lookup. Promote only a validated entry and manifest for offline fallback. Invalidate pending auth, navigation and pagination work on ownership changes. Keep shared screen limits in contracts. Run the Food Order mock on loopback only.
+
 ## Future Work
 
 Keep this section for unfinished platform work only. Remove items when completed rather than keeping a historical task log.
 
-1. Add real runtime middle-server API examples for catalog search, profile update, file metadata, notification list, checkout draft, and form submit.
+1. Add real runtime middle-server API examples for profile update, file metadata, notification list and form submit.
 2. Add SDK/runtime tests for common middle-server errors: validation failure, `401` session expired, `403` forbidden, `429` rate limit, `500` server error, and `503` retryable outage.
-3. Add a complete sample mini-program using `Mp.backend.query`, `Mp.backend.call`, `Mp.lazy.chunk`, search/load-more, and form submission against one mock middle-server.
+3. Extend mock examples with form submission and `Mp.lazy.chunk` coverage.
 4. Improve static artifact diagnostics for manifest URL, entry screen URL, public base path, path casing, CORS, and common static server mistakes.
 5. Expand `Mp.lazy.chunk` examples for product lists, news feeds, chat history, order history, and search results.
 6. Add a provider-neutral static artifact host checklist covering headers, cache control, immutable screen paths, latest manifest path, and local server testing.

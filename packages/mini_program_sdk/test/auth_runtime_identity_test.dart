@@ -318,7 +318,7 @@ void main() {
     expect(const MiniProgramAuthBackendPaths(), isNotNull);
     expect(MiniProgramAuthHttpHeaders.authorization, 'authorization');
     expect(const MiniProgramAuthUser(uid: 'user'), isNotNull);
-    expect(MiniProgramAuthStatus.values, hasLength(8));
+    expect(MiniProgramAuthStatus.values, hasLength(9));
     expect(InMemoryMiniProgramAuthStore(), isA<MiniProgramAuthStore>());
     expect(
       MiniProgramAuthController.inMemory(),

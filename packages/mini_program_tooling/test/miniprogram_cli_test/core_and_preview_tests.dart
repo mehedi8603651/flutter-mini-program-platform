@@ -26,7 +26,7 @@ void _registerCoreAndPreviewTests() {
     expect(
       output,
       contains(
-        'host capability init <location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|audio|video> '
+        'host capability init <location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|bluetooth|nfc|audio|video> '
         '--platform android',
       ),
     );
@@ -185,7 +185,16 @@ void _registerCoreAndPreviewTests() {
 
       expect(exitCode, 0);
       final json = jsonDecode(stdoutBuffer.toString()) as Map<String, dynamic>;
-      expect(json['toolingVersion'], '0.7.10');
+      final version = File('pubspec.yaml')
+          .readAsLinesSync()
+          .singleWhere((line) => line.startsWith('version:'))
+          .split(':')
+          .last
+          .trim();
+      expect(json['toolingVersion'], version);
+      final commands = (json['commands'] as List).cast<String>();
+      expect(commands, hasLength(commands.toSet().length));
+      expect(commands, contains('host capability init latex'));
       final capabilities = (json['capabilityIds'] as List).cast<String>();
       expect(capabilities, contains('publish.static'));
       expect(capabilities, contains('publisher_api.mock.scaffold'));

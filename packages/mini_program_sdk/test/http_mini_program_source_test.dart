@@ -7,6 +7,30 @@ import 'package:mini_program_contracts/mini_program_contracts.dart';
 import 'package:mini_program_sdk/mini_program_sdk.dart';
 
 void main() {
+  test('stops chunked downloads at the resource limit', () async {
+    final client = _OversizeClient();
+    final source = HttpMiniProgramSource(
+      apiBaseUri: Uri.parse('https://static.example/'),
+      client: client,
+    );
+    await expectLater(
+      source.loadScreen(
+        miniProgramId: 'test',
+        version: '1.0.0',
+        screenId: 'home',
+      ),
+      throwsA(
+        isA<MiniProgramSourceException>().having(
+          (e) => e.errorCode,
+          'code',
+          'delivery_payload_too_large',
+        ),
+      ),
+    );
+    expect(client.chunks, 2);
+    expect(client.cancelled, isTrue);
+  });
+
   group('HttpMiniProgramSource', () {
     test(
       'builds manifest query parameters from MiniProgramDeliveryContext',
@@ -446,3 +470,23 @@ const String _screenJson = '''
   }
 }
 ''';
+
+class _OversizeClient extends http.BaseClient {
+  int chunks = 0;
+  bool cancelled = false;
+  Stream<List<int>> body() async* {
+    try {
+      final bytes = List.filled(600 * 1024, 32);
+      for (var i = 0; i < 5; i++) {
+        chunks++;
+        yield bytes;
+      }
+    } finally {
+      cancelled = true;
+    }
+  }
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async =>
+      http.StreamedResponse(body(), 200);
+}

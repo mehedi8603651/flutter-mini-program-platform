@@ -220,6 +220,13 @@ class _MpScrollView extends StatelessWidget {
               ? child
               : Padding(padding: padding, child: child);
         }
+        final viewport = _mpCollectionViewport(
+          node.children.single,
+          bindings,
+          padding,
+          primary: false,
+        );
+        if (viewport != null) return viewport;
         return SingleChildScrollView(
           primary: false,
           padding: padding,

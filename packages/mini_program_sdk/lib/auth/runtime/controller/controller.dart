@@ -39,6 +39,44 @@ class MiniProgramAuthController extends ChangeNotifier {
   final Map<String, MiniProgramAuthSnapshot> _snapshots =
       <String, MiniProgramAuthSnapshot>{};
 
+  final _generations = <String, int>{};
+  final _refreshes = <String, Future<MiniProgramAuthResult>>{};
+  final _storageTails = <String, Future<void>>{};
+
+  bool _disposed = false;
+  int _generation(String appId) => _disposed ? -1 : _generations[appId] ?? 0;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _sessions.clear();
+    _snapshots.clear();
+    _generations.clear();
+    _refreshes.clear();
+    super.dispose();
+  }
+
+  int _begin(String appId) {
+    if (_disposed) throw StateError("Auth controller disposed.");
+    _refreshes.remove(appId);
+    return _generations[appId] = _generation(appId) + 1;
+  }
+
+  MiniProgramAuthResult _superseded(String appId) => MiniProgramAuthResult(
+    success: false,
+    snapshot: snapshot(appId),
+    errorCode: 'auth_superseded',
+  );
+
+  // Queue reads too, so no restore can observe storage mid-sign-out.
+  Future<T> _storage<T>(String appId, Future<T> Function() operation) {
+    final prior = _storageTails[appId] ?? Future<void>.value();
+    final pending = prior.then((_) => operation());
+    // Propagate errors to the caller without blocking subsequent operations.
+    _storageTails[appId] = pending.then<void>((_) {}, onError: (Object _) {});
+    return pending;
+  }
+
   MiniProgramAuthSnapshot snapshot(String miniProgramId) {
     return _snapshots[miniProgramId.trim()] ??
         const MiniProgramAuthSnapshot.unknown();
@@ -97,11 +135,25 @@ class MiniProgramAuthController extends ChangeNotifier {
     required String miniProgramId,
     required MiniProgramBackendConnector connector,
   }) {
-    return _refreshAuthSession(
-      this,
-      miniProgramId: miniProgramId,
-      connector: connector,
-    );
+    final appId = miniProgramId.trim();
+    if (_disposed) return Future.value(_superseded(appId));
+    final generation = _generation(appId);
+    final status = snapshot(appId).status;
+    if (status == MiniProgramAuthStatus.signingIn ||
+        status == MiniProgramAuthStatus.signingUp) {
+      return Future.value(_superseded(appId));
+    }
+    return _refreshes[appId] ??=
+        Future.microtask(
+          () => _refreshAuthSession(
+            this,
+            miniProgramId: appId,
+            connector: connector,
+            generation: generation,
+          ),
+        ).whenComplete(() {
+          if (_generation(appId) == generation) _refreshes.remove(appId);
+        });
   }
 
   Future<MiniProgramAuthResult> signOut({
@@ -123,6 +175,7 @@ class MiniProgramAuthController extends ChangeNotifier {
   }
 
   void _setSnapshot(String appId, MiniProgramAuthSnapshot snapshot) {
+    if (_disposed) return;
     _snapshots[appId] = snapshot;
     notifyListeners();
   }

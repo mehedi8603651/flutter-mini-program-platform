@@ -13,6 +13,9 @@ class MpStateManager {
 
   MiniProgramLiveStatePolicy get policy => store.policy;
 
+  /// Changes when the entire state namespace is reset.
+  int get resetGeneration => store.resetGeneration;
+
   void updatePolicy(MiniProgramLiveStatePolicy policy) =>
       store.updatePolicy(policy);
 

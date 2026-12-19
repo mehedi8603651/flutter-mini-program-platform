@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../atomic_write.dart';
 import '../storage_key_codec.dart';
 import 'entry.dart';
 import 'store.dart';
@@ -47,13 +48,12 @@ class FileManifestCache implements ManifestCache {
 
   @override
   Future<void> write(CachedManifestEntry entry) async {
+    await writeDeliveryEntry(
+      _fileFor(entry.miniProgramId),
+      jsonEncode(entry.toJson()),
+    );
     _entries[entry.miniProgramId] = entry;
     _loadedKeys.add(entry.miniProgramId);
-
-    await _directory.create(recursive: true);
-    await _fileFor(
-      entry.miniProgramId,
-    ).writeAsString(jsonEncode(entry.toJson()), flush: true);
   }
 
   @override

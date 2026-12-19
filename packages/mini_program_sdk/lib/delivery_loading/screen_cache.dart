@@ -26,30 +26,15 @@ extension _ScreenCacheLoading on ManifestLoader {
         throw FormatException('Screen JSON is empty for "$screenId".');
       }
 
-      if (manifest.allowsEntryScreenStaleCache) {
-        await screenCache.write(
-          CachedScreenEntry(
-            miniProgramId: miniProgramId,
-            version: manifest.version,
-            screenId: screenId,
-            screenJson: Map<String, dynamic>.from(screenJson),
-            cachedAt: DateTime.now(),
-          ),
-        );
-      } else {
-        await screenCache.remove(
-          miniProgramId: miniProgramId,
-          version: manifest.version,
-          screenId: screenId,
-        );
-      }
-
       return _ScreenLoadResult(screenJson: screenJson);
     } catch (error, stackTrace) {
       final sourceException = error is MiniProgramSourceException
           ? error
           : null;
       if (cachedScreen != null &&
+          cachedScreen.miniProgramId == miniProgramId &&
+          cachedScreen.version == manifest.version &&
+          cachedScreen.screenId == screenId &&
           manifest.allowsEntryScreenStaleCache &&
           _isWithinMaxStaleAge(
             cachedAt: cachedScreen.cachedAt,
@@ -107,6 +92,32 @@ extension _ScreenCacheLoading on ManifestLoader {
             if (sourceException != null) ...sourceException.details,
           },
         ),
+      );
+    }
+  }
+
+  Future<void> _commitScreen({
+    required String miniProgramId,
+    required MiniProgramManifest manifest,
+    required String screenId,
+    required Map<String, dynamic> screenJson,
+    required ScreenCache screenCache,
+  }) async {
+    if (manifest.allowsEntryScreenStaleCache) {
+      await screenCache.write(
+        CachedScreenEntry(
+          miniProgramId: miniProgramId,
+          version: manifest.version,
+          screenId: screenId,
+          screenJson: Map<String, dynamic>.from(screenJson),
+          cachedAt: DateTime.now(),
+        ),
+      );
+    } else {
+      await screenCache.remove(
+        miniProgramId: miniProgramId,
+        version: manifest.version,
+        screenId: screenId,
       );
     }
   }

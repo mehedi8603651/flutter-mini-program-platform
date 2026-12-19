@@ -6,17 +6,11 @@ extension _MiniProgramDiscoveryCache on MiniProgramDiscoveryResolver {
     required MiniProgramManifest manifest,
     required ManifestCache manifestCache,
   }) async {
-    if (manifest.allowsManifestStaleCache) {
-      await manifestCache.write(
-        CachedManifestEntry(
-          miniProgramId: miniProgramId,
-          manifest: manifest,
-          cachedAt: _now(),
-        ),
-      );
+    // Discovery reports availability only. A successful load promotes the entry.
+    if (manifest.allowsManifestStaleCache &&
+        manifest.allowsEntryScreenStaleCache) {
       return;
     }
-
     await manifestCache.remove(miniProgramId);
   }
 

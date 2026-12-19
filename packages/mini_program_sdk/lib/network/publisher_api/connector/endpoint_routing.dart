@@ -8,6 +8,8 @@ class EndpointRoutingMiniProgramBackendConnector
     required Map<String, MiniProgramBackendEndpoint> backends,
     required MiniProgramDeliveryContext deliveryContext,
     MiniProgramBackendHttpClientFactory? clientFactory,
+    this.maxCacheEntries = 64,
+    this.maxCacheBytes = 4 * 1024 * 1024,
   }) : _backends = Map.unmodifiable(_normalizeBackends(backends)),
        _deliveryContext = deliveryContext,
        _clientFactory = clientFactory ?? http.Client.new;
@@ -17,6 +19,18 @@ class EndpointRoutingMiniProgramBackendConnector
   final MiniProgramBackendHttpClientFactory _clientFactory;
   final Map<String, _CachedBackendResult> _cache =
       <String, _CachedBackendResult>{};
+
+  final int maxCacheEntries;
+  final int maxCacheBytes;
+  final _epochs = <String, int>{};
+
+  /// Drop cached responses and fence off outstanding requests for this app.
+  void invalidateCache(String miniProgramId) {
+    final id = miniProgramId.trim();
+    if (!_backends.containsKey(id)) return;
+    _epochs[id] = (_epochs[id] ?? 0) + 1;
+    _cache.removeWhere((_, entry) => entry.appId == id);
+  }
 
   http.Client? _client;
   bool _disposed = false;
@@ -107,11 +121,17 @@ class EndpointRoutingMiniProgramBackendConnector
       uri: uri,
       headers: safeHeaders,
     );
-    if (method == 'GET' &&
+    final cacheable =
+        method == 'GET' &&
         request.cachePolicy.isEnabled &&
-        !request.forceRefresh) {
-      final cached = _cache[cacheKey];
-      if (cached != null && !cached.isExpired) {
+        maxCacheEntries > 0 &&
+        maxCacheBytes > 0;
+    final epoch = _epochs[appId];
+    if (cacheable) {
+      _cache.removeWhere((_, entry) => entry.isExpired);
+      final cached = _cache.remove(cacheKey);
+      if (cached != null && !request.forceRefresh) {
+        _cache[cacheKey] = cached;
         return cached.result.copyWith(fromCache: true);
       }
     }
@@ -154,10 +174,16 @@ class EndpointRoutingMiniProgramBackendConnector
       response: response,
     );
 
-    if (result.isSuccess && method == 'GET' && request.cachePolicy.isEnabled) {
-      _cache[cacheKey] = _CachedBackendResult(
-        result: result,
-        expiresAt: DateTime.now().add(request.cachePolicy.ttl!),
+    if (cacheable &&
+        result.isSuccess &&
+        !_disposed &&
+        epoch == _epochs[appId]) {
+      _remember(
+        appId,
+        cacheKey,
+        result,
+        response.bodyBytes.length,
+        request.cachePolicy.ttl!,
       );
     }
 

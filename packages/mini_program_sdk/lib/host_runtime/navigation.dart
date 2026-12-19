@@ -14,15 +14,18 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
       );
     }
 
+    final generation = ++_navigationGeneration;
     final screen = await _loadNavigationScreen(
+      generation: generation,
       manifest: manifest,
       screenId: payload.screenId,
     );
-    if (!mounted) {
+    if (screen == null || !_navigationCurrent(manifest, generation)) {
       return HostActionResult.failed(
         requestId: requestId,
         actionName: ActionNames.openMiniProgramScreen,
-        message: 'Mini-program host was disposed before navigation completed.',
+        message: 'Mini-program navigation was superseded.',
+        errorCode: 'navigation_superseded',
       );
     }
 
@@ -62,15 +65,18 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
       );
     }
 
+    final generation = ++_navigationGeneration;
     final screen = await _loadNavigationScreen(
+      generation: generation,
       manifest: manifest,
       screenId: payload.screenId,
     );
-    if (!mounted) {
+    if (screen == null || !_navigationCurrent(manifest, generation)) {
       return HostActionResult.failed(
         requestId: requestId,
         actionName: ActionNames.replaceMiniProgramScreen,
-        message: 'Mini-program host was disposed before navigation completed.',
+        message: 'Mini-program navigation was superseded.',
+        errorCode: 'navigation_superseded',
       );
     }
 
@@ -117,15 +123,18 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
       );
     }
 
+    final generation = ++_navigationGeneration;
     final screen = await _loadNavigationScreen(
+      generation: generation,
       manifest: manifest,
       screenId: payload.screenId,
     );
-    if (!mounted) {
+    if (screen == null || !_navigationCurrent(manifest, generation)) {
       return HostActionResult.failed(
         requestId: requestId,
         actionName: ActionNames.resetMiniProgramStack,
-        message: 'Mini-program host was disposed before navigation completed.',
+        message: 'Mini-program navigation was superseded.',
+        errorCode: 'navigation_superseded',
       );
     }
 
@@ -157,6 +166,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
     PopMiniProgramScreenActionPayload payload,
     String? requestId,
   ) async {
+    _navigationGeneration++;
     if (_screenStack.length <= 1) {
       return HostActionResult.cancelled(
         requestId: requestId,
@@ -184,6 +194,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
     PopToMiniProgramRootActionPayload payload,
     String? requestId,
   ) async {
+    _navigationGeneration++;
     if (_screenStack.isEmpty) {
       return HostActionResult.failed(
         requestId: requestId,
@@ -214,6 +225,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
     PopToMiniProgramScreenActionPayload payload,
     String? requestId,
   ) async {
+    _navigationGeneration++;
     final targetIndex = _screenStack.lastIndexWhere(
       (screen) => screen.screenId == payload.screenId,
     );
@@ -260,16 +272,19 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         message: 'Mini-program runtime is not ready for screen navigation.',
       );
     }
+    final generation = ++_navigationGeneration;
     final screen = await _loadNavigationScreen(
+      generation: generation,
       manifest: manifest,
       screenId: screenId,
       routeParams: _normalizeRouteMap(params),
     );
-    if (!mounted) {
+    if (screen == null || !_navigationCurrent(manifest, generation)) {
       return HostActionResult.failed(
         requestId: requestId,
         actionName: 'router.push',
-        message: 'Mini-program host was disposed before navigation completed.',
+        message: 'Mini-program navigation was superseded.',
+        errorCode: 'navigation_superseded',
       );
     }
     _updateState(() {
@@ -295,16 +310,19 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         message: 'Mini-program runtime is not ready for screen navigation.',
       );
     }
+    final generation = ++_navigationGeneration;
     final screen = await _loadNavigationScreen(
+      generation: generation,
       manifest: manifest,
       screenId: screenId,
       routeParams: _normalizeRouteMap(params),
     );
-    if (!mounted) {
+    if (screen == null || !_navigationCurrent(manifest, generation)) {
       return HostActionResult.failed(
         requestId: requestId,
         actionName: 'router.replace',
-        message: 'Mini-program host was disposed before navigation completed.',
+        message: 'Mini-program navigation was superseded.',
+        errorCode: 'navigation_superseded',
       );
     }
     _updateState(() {
@@ -336,16 +354,19 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         message: 'Mini-program runtime is not ready for screen navigation.',
       );
     }
+    final generation = ++_navigationGeneration;
     final screen = await _loadNavigationScreen(
+      generation: generation,
       manifest: manifest,
       screenId: screenId,
       routeParams: _normalizeRouteMap(params),
     );
-    if (!mounted) {
+    if (screen == null || !_navigationCurrent(manifest, generation)) {
       return HostActionResult.failed(
         requestId: requestId,
         actionName: 'router.reset',
-        message: 'Mini-program host was disposed before navigation completed.',
+        message: 'Mini-program navigation was superseded.',
+        errorCode: 'navigation_superseded',
       );
     }
     _updateState(() {
@@ -362,6 +383,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
     Map<String, dynamic> result,
     String? requestId,
   ) async {
+    _navigationGeneration++;
     if (_screenStack.length <= 1) {
       return HostActionResult.cancelled(
         requestId: requestId,
@@ -390,6 +412,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
     Map<String, dynamic> result,
     String? requestId,
   ) async {
+    _navigationGeneration++;
     if (_screenStack.isEmpty) {
       return HostActionResult.failed(
         requestId: requestId,
@@ -421,6 +444,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
     Map<String, dynamic> result,
     String? requestId,
   ) async {
+    _navigationGeneration++;
     final targetIndex = _screenStack.lastIndexWhere(
       (screen) => screen.screenId == screenId,
     );
@@ -486,7 +510,14 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
     return Map<String, dynamic>.from(value);
   }
 
-  Future<_RenderedMiniProgramScreen> _loadNavigationScreen({
+  bool _navigationCurrent(MiniProgramManifest manifest, int generation) =>
+      mounted &&
+      generation == _navigationGeneration &&
+      identical(_manifest, manifest) &&
+      widget.miniProgramId == manifest.id;
+
+  Future<_RenderedMiniProgramScreen?> _loadNavigationScreen({
+    required int generation,
     required MiniProgramManifest manifest,
     required String screenId,
     Map<String, dynamic> routeParams = const <String, dynamic>{},
@@ -500,6 +531,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         screenCache: widget.screenCache ?? InMemoryScreenCache.shared,
         logger: widget.logger,
       );
+      if (!_navigationCurrent(manifest, generation)) return null;
       final resolvedAssets = await _assetResolver.resolveScreenAssets(
         manifest: manifest,
         screenId: screenId,
@@ -518,6 +550,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         failedAssetCount: resolvedAssets.failedAssetCount,
       );
     } catch (error, stackTrace) {
+      if (!_navigationCurrent(manifest, generation)) return null;
       final failure = _toFailure(
         error,
         stackTrace,

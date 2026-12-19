@@ -17,36 +17,113 @@ extension _ManifestLoadingPipeline on ManifestLoader {
       manifestCache: manifestCache,
       logger: logger,
     );
-    final manifest = manifestResult.manifest;
-
-    _validateManifestForHost(
+    var manifest = manifestResult.manifest;
+    _checkIdentity(miniProgramId, manifest);
+    if (!manifestResult.usedStaleCache &&
+        (!manifest.allowsManifestStaleCache ||
+            !manifest.allowsEntryScreenStaleCache)) {
+      await manifestCache.remove(miniProgramId);
+    }
+    void validateHost() => _validateManifestForHost(
       manifest: manifest,
       sdkVersion: sdkVersion,
       capabilityRegistry: capabilityRegistry,
       featureFlagEvaluator: featureFlagEvaluator,
       logger: logger,
     );
-
-    final screenResult = await loadScreen(
+    validateHost();
+    late final _ScreenLoadResult screenResult;
+    var staleManifest = manifestResult.usedStaleCache;
+    try {
+      screenResult = await _loadScreenWithCache(
+        miniProgramId: miniProgramId,
+        manifest: manifest,
+        screenId: manifest.entry,
+        source: source,
+        screenCache: screenCache,
+        logger: logger,
+      );
+    } on MiniProgramLoadException catch (error) {
+      final cause = error.failure.cause;
+      if (staleManifest ||
+          !manifest.allowsManifestStaleCache ||
+          !manifest.allowsEntryScreenStaleCache ||
+          cause is! MiniProgramSourceException ||
+          !_canUseStaleCache(cause)) {
+        rethrow;
+      }
+      final previous = await manifestCache.read(miniProgramId);
+      if (previous == null ||
+          previous.miniProgramId != miniProgramId ||
+          previous.manifest.version == manifest.version ||
+          !previous.manifest.allowsManifestStaleCache ||
+          !previous.manifest.allowsEntryScreenStaleCache ||
+          !_isWithinMaxStaleAge(
+            cachedAt: previous.cachedAt,
+            maxStaleAge: previous.manifest.manifestMaxStaleAge,
+          )) {
+        rethrow;
+      }
+      manifest = previous.manifest;
+      _checkIdentity(miniProgramId, manifest);
+      validateHost();
+      final entry = await screenCache.read(
+        miniProgramId: miniProgramId,
+        version: manifest.version,
+        screenId: manifest.entry,
+      );
+      if (entry == null ||
+          entry.miniProgramId != miniProgramId ||
+          entry.version != manifest.version ||
+          entry.screenId != manifest.entry ||
+          !_isWithinMaxStaleAge(
+            cachedAt: entry.cachedAt,
+            maxStaleAge: manifest.entryScreenMaxStaleAge,
+          )) {
+        rethrow;
+      }
+      screenResult = _ScreenLoadResult(
+        screenJson: entry.screenJson,
+        usedStaleCache: true,
+      );
+      staleManifest = true;
+    }
+    _validateScreen(manifest, manifest.entry, screenResult.screenJson);
+    final (
+      publisherBackendContract,
+      unavailable,
+    ) = await _loadPublisherBackendContract(
       miniProgramId: miniProgramId,
       manifest: manifest,
-      screenId: manifest.entry,
-      source: source,
-      screenCache: screenCache,
-      logger: logger,
-    );
-    final publisherBackendContract = await _loadPublisherBackendContract(
-      miniProgramId: miniProgramId,
-      manifest: manifest,
       source: source,
       logger: logger,
     );
 
+    // The manifest is the commit marker for a fully validated entry.
+    if (!screenResult.usedStaleCache) {
+      await _commitScreen(
+        miniProgramId: miniProgramId,
+        manifest: manifest,
+        screenId: manifest.entry,
+        screenJson: screenResult.screenJson,
+        screenCache: screenCache,
+      );
+    }
+    if (!staleManifest && manifest.allowsManifestStaleCache) {
+      await manifestCache.write(
+        CachedManifestEntry(
+          miniProgramId: miniProgramId,
+          manifest: manifest,
+          cachedAt: DateTime.now(),
+        ),
+      );
+    }
     return LoadedMiniProgram(
       manifest: manifest,
       entryScreenJson: screenResult.screenJson,
       publisherBackendContract: publisherBackendContract,
-      usedStaleManifestCache: manifestResult.usedStaleCache,
+      publisherBackendUnavailable: unavailable,
+      usedStaleManifestCache: staleManifest,
       usedStaleEntryScreenCache: screenResult.usedStaleCache,
     );
   }
@@ -59,6 +136,7 @@ extension _ManifestLoadingPipeline on ManifestLoader {
     required ScreenCache screenCache,
     required SdkLogger logger,
   }) async {
+    _checkIdentity(miniProgramId, manifest);
     final screenResult = await _loadScreenWithCache(
       miniProgramId: miniProgramId,
       manifest: manifest,
@@ -68,6 +146,16 @@ extension _ManifestLoadingPipeline on ManifestLoader {
       logger: logger,
     );
 
+    _validateScreen(manifest, screenId, screenResult.screenJson);
+    if (!screenResult.usedStaleCache) {
+      await _commitScreen(
+        miniProgramId: miniProgramId,
+        manifest: manifest,
+        screenId: screenId,
+        screenJson: screenResult.screenJson,
+        screenCache: screenCache,
+      );
+    }
     return LoadedMiniProgramScreen(
       screenId: screenId,
       screenJson: screenResult.screenJson,

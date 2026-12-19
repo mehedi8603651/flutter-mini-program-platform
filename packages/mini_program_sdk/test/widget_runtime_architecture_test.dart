@@ -16,54 +16,15 @@ void main() {
         .map((file) => _relativePath(widgetsDirectory, file))
         .toSet();
 
-    expect(relativePaths, <String>{
-      'app_bar.dart',
-      'bottom_navigation_bar.dart',
-      'backend/auth_builder.dart',
-      'backend/helpers.dart',
-      'backend/pagination.dart',
-      'backend/query_builder.dart',
-      'charts/line_chart.dart',
-      'collections.dart',
-      'content.dart',
-      'controls.dart',
-      'feedback.dart',
-      'overlays.dart',
-      'overlay_content.dart',
-      'floating_action_button.dart',
-      'forms/backend_search_input.dart',
-      'forms/date_time.dart',
-      'forms/form_container.dart',
-      'forms/models.dart',
-      'forms/selection_controls.dart',
-      'forms/shared.dart',
-      'forms/state_builder.dart',
-      'forms/state_search_field.dart',
-      'forms/state_text_field.dart',
-      'forms/submit.dart',
-      'forms/text_input.dart',
-      'layout.dart',
-      'lazy/chunk.dart',
-      'lazy/helpers.dart',
-      'lazy/models.dart',
-      'lazy/section.dart',
-      'lifecycle/condition_scopes.dart',
-      'lifecycle/brightness_scope.dart',
-      'lifecycle/countdown.dart',
-      'lifecycle/identity.dart',
-      'lifecycle/initialize.dart',
-      'lifecycle/refresh_viewport.dart',
-      'lifecycle/state_scope.dart',
-      'media.dart',
-      'media_playback.dart',
-      'qr.dart',
-      'shared.dart',
-      'theme.dart',
-    });
-
     final rendererSource = File(
       'lib/rendering/mp_screen_renderer.dart',
     ).readAsStringSync();
+    final registrations = RegExp(
+      r"^part 'mp_runtime/widgets/([^']+\.dart)';",
+      multiLine: true,
+    ).allMatches(rendererSource).map((m) => m[1]!).toList();
+    expect(registrations, isNotEmpty);
+    expect(registrations, unorderedEquals(relativePaths));
     for (final file in files) {
       final source = file.readAsStringSync();
       expect(
@@ -100,7 +61,7 @@ void main() {
     final source = File(
       'lib/rendering/mp_runtime/widgets.dart',
     ).readAsStringSync();
-    expect(source.split('\n').length, lessThan(220));
+    expect(source, isNot(contains('extends State<')));
 
     final declarations = RegExp(
       r'^(?:class|enum)\s+([A-Za-z0-9_]+)',

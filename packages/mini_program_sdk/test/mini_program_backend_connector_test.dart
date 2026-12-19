@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -21,6 +22,59 @@ void main() {
     },
   );
 
+  test(
+    'bounded GET cache retains recent keys and invalidates pending writes',
+    () async {
+      final pending = Completer<http.Response>();
+      final sent = Completer<void>();
+      final c = EndpointRoutingMiniProgramBackendConnector(
+        backends: {
+          'coupon': MiniProgramBackendEndpoint(
+            baseUri: Uri.parse('https://test.example/'),
+          ),
+        },
+        deliveryContext: _deliveryContext,
+        maxCacheEntries: 2,
+        maxCacheBytes: 512,
+        clientFactory: () => _RecordingClient((r) async {
+          if (r.url.path == '/slow' && !sent.isCompleted) {
+            sent.complete();
+            return pending.future;
+          }
+          return http.Response(
+            jsonEncode({'v': 'x' * (r.url.path == '/large' ? 520 : 5)}),
+            200,
+          );
+        }),
+      );
+      addTearDown(c.dispose);
+      Future<MiniProgramBackendResult> get(String path) => c.call(
+        MiniProgramBackendRequest(
+          miniProgramId: 'coupon',
+          endpoint: path,
+          method: 'GET',
+          cachePolicy: const MiniProgramBackendCachePolicy(
+            ttl: Duration(minutes: 2),
+          ),
+        ),
+      );
+      await get('a');
+      await get('b');
+      expect((await get('a')).fromCache, isTrue);
+      await get('c');
+      expect((await get('a')).fromCache, isTrue);
+      expect((await get('b')).fromCache, isFalse);
+      await get('large');
+      expect((await get('large')).fromCache, isFalse);
+      final slow = get('slow');
+      await sent.future;
+      c.invalidateCache('coupon');
+      pending.complete(http.Response('{}', 200));
+      await slow;
+      expect((await get('slow')).fromCache, isFalse);
+      expect((await get('b')).fromCache, isFalse);
+    },
+  );
   group('EndpointRoutingMiniProgramBackendConnector', () {
     test('does not create an HTTP client before the first backend call', () {
       var createdClients = 0;

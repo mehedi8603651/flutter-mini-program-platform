@@ -82,4 +82,12 @@ void validateArtifactScreen(
       message: 'Screen identity, schemaVersion, or root is invalid: $path',
     );
   }
+  try {
+    MpScreenLimits.validate(json, screenId: expectedScreenId);
+  } on FormatException catch (error) {
+    throw MiniProgramArtifactException(
+      code: MiniProgramArtifactErrorCodes.structureInvalid,
+      message: '${error.message} ($path)',
+    );
+  }
 }

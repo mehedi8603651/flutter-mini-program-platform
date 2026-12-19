@@ -7,6 +7,67 @@ void _mpScrollMotionTests() {
     ).buildScreensJson()['coupon_home']!,
   );
 
+  for (final inPage in [false, true]) {
+    testWidgets(
+      'large repeat and grid build visible rows only (page: $inPage)',
+      (tester) async {
+        final backend = MiniProgramBackendStore();
+        final state = MpStateManager()
+          ..set('rows', List.generate(500, (i) => i));
+        final content = Mp.column(
+          children: [
+            Mp.text('Menu'),
+            Mp.repeat(
+              source: '{{state.rows}}',
+              itemKeyPath: 'value',
+              limit: 500,
+              itemTemplate: Mp.container(
+                height: 56,
+                child: Mp.text('Row {{item.value}}'),
+              ),
+            ),
+            Mp.grid(
+              columns: 2,
+              children: List.generate(
+                100,
+                (i) => Mp.container(height: 56, child: Mp.text('Card $i')),
+              ),
+            ),
+          ],
+        );
+        await tester.pumpWidget(
+          _scopedApp(
+            backendStore: backend,
+            stateManager: state,
+            screenJson: screen(
+              inPage
+                  ? Mp.page(child: Mp.scrollView(child: content, paddingAll: 8))
+                  : content,
+            ),
+          ),
+        );
+        expect(find.text('Row 0'), findsOneWidget);
+        expect(find.text('Row 450'), findsNothing);
+        expect(find.text('Card 99'), findsNothing);
+        expect(find.byType(Scrollable), findsOneWidget);
+        final position = tester
+            .state<ScrollableState>(find.byType(Scrollable))
+            .position;
+        for (var i = 0; i < 3; i++) {
+          position.jumpTo(position.maxScrollExtent);
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('Card 99'), findsOneWidget);
+        state.set('rows', <int>[]);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+        state.dispose();
+        backend.dispose();
+      },
+    );
+  }
+
   testWidgets(
     'one viewport pins the header and builds list and grid on demand',
     (tester) async {

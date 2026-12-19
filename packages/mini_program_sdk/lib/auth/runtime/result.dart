@@ -16,8 +16,11 @@ class MiniProgramAuthResult {
   final String? errorCode;
   final int? statusCode;
 
+  bool get retryable => snapshot.retryable;
+
   Map<String, dynamic> toJson() => <String, dynamic>{
     'success': success,
+    if (retryable) 'retryable': true,
     'authenticated': snapshot.authenticated,
     'status': snapshot.status.name,
     if (message != null) 'message': message,

@@ -1,0 +1,63 @@
+appId: dev.miniprogram.mini_program_preview_host
+---
+- launchApp
+- extendedWaitUntil:
+    visible: 'Cart \(0\)'
+    timeout: 60000
+- assertVisible: 'Cart \(0\)'
+- tapOn: '(?s)Drinks.*'
+- assertVisible: Mango lassi
+- tapOn: '(?s)Back.*'
+- scrollUntilVisible:
+    element: Load more
+- tapOn: Load more
+- scrollUntilVisible:
+    element: Mango lassi
+- scrollUntilVisible:
+    element: '.*Search menu.*'
+    direction: UP
+- tapOn: '.*Search menu.*'
+- inputText: 'y'
+- hideKeyboard
+- assertNotVisible: Beef tehari
+- assertVisible: Chicken biryani
+- tapOn: Details
+- tapOn: Add to cart
+- assertVisible: 'Cart \(1\)'
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Cart \(1\)'
+    timeout: 60000
+- tapOn: 'Cart \(1\)'
+- tapOn: '\+'
+- assertVisible: '.*520\.00.*'
+- tapOn: '−'
+- assertVisible: '.*260\.00.*'
+- tapOn: Remove
+- assertVisible: 'Your cart is empty\.'
+- tapOn: Menu
+- tapOn:
+    text: Details
+    index: 0
+- tapOn: Add to cart
+- tapOn: 'Cart \(1\)'
+- scrollUntilVisible:
+    element: Checkout
+- tapOn: Checkout
+- scrollUntilVisible:
+    element: Place order
+- tapOn: Place order
+- assertVisible: Retry
+- tapOn: Retry
+- assertVisible: 'Order #1'
+- tapOn: Track order
+- assertVisible: Confirmed
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Cart \(0\)'
+    timeout: 60000
+- assertVisible: 'Cart \(0\)'
+- tapOn: Track order
+- assertVisible: 'Order #1'

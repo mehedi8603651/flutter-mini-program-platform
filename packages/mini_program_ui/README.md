@@ -2,6 +2,8 @@
 
 Pure-Dart authoring helpers for the Mp JSON mini-program engine.
 
+Builds reject screens above 1 MiB of JSON, 2,000 nodes, 64 levels of nodes or 500 direct children. Use paged data and repeated templates to keep large menus within these limits.
+
 This package intentionally has no Flutter, Stac, Material, Cupertino,
 analyzer, or build_runner dependency. Mini-program authors write `Mp.*`
 source, then `mini_program_tooling` runs `tool/build_mp.dart` and writes

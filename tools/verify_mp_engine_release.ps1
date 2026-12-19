@@ -9,6 +9,15 @@ $ErrorActionPreference = 'Stop'
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $Cli = Join-Path $RepoRoot 'packages\mini_program_tooling\bin\miniprogram.dart'
+# Sync the compiled version before release. Global activation needs no runtime pubspec.
+$ToolingRoot = Join-Path $RepoRoot 'packages\mini_program_tooling'
+$SpecVersion = (Select-String -LiteralPath (Join-Path $ToolingRoot 'pubspec.yaml') -Pattern '^version:\s*(\S+)').Matches[0].Groups[1].Value
+$Constants = Join-Path $ToolingRoot 'lib\src\cli\miniprogram_cli_constants.dart'
+$Source = [IO.File]::ReadAllText($Constants)
+$Updated = $Source -replace "const String miniProgramToolingVersion = '[^']+';", "const String miniProgramToolingVersion = '$SpecVersion';"
+if ($Updated -cne $Source) {
+  [IO.File]::WriteAllText($Constants, $Updated, [Text.UTF8Encoding]::new($false))
+}
 $Fixtures = @(
   'mini_programs\mp_profile_center',
   'mini_programs\mp_rewards_center'

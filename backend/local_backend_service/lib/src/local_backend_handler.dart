@@ -146,6 +146,20 @@ Handler createLocalBackendHandler({required Directory apiRootDirectory}) {
       return finalize(response, routeKind: 'manifest_versioned');
     }
 
+    if (segments.length >= 5 &&
+        segments[0] == 'api' &&
+        segments[1] == 'artifacts' &&
+        ((segments.length == 5 && segments[4] == 'publisher_backend.json') ||
+            (segments.length >= 6 && segments[4] == 'assets'))) {
+      response = await repository.readPublicFile(segments.sublist(1), traceId);
+      return finalize(
+        response,
+        routeKind: segments[4] == 'assets'
+            ? 'asset_versioned'
+            : 'publisher_backend',
+      );
+    }
+
     if (segments.length == 6 &&
         segments[0] == 'api' &&
         segments[1] == 'artifacts' &&
@@ -440,6 +454,52 @@ class _PublishedArtifactRepository {
       extraHeaders: <String, String>{
         'x-debug-route': 'manifest_decision_inspect',
         'x-debug-outcome': report.outcome,
+      },
+    );
+  }
+
+  Future<Response> readPublicFile(List<String> segments, String traceId) async {
+    var current = apiRootPath;
+    for (var i = 0; i < segments.length; i++) {
+      final name = segments[i];
+      if (!_isSafePathSegment(name) ||
+          name.trim() != name ||
+          name.startsWith('.') ||
+          name.endsWith('.')) {
+        return _badRequest('Invalid public artifact path.', traceId);
+      }
+      current = path.join(current, name);
+      final expected = i == segments.length - 1
+          ? FileSystemEntityType.file
+          : FileSystemEntityType.directory;
+      if (await FileSystemEntity.type(current, followLinks: false) !=
+          expected) {
+        return Response.notFound('Artifact file not found.');
+      }
+    }
+    final file = File(current);
+    final mime = switch (path.extension(current).toLowerCase()) {
+      '.json' => 'application/json',
+      '.png' => 'image/png',
+      '.jpg' || '.jpeg' => 'image/jpeg',
+      '.webp' => 'image/webp',
+      '.gif' => 'image/gif',
+      '.svg' => 'image/svg+xml',
+      '.mp4' => 'video/mp4',
+      '.webm' => 'video/webm',
+      '.mp3' => 'audio/mpeg',
+      '.m4a' => 'audio/mp4',
+      '.wav' => 'audio/wav',
+      '.ogg' => 'audio/ogg',
+      _ => 'application/octet-stream',
+    };
+    return Response.ok(
+      file.openRead(),
+      headers: {
+        HttpHeaders.contentTypeHeader: mime,
+        HttpHeaders.contentLengthHeader: (await file.length()).toString(),
+        'x-content-type-options': 'nosniff',
+        'content-security-policy': "default-src 'none'; sandbox",
       },
     );
   }

@@ -1,6 +1,9 @@
 const List<String> cliSupportedPublishTargets = <String>['local', 'static'];
 
-const String miniProgramToolingVersion = '0.7.10';
+const String miniProgramToolingVersion = '0.7.23';
+
+const androidCapabilityUsage =
+    '<location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|bluetooth|nfc|audio|video>';
 
 const List<String> cliCapabilityIds = <String>[
   'publish.static',

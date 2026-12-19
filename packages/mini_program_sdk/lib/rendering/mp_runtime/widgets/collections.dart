@@ -30,7 +30,12 @@ class _MpListView extends StatelessWidget {
 }
 
 class _MpRepeat extends StatelessWidget {
-  const _MpRepeat({required this.node, required this.bindings});
+  const _MpRepeat({
+    required this.node,
+    required this.bindings,
+    required this.asSliver,
+  });
+  final bool asSliver;
 
   final _MpNode node;
   final _MpRenderBindings bindings;
@@ -40,9 +45,10 @@ class _MpRepeat extends StatelessWidget {
     final resolved = bindings.resolveStringValue(_string(node, 'source'));
     if (resolved is! List || resolved.isEmpty) {
       final empty = node.props['empty'] as _MpNode?;
-      return empty == null
+      final content = empty == null
           ? const SizedBox.shrink()
           : _MpNodeView(node: empty, bindings: bindings);
+      return asSliver ? SliverToBoxAdapter(child: content) : content;
     }
 
     final itemTemplate = node.props['itemTemplate'] as _MpNode;
@@ -52,44 +58,56 @@ class _MpRepeat extends StatelessWidget {
     final visibleCount = resolved.length < limit ? resolved.length : limit;
     final horizontal = _string(node, 'direction') == 'horizontal';
     final keys = _mpItemKeys(resolved.take(visibleCount), node);
-    final children = <Widget>[];
-    for (var index = 0; index < visibleCount; index += 1) {
-      final rowBindings = bindings.copyWith(
-        item: _mpItemBinding(resolved[index]),
-        index: index,
-      );
-      final key = keys?[index];
-      children.add(
-        _MpNodeView(key: key, node: itemTemplate, bindings: rowBindings),
-      );
-      if (index < visibleCount - 1) {
-        if (separator != null) {
-          children.add(
-            _MpNodeView(
-              key: key == null ? null : ValueKey<Key>(key),
-              node: separator,
-              bindings: rowBindings,
-            ),
-          );
-        } else if (spacing > 0) {
-          children.add(
-            horizontal ? SizedBox(width: spacing) : SizedBox(height: spacing),
-          );
-        }
+    final separated = separator != null || spacing > 0;
+    final stride = separated ? 2 : 1;
+    final count = visibleCount * stride - (separated ? 1 : 0);
+    Widget buildRow(int slot) {
+      final index = slot ~/ stride;
+      final gap = separated && slot.isOdd;
+      if (gap && separator == null) {
+        return horizontal
+            ? SizedBox(width: spacing)
+            : SizedBox(height: spacing);
       }
-    }
-
-    if (horizontal) {
-      return SizedBox(
-        height: _double(node, 'height', fallback: 1),
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          primary: false,
-          physics: const ClampingScrollPhysics(),
-          children: children,
+      final key = keys?[index];
+      return _MpNodeView(
+        key: gap && key != null ? ValueKey<Key>(key) : key,
+        node: gap ? separator! : itemTemplate,
+        bindings: bindings.copyWith(
+          item: _mpItemBinding(resolved[index]),
+          index: index,
         ),
       );
     }
+
+    if (horizontal || asSliver) {
+      final indices = keys == null
+          ? null
+          : {
+              for (var i = 0; i < keys.length; i++) keys[i]: i * stride,
+              if (separator != null)
+                for (var i = 0; i < keys.length - 1; i++)
+                  ValueKey<Key>(keys[i]): i * stride + 1,
+            };
+      final delegate = SliverChildBuilderDelegate(
+        (_, index) => buildRow(index),
+        childCount: count,
+        semanticIndexCallback: (_, slot) =>
+            separated && slot.isOdd ? null : slot ~/ stride,
+        findChildIndexCallback: indices == null ? null : (key) => indices[key],
+      );
+      if (asSliver) return SliverList(delegate: delegate);
+      return SizedBox(
+        height: _double(node, 'height', fallback: 1),
+        child: ListView.custom(
+          scrollDirection: Axis.horizontal,
+          primary: false,
+          physics: const ClampingScrollPhysics(),
+          childrenDelegate: delegate,
+        ),
+      );
+    }
+    final children = List<Widget>.generate(count, buildRow, growable: false);
     final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -127,7 +145,12 @@ List<Key>? _mpItemKeys(Iterable<Object?> items, _MpNode node) {
 }
 
 class _MpGrid extends StatelessWidget {
-  const _MpGrid({required this.node, required this.bindings});
+  const _MpGrid({
+    required this.node,
+    required this.bindings,
+    required this.asSliver,
+  });
+  final bool asSliver;
 
   final _MpNode node;
   final _MpRenderBindings bindings;
@@ -135,34 +158,67 @@ class _MpGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = _double(node, 'spacing', fallback: 8);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final maxWidth = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : 360.0;
-        final minItemWidth = _optionalDouble(node, 'minItemWidth');
-        final columns = minItemWidth == null
-            ? _int(node, 'columns', fallback: 2)
-            : math.max(
-                1,
-                math.min(
-                  _int(node, 'maxColumns', fallback: 6),
-                  ((maxWidth + spacing) / (minItemWidth + spacing)).floor(),
-                ),
-              );
-        final itemWidth = (maxWidth - (spacing * (columns - 1))) / columns;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
-          children: <Widget>[
-            for (final child in node.children)
-              SizedBox(
-                width: itemWidth < 0 ? 0 : itemWidth,
-                child: _MpNodeView(node: child, bindings: bindings),
+    Widget layout(double maxWidth) {
+      final minItemWidth = _optionalDouble(node, 'minItemWidth');
+      final columns = minItemWidth == null
+          ? _int(node, 'columns', fallback: 2)
+          : math.max(
+              1,
+              math.min(
+                _int(node, 'maxColumns', fallback: 6),
+                ((maxWidth + spacing) / (minItemWidth + spacing)).floor(),
               ),
-          ],
+            );
+      final itemWidth = (maxWidth - (spacing * (columns - 1))) / columns;
+      if (asSliver) {
+        final rows = (node.children.length + columns - 1) ~/ columns;
+        return SliverList.builder(
+          itemCount: rows,
+          itemBuilder: (_, row) => Padding(
+            padding: EdgeInsets.only(bottom: row == rows - 1 ? 0 : spacing),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (
+                  int i = row * columns;
+                  i < math.min((row + 1) * columns, node.children.length);
+                  i++
+                ) ...[
+                  if (i % columns != 0) SizedBox(width: spacing),
+                  SizedBox(
+                    width: math.max(0.0, itemWidth),
+                    child: _MpNodeView(
+                      node: node.children[i],
+                      bindings: bindings,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         );
-      },
+      }
+      return Wrap(
+        spacing: spacing,
+        runSpacing: spacing,
+        children: <Widget>[
+          for (final child in node.children)
+            SizedBox(
+              width: itemWidth < 0 ? 0 : itemWidth,
+              child: _MpNodeView(node: child, bindings: bindings),
+            ),
+        ],
+      );
+    }
+
+    if (asSliver) {
+      return SliverLayoutBuilder(
+        builder: (_, constraints) => layout(constraints.crossAxisExtent),
+      );
+    }
+    return LayoutBuilder(
+      builder: (_, constraints) =>
+          layout(constraints.maxWidth.isFinite ? constraints.maxWidth : 360.0),
     );
   }
 }

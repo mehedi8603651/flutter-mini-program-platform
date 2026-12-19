@@ -5,6 +5,31 @@ import 'package:mini_program_ui/mini_program_ui.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('applies the direct child budget to every authored screen', () {
+    Map<String, Map<String, Object?>> build(int count) => MpProgram(
+      screens: {
+        'home': () => Mp.text('OK'),
+        'other': () => Mp.column(children: List.filled(count, Mp.text('x'))),
+      },
+    ).buildScreensJson();
+    expect(build(500), contains('other'));
+    expect(
+      () => build(501),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'diagnostic',
+          allOf(
+            contains('other'),
+            contains(r'$.root.children'),
+            contains('501'),
+            contains('500'),
+          ),
+        ),
+      ),
+    );
+  });
+
   group('writeMpBuildOutput', () {
     late Directory tempDir;
 

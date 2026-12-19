@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../atomic_write.dart';
 import '../storage_key_codec.dart';
 import 'entry.dart';
 import 'keys.dart';
@@ -56,13 +57,12 @@ class FileScreenCache implements ScreenCache {
 
   @override
   Future<void> write(CachedScreenEntry entry) async {
+    await writeDeliveryEntry(
+      _fileFor(entry.cacheKey),
+      jsonEncode(entry.toJson()),
+    );
     _entries[entry.cacheKey] = entry;
     _loadedKeys.add(entry.cacheKey);
-
-    await _directory.create(recursive: true);
-    await _fileFor(
-      entry.cacheKey,
-    ).writeAsString(jsonEncode(entry.toJson()), flush: true);
   }
 
   @override

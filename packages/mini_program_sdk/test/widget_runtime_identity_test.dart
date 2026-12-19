@@ -185,6 +185,68 @@ void main() {
     await _disposeRuntime(tester, stateManager, backendStore);
   });
 
+  testWidgets('binding interpolation leaves inserted template text inert', (
+    tester,
+  ) async {
+    final state = MpStateManager()
+      ..set('title', '{{state.other}}')
+      ..set('other', 'বাংলা');
+    final store = MiniProgramBackendStore();
+    await tester.pumpWidget(
+      _scopedApp(
+        backendStore: store,
+        cacheManager: MiniProgramCacheManager.inMemory(),
+        stateManager: state,
+        screenJson: _screen(
+          Mp.text('{{state.title}} / {{state.other}} / {{state.other}}'),
+        ),
+      ),
+    );
+    expect(find.text('{{state.other}} / বাংলা / বাংলা'), findsOneWidget);
+    await _disposeRuntime(tester, state, store);
+  });
+
+  testWidgets('lazy section once reloads after clear and runtime replacement', (
+    tester,
+  ) async {
+    final connector = _RecordingConnector(
+      MiniProgramBackendResult.success(
+        endpoint: '/lazy',
+        data: const {'title': 'Ready'},
+      ),
+    );
+    final screen = _screen(
+      Mp.lazy.section(
+        id: 'reopen',
+        targetState: 'lazy.result',
+        actions: [Mp.backend.call(endpoint: '/lazy')],
+        child: Mp.text('{{state.lazy.result.title}}'),
+      ),
+    );
+    for (var i = 0; i < 2; i++) {
+      final state = MpStateManager();
+      final store = MiniProgramBackendStore();
+      final cache = MiniProgramCacheManager.inMemory();
+      for (var j = 0; j < 3; j++) {
+        if (j == 2) state.clear();
+        await tester.pumpWidget(
+          _scopedApp(
+            backendStore: store,
+            backendConnector: connector,
+            cacheManager: cache,
+            stateManager: state,
+            screenJson: screen,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Ready'), findsOneWidget);
+        expect(connector.calls, hasLength(i * 2 + (j == 2 ? 2 : 1)));
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+      await _disposeRuntime(tester, state, store);
+    }
+  });
+
   testWidgets('lazy section does not duplicate work for one runtime key', (
     tester,
   ) async {

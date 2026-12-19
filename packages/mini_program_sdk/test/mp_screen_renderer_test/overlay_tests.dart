@@ -443,7 +443,15 @@ void _mpOverlayTests() {
       );
       expect(
         () => const MpScreenValidator().validate(
-          _overlayScreen(action),
+          // Exercise the runtime boundary even when authoring rejects the document.
+          {
+            'schemaVersion': 1,
+            'screenId': 'coupon_home',
+            'root': Mp.primaryButton(
+              label: 'Open panel',
+              action: action,
+            ).toJson(),
+          },
           expectedScreenId: 'coupon_home',
         ),
         throwsA(isA<MiniProgramRenderException>()),

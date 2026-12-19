@@ -57,6 +57,17 @@ void main() {
       );
     });
 
+    test('accepts 500 direct children', () {
+      const MpScreenValidator().validate(
+        _screen(
+          _node(
+            'column',
+            children: List.filled(500, _node('text', props: {'data': 'x'})),
+          ),
+        ),
+        expectedScreenId: 'compatibility_home',
+      );
+    });
     test('preserves direct child limit failure details', () {
       _expectValidationFailure(
         _screen(
@@ -72,6 +83,8 @@ void main() {
             'Invalid Mp screen JSON: Mp node exceeds the maximum direct child count.',
         details: <String, dynamic>{
           'path': r'$.root.children',
+          'screenId': 'compatibility_home',
+          'actual': MpScreenValidator.maxDirectChildren + 1,
           'maxDirectChildren': MpScreenValidator.maxDirectChildren,
         },
       );

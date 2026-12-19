@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_sdk/mini_program_sdk.dart';
@@ -23,7 +25,163 @@ void main() {
     });
   });
 
+  test('disposed controller cannot restore an in-flight session', () async {
+    final store = InMemoryMiniProgramAuthStore();
+    await store.write('coupon', _session());
+    final c = MiniProgramAuthController(store: store, clock: _fixedNow);
+    final response = Completer<MiniProgramBackendResult>();
+    final sent = Completer<void>();
+    final pending = c.refresh(
+      miniProgramId: 'coupon',
+      connector: _AuthConnector((_) {
+        sent.complete();
+        return response.future;
+      }),
+    );
+    await sent.future;
+    c.dispose();
+    response.complete(_authResult(idToken: 'late'));
+    expect((await pending).success, isFalse);
+    expect((await store.read('coupon'))?.idToken, 'id-token');
+    expect(c.session('coupon'), isNull);
+  });
   group('MiniProgramAuthController', () {
+    for (final fail in [true, false]) {
+      test(
+        'sign-out supersedes shared pending refresh (failure $fail)',
+        () async {
+          final store = InMemoryMiniProgramAuthStore();
+          await store.write('coupon', _session());
+          final controller = MiniProgramAuthController(
+            store: store,
+            clock: _fixedNow,
+          );
+          await controller.restore(miniProgramId: 'coupon', connector: null);
+          final response = Completer<MiniProgramBackendResult>();
+          var requests = 0;
+          final connector = _AuthConnector((_) {
+            requests++;
+            return response.future;
+          });
+          final first = controller.refresh(
+            miniProgramId: 'coupon',
+            connector: connector,
+          );
+          final second = controller.refresh(
+            miniProgramId: 'coupon',
+            connector: connector,
+          );
+          await Future<void>.delayed(Duration.zero);
+          await controller.signOut(miniProgramId: 'coupon', connector: null);
+          response.complete(
+            fail
+                ? MiniProgramBackendResult.failed(statusCode: 401)
+                : _authResult(),
+          );
+          await Future.wait([first, second]);
+          expect(controller.snapshot('coupon').signedOut, isTrue);
+          expect(controller.session('coupon'), isNull);
+          expect(await store.read('coupon'), isNull);
+          expect(requests, 1);
+        },
+      );
+    }
+
+    test(
+      'offline, timeout and 503 preserve expired session for retry',
+      () async {
+        final store = InMemoryMiniProgramAuthStore();
+        await store.write('coupon', _session(expiresAtUtc: _fixedNow()));
+        final controller = MiniProgramAuthController(
+          store: store,
+          clock: _fixedNow,
+        );
+        for (final connector in [
+          null,
+          _AuthConnector((_) => throw TimeoutException('expired')),
+          _AuthConnector(
+            (_) => MiniProgramBackendResult.failed(statusCode: 503),
+          ),
+        ]) {
+          final result = await controller.restore(
+            miniProgramId: 'coupon',
+            connector: connector,
+          );
+          expect(result.snapshot.status.name, 'temporarilyUnavailable');
+          expect(result.toJson()['retryable'], true);
+          expect(result.snapshot.authenticated, false);
+          expect(await store.read('coupon'), isNotNull);
+          final unsigned = await controller.authorizeRequest(
+            request: const MiniProgramBackendRequest(
+              miniProgramId: 'coupon',
+              endpoint: 'profile',
+            ),
+            connector: connector,
+          );
+          expect(unsigned.headers['authorization'], isNull);
+        }
+        final result = await controller.refresh(
+          miniProgramId: 'coupon',
+          connector: _AuthConnector((_) => _authResult(idToken: 'fresh')),
+        );
+        expect(result.success, true);
+        expect(controller.session('coupon')?.idToken, 'fresh');
+      },
+    );
+
+    test('new sign-in wins a race against a revoked refresh', () async {
+      final store = InMemoryMiniProgramAuthStore();
+      await store.write('coupon', _session());
+      final controller = MiniProgramAuthController(
+        store: store,
+        clock: _fixedNow,
+      );
+      await controller.restore(miniProgramId: 'coupon', connector: null);
+      final response = Completer<MiniProgramBackendResult>();
+      final pending = controller.refresh(
+        miniProgramId: 'coupon',
+        connector: _AuthConnector((_) => response.future),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await controller.signInEmail(
+        miniProgramId: 'coupon',
+        connector: _AuthConnector((_) => _authResult(idToken: 'second')),
+        email: 'new@example.com',
+        password: 'password',
+      );
+      response.complete(MiniProgramBackendResult.failed(statusCode: 401));
+      expect((await pending).success, isFalse);
+      expect(controller.snapshot('coupon').authenticated, isTrue);
+      expect(controller.session('coupon')?.idToken, 'second');
+      expect((await store.read('coupon'))?.idToken, 'second');
+    });
+
+    test('logout waits for a started storage write and deletes it', () async {
+      final store = _DelayedStore();
+      final controller = MiniProgramAuthController(
+        store: store,
+        clock: _fixedNow,
+      );
+      final pending = controller.signInEmail(
+        miniProgramId: 'coupon',
+        connector: _AuthConnector((_) => _authResult()),
+        email: 'new@example.com',
+        password: 'password',
+      );
+      await store.started.future;
+      final logout = controller.signOut(
+        miniProgramId: 'coupon',
+        connector: null,
+      );
+      expect(controller.snapshot('coupon').signedOut, isTrue);
+      store.release.complete();
+      expect((await pending).success, isFalse);
+      await logout;
+      expect(controller.snapshot('coupon').signedOut, isTrue);
+      expect(controller.session('coupon'), isNull);
+      expect(await store.read('coupon'), isNull);
+    });
+
     test('sign-in success stores a session', () async {
       final store = InMemoryMiniProgramAuthStore();
       final controller = MiniProgramAuthController(
@@ -359,7 +517,9 @@ MiniProgramBackendResult _authResult({String idToken = 'id-token'}) {
 class _AuthConnector implements MiniProgramBackendConnector {
   const _AuthConnector(this.handler);
 
-  final MiniProgramBackendResult Function(MiniProgramBackendRequest request)
+  final FutureOr<MiniProgramBackendResult> Function(
+    MiniProgramBackendRequest request,
+  )
   handler;
 
   @override
@@ -367,5 +527,20 @@ class _AuthConnector implements MiniProgramBackendConnector {
     MiniProgramBackendRequest request,
   ) async {
     return handler(request);
+  }
+}
+
+class _DelayedStore extends InMemoryMiniProgramAuthStore {
+  final started = Completer<void>();
+  final release = Completer<void>();
+
+  @override
+  Future<void> write(
+    String miniProgramId,
+    MiniProgramAuthSession session,
+  ) async {
+    started.complete();
+    await release.future;
+    await super.write(miniProgramId, session);
   }
 }

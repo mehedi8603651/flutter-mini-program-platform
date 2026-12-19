@@ -69,9 +69,8 @@ void _writeStatePath(Map<String, dynamic> source, String path, Object? value) {
   for (var index = 0; index < segments.length - 1; index += 1) {
     final segment = segments[index];
     final existing = current[segment];
-    if (existing is Map<String, dynamic>) {
-      current = existing;
-    } else if (existing is Map) {
+    // Path copy preserves previous branches for batch rollback.
+    if (existing is Map) {
       final normalized = Map<String, dynamic>.from(existing);
       current[segment] = normalized;
       current = normalized;
@@ -89,10 +88,10 @@ void _removeStatePath(Map<String, dynamic> source, String path) {
   var current = source;
   for (var index = 0; index < segments.length - 1; index += 1) {
     final next = current[segments[index]];
-    if (next is Map<String, dynamic>) {
-      current = next;
-    } else if (next is Map) {
-      current = Map<String, dynamic>.from(next);
+    if (next is Map) {
+      final copy = Map<String, dynamic>.from(next);
+      current[segments[index]] = copy;
+      current = copy;
     } else {
       return;
     }

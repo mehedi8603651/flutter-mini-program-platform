@@ -29,16 +29,16 @@ class MpScreenValidator {
   const MpScreenValidator();
 
   /// Maximum encoded screen payload accepted by the SDK.
-  static const int maxPayloadBytes = 1024 * 1024;
+  static const int maxPayloadBytes = MpScreenLimits.maxPayloadBytes;
 
   /// Maximum number of nodes in one screen.
-  static const int maxNodes = 2000;
+  static const int maxNodes = MpScreenLimits.maxNodes;
 
   /// Maximum node nesting depth.
-  static const int maxDepth = 64;
+  static const int maxDepth = MpScreenLimits.maxDepth;
 
   /// Maximum direct children for one node.
-  static const int maxDirectChildren = 500;
+  static const int maxDirectChildren = MpScreenLimits.maxDirectChildren;
 
   /// Maximum text/string literal length.
   static const int maxLiteralTextLength = 32 * 1024;
@@ -181,7 +181,7 @@ class MpScreenValidator {
     Map<String, dynamic> json, {
     required String expectedScreenId,
   }) {
-    _validateMpPayloadBudget(json, path: r'$');
+    _validateMpPayloadBudget(json, path: r'$', screenId: expectedScreenId);
     _validateObjectKeys(json, const <String>{
       'schemaVersion',
       'screenId',

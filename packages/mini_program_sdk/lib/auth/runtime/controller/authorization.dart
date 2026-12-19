@@ -5,10 +5,13 @@ Future<MiniProgramBackendRequest> _authorizeAuthRequest(
   required MiniProgramBackendRequest request,
   required MiniProgramBackendConnector? connector,
 }) async {
+  if (controller._disposed) return request;
   final appId = request.miniProgramId.trim();
+  final generation = controller._generation(appId);
   var current =
-      controller._sessions[appId] ?? await controller._store.read(appId);
-  if (current == null) {
+      controller._sessions[appId] ??
+      await controller._storage(appId, () => controller._store.read(appId));
+  if (generation != controller._generation(appId) || current == null) {
     return request;
   }
   if (current.isExpired(nowUtc: controller._clock()) && connector != null) {
@@ -16,7 +19,7 @@ Future<MiniProgramBackendRequest> _authorizeAuthRequest(
       miniProgramId: appId,
       connector: connector,
     );
-    if (!refreshResult.success) {
+    if (generation != controller._generation(appId) || !refreshResult.success) {
       return request;
     }
     current = controller._sessions[appId];

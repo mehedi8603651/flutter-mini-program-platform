@@ -26,6 +26,9 @@ extension _MiniProgramDiscoveryOfflineFallback on MiniProgramDiscoveryResolver {
     );
 
     if (cachedEntryScreen == null ||
+        cachedEntryScreen.miniProgramId != miniProgramId ||
+        cachedEntryScreen.version != cachedManifest.manifest.version ||
+        cachedEntryScreen.screenId != cachedManifest.manifest.entry ||
         !cachedManifest.manifest.allowsEntryScreenStaleCache ||
         !_isWithinMaxStaleAge(
           cachedAt: cachedEntryScreen.cachedAt,

@@ -2,6 +2,8 @@
 
 Flutter runtime SDK for rendering mini-program UI from static Mp JSON artifacts.
 
+Handle `MiniProgramAuthStatus.temporarilyUnavailable` with a retry option. Static HTTP reads default to 256 KiB for metadata, 1 MiB per screen and 2 MiB per JSON data asset. The Publisher API GET cache defaults to 64 entries and 4 MiB per connector.
+
 Host applications should use the supported package barrel:
 
 ```dart

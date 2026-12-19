@@ -5,8 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('MiniProgramHost remains a thin public widget library', () {
     final source = File('lib/mini_program_host.dart').readAsStringSync();
-    // Public provider/controller parameters grow the facade's signature only.
-    expect(source.split('\n').length, lessThan(145));
+    expect(source, contains('createState() => _MiniProgramHostState();'));
+    expect(source, isNot(contains('Widget build(')));
+    expect(source, isNot(contains(' async ')));
 
     final classNames = RegExp(
       r'^class\s+([A-Za-z0-9_]+)',

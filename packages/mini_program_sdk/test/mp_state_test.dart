@@ -2,6 +2,45 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_sdk/mini_program_sdk.dart';
 
 void main() {
+  test('outer rollback undoes a successful nested batch and clear', () {
+    final s = MpStore()
+      ..set('item.qty', 1)
+      ..set('other', null);
+    final rev = s.revision;
+    expect(
+      () => s.batchUpdates(() {
+        s.set('item.qty', 2);
+        s.batchUpdates(() {
+          s.remove('item.qty');
+          s.clear();
+          s.set('newkey', 3);
+        });
+        throw StateError('rollback');
+      }),
+      throwsStateError,
+    );
+    expect(s.toBindingData(), {
+      'item': {'qty': 1},
+      'other': null,
+    });
+    expect(s.revision, rev);
+    expect(s.resetGeneration, 0);
+    s.batchUpdates(() {
+      s.set('item.qty', 2);
+      expect(
+        () => s.batchUpdates(() {
+          s.set('item.qty', 3);
+          s.remove('other');
+          throw StateError('nested');
+        }),
+        throwsStateError,
+      );
+      expect(s.get<int>('item.qty'), 2);
+    });
+    expect(s.contains('other'), isTrue);
+    expect(s.revision, rev + 1);
+    s.dispose();
+  });
   group('MpStore', () {
     test('puts, reads, sets, removes, and clears nested state', () {
       final store = MpStore();

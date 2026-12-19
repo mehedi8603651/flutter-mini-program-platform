@@ -1,5 +1,48 @@
 part of '../../mp_screen_renderer.dart';
 
+Widget? _mpCollectionViewport(
+  _MpNode root,
+  _MpRenderBindings bindings,
+  EdgeInsets padding, {
+  bool? primary,
+}) {
+  final sections = root.type == 'column' ? root.children : [root];
+  if (!sections.any(_mpUsesSliver) ||
+      sections.any(
+        (n) => const {'expanded', 'flexible', 'spacer'}.contains(n.type),
+      )) {
+    return null;
+  }
+  return CustomScrollView(
+    primary: primary,
+    slivers: [
+      for (var i = 0; i < sections.length; i++)
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            padding.left,
+            i == 0 ? padding.top : 0,
+            padding.right,
+            i == sections.length - 1 ? padding.bottom : 0,
+          ),
+          sliver: _mpSectionSliver(sections[i], bindings),
+        ),
+    ],
+  );
+}
+
+bool _mpUsesSliver(_MpNode node) =>
+    node.type == 'lazyChunk' ||
+    (node.type == 'grid' && node.children.length > 24) ||
+    (node.type == 'repeat' &&
+        node.props['direction'] != 'horizontal' &&
+        node.props['height'] == null);
+
+Widget _mpSectionSliver(_MpNode node, _MpRenderBindings bindings) {
+  final sliver = _mpUsesSliver(node);
+  final view = _MpNodeView(node: node, bindings: bindings, asSliver: sliver);
+  return sliver ? view : SliverToBoxAdapter(child: view);
+}
+
 class _MpScrollSections extends StatelessWidget {
   const _MpScrollSections({required this.node, required this.bindings});
 
@@ -65,18 +108,16 @@ class _MpScrollSections extends StatelessWidget {
             );
           }
         default:
-          slivers.add(
-            SliverToBoxAdapter(
-              child: _MpNodeView(node: section, bindings: bindings),
-            ),
-          );
+          slivers.add(_mpSectionSliver(section, bindings));
       }
     }
     return CustomScrollView(
       key: PageStorageKey<String>('mp.sections.${_string(node, 'scrollKey')}'),
       primary: false,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      semanticChildCount: semanticItemCount,
+      semanticChildCount: node.children.any(_mpUsesSliver)
+          ? null
+          : semanticItemCount,
       slivers: slivers,
     );
   }

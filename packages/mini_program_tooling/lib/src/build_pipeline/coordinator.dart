@@ -49,7 +49,8 @@ Future<MiniProgramBuildResult> buildMiniProgramDevelopmentOutput(
   }
   final manifest = specification.manifest;
   if (manifest.screenFormat == 'mp') {
-    await validateMiniProgramBuildEntryScreen(
+    await validateMiniProgramBuildScreens(
+      screensDirectoryPath: paths.screensDirectoryPath,
       entryScreenJsonPath: paths.entryScreenJsonPath,
       entryScreenId: manifest.entryScreenId,
       screenSchemaVersion: manifest.screenSchemaVersion,

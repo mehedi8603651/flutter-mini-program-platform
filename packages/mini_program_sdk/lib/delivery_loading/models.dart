@@ -6,6 +6,7 @@ class LoadedMiniProgram {
     required this.manifest,
     required this.entryScreenJson,
     this.publisherBackendContract,
+    this.publisherBackendUnavailable = false,
     this.usedStaleManifestCache = false,
     this.usedStaleEntryScreenCache = false,
     this.cachedAssetCount = 0,
@@ -16,6 +17,9 @@ class LoadedMiniProgram {
   final MiniProgramManifest manifest;
   final Map<String, dynamic> entryScreenJson;
   final MiniProgramPublisherBackendContract? publisherBackendContract;
+
+  /// Contract lookup failed. Do not silently substitute a different connector.
+  final bool publisherBackendUnavailable;
   final bool usedStaleManifestCache;
   final bool usedStaleEntryScreenCache;
   final int cachedAssetCount;

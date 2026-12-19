@@ -2,9 +2,11 @@
 
 Command-line tooling for the Flutter mini-program platform.
 
-Tooling `0.7.22` generates mini-program projects against
-`mini_program_ui: ^0.3.3` and Flutter host projects against
-`mini_program_sdk: ^0.7.4` and `mini_program_contracts: ^0.3.21`.
+Clean static publishing verifies a staged build before replacing the selected app. Use a new version for changed content. Avoid concurrent publishes into one output directory.
+
+Tooling `0.7.23` generates mini-program projects against
+`mini_program_ui: ^0.3.4` and Flutter host projects against
+`mini_program_sdk: ^0.8.0` and `mini_program_contracts: ^0.3.22`.
 Standard in-host navigation and optional `--android-separate-tasks` are supported.
 Add `--ai-assistant` with separate tasks to generate a shared host-owned assistant.
 

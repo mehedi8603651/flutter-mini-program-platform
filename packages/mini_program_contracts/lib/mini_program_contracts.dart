@@ -52,6 +52,7 @@ export 'mini_program_playback.dart';
 export 'publisher_backend_contract.dart';
 
 // Screen document format contract values.
+export 'mp_screen_limits.dart';
 export 'screen_format.dart';
 
 // SDK semver compatibility helpers.

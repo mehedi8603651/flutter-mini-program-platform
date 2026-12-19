@@ -1,5 +1,8 @@
-## Unreleased
+## 0.8.0
 
+- Support optional host-provided LaTeX rendering without adding a math dependency to the core SDK.
+- Breaking change for exhaustive auth status switches. Add a case for `MiniProgramAuthStatus.temporarilyUnavailable` and offer retry.
+- Guard navigation, authentication and lazy work against stale completions. Keep a verified offline entry, bound static downloads and GET caching, and defer long list rendering in supported scroll layouts.
 - Validate and render bounded canvas drawings with reactive paint and screen-reader labels and values.
 
 - Render long press, horizontal swipes and one-axis drags with accessible actions, and apply bounded paint transforms to their children.

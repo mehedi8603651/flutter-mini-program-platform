@@ -19,6 +19,9 @@ class HttpMiniProgramSource
     this.requestTimeout = const Duration(seconds: 5),
     this.enableLocalLoopbackFallback = true,
     this.deliveryContext,
+    this.maxMetadataBytes = 256 * 1024,
+    this.maxScreenBytes = MpScreenLimits.maxPayloadBytes,
+    this.maxDataBytes = 2 * 1024 * 1024,
     http.Client? client,
   }) : _client = client ?? http.Client(),
        _ownsClient = client == null;
@@ -29,6 +32,9 @@ class HttpMiniProgramSource
     Map<String, String> headers = const <String, String>{},
     Duration requestTimeout = const Duration(seconds: 5),
     bool enableLocalLoopbackFallback = true,
+    int maxMetadataBytes = 256 * 1024,
+    int maxScreenBytes = MpScreenLimits.maxPayloadBytes,
+    int maxDataBytes = 2 * 1024 * 1024,
     http.Client? client,
   }) {
     return HttpMiniProgramSource(
@@ -38,11 +44,19 @@ class HttpMiniProgramSource
       headers: headers,
       requestTimeout: requestTimeout,
       enableLocalLoopbackFallback: enableLocalLoopbackFallback,
+      maxMetadataBytes: maxMetadataBytes,
+      maxScreenBytes: maxScreenBytes,
+      maxDataBytes: maxDataBytes,
       deliveryContext: deliveryContext,
       client: client,
     );
   }
 
+  final int maxMetadataBytes;
+  final int maxScreenBytes;
+  final int maxDataBytes;
+  final _pending = <Completer<void>>{};
+  bool _disposed = false;
   final Uri apiBaseUri;
   final ManifestRequestQueryParametersBuilder?
   manifestRequestQueryParametersBuilder;
@@ -56,6 +70,11 @@ class HttpMiniProgramSource
 
   @override
   void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    for (final request in _pending) {
+      if (!request.isCompleted) request.complete();
+    }
     if (_ownsClient) {
       _client.close();
     }

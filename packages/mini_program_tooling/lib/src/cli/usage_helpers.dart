@@ -1,7 +1,9 @@
 import 'context.dart';
+import 'miniprogram_cli_constants.dart';
 
 extension CliUsageHelpers on CliContext {
-  String rootUsage() => '''
+  String rootUsage() =>
+      '''
 Usage: miniprogram <command> [arguments]
 
 Commands:
@@ -21,7 +23,7 @@ Commands:
   host run -d <device>
   host endpoint add <mini-program-id> --artifact-base-url <url> [--title <title>]
   host endpoint import <partner-package.json>
-  host capability init <location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|audio|video> --platform android [--project-root <path>]
+  host capability init $androidCapabilityUsage --platform android [--project-root <path>]
   host capability init latex [--project-root <path>]
   embed init [--project-root <path>] [--android-separate-tasks] [--ai-assistant]
   artifact-host init [--root <path>]
@@ -108,22 +110,24 @@ Commands:
   status [--json]
 ''';
 
-  String hostUsage() => '''
+  String hostUsage() =>
+      '''
 Usage: miniprogram host <command> [arguments]
 
 Commands:
   run -d <device>
   endpoint add <mini-program-id> --artifact-base-url <url>
   endpoint import <partner-package.json>
-  capability init <location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|audio|video> --platform android
+  capability init $androidCapabilityUsage --platform android
   capability init latex
 ''';
 
-  String hostCapabilityUsage() => '''
+  String hostCapabilityUsage() =>
+      '''
 Usage: miniprogram host capability <command> [arguments]
 
 Commands:
-  init <location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|audio|video> --platform android [--project-root <path>] [--json]
+  init $androidCapabilityUsage --platform android [--project-root <path>] [--json]
   init latex [--project-root <path>] [--json]
 ''';
 

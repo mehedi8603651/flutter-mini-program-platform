@@ -27,6 +27,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   late MiniProgramVisibility _surfaceVisibility;
   Future<void> _foregroundLifecycleTail = Future<void>.value();
   int _loadGeneration = 0;
+  int _navigationGeneration = 0;
   MiniProgramManifest? _manifest;
   String? _activeCacheAppId;
   MiniProgramCachePolicy? _activeCachePolicy;
@@ -221,6 +222,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     }
     _closeActiveCacheApp();
     _disposeOwnedBackendConnector();
+    _navigationGeneration++;
     _loadGeneration++;
     _manifest = null;
     _activeCacheAppId = null;

@@ -78,6 +78,7 @@ abstract final class MiniProgramErrorCodes {
   static const String phoneOperationFailed = 'phone_operation_failed';
   static const String phoneRequestCancelled = 'phone_request_cancelled';
 
+  static const String manifestIdentityMismatch = 'manifest_identity_mismatch';
   static const String manifestParseFailure = 'manifest_parse_failure';
   static const String unsupportedContractVersion =
       'unsupported_contract_version';

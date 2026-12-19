@@ -1,5 +1,7 @@
-## Unreleased
+## 0.3.4
 
+- Add `Mp.mathText` and `Mp.formula` for mixed text and display math.
+- Check shared screen budgets during authoring builds. Move large repeated content into paged data sources.
 - Add pure-Dart custom drawing commands with binding-driven geometry, paint, and accessible canvas values.
 
 - Add gesture actions and binding-driven translate, scale, and rotate for any component.

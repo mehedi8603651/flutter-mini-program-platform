@@ -6,7 +6,7 @@ void main() {
     expect(const auth.MiniProgramAuthBackendPaths(), isNotNull);
     expect(auth.MiniProgramAuthHttpHeaders.authorization, 'authorization');
     expect(const auth.MiniProgramAuthUser(uid: 'user'), isNotNull);
-    expect(auth.MiniProgramAuthStatus.values, hasLength(8));
+    expect(auth.MiniProgramAuthStatus.values, hasLength(9));
     expect(
       auth.InMemoryMiniProgramAuthStore(),
       isA<auth.MiniProgramAuthStore>(),

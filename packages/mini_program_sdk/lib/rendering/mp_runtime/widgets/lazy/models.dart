@@ -42,27 +42,33 @@ class _MpLazyChunkActionOutcome {
   final Object? data;
 }
 
+// Keep registrations and completion markers alive only for this host runtime.
+class _MpLazyRuntime {
+  _MpLazyRuntime(this.state) : reset = state?.resetGeneration;
+  final MpStateManager? state;
+  final int? reset;
+  final entries = <String, _MpLazyChunkState>{};
+  final sections = <String>{};
+  final chunks = <String>{};
+  bool get current => reset == state?.resetGeneration;
+
+  static final _owners = Expando<_MpLazyRuntime>();
+  static _MpLazyRuntime of(MiniProgramSdkScope scope) {
+    final owner = scope.stateManager ?? scope.backendStore;
+    final runtime = _owners[owner];
+    if (runtime != null && runtime.current) return runtime;
+    return _owners[owner] = _MpLazyRuntime(scope.stateManager);
+  }
+}
+
 abstract final class _MpLazyChunkRegistry {
-  static final Map<String, _MpLazyChunkState> _entries =
-      <String, _MpLazyChunkState>{};
-
-  static void register(String key, _MpLazyChunkState state) {
-    _entries[key] = state;
-  }
-
-  static void unregister(String key, _MpLazyChunkState state) {
-    if (identical(_entries[key], state)) {
-      _entries.remove(key);
-    }
-  }
-
   static Future<HostActionResult> loadMore({
     required MiniProgramSdkScope scope,
     required String? screenId,
     required String id,
   }) {
     final key = _lazyChunkRegistryKey(scope.miniProgramId, screenId, id);
-    final state = _entries[key];
+    final state = _MpLazyRuntime.of(scope).entries[key];
     if (state == null) {
       return Future<HostActionResult>.value(
         HostActionResult.failed(
@@ -76,8 +82,6 @@ abstract final class _MpLazyChunkRegistry {
   }
 }
 
-final Set<String> _mpLazyChunkOnceKeys = <String>{};
-
 class _MpLazyActionOutcome {
   const _MpLazyActionOutcome.success({this.data, this.hasData = true})
     : success = true;
@@ -90,5 +94,3 @@ class _MpLazyActionOutcome {
   final Object? data;
   final bool hasData;
 }
-
-final Set<String> _mpLazyOnceKeys = <String>{};

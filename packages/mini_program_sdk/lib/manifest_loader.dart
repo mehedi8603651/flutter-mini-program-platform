@@ -8,6 +8,7 @@ import 'mini_program_failure.dart';
 import 'network/mini_program_source.dart';
 import 'network/mini_program_source_exception.dart';
 import 'observability/sdk_logger.dart';
+import 'rendering/mp_screen_renderer.dart' show MpScreenValidator;
 import 'version_validator.dart';
 
 part 'delivery_loading/manifest_cache.dart';

@@ -4,6 +4,7 @@ extension _MiniProgramHostPublisherBackend on _MiniProgramHostState {
   MiniProgramBackendConnector? _backendConnectorFor(
     LoadedMiniProgram loadedMiniProgram,
   ) {
+    if (loadedMiniProgram.publisherBackendUnavailable) return null;
     final contract = loadedMiniProgram.publisherBackendContract;
     if (contract == null) {
       return widget.backendConnector;

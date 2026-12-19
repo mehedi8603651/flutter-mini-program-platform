@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart'
@@ -30,10 +32,7 @@ void main() {
     }
 
     await open();
-    expect(
-      find.text('Missing capabilities: render.latex'),
-      findsOneWidget,
-    );
+    expect(find.text('Missing capabilities: render.latex'), findsOneWidget);
     await open(
       renderer:
           (
@@ -136,6 +135,37 @@ void main() {
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     expect(scaffold.appBar, isNull);
     expect(scaffold.backgroundColor, Colors.black);
+  });
+
+  testWidgets('pending push cannot replace a reloaded home', (tester) async {
+    final pending = Completer<void>();
+    Future<void> open(_RouterMpSource source) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MiniProgramHost(
+            miniProgramId: 'mp_router_test',
+            sdkVersion: '1.0.0',
+            source: source,
+            hostBridge: const _HostBridge(),
+            capabilityRegistry: CapabilityRegistry(const <CapabilityId>[]),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await open(_RouterMpSource(detail: pending.future));
+    tester.state<ScrollableState>(find.byType(Scrollable)).position.jumpTo(880);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open detail'));
+    await tester.pump();
+    await open(const _RouterMpSource());
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Product: p1'), findsNothing);
+    tester.state<ScrollableState>(find.byType(Scrollable)).position.jumpTo(880);
+    await tester.pumpAndSettle();
+    expect(find.text('Open detail'), findsOneWidget);
   });
 
   testWidgets('Mp router returns the result and restores the scroll position', (
@@ -426,7 +456,8 @@ class _MpSource implements MiniProgramSource {
 }
 
 class _RouterMpSource implements MiniProgramSource {
-  const _RouterMpSource();
+  const _RouterMpSource({this.detail});
+  final Future<void>? detail;
 
   @override
   Future<MiniProgramManifest> loadManifest(String miniProgramId) async {
@@ -449,6 +480,7 @@ class _RouterMpSource implements MiniProgramSource {
     required String screenId,
   }) async {
     if (screenId == 'mp_router_detail') {
+      if (detail != null) await detail;
       return const <String, dynamic>{
         'schemaVersion': 1,
         'screenId': 'mp_router_detail',

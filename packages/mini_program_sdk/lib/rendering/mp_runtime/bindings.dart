@@ -89,15 +89,10 @@ class _MpRenderBindings {
       return _resolvePath(matches.single.group(1)!) ?? '';
     }
 
-    var resolvedValue = value;
-    for (final match in matches) {
-      final raw = match.group(0)!;
-      resolvedValue = resolvedValue.replaceAll(
-        raw,
-        _stringify(_resolvePath(match.group(1)!)),
-      );
-    }
-    return resolvedValue;
+    return value.replaceAllMapped(
+      _bindingPattern,
+      (match) => _stringify(_resolvePath(match.group(1)!)),
+    );
   }
 
   Object? _resolvePath(String rawPath) {

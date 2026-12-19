@@ -1,14 +1,15 @@
 part of '../manifest_loader.dart';
 
 extension _PublisherBackendContractLoading on ManifestLoader {
-  Future<MiniProgramPublisherBackendContract?> _loadPublisherBackendContract({
+  Future<(MiniProgramPublisherBackendContract?, bool)>
+  _loadPublisherBackendContract({
     required String miniProgramId,
     required MiniProgramManifest manifest,
     required MiniProgramSource source,
     required SdkLogger logger,
   }) async {
     if (source is! MiniProgramPublisherBackendContractSource) {
-      return null;
+      return (null, false);
     }
     try {
       final contract =
@@ -25,7 +26,7 @@ extension _PublisherBackendContractLoading on ManifestLoader {
           errorCode: MiniProgramPublisherBackendErrorCodes.invalidContract,
         );
       }
-      return contract;
+      return (contract, false);
     } on MiniProgramSourceException catch (error, stackTrace) {
       if (error.errorCode == MiniProgramErrorCodes.backendUnreachable ||
           error.errorCode == MiniProgramErrorCodes.backendTimeout) {
@@ -38,7 +39,7 @@ extension _PublisherBackendContractLoading on ManifestLoader {
             'errorCode': error.errorCode,
           },
         );
-        return null;
+        return (null, true);
       }
       throw MiniProgramLoadException(
         MiniProgramFailure(

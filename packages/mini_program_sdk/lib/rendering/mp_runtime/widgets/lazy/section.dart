@@ -16,6 +16,9 @@ class _MpLazySectionState extends State<_MpLazySection> {
   _MpLazyStatus _status = _MpLazyStatus.idle;
   bool _started = false;
   int _generation = 0;
+  _MpLazyRuntime? _runtime;
+  bool _current(int generation) =>
+      mounted && generation == _generation && _runtime?.current == true;
 
   @override
   void didChangeDependencies() {
@@ -35,16 +38,26 @@ class _MpLazySectionState extends State<_MpLazySection> {
   }
 
   void _startIfNeeded() {
-    if (_started) {
-      return;
-    }
     final scope = MiniProgramSdkScope.maybeOf(context);
     if (scope == null) {
       return;
     }
 
+    final runtime = _MpLazyRuntime.of(scope);
+    final target = widget.node.props['targetState'] as String?;
+    final present =
+        target == null || scope.stateManager?.contains(target) == true;
+    if (_runtime != runtime || (_status == _MpLazyStatus.success && !present)) {
+      _runtime = runtime;
+      _generation++;
+      _started = false;
+      _status = _MpLazyStatus.idle;
+    }
+    if (_started) return;
     if (_bool(widget.node, 'once') &&
-        _mpLazyOnceKeys.contains(_onceKey(scope))) {
+        present &&
+        runtime.sections.contains(_onceKey(scope))) {
+      _started = true;
       _status = _MpLazyStatus.success;
       _writeStatus(scope, 'success');
       return;
@@ -53,7 +66,7 @@ class _MpLazySectionState extends State<_MpLazySection> {
     _started = true;
     final generation = _generation;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || generation != _generation) {
+      if (!_current(generation)) {
         return;
       }
       final activeScope = MiniProgramSdkScope.maybeOf(context);
@@ -81,12 +94,12 @@ class _MpLazySectionState extends State<_MpLazySection> {
       );
       final bucket = _lazyCacheBucket(widget.node);
       final found = await cache.has(cacheKey, bucket: bucket);
-      if (!mounted || generation != _generation) {
+      if (!_current(generation)) {
         return;
       }
       if (found) {
         final cachedValue = await cache.get<Object?>(cacheKey, bucket: bucket);
-        if (!mounted || generation != _generation) {
+        if (!_current(generation)) {
           return;
         }
         state.set(targetState!, cachedValue);
@@ -107,6 +120,7 @@ class _MpLazySectionState extends State<_MpLazySection> {
     if ((widget.node.props['actions'] as List<_MpAction>).isEmpty) {
       _writeStatus(scope, 'success');
       await _saveTargetStateToCache(scope, generation);
+      if (!_current(generation)) return;
       _finishSuccess(scope, generation);
       return;
     }
@@ -131,8 +145,8 @@ class _MpLazySectionState extends State<_MpLazySection> {
 
     _MpLazyActionOutcome outcome = const _MpLazyActionOutcome.failure();
     for (var attempt = 0; attempt <= retry; attempt += 1) {
-      outcome = await _runActions(scope);
-      if (!mounted || generation != _generation) {
+      outcome = await _runActions(scope, generation);
+      if (!_current(generation)) {
         return;
       }
       if (outcome.success) {
@@ -140,7 +154,7 @@ class _MpLazySectionState extends State<_MpLazySection> {
       }
       if (attempt < retry && retryDelay > Duration.zero) {
         await Future<void>.delayed(retryDelay);
-        if (!mounted || generation != _generation) {
+        if (!_current(generation)) {
           return;
         }
       }
@@ -166,11 +180,15 @@ class _MpLazySectionState extends State<_MpLazySection> {
       state.set(targetState, outcome.data);
     }
     await _saveTargetStateToCache(scope, generation);
+    if (!_current(generation)) return;
     _writeStatus(scope, 'success');
     _finishSuccess(scope, generation);
   }
 
-  Future<_MpLazyActionOutcome> _runActions(MiniProgramSdkScope scope) async {
+  Future<_MpLazyActionOutcome> _runActions(
+    MiniProgramSdkScope scope,
+    int generation,
+  ) async {
     final actions = widget.node.props['actions'] as List<_MpAction>;
     if (actions.isEmpty) {
       return const _MpLazyActionOutcome.success(hasData: false);
@@ -183,7 +201,7 @@ class _MpLazySectionState extends State<_MpLazySection> {
         action,
         widget.bindings.copyWith(scope: scope),
       );
-      if (_lazyActionFailed(lastResult)) {
+      if (!_current(generation) || _lazyActionFailed(lastResult)) {
         return _MpLazyActionOutcome.failure(lastResult);
       }
     }
@@ -215,14 +233,14 @@ class _MpLazySectionState extends State<_MpLazySection> {
           bucket: _lazyCacheBucket(widget.node),
           ttl: _lazyTtl(widget.node),
         );
-    if (!mounted || generation != _generation) {
+    if (!_current(generation)) {
       return;
     }
   }
 
   void _finishSuccess(MiniProgramSdkScope scope, int generation) {
     if (_bool(widget.node, 'once')) {
-      _mpLazyOnceKeys.add(_onceKey(scope));
+      _runtime!.sections.add(_onceKey(scope));
     }
     _setStatus(_MpLazyStatus.success, generation);
   }
@@ -232,7 +250,7 @@ class _MpLazySectionState extends State<_MpLazySection> {
   }
 
   void _setStatus(_MpLazyStatus status, int generation) {
-    if (!mounted || generation != _generation || _status == status) {
+    if (!_current(generation) || _status == status) {
       return;
     }
     setState(() {
@@ -249,8 +267,7 @@ class _MpLazySectionState extends State<_MpLazySection> {
   }
 
   String _onceKey(MiniProgramSdkScope scope) {
-    return '${scope.miniProgramId}/${widget.bindings.screenId ?? 'unknown'}/'
-        '${_string(widget.node, 'id')}';
+    return '${scope.miniProgramId}/${_runtimeKey(widget)}';
   }
 
   @override

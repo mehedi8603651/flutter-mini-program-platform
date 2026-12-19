@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "type": "mini_program_publisher_backend_contract",
+  "contractVersion": "1",
+  "appId": "food_order",
+  "backendBaseUrl": "http://127.0.0.1:9090",
+  "permissionReason": "Browse the menu, update your cart and place a demo order.",
+  "healthEndpoint": "health",
+  "smokeTests": [
+    {"id":"health","method":"GET","endpoint":"health","expectedStatus":200,"expectJsonObject":true}
+  ]
+}

@@ -47,7 +47,3 @@ Object? _cloneStateValue(Object? value) {
   }
   return value;
 }
-
-Map<String, dynamic> _cloneStateMap(Map<String, dynamic> value) {
-  return Map<String, dynamic>.from(_cloneStateValue(value) as Map);
-}

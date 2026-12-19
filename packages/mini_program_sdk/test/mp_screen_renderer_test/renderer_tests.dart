@@ -5817,6 +5817,45 @@ void _mpScreenRendererTests() {
       },
     );
 
+    testWidgets('lazy chunk rejects a repeated pagination cursor', (
+      tester,
+    ) async {
+      final backend = MiniProgramBackendStore();
+      final state = MpStateManager();
+      final connector = _RecordingBackendConnector(
+        responses: [
+          for (final title in ['First', 'Duplicate'])
+            MiniProgramBackendResult.success(
+              endpoint: '/rewards',
+              data: {
+                'items': [
+                  {'title': title},
+                ],
+                'nextCursor': 'same',
+                'hasMore': true,
+              },
+            ),
+        ],
+      );
+      await tester.pumpWidget(
+        _scopedApp(
+          backendStore: backend,
+          stateManager: state,
+          backendConnector: connector,
+          screenJson: _lazyChunkScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Load more rewards'));
+      await tester.pumpAndSettle();
+      expect(find.text('Duplicate'), findsNothing);
+      expect(find.text('First'), findsOneWidget);
+      expect(state.get<List>('rewards.items'), hasLength(1));
+      await tester.pumpWidget(const SizedBox.shrink());
+      state.dispose();
+      backend.dispose();
+    });
+
     testWidgets('lazy chunk load more appends and guards duplicate taps', (
       tester,
     ) async {
@@ -5883,6 +5922,74 @@ void _mpScreenRendererTests() {
       stateManager.dispose();
       backendStore.dispose();
     });
+
+    for (final replace in [true, false]) {
+      testWidgets(
+        'lazy chunk rejects ${replace ? 'stale response' : 'oversized cursor'} without partially appending',
+        (tester) async {
+          final pending = Completer<MiniProgramBackendResult>();
+          MiniProgramBackendResult page(String title, String cursor) =>
+              MiniProgramBackendResult.success(
+                endpoint: '/rewards',
+                data: {
+                  'items': [
+                    {'title': title},
+                  ],
+                  'nextCursor': cursor,
+                  'hasMore': true,
+                },
+              );
+          final connector = _FutureBackendConnector(
+            responses: [
+              page('First', 'cursor'),
+              pending.future,
+              page('Replacement', 'fresh'),
+            ],
+          );
+          final state = MpStateManager(
+            policy: const MiniProgramLiveStatePolicy(maxValueBytes: 256),
+          );
+          final stores = <MiniProgramBackendStore>[];
+          Future<void> open(String id) async {
+            final store = MiniProgramBackendStore();
+            stores.add(store);
+            await tester.pumpWidget(
+              _scopedApp(
+                backendStore: store,
+                backendConnector: connector,
+                stateManager: state,
+                screenJson: _lazyChunkScreen(id: id),
+              ),
+            );
+            await tester.pumpAndSettle();
+          }
+
+          await open('initial');
+          await tester.tap(find.text('Load more rewards'));
+          await tester.pump();
+          expect(connector.calls, hasLength(2));
+          if (replace) await open('replacement');
+          pending.complete(page('Rejected', replace ? 'next' : 'x' * 512));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          final title = replace ? 'Replacement' : 'First';
+          expect(find.text(title), findsOneWidget);
+          expect(find.text('Rejected'), findsNothing);
+          expect(state.get<Object?>('rewards.items'), [
+            {'title': title},
+          ]);
+          expect(
+            state.get<String>('rewards.next_cursor'),
+            replace ? 'fresh' : 'cursor',
+          );
+          expect(state.get<bool>('rewards.has_more'), isTrue);
+          state.dispose();
+          for (final store in stores) {
+            store.dispose();
+          }
+        },
+      );
+    }
 
     testWidgets('lazy chunk hydrates first page from cache', (tester) async {
       final cacheManager = MiniProgramCacheManager.inMemory();

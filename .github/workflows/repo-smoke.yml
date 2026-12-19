@@ -103,3 +103,41 @@ jobs:
         working-directory: .\hosts\partner_app_host
         run: |
           flutter test
+
+  packages:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [packages/mini_program_contracts, packages/mini_program_ui, packages/mini_program_tooling, mini_programs/food_order, hosts/mp_only_host]
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: dart analyze
+      - if: matrix.project == 'hosts/mp_only_host'
+        run: flutter test --no-pub
+      - if: matrix.project != 'hosts/mp_only_host'
+        run: dart test --concurrency=1 --timeout=2m
+
+  extension:
+    runs-on: windows-2022
+    defaults:
+      run:
+        working-directory: packages/mini_program_vscode
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test

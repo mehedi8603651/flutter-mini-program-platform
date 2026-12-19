@@ -129,7 +129,7 @@ class BackendSecureApiService implements SecureApiService {
         'statusCode': response.statusCode,
         'failureCategory': _classifyFailure(errorCode, response.statusCode),
         'retryable': _isRetryable(errorCode, response.statusCode),
-        if (decodedBody != null) ...decodedBody,
+        ...?decodedBody,
       },
     );
   }

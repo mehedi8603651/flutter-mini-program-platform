@@ -10,6 +10,7 @@ Future<MiniProgramAuthResult> _runEmailAuth(
   required String password,
 }) async {
   final appId = miniProgramId.trim();
+  final generation = controller._begin(appId);
   final normalizedEmail = email.trim();
   if (normalizedEmail.isEmpty || password.isEmpty) {
     final snapshot = const MiniProgramAuthSnapshot(
@@ -38,6 +39,9 @@ Future<MiniProgramAuthResult> _runEmailAuth(
       body: <String, dynamic>{'email': normalizedEmail, 'password': password},
     ),
   );
+  if (controller._generation(appId) != generation) {
+    return controller._superseded(appId);
+  }
   if (result.isFailure) {
     final snapshot = MiniProgramAuthSnapshot(
       status: MiniProgramAuthStatus.error,
@@ -53,5 +57,11 @@ Future<MiniProgramAuthResult> _runEmailAuth(
       statusCode: result.statusCode,
     );
   }
-  return _storeBackendAuthSession(controller, appId: appId, result: result);
+  return _storeBackendAuthSession(
+    controller,
+    connector: connector,
+    appId: appId,
+    generation: generation,
+    result: result,
+  );
 }

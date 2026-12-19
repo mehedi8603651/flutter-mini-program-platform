@@ -2,6 +2,8 @@
 
 The platform uses static frontend artifact delivery for mini-program UI bundles, and a separate provider-neutral Publisher API backend for business logic and dynamic data.
 
+See the [stability report](docs/platform_stability_report.md) for runtime changes and measured results. The [Food Order demo](mini_programs/food_order/README.md) exercises cart recovery and checkout against a local mock.
+
 Mini-program frontend artifacts are public static files. A host opens a mini-program with:
 
 - `appId`

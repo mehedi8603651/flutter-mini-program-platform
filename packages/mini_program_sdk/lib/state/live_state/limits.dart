@@ -1,14 +1,5 @@
 part of '../mp_state.dart';
 
-Map<String, _StateBranchMetrics> _calculateBranchMetrics(
-  Map<String, dynamic> values,
-) {
-  return <String, _StateBranchMetrics>{
-    for (final entry in values.entries)
-      entry.key: _measureBranch(entry.key, entry.value),
-  };
-}
-
 _StateBranchMetrics _measureBranch(String key, Object? value) {
   final encodedKeyBytes = utf8.encode(jsonEncode(key)).length;
   final encodedValueBytes = utf8.encode(jsonEncode(value)).length;

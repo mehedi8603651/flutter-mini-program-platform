@@ -2,8 +2,9 @@ part of '../mini_program_host.dart';
 
 extension _MiniProgramHostLoading on _MiniProgramHostState {
   Future<void> _loadMiniProgram(int generation) async {
+    final miniProgramId = widget.miniProgramId;
     final loadedMiniProgram = await _manifestLoader.load(
-      miniProgramId: widget.miniProgramId,
+      miniProgramId: miniProgramId,
       sdkVersion: widget.sdkVersion,
       source: widget.source,
       manifestCache: widget.manifestCache ?? InMemoryManifestCache.shared,
@@ -36,42 +37,35 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
       return;
     }
 
-    final cachePolicy = _cachePolicyFor(loadedMiniProgram.manifest.id);
-    final liveStatePolicy = _liveStatePolicyFor(loadedMiniProgram.manifest.id);
-    final backendConnector = _backendConnectorFor(loadedMiniProgram);
+    final cachePolicy = _cachePolicyFor(miniProgramId);
+    final liveStatePolicy = _liveStatePolicyFor(miniProgramId);
     _stateManager.updatePolicy(liveStatePolicy);
-    await _cacheManager.openApp(
-      loadedMiniProgram.manifest.id,
-      policy: cachePolicy,
-    );
-
+    final manager = _cacheManager;
+    await manager.openApp(miniProgramId, policy: cachePolicy);
     if (!mounted || generation != _loadGeneration) {
-      await _cacheManager.closeApp(
-        loadedMiniProgram.manifest.id,
-        policy: cachePolicy,
+      await manager.closeApp(miniProgramId, policy: cachePolicy);
+      return;
+    }
+    // Register ownership before the asynchronous restore so restart/dispose
+    // can release both resources even when authentication is still pending.
+    _activeCacheAppId = miniProgramId;
+    _activeCachePolicy = cachePolicy;
+    try {
+      _setActiveBackendConnector(_backendConnectorFor(loadedMiniProgram));
+      await widget.authController?.restore(
+        miniProgramId: miniProgramId,
+        connector: _activeBackendConnector,
       );
-      if (backendConnector is DisposableMiniProgramBackendConnector &&
-          !identical(backendConnector, widget.backendConnector)) {
-        backendConnector.dispose();
+    } catch (_) {
+      if (mounted && generation == _loadGeneration) {
+        _closeActiveCacheApp();
+        _disposeOwnedBackendConnector();
       }
-      return;
+      rethrow;
     }
-
-    _setActiveBackendConnector(backendConnector);
-
-    await widget.authController?.restore(
-      miniProgramId: loadedMiniProgram.manifest.id,
-      connector: _activeBackendConnector,
-    );
-
-    if (!mounted || generation != _loadGeneration) {
-      return;
-    }
-
+    if (!mounted || generation != _loadGeneration) return;
     _updateState(() {
       _manifest = loadedMiniProgram.manifest;
-      _activeCacheAppId = loadedMiniProgram.manifest.id;
-      _activeCachePolicy = cachePolicy;
       _usedStaleManifestCache = loadedMiniProgram.usedStaleManifestCache;
       _screenStack = <_RenderedMiniProgramScreen>[initialScreen];
     });

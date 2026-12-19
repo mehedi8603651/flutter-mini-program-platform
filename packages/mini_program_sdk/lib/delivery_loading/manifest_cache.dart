@@ -11,24 +11,13 @@ extension _ManifestCacheLoading on ManifestLoader {
 
     try {
       final manifest = await source.loadManifest(miniProgramId);
-      if (manifest.allowsManifestStaleCache) {
-        await manifestCache.write(
-          CachedManifestEntry(
-            miniProgramId: miniProgramId,
-            manifest: manifest,
-            cachedAt: DateTime.now(),
-          ),
-        );
-      } else {
-        await manifestCache.remove(miniProgramId);
-      }
-
       return _ManifestLoadResult(manifest: manifest);
     } catch (error, stackTrace) {
       final sourceException = error is MiniProgramSourceException
           ? error
           : null;
       if (cachedManifest != null &&
+          cachedManifest.miniProgramId == miniProgramId &&
           cachedManifest.manifest.allowsManifestStaleCache &&
           _isWithinMaxStaleAge(
             cachedAt: cachedManifest.cachedAt,

@@ -18,11 +18,11 @@ class _StateBranchMetrics {
 class _BatchCheckpoint {
   const _BatchCheckpoint({
     required this.values,
-    required this.metrics,
+    required this.resetGeneration,
     required this.pendingPaths,
   });
 
   final Map<String, dynamic> values;
-  final Map<String, _StateBranchMetrics> metrics;
+  final int resetGeneration;
   final Set<String> pendingPaths;
 }

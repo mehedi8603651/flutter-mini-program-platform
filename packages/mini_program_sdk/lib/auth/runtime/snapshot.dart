@@ -9,6 +9,7 @@ enum MiniProgramAuthStatus {
   refreshing,
   signedIn,
   error,
+  temporarilyUnavailable,
 }
 
 @immutable
@@ -54,7 +55,8 @@ class MiniProgramAuthSnapshot {
       status == MiniProgramAuthStatus.signingUp ||
       status == MiniProgramAuthStatus.refreshing;
   bool get signedOut => status == MiniProgramAuthStatus.signedOut;
-  bool get hasError => status == MiniProgramAuthStatus.error;
+  bool get retryable => status == MiniProgramAuthStatus.temporarilyUnavailable;
+  bool get hasError => status == MiniProgramAuthStatus.error || retryable;
 
   Map<String, dynamic> toBindingData() => <String, dynamic>{
     'status': status.name,
@@ -62,6 +64,7 @@ class MiniProgramAuthSnapshot {
     'loading': loading,
     'signedOut': signedOut,
     'error': hasError,
+    if (retryable) 'retryable': true,
     if (user != null) 'user': user!.toBindingData(),
     if (message != null) 'message': message,
     if (errorCode != null) 'errorCode': errorCode,

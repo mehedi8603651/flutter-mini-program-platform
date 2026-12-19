@@ -108,7 +108,7 @@ extension CliHostPartnerCommands on CliContext {
     if (results.flag('help')) {
       _stdout.writeln(
         'Usage: miniprogram host capability init '
-        '<location|file|camera|gallery|microphone|flashlight|display-brightness|qr|share|clipboard|vibration|phone|maps|bluetooth|nfc|audio|video> '
+        '$androidCapabilityUsage '
         '--platform android [options]\n'
         '       miniprogram host capability init latex [options]',
       );
