@@ -1,7 +1,12 @@
 import 'package:mini_program_contracts/mini_program_contracts.dart';
 
 import '../core/mp_node.dart';
+import '../features/navigation/routes.dart';
+import '../features/shared/design_models.dart';
+import '../features/theme/theme_nodes.dart';
 import 'mp_schema.dart';
+
+export '../features/navigation/routes.dart';
 
 /// Builds a root Mp node for a screen.
 typedef MpScreenBuilder = MpNode Function();
@@ -9,23 +14,66 @@ typedef MpScreenBuilder = MpNode Function();
 /// Explicit screen registry for a mini-program.
 final class MpProgram {
   /// Creates an Mp program from a deterministic screen registry.
-  MpProgram({required Map<String, MpScreenBuilder> screens})
-    : screens = Map<String, MpScreenBuilder>.unmodifiable(
-        _normalizeScreens(screens),
-      );
+  MpProgram({
+    Map<String, MpScreenBuilder>? screens,
+    List<MpRoute>? routes,
+    String? initialRoute,
+    MpShellRoute? shell,
+    this.theme,
+  }) : screens = Map<String, MpScreenBuilder>.unmodifiable(
+         _normalizeScreens(
+           screens ??
+               {
+                 for (final route in routes ?? const <MpRoute>[])
+                   route.screenId ?? route.name: route.screen,
+               },
+         ),
+       ),
+       _metadata = routes == null
+           ? null
+           : {
+               'initialRoute':
+                   initialRoute ??
+                   (routes.isEmpty ? '/' : routes.first.path),
+               'entries': [for (final route in routes) route.toJson()],
+               if (shell != null)
+                 'branches': [
+                   for (final branch in shell.branches) branch.toJson(),
+                 ],
+             } {
+    if ((routes != null && screens != null) ||
+        (routes == null && (shell != null || initialRoute != null))) {
+      throw ArgumentError('Choose a screen registry or declarative routes.');
+    }
+  }
+  final Map<String, dynamic>? _metadata;
+  final MpThemeData? theme;
 
   /// Registered screen builders keyed by screen ID.
   final Map<String, MpScreenBuilder> screens;
 
   /// Builds deterministic JSON documents for all registered screens.
   Map<String, Map<String, Object?>> buildScreensJson() {
-    return <String, Map<String, Object?>>{
+    final metadata = _metadata;
+    final registry = metadata == null
+        ? null
+        : MpRouteRegistry.fromJson(metadata);
+    final output = <String, Map<String, Object?>>{
       for (final entry in screens.entries)
         entry.key: MpScreenDocument(
           screenId: entry.key,
-          root: entry.value(),
+          root: theme == null
+              ? entry.value()
+              : buildThemeNode(child: entry.value(), data: theme),
         ).toJson(),
     };
+    if (registry != null) {
+      final id = registry.entry['screenId'] as String;
+      output[id]!['routes'] = metadata;
+      MpScreenLimits.validate(output[id], screenId: id);
+      registry.validateScreens(output);
+    }
+    return output;
   }
 
   static Map<String, MpScreenBuilder> _normalizeScreens(

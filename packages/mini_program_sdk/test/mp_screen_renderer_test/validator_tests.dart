@@ -1395,7 +1395,7 @@ void _mpScreenValidatorTests() {
     test('rejects malformed Mp screen JSON', () {
       final cases = <String, Map<String, dynamic>>{
         'bad schema': _screenWith((json) {
-          json['schemaVersion'] = 2;
+          json['schemaVersion'] = 3;
         }),
         'screen mismatch': _screenWith((json) {
           json['screenId'] = 'other_home';
@@ -2182,7 +2182,7 @@ void _mpScreenValidatorTests() {
             'type': 'theme',
             'props': <String, dynamic>{
               'typography': <String, dynamic>{
-                'title': <String, dynamic>{'fontFamily': 'Inter'},
+                'title': <String, dynamic>{'unsupported': 'Inter'},
               },
             },
             'children': <Object?>[

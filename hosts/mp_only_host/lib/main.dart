@@ -35,7 +35,7 @@ MiniProgramConfig _buildMiniProgramConfig({
   MiniProgramInteractionController? interactionController,
 }) {
   return MiniProgramConfig(
-    sdkVersion: '1.0.0',
+    sdkVersion: '2.0.0',
     source: const _BundledMpSource(),
     interactionController: interactionController,
     hostBridge: const _MpOnlyHostBridge(),

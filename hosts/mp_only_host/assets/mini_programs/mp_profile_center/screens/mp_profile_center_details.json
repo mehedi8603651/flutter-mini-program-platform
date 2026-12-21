@@ -1,60 +1,129 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "screenId": "mp_profile_center_details",
   "root": {
-    "type": "column",
-    "props": {},
+    "type": "stateScope",
+    "props": {
+      "prefix": "profile_draft"
+    },
     "children": [
       {
-        "type": "heading",
-        "props": {
-          "data": "Mp profile details"
-        },
-        "children": []
-      },
-      {
-        "type": "card",
+        "type": "column",
         "props": {},
         "children": [
           {
-            "type": "column",
+            "type": "heading",
+            "props": {
+              "data": "Mp profile details"
+            },
+            "children": []
+          },
+          {
+            "type": "card",
             "props": {},
             "children": [
               {
-                "type": "text",
-                "props": {
-                  "data": "Internal Mp navigation kept this flow inside the mini-program stack."
-                },
-                "children": []
-              },
-              {
-                "type": "text",
-                "props": {
-                  "data": "This fixture verifies that Mp screens can navigate without Stac."
-                },
-                "children": []
+                "type": "column",
+                "props": {},
+                "children": [
+                  {
+                    "type": "text",
+                    "props": {
+                      "data": "Internal Mp navigation kept this flow inside the mini-program stack."
+                    },
+                    "children": []
+                  },
+                  {
+                    "type": "text",
+                    "props": {
+                      "data": "This fixture verifies that Mp screens can navigate without Stac."
+                    },
+                    "children": []
+                  }
+                ]
               }
             ]
+          },
+          {
+            "type": "sizedBox",
+            "props": {
+              "height": 16
+            },
+            "children": []
+          },
+          {
+            "type": "stateTextField",
+            "props": {
+              "autofocus": false,
+              "debounceMs": 0,
+              "initialValue": "",
+              "keyboardType": "text",
+              "label": "New display name",
+              "maxLength": 48,
+              "maxLines": 1,
+              "minLines": 1,
+              "onChanged": {
+                "props": {
+                  "key": "profile_draft.dirty",
+                  "value": true
+                },
+                "type": "state.set"
+              },
+              "stateKey": "profile_draft.name",
+              "textInputAction": "done"
+            },
+            "children": []
+          },
+          {
+            "type": "button",
+            "props": {
+              "action": {
+                "props": {
+                  "steps": [
+                    {
+                      "props": {
+                        "key": "profile.name",
+                        "value": "{{state.profile_draft.name}}"
+                      },
+                      "type": "state.set"
+                    },
+                    {
+                      "props": {
+                        "key": "profile_draft.dirty",
+                        "value": false
+                      },
+                      "type": "state.set"
+                    },
+                    {
+                      "props": {
+                        "result": {
+                          "updated": true
+                        }
+                      },
+                      "type": "router.pop"
+                    }
+                  ]
+                },
+                "type": "sequence"
+              },
+              "enabled": "{{state.profile_draft.dirty}}",
+              "height": 56,
+              "label": "Save for this session"
+            },
+            "children": []
+          },
+          {
+            "type": "secondaryButton",
+            "props": {
+              "action": {
+                "type": "router.pop",
+                "props": {}
+              },
+              "label": "Back to Mp profile home"
+            },
+            "children": []
           }
         ]
-      },
-      {
-        "type": "sizedBox",
-        "props": {
-          "height": 16
-        },
-        "children": []
-      },
-      {
-        "type": "secondaryButton",
-        "props": {
-          "action": {
-            "type": "navigation.popScreen",
-            "props": {}
-          },
-          "label": "Back to Mp profile home"
-        },
-        "children": []
       }
     ]
   }

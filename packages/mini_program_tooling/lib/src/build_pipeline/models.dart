@@ -93,6 +93,7 @@ class MiniProgramBuildCommand {
 
 class MiniProgramBuildManifest {
   const MiniProgramBuildManifest({
+    this.sdkVersionRange,
     required this.miniProgramId,
     required this.entryScreenId,
     required this.screenFormat,
@@ -101,6 +102,7 @@ class MiniProgramBuildManifest {
 
   final String miniProgramId;
   final String entryScreenId;
+  final String? sdkVersionRange;
   final String screenFormat;
   final int? screenSchemaVersion;
 }

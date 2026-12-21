@@ -1,7 +1,7 @@
 /// Mp JSON schema constants and validation helpers.
 abstract final class MpSchema {
   /// Current Mp screen schema version.
-  static const int schemaVersion = 1;
+  static const int schemaVersion = 2;
 
   static final RegExp _screenIdPattern = RegExp(r'^[a-z][a-z0-9_]*$');
 

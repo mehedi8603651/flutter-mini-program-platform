@@ -22,13 +22,19 @@ class _MpPanelSurfaceState extends State<_MpPanelSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final props = session.props;
+    final props = {...session.props};
     final bindings = session.bindings.copyWith(
       scope: MiniProgramSdkScope.of(context),
       form: session.form?._disposed == false
           ? session.form!.toBindingData()
           : null,
     );
+    if (session.kind == 'dialog') {
+      final styled = _styledComponent(_MpNode(type:'dialog', props: {
+        if(props.containsKey('componentStyle')) 'componentStyle': props['componentStyle'],
+      }, children:const []),bindings);
+      props.addAll(styled.props);
+    }
     final custom = props['child'] as _MpNode?;
     final radius = (props['borderRadius'] as num).toDouble();
     final side = props['side'];
@@ -40,7 +46,7 @@ class _MpPanelSurfaceState extends State<_MpPanelSurface> {
       _ => BorderRadius.circular(radius),
     };
     Widget content = Padding(
-      padding: EdgeInsets.all((props['padding'] as num).toDouble()),
+      padding: props['padding'] is Map ? _mpDesignInsets(props['padding'] as Map,bindings) : EdgeInsets.all((props['padding'] as num).toDouble()),
       child: custom != null
           ? _MpNodeView(node: custom, bindings: bindings)
           : _MpPanelDialog(session: session, bindings: bindings),
@@ -96,8 +102,8 @@ class _MpPanelSurfaceState extends State<_MpPanelSurface> {
       key: ValueKey('mp-${session.kind}-${side ?? 'center'}'),
       color: props['backgroundColor'] == null
           ? Theme.of(context).colorScheme.surfaceContainerLow
-          : _mpColor(
-              props['backgroundColor'] as String,
+          : _mpThemeColor(
+              props['backgroundColor'] as String,bindings.theme,
               fallback: Theme.of(context).colorScheme.surfaceContainerLow,
             ),
       elevation: 16,

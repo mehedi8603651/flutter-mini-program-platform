@@ -41,7 +41,7 @@ abstract final class PartnerMiniProgramCatalog {
             'A lightweight Mp profile flow delivered into a smaller partner '
             'host lane through backend selection.',
         requiredCapabilities: <CapabilityId>[CapabilityIds.analytics],
-        expectedLaneVersion: '1.0.0',
+        expectedLaneVersion: '2.0.0',
       );
 
   static const PartnerMiniProgramDefinition mpRewardsCenter =
@@ -55,7 +55,7 @@ abstract final class PartnerMiniProgramCatalog {
           CapabilityIds.auth,
           CapabilityIds.analytics,
         ],
-        expectedLaneVersion: '1.0.0',
+        expectedLaneVersion: '2.0.0',
       );
 
   static const List<PartnerMiniProgramDefinition> availablePrograms =

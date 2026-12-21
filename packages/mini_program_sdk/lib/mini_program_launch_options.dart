@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'mini_program_routing.dart';
 
 import 'mini_program_runtime.dart';
 
@@ -17,9 +18,11 @@ class MiniProgramLaunchOptions {
     this.showAppBar = true,
     this.backgroundColor,
     this.routeSettings,
+    this.routing,
     this.routeBuilder,
   });
 
+  final MiniProgramRoutingPolicy? routing;
   final bool useRootNavigator;
   final bool fullscreenDialog;
   final bool showAppBar;

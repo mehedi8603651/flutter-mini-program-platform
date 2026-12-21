@@ -1,3 +1,7 @@
+## Unreleased
+
+- Expose route listing, validation, helper generation and theme validation through the configured CLI.
+
 ## 0.4.1
 
 - Initialize artifact-owned Publisher API contracts with permission reasons.

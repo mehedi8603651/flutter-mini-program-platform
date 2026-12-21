@@ -22,7 +22,9 @@ import 'features/content/display_nodes.dart';
 import 'features/content/image_models.dart';
 import 'features/content/image_nodes.dart';
 import 'features/content/text_nodes.dart';
+import 'features/shared/design_models.dart';
 import 'features/controls/button_nodes.dart';
+import 'features/controls/component_styles.dart';
 import 'features/controls/bottom_navigation_bar_nodes.dart';
 import 'features/controls/floating_action_button_nodes.dart';
 import 'features/controls/list_tile_nodes.dart';
@@ -81,6 +83,8 @@ export 'features/camera/camera_actions.dart' show MpCameraActions;
 export 'features/gallery/gallery_actions.dart' show MpGalleryActions;
 export 'features/microphone/microphone_actions.dart' show MpMicrophoneActions;
 export 'features/composition/action_actions.dart' show MpActionActions;
+export 'features/controls/component_styles.dart';
+export 'features/layout/motion_nodes.dart' show MpCurve;
 export 'features/controls/floating_action_button_nodes.dart'
     show MpFloatingActionButton;
 export 'features/controls/bottom_navigation_bar_nodes.dart'
@@ -103,6 +107,7 @@ export 'features/media_playback/audio_actions.dart' show MpAudioActions;
 export 'features/media_playback/media_sources.dart'
     show MpAudioSource, MpVideoSource;
 export 'features/media_playback/video.dart' show MpVideoActions;
+export 'features/shared/design_models.dart';
 export 'features/navigation/navigation_actions.dart' show MpNavigationActions;
 export 'features/navigation/router_actions.dart' show MpRouterActions;
 export 'features/state/state_actions.dart' show MpStateActions;
@@ -218,16 +223,103 @@ abstract final class Mp {
   static const lazy = MpLazy();
 
   /// Creates a vertical layout.
-  static MpNode column({required List<MpNode> children}) =>
-      buildColumnNode(children: children);
-
-  /// Creates a horizontal layout.
-  static MpNode row({required List<MpNode> children}) =>
-      buildRowNode(children: children);
+  static MpNode column({
+    required List<MpNode> children,
+    MpMainAxisAlignment? mainAxisAlignment,
+    MpCrossAxisAlignment? crossAxisAlignment,
+    MpMainAxisSize? mainAxisSize,
+    Object? spacing,
+    String? textDirection,
+    String? verticalDirection,
+  }) => buildFlexNode(
+    direction: 'vertical',
+    children: children,
+    mainAxisAlignment: mainAxisAlignment,
+    crossAxisAlignment: crossAxisAlignment,
+    mainAxisSize: mainAxisSize,
+    spacing: spacing,
+    textDirection: textDirection,
+    verticalDirection: verticalDirection,
+  );
+  static MpNode row({
+    required List<MpNode> children,
+    MpMainAxisAlignment? mainAxisAlignment,
+    MpCrossAxisAlignment? crossAxisAlignment,
+    MpMainAxisSize? mainAxisSize,
+    Object? spacing,
+    String? textDirection,
+    String? verticalDirection,
+  }) => buildFlexNode(
+    direction: 'horizontal',
+    children: children,
+    mainAxisAlignment: mainAxisAlignment,
+    crossAxisAlignment: crossAxisAlignment,
+    mainAxisSize: mainAxisSize,
+    spacing: spacing,
+    textDirection: textDirection,
+    verticalDirection: verticalDirection,
+  );
+  static MpNode flex({
+    required String direction,
+    required List<MpNode> children,
+    MpMainAxisAlignment? mainAxisAlignment,
+    MpCrossAxisAlignment? crossAxisAlignment,
+    MpMainAxisSize? mainAxisSize,
+    Object? spacing,
+    String? textDirection,
+    String? verticalDirection,
+  }) => buildFlexNode(
+    direction: direction,
+    children: children,
+    mainAxisAlignment: mainAxisAlignment,
+    crossAxisAlignment: crossAxisAlignment,
+    mainAxisSize: mainAxisSize,
+    spacing: spacing,
+    textDirection: textDirection,
+    verticalDirection: verticalDirection,
+  );
+  static MpNode constrainedBox({
+    required MpNode child,
+    required MpConstraints constraints,
+  }) => buildDesignBox('constrainedBox', child, {'constraints': constraints});
+  static MpNode fractionallySizedBox({
+    required MpNode child,
+    num? widthFactor,
+    num? heightFactor,
+    String alignment = 'center',
+  }) => buildDesignBox('fractionallySizedBox', child, {
+    'alignment': alignment,
+    if (widthFactor != null) 'widthFactor': widthFactor,
+    if (heightFactor != null) 'heightFactor': heightFactor,
+  });
+  static MpNode fittedBox({
+    required MpNode child,
+    String fit = 'contain',
+    String alignment = 'center',
+    bool clip = false,
+  }) => buildDesignBox('fittedBox', child, {
+    'fit': fit,
+    'alignment': alignment,
+    'clip': clip,
+  });
+  static MpNode clipRect({required MpNode child}) =>
+      buildDesignBox('clipRect', child, {});
+  static MpNode clipOval({required MpNode child}) =>
+      buildDesignBox('clipOval', child, {});
+  static MpNode clipRRect({
+    required MpNode child,
+    required MpBorderRadius borderRadius,
+  }) => buildDesignBox('clipRRect', child, {'borderRadius': borderRadius});
+  static MpNode expand({MpNode? child}) => buildDesignBox('expand', child, {});
+  static MpNode shrink({MpNode? child}) => buildDesignBox('shrink', child, {});
+  static MpNode square({MpNode? child, required num dimension}) =>
+      buildDesignBox('square', child, {'dimension': dimension});
 
   /// Creates body text.
   static MpNode text(
     String data, {
+    bool selectable = false,
+    MpTextStyle? style,
     num? size,
     String? color,
     String weight = 'regular',
@@ -241,6 +333,8 @@ abstract final class Mp {
     String? variant,
   }) => buildTextNode(
     data,
+    selectable: selectable,
+    style: style,
     size: size,
     color: color,
     weight: weight,
@@ -252,6 +346,21 @@ abstract final class Mp {
     textDirection: textDirection,
     locale: locale,
     variant: variant,
+  );
+
+  /// Creates mixed styled inline text.
+  static MpNode richText({
+    bool selectable = false,
+    MpTextStyle? style,
+    required List<MpInlineSpan> spans,
+    String align = 'start',
+    String textDirection = 'auto',
+  }) => buildRichTextNode(
+    selectable: selectable,
+    style: style,
+    spans: spans,
+    align: align,
+    textDirection: textDirection,
   );
 
   /// Creates a paragraph with inline LaTeX delimited by `\(...\)`.
@@ -295,6 +404,8 @@ abstract final class Mp {
   /// Creates heading text.
   static MpNode heading(
     String data, {
+    bool selectable = false,
+    MpTextStyle? style,
     int level = 1,
     num? size,
     String? color,
@@ -309,6 +420,8 @@ abstract final class Mp {
     String? variant,
   }) => buildHeadingNode(
     data,
+    selectable: selectable,
+    style: style,
     level: level,
     size: size,
     color: color,
@@ -325,12 +438,14 @@ abstract final class Mp {
 
   /// Applies lightweight theme tokens to [child].
   static MpNode theme({
+    MpThemeData? data,
     required MpNode child,
     Map<String, String>? colors,
     Map<String, Map<String, Object?>>? typography,
     Map<String, num>? spacing,
     Map<String, num>? radii,
   }) => buildThemeNode(
+    data: data,
     child: child,
     colors: colors,
     typography: typography,
@@ -387,6 +502,11 @@ abstract final class Mp {
 
   /// Creates a styled container around [child].
   static MpNode container({
+    MpInsets? padding,
+    MpInsets? margin,
+    MpDecoration? decoration,
+    MpConstraints? constraints,
+    String? alignment,
     required MpNode child,
     num? width,
     num? height,
@@ -405,6 +525,11 @@ abstract final class Mp {
     List<MpBoxShadow> shadows = const [],
     bool clip = false,
   }) => buildContainerNode(
+    padding: padding,
+    margin: margin,
+    decoration: decoration,
+    constraints: constraints,
+    alignment: alignment,
     child: child,
     width: width,
     height: height,
@@ -426,6 +551,9 @@ abstract final class Mp {
 
   /// Creates a nested or section-level scroll view.
   static MpNode scrollView({
+    String direction = 'vertical',
+    bool reverse = false,
+    bool scrollable = true,
     required MpNode child,
     num? paddingAll,
     num? paddingHorizontal,
@@ -435,6 +563,9 @@ abstract final class Mp {
     num? paddingRight,
     num? paddingBottom,
   }) => buildScrollViewNode(
+    direction: direction,
+    reverse: reverse,
+    scrollable: scrollable,
     child: child,
     paddingAll: paddingAll,
     paddingHorizontal: paddingHorizontal,
@@ -504,6 +635,18 @@ abstract final class Mp {
     MpAction? onLongPress,
     MpAction? onSwipeLeft,
     MpAction? onSwipeRight,
+    MpAction? onTap,
+    MpAction? onDoubleTap,
+    MpAction? onDragStart,
+    MpAction? onDragUpdate,
+    MpAction? onSwipeUp,
+    MpAction? onSwipeDown,
+    MpAction? onScaleStart,
+    MpAction? onScaleUpdate,
+    MpAction? onScaleEnd,
+    MpAction? onPanStart,
+    MpAction? onPanUpdate,
+    MpAction? onPanEnd,
     MpAction? onDragEnd,
     String dragAxis = 'horizontal',
     num swipeThreshold = 64,
@@ -516,6 +659,18 @@ abstract final class Mp {
     onLongPress: onLongPress,
     onSwipeLeft: onSwipeLeft,
     onSwipeRight: onSwipeRight,
+    onTap: onTap,
+    onDoubleTap: onDoubleTap,
+    onDragStart: onDragStart,
+    onDragUpdate: onDragUpdate,
+    onSwipeUp: onSwipeUp,
+    onSwipeDown: onSwipeDown,
+    onScaleStart: onScaleStart,
+    onScaleUpdate: onScaleUpdate,
+    onScaleEnd: onScaleEnd,
+    onPanStart: onPanStart,
+    onPanUpdate: onPanUpdate,
+    onPanEnd: onPanEnd,
     onDragEnd: onDragEnd,
     dragAxis: dragAxis,
     swipeThreshold: swipeThreshold,
@@ -563,6 +718,130 @@ abstract final class Mp {
 
   /// Fades to a number between 0 and 1 or a full binding to that number.
   /// At zero opacity, the child keeps its space and cannot receive input.
+  static MpNode animatedScale({
+    required MpNode child,
+    required Object scale,
+    int durationMs = 200,
+    int delayMs = 0,
+    MpCurve curve = MpCurve.easeInOut,
+  }) => buildMotionNode(
+    'animatedScale',
+    child,
+    {'scale': scale},
+    durationMs,
+    delayMs,
+    curve,
+  );
+  static MpNode animatedRotation({
+    required MpNode child,
+    required Object turns,
+    int durationMs = 200,
+    int delayMs = 0,
+    MpCurve curve = MpCurve.easeInOut,
+  }) => buildMotionNode(
+    'animatedRotation',
+    child,
+    {'turns': turns},
+    durationMs,
+    delayMs,
+    curve,
+  );
+  static MpNode animatedSlide({
+    required MpNode child,
+    required Object dx,
+    Object dy = 0,
+    int durationMs = 200,
+    int delayMs = 0,
+    MpCurve curve = MpCurve.easeInOut,
+  }) => buildMotionNode(
+    'animatedSlide',
+    child,
+    {'dx': dx, 'dy': dy},
+    durationMs,
+    delayMs,
+    curve,
+  );
+  static MpNode animatedAlign({
+    required MpNode child,
+    required Object x,
+    required Object y,
+    int durationMs = 200,
+    int delayMs = 0,
+    MpCurve curve = MpCurve.easeInOut,
+  }) => buildMotionNode(
+    'animatedAlign',
+    child,
+    {'x': x, 'y': y},
+    durationMs,
+    delayMs,
+    curve,
+  );
+  static MpNode animatedPadding({
+    required MpNode child,
+    required Object padding,
+    int durationMs = 200,
+    int delayMs = 0,
+    MpCurve curve = MpCurve.easeInOut,
+  }) => buildMotionNode(
+    'animatedPadding',
+    child,
+    {'padding': padding},
+    durationMs,
+    delayMs,
+    curve,
+  );
+  static MpNode animatedPositioned({
+    required MpNode child,
+    required Object left,
+    required Object top,
+    int durationMs = 200,
+    int delayMs = 0,
+    MpCurve curve = MpCurve.easeInOut,
+  }) => buildMotionNode(
+    'animatedPositioned',
+    child,
+    {'left': left, 'top': top},
+    durationMs,
+    delayMs,
+    curve,
+  );
+  static MpNode animatedContainer({
+    required MpNode child,
+    required Object width,
+    required Object height,
+    Object borderRadius = 0,
+    required String color,
+    int durationMs = 200,
+    int delayMs = 0,
+    MpCurve curve = MpCurve.easeInOut,
+  }) => buildMotionNode(
+    'animatedContainer',
+    child,
+    {
+      'width': width,
+      'height': height,
+      'borderRadius': borderRadius,
+      'color': color,
+    },
+    durationMs,
+    delayMs,
+    curve,
+  );
+  static MpNode animatedSwitcher({
+    required MpNode child,
+    required Object value,
+    int durationMs = 200,
+    int delayMs = 0,
+    MpCurve curve = MpCurve.easeInOut,
+  }) => buildMotionNode(
+    'animatedSwitcher',
+    child,
+    {'value': value},
+    durationMs,
+    delayMs,
+    curve,
+  );
+
   static MpNode animatedOpacity({
     required Object opacity,
     required MpNode child,
@@ -664,16 +943,27 @@ abstract final class Mp {
     MpAction? onChanged,
     MpAction? onSubmitted,
     bool showClearButton = true,
-  }) => buildSearchFieldNode(
-    stateKey: stateKey,
-    label: label,
-    hint: hint,
-    initialValue: initialValue,
-    maxLength: maxLength,
-    debounce: debounce,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-    showClearButton: showClearButton,
+    MpInputDecoration? decoration,
+    Object enabled = true,
+    Object readOnly = false,
+  }) => withPresentation(
+    buildSearchFieldNode(
+      stateKey: stateKey,
+      label: label,
+      hint: hint,
+      initialValue: initialValue,
+      maxLength: maxLength,
+      debounce: debounce,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      showClearButton: showClearButton,
+    ),
+    style: decoration,
+    slots: {...?decoration?.slots},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+    },
   );
 
   /// Creates a single-series ordinal line chart.
@@ -827,16 +1117,27 @@ abstract final class Mp {
     String? indicatorColor,
     String? selectedItemColor,
     String? unselectedItemColor,
-  }) => buildBottomNavigationBarNode(
-    items: items,
-    selectedIndex: selectedIndex,
-    labelBehavior: labelBehavior,
-    height: height,
-    elevation: elevation,
-    backgroundColor: backgroundColor,
-    indicatorColor: indicatorColor,
-    selectedItemColor: selectedItemColor,
-    unselectedItemColor: unselectedItemColor,
+    MpNavigationStyle? style,
+    MpNode? centerAction,
+  }) => withPresentation(
+    buildBottomNavigationBarNode(
+      items: items,
+      selectedIndex: selectedIndex,
+      labelBehavior: labelBehavior,
+      height: height,
+      elevation: elevation,
+      backgroundColor: backgroundColor,
+      indicatorColor: indicatorColor,
+      selectedItemColor: selectedItemColor,
+      unselectedItemColor: unselectedItemColor,
+    ),
+    style: style,
+    slots: {
+      'centerAction': centerAction,
+      for (var i = 0; i < items.length; i++) 'item$i': items[i].child,
+      for (var i = 0; i < items.length; i++)
+        'selected$i': items[i].selectedChild,
+    },
   );
 
   /// Creates a themed tab selector. Selection and content are controlled by
@@ -849,14 +1150,25 @@ abstract final class Mp {
     String? indicatorColor,
     String? selectedItemColor,
     String? unselectedItemColor,
-  }) => buildTabBarNode(
-    items: items,
-    selectedIndex: selectedIndex,
-    height: height,
-    backgroundColor: backgroundColor,
-    indicatorColor: indicatorColor,
-    selectedItemColor: selectedItemColor,
-    unselectedItemColor: unselectedItemColor,
+    MpNavigationStyle? style,
+    MpNode? centerAction,
+  }) => withPresentation(
+    buildTabBarNode(
+      items: items,
+      selectedIndex: selectedIndex,
+      height: height,
+      backgroundColor: backgroundColor,
+      indicatorColor: indicatorColor,
+      selectedItemColor: selectedItemColor,
+      unselectedItemColor: unselectedItemColor,
+    ),
+    style: style,
+    slots: {
+      'centerAction': centerAction,
+      for (var i = 0; i < items.length; i++) 'item$i': items[i].child,
+      for (var i = 0; i < items.length; i++)
+        'selected$i': items[i].selectedChild,
+    },
   );
 
   /// Shows or hides [child] while optionally preserving layout/state.
@@ -891,10 +1203,16 @@ abstract final class Mp {
 
   /// Overlays [children] in paint order.
   static MpNode stack({
+    String fit = 'loose',
     required List<MpNode> children,
     String alignment = 'topLeft',
     bool clip = true,
-  }) => buildStackNode(children: children, alignment: alignment, clip: clip);
+  }) => buildStackNode(
+    fit: fit,
+    children: children,
+    alignment: alignment,
+    clip: clip,
+  );
 
   /// Positions [child] when used directly inside Mp.stack.
   static MpNode positioned({
@@ -941,7 +1259,13 @@ abstract final class Mp {
     String? message,
     String tone = 'info',
     String? icon,
-  }) => buildAlertNode(title: title, message: message, tone: tone, icon: icon);
+    MpNode? leading,
+    MpNode? content,
+    MpNode? actionChild,
+  }) => withPresentation(
+    buildAlertNode(title: title, message: message, tone: tone, icon: icon),
+    slots: {'leading': leading, 'content': content, 'actionChild': actionChild},
+  );
 
   /// Creates a circular avatar from an image URL, initials, or icon.
   static MpNode avatar({
@@ -950,12 +1274,18 @@ abstract final class Mp {
     String? icon,
     num size = 40,
     String? semanticLabel,
-  }) => buildAvatarNode(
-    imageUrl: imageUrl,
-    initials: initials,
-    icon: icon,
-    size: size,
-    semanticLabel: semanticLabel,
+    MpNode? child,
+    num? borderRadius,
+  }) => withPresentation(
+    buildAvatarNode(
+      imageUrl: imageUrl,
+      initials: child != null ? 'A' : initials,
+      icon: icon,
+      size: size,
+      semanticLabel: semanticLabel,
+    ),
+    slots: {'child': child},
+    options: {'customRadius': borderRadius},
   );
 
   /// Creates a fixed-column or width-adaptive grid.
@@ -965,20 +1295,38 @@ abstract final class Mp {
     num? minItemWidth,
     int? maxColumns,
     num spacing = 8,
-  }) => buildGridNode(
-    children: children,
-    columns: columns,
-    minItemWidth: minItemWidth,
-    maxColumns: maxColumns,
-    spacing: spacing,
+    num? maxItemExtent,
+    num? childAspectRatio,
+    num? runSpacing,
+  }) => withPresentation(
+    buildGridNode(
+      children: children,
+      columns: maxItemExtent == null ? columns : null,
+      minItemWidth: maxItemExtent ?? minItemWidth,
+      maxColumns: maxColumns,
+      spacing: spacing,
+    ),
+    options: {
+      'maxItemExtent': maxItemExtent,
+      'childAspectRatio': childAspectRatio,
+      'runSpacing': runSpacing,
+    },
   );
 
   /// Creates a wrapping layout for chips, badges, and compact content.
   static MpNode wrap({
+    String direction = 'horizontal',
+    MpMainAxisAlignment alignment = MpMainAxisAlignment.start,
+    MpMainAxisAlignment runAlignment = MpMainAxisAlignment.start,
+    String crossAxisAlignment = 'start',
     required List<MpNode> children,
     num spacing = 8,
     num runSpacing = 8,
   }) => buildWrapNode(
+    direction: direction,
+    alignment: alignment.name,
+    runAlignment: runAlignment.name,
+    crossAxisAlignment: crossAxisAlignment,
     children: children,
     spacing: spacing,
     runSpacing: runSpacing,
@@ -990,7 +1338,19 @@ abstract final class Mp {
     num max = 1,
     String? label,
     String tone = 'info',
-  }) => buildProgressNode(value: value, max: max, label: label, tone: tone);
+    String? color,
+    num? thickness,
+    bool circular = false,
+    num? size,
+  }) => withPresentation(
+    buildProgressNode(value: value, max: max, label: label, tone: tone),
+    options: {
+      'progressColor': color,
+      'thickness': thickness,
+      if (circular) 'circular': true,
+      'size': size,
+    },
+  );
 
   /// Creates an empty-state placeholder with an optional action.
   static MpNode emptyState({
@@ -999,12 +1359,22 @@ abstract final class Mp {
     String icon = 'info',
     String? actionLabel,
     MpAction? action,
-  }) => buildEmptyStateNode(
-    title: title,
-    message: message,
-    icon: icon,
-    actionLabel: actionLabel,
-    action: action,
+    MpNode? illustration,
+    MpNode? content,
+    MpNode? actionChild,
+  }) => withPresentation(
+    buildEmptyStateNode(
+      title: title,
+      message: message,
+      icon: icon,
+      actionLabel: actionLabel,
+      action: action,
+    ),
+    slots: {
+      'illustration': illustration,
+      'content': content,
+      'actionChild': actionChild,
+    },
   );
 
   /// Creates an async image node.
@@ -1087,11 +1457,18 @@ abstract final class Mp {
     num? paddingAll,
     num? borderRadius,
     String? backgroundColor,
-  }) => buildCardNode(
-    child: child,
-    paddingAll: paddingAll,
-    borderRadius: borderRadius,
-    backgroundColor: backgroundColor,
+    MpCardStyle? style,
+    MpNode? header,
+    MpNode? footer,
+  }) => withPresentation(
+    buildCardNode(
+      child: child,
+      paddingAll: paddingAll,
+      borderRadius: borderRadius,
+      backgroundColor: backgroundColor,
+    ),
+    style: style,
+    slots: {"header": header, "footer": footer},
   );
 
   /// Creates a single-line text input controlled by the SDK form state.
@@ -1105,16 +1482,29 @@ abstract final class Mp {
     int? maxLength,
     bool obscureText = false,
     String keyboardType = 'text',
-  }) => buildTextInputNode(
-    name: name,
-    label: label,
-    hint: hint,
-    initialValue: initialValue,
-    required: required,
-    minLength: minLength,
-    maxLength: maxLength,
-    obscureText: obscureText,
-    keyboardType: keyboardType,
+    MpInputDecoration? decoration,
+    Object enabled = true,
+    Object readOnly = false,
+    String? textInputAction,
+  }) => withPresentation(
+    buildTextInputNode(
+      name: name,
+      label: label,
+      hint: hint,
+      initialValue: initialValue,
+      required: required,
+      minLength: minLength,
+      maxLength: maxLength,
+      obscureText: obscureText,
+      keyboardType: keyboardType,
+    ),
+    style: decoration,
+    slots: {...?decoration?.slots},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+      if (textInputAction != null) 'fieldAction': textInputAction,
+    },
   );
 
   /// Creates a live-state-controlled single or multiline text field.
@@ -1143,31 +1533,42 @@ abstract final class Mp {
     num? fontSize,
     num? paddingHorizontal,
     num? paddingVertical,
-  }) => buildStateTextFieldNode(
-    stateKey: stateKey,
-    label: label,
-    hint: hint,
-    initialValue: initialValue,
-    maxLength: maxLength,
-    minLines: minLines,
-    maxLines: maxLines,
-    keyboardType: keyboardType,
-    textInputAction: textInputAction,
-    autofocus: autofocus,
-    debounce: debounce,
-    onChanged: onChanged,
-    onSubmitted: onSubmitted,
-    textColor: textColor,
-    hintColor: hintColor,
-    cursorColor: cursorColor,
-    backgroundColor: backgroundColor,
-    borderColor: borderColor,
-    focusedBorderColor: focusedBorderColor,
-    borderWidth: borderWidth,
-    borderRadius: borderRadius,
-    fontSize: fontSize,
-    paddingHorizontal: paddingHorizontal,
-    paddingVertical: paddingVertical,
+    MpInputDecoration? decoration,
+    Object enabled = true,
+    Object readOnly = false,
+  }) => withPresentation(
+    buildStateTextFieldNode(
+      stateKey: stateKey,
+      label: label,
+      hint: hint,
+      initialValue: initialValue,
+      maxLength: maxLength,
+      minLines: minLines,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      autofocus: autofocus,
+      debounce: debounce,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      textColor: textColor,
+      hintColor: hintColor,
+      cursorColor: cursorColor,
+      backgroundColor: backgroundColor,
+      borderColor: borderColor,
+      focusedBorderColor: focusedBorderColor,
+      borderWidth: borderWidth,
+      borderRadius: borderRadius,
+      fontSize: fontSize,
+      paddingHorizontal: paddingHorizontal,
+      paddingVertical: paddingVertical,
+    ),
+    style: decoration,
+    slots: {...?decoration?.slots},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+    },
   );
 
   /// Creates a state-driven backend search input for typeahead results.
@@ -1190,25 +1591,36 @@ abstract final class Mp {
     String? errorState,
     bool clearResultsBelowMinLength = true,
     int? cacheTtlSeconds,
-  }) => buildBackendSearchInputNode(
-    stateKey: stateKey,
-    targetState: targetState,
-    endpoint: endpoint,
-    requestId: requestId,
-    queryParam: queryParam,
-    limitParam: limitParam,
-    method: method,
-    body: body,
-    label: label,
-    hint: hint,
-    initialValue: initialValue,
-    minLength: minLength,
-    limit: limit,
-    debounce: debounce,
-    statusState: statusState,
-    errorState: errorState,
-    clearResultsBelowMinLength: clearResultsBelowMinLength,
-    cacheTtlSeconds: cacheTtlSeconds,
+    MpInputDecoration? decoration,
+    Object enabled = true,
+    Object readOnly = false,
+  }) => withPresentation(
+    buildBackendSearchInputNode(
+      stateKey: stateKey,
+      targetState: targetState,
+      endpoint: endpoint,
+      requestId: requestId,
+      queryParam: queryParam,
+      limitParam: limitParam,
+      method: method,
+      body: body,
+      label: label,
+      hint: hint,
+      initialValue: initialValue,
+      minLength: minLength,
+      limit: limit,
+      debounce: debounce,
+      statusState: statusState,
+      errorState: errorState,
+      clearResultsBelowMinLength: clearResultsBelowMinLength,
+      cacheTtlSeconds: cacheTtlSeconds,
+    ),
+    style: decoration,
+    slots: {...?decoration?.slots},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+    },
   );
 
   /// Creates a multi-line text input controlled by the SDK form state.
@@ -1222,16 +1634,29 @@ abstract final class Mp {
     int? maxLength,
     int minLines = 3,
     int maxLines = 6,
-  }) => buildTextAreaNode(
-    name: name,
-    label: label,
-    hint: hint,
-    initialValue: initialValue,
-    required: required,
-    minLength: minLength,
-    maxLength: maxLength,
-    minLines: minLines,
-    maxLines: maxLines,
+    MpInputDecoration? decoration,
+    Object enabled = true,
+    Object readOnly = false,
+    String? textInputAction,
+  }) => withPresentation(
+    buildTextAreaNode(
+      name: name,
+      label: label,
+      hint: hint,
+      initialValue: initialValue,
+      required: required,
+      minLength: minLength,
+      maxLength: maxLength,
+      minLines: minLines,
+      maxLines: maxLines,
+    ),
+    style: decoration,
+    slots: {...?decoration?.slots},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+      if (textInputAction != null) 'fieldAction': textInputAction,
+    },
   );
 
   /// Creates a select menu controlled by the SDK form state.
@@ -1242,13 +1667,30 @@ abstract final class Mp {
     String? hint,
     String? initialValue,
     bool required = false,
-  }) => buildDropdownNode(
-    name: name,
-    label: label,
-    options: options,
-    hint: hint,
-    initialValue: initialValue,
-    required: required,
+    MpInputDecoration? decoration,
+    Object enabled = true,
+    Object readOnly = false,
+    List<MpNode>? optionChildren,
+  }) => withPresentation(
+    buildDropdownNode(
+      name: name,
+      label: label,
+      options: options,
+      hint: hint,
+      initialValue: initialValue,
+      required: required,
+    ),
+    style: decoration,
+    slots: {
+      ...?decoration?.slots,
+      if (optionChildren != null)
+        for (var i = 0; i < optionChildren.length; i++)
+          'option$i': optionChildren[i],
+    },
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+    },
   );
 
   /// Creates a boolean checkbox controlled by the SDK form state.
@@ -1257,11 +1699,22 @@ abstract final class Mp {
     required String label,
     bool initialValue = false,
     bool requiredTrue = false,
-  }) => buildCheckboxNode(
-    name: name,
-    label: label,
-    initialValue: initialValue,
-    requiredTrue: requiredTrue,
+    MpInputDecoration? decoration,
+    Object enabled = true,
+    Object readOnly = false,
+  }) => withPresentation(
+    buildCheckboxNode(
+      name: name,
+      label: label,
+      initialValue: initialValue,
+      requiredTrue: requiredTrue,
+    ),
+    style: decoration,
+    slots: {...?decoration?.slots},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+    },
   );
 
   /// Creates a radio option group controlled by the SDK form state.
@@ -1271,12 +1724,23 @@ abstract final class Mp {
     required List<MpOption> options,
     String? initialValue,
     bool required = false,
-  }) => buildRadioGroupNode(
-    name: name,
-    label: label,
-    options: options,
-    initialValue: initialValue,
-    required: required,
+    MpInputDecoration? decoration,
+    Object enabled = true,
+    Object readOnly = false,
+  }) => withPresentation(
+    buildRadioGroupNode(
+      name: name,
+      label: label,
+      options: options,
+      initialValue: initialValue,
+      required: required,
+    ),
+    style: decoration,
+    slots: {...?decoration?.slots},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+    },
   );
 
   /// Creates an SDK-owned form scope.
@@ -1329,7 +1793,14 @@ abstract final class Mp {
 
   /// Creates a styled command button.
   static MpNode button({
-    required String label,
+    String? label,
+    MpNode? child,
+    MpNode? loadingChild,
+    MpNode? disabledChild,
+    String? semanticLabel,
+    Object loading = false,
+    bool preventDuplicate = true,
+    MpButtonStyle? style,
     required MpAction action,
     Object enabled = true,
     num height = 56,
@@ -1342,6 +1813,13 @@ abstract final class Mp {
     String? fontWeight,
   }) => buildButtonNode(
     label: label,
+    child: child,
+    loadingChild: loadingChild,
+    disabledChild: disabledChild,
+    loading: loading,
+    preventDuplicate: preventDuplicate,
+    semanticLabel: semanticLabel,
+    style: style,
     action: action,
     enabled: enabled,
     height: height,
@@ -1356,7 +1834,7 @@ abstract final class Mp {
 
   /// Creates a tappable icon command with a semantic label.
   static MpNode iconButton(
-    String name, {
+    Object name, {
     required String semanticLabel,
     required MpAction action,
     num size = 48,
@@ -1366,34 +1844,62 @@ abstract final class Mp {
     String borderColor = '#00000000',
     num borderWidth = 0,
     num borderRadius = 24,
-  }) => buildIconButtonNode(
-    name: name,
-    semanticLabel: semanticLabel,
-    action: action,
-    size: size,
-    iconSize: iconSize,
-    color: color,
-    backgroundColor: backgroundColor,
-    borderColor: borderColor,
-    borderWidth: borderWidth,
-    borderRadius: borderRadius,
-  );
+    MpButtonStyle? style,
+  }) => name is MpNode
+      ? buildButtonNode(
+          label: null,
+          child: name,
+          semanticLabel: semanticLabel,
+          action: action,
+          enabled: true,
+          height: size,
+          style: style,
+          backgroundColor: backgroundColor,
+          foregroundColor: color,
+          borderColor: borderColor,
+          borderWidth: borderWidth,
+          borderRadius: borderRadius,
+          fontSize: null,
+          fontWeight: null,
+        )
+      : buildIconButtonNode(
+          name: name as String,
+          semanticLabel: semanticLabel,
+          action: action,
+          size: size,
+          iconSize: iconSize,
+          color: color,
+          backgroundColor: backgroundColor,
+          borderColor: borderColor,
+          borderWidth: borderWidth,
+          borderRadius: borderRadius,
+        );
 
   /// Creates a compact list row.
   static MpNode listTile({
-    required String title,
-    String? subtitle,
+    required Object title,
+    Object? subtitle,
     String? leadingIcon,
     String? trailingIcon,
     String? badge,
     MpAction? action,
-  }) => buildListTileNode(
-    title: title,
-    subtitle: subtitle,
-    leadingIcon: leadingIcon,
-    trailingIcon: trailingIcon,
-    badge: badge,
-    action: action,
+    MpNode? leading,
+    MpNode? trailing,
+  }) => withPresentation(
+    buildListTileNode(
+      title: title is MpNode ? 'Custom' : title as String,
+      subtitle: subtitle is MpNode ? null : subtitle as String?,
+      leadingIcon: leadingIcon,
+      trailingIcon: trailingIcon,
+      badge: badge,
+      action: action,
+    ),
+    slots: {
+      'leading': leading,
+      'trailing': trailing,
+      'title': title is MpNode ? title : null,
+      'subtitle': subtitle is MpNode ? subtitle : null,
+    },
   );
 
   /// Creates a small status or filter chip.
@@ -1402,16 +1908,39 @@ abstract final class Mp {
     String tone = 'neutral',
     String? leadingIcon,
     MpAction? action,
-  }) => buildChipNode(
-    label: label,
-    tone: tone,
-    leadingIcon: leadingIcon,
-    action: action,
+    MpNode? child,
+    MpNode? selectedChild,
+    MpNode? leading,
+    MpNode? trailing,
+    Object selected = false,
+  }) => withPresentation(
+    buildChipNode(
+      label: label,
+      tone: tone,
+      leadingIcon: leadingIcon,
+      action: action,
+    ),
+    slots: {
+      'child': child,
+      'leading': leading,
+      'trailing': trailing,
+      'selectedChild': selectedChild,
+    },
+    options: {if (selected != false) 'selected': selected},
   );
 
   /// Creates a small status badge.
-  static MpNode badge({required String label, String tone = 'info'}) =>
-      buildBadgeNode(label: label, tone: tone);
+  static MpNode badge({
+    required String label,
+    String tone = 'info',
+    MpNode? child,
+    MpNode? anchor,
+    String position = "topRight",
+  }) => withPresentation(
+    buildBadgeNode(label: label, tone: tone),
+    slots: {'child': child, 'anchor': anchor},
+    options: {if (anchor != null) 'badgePosition': position},
+  );
 
   /// Creates a titled section with an optional action.
   static MpNode section({

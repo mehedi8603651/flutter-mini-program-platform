@@ -10,7 +10,7 @@ MpNode buildGestureNode({
   MpAction? onLongPress,
   MpAction? onSwipeLeft,
   MpAction? onSwipeRight,
-  MpAction? onDragEnd,
+  MpAction? onTap,MpAction? onDoubleTap,MpAction? onDragStart,MpAction? onDragUpdate,MpAction? onSwipeUp,MpAction? onSwipeDown,MpAction? onScaleStart,MpAction? onScaleUpdate,MpAction? onScaleEnd,MpAction? onPanStart,MpAction? onPanUpdate,MpAction? onPanEnd,MpAction? onDragEnd,
   String? semanticLabel,
   String? longPressHint,
   String? swipeLeftLabel,
@@ -24,7 +24,11 @@ MpNode buildGestureNode({
       'Swipes require horizontal drag.',
     );
   }
-  if (onLongPress == null && !hasSwipe && onDragEnd == null) {
+  final free=onScaleStart!=null||onScaleUpdate!=null||onScaleEnd!=null||onPanStart!=null||onPanUpdate!=null||onPanEnd!=null;
+if(free&&(hasSwipe||onSwipeUp!=null||onSwipeDown!=null||onDragEnd!=null||onDragStart!=null||onDragUpdate!=null)) throw ArgumentError('Use free pan/scale or one-axis gestures.');
+if((onSwipeUp!=null||onSwipeDown!=null)&&dragAxis!='vertical')throw ArgumentError('Use vertical dragAxis.');
+for(final action in [onDragUpdate,onPanUpdate,onScaleUpdate]){if(action!=null&&!const {'state.set','state.put','state.patch'}.contains(action.type))throw ArgumentError('Continuous gestures only update state.');}
+ if (onTap==null&&onDoubleTap==null&&onDragStart==null&&onDragUpdate==null&&onSwipeUp==null&&onSwipeDown==null&&onScaleStart==null&&onScaleUpdate==null&&onScaleEnd==null&&onPanStart==null&&onPanUpdate==null&&onPanEnd==null&&onLongPress == null && !hasSwipe && onDragEnd == null) {
     throw ArgumentError('Mp.gesture requires at least one action.');
   }
   if ((longPressHint != null && onLongPress == null) ||
@@ -45,7 +49,7 @@ MpNode buildGestureNode({
       if (onLongPress != null) 'onLongPress': onLongPress,
       if (onSwipeLeft != null) 'onSwipeLeft': onSwipeLeft,
       if (onSwipeRight != null) 'onSwipeRight': onSwipeRight,
-      if (onDragEnd != null) 'onDragEnd': onDragEnd,
+      if(onTap!=null)'onTap':onTap,if(onDoubleTap!=null)'onDoubleTap':onDoubleTap,if(onDragStart!=null)'onDragStart':onDragStart,if(onDragUpdate!=null)'onDragUpdate':onDragUpdate,if(onSwipeUp!=null)'onSwipeUp':onSwipeUp,if(onSwipeDown!=null)'onSwipeDown':onSwipeDown,if(onScaleStart!=null)'onScaleStart':onScaleStart,if(onScaleUpdate!=null)'onScaleUpdate':onScaleUpdate,if(onScaleEnd!=null)'onScaleEnd':onScaleEnd,if(onPanStart!=null)'onPanStart':onPanStart,if(onPanUpdate!=null)'onPanUpdate':onPanUpdate,if(onPanEnd!=null)'onPanEnd':onPanEnd,if (onDragEnd != null) 'onDragEnd': onDragEnd,
       if (semanticLabel != null)
         'semanticLabel': stableAuthoringString(semanticLabel, 'semanticLabel'),
       if (longPressHint != null)

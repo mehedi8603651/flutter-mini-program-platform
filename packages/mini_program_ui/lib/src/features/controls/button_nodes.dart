@@ -1,3 +1,4 @@
+import 'component_styles.dart';
 import '../../core/mp_action.dart';
 import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
@@ -48,7 +49,7 @@ MpNode buildSecondaryButtonNode({
 }
 
 MpNode buildButtonNode({
-  required String label,
+  String? label,MpNode? child,MpNode? loadingChild,MpNode? disabledChild,String? semanticLabel,Object loading=false,bool preventDuplicate=true,MpButtonStyle? style,
   required MpAction action,
   required Object enabled,
   required num height,
@@ -60,14 +61,15 @@ MpNode buildButtonNode({
   required num? fontSize,
   required String? fontWeight,
 }) {
-  return MpNode(
+  if((label==null)==(child==null)) throw ArgumentError('Provide exactly one button label or child.');
+return withPresentation(MpNode(
     'button',
     props: <String, Object?>{
       'action': action,
       if (enabled != true) 'enabled': _buttonEnabled(enabled),
       if (backgroundColor != null)
-        'backgroundColor': themeTypographyColor(backgroundColor),
-      if (borderColor != null) 'borderColor': themeTypographyColor(borderColor),
+        'backgroundColor': backgroundColor.startsWith('{{')?widgetBindingExpression(backgroundColor,'backgroundColor'):themeTypographyColor(backgroundColor),
+      if (borderColor != null) 'borderColor': borderColor.startsWith('{{')?widgetBindingExpression(borderColor,'borderColor'):themeTypographyColor(borderColor),
       if (borderRadius != null)
         'borderRadius': nonNegativeWidgetNumber(borderRadius, 'borderRadius'),
       if (borderWidth != null)
@@ -76,11 +78,11 @@ MpNode buildButtonNode({
         'fontSize': positiveWidgetNumber(fontSize, 'fontSize'),
       if (fontWeight != null) 'fontWeight': widgetTextWeight(fontWeight),
       if (foregroundColor != null)
-        'foregroundColor': themeTypographyColor(foregroundColor),
+        'foregroundColor': foregroundColor.startsWith('{{')?widgetBindingExpression(foregroundColor,'foregroundColor'):themeTypographyColor(foregroundColor),
       'height': positiveWidgetNumber(height, 'height'),
-      'label': requiredWidgetString(label, 'label'),
+      if(label!=null)'label':requiredWidgetString(label,'label'),if(semanticLabel!=null)'semanticLabel':requiredWidgetString(semanticLabel,'semanticLabel'),if(loading!=false)'loading':_buttonEnabled(loading),if(!preventDuplicate)'preventDuplicate':false,
     },
-  );
+  ),style:style,slots:{'child':child,'loadingChild':loadingChild,'disabledChild':disabledChild});
 }
 
 Object _buttonEnabled(Object value) {

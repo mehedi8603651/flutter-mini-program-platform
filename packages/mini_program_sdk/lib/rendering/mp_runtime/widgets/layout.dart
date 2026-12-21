@@ -131,8 +131,24 @@ class _MpColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+        spacing: _mpMetric(node.props['spacing'], bindings),
+        mainAxisAlignment: _mpMainAxisAlignment(
+          _nodeString(node, 'mainAxisAlignment', 'start'),
+        ),
+        crossAxisAlignment:
+            !constraints.hasBoundedWidth &&
+                (node.props['crossAxisAlignment'] ?? 'stretch') == 'stretch'
+            ? CrossAxisAlignment.start
+            : _mpCrossAxisAlignment(
+                _nodeString(node, 'crossAxisAlignment', 'stretch'),
+              ),
+        mainAxisSize: _mpMainAxisSize(_nodeString(node, 'mainAxisSize', 'min')),
+        textDirection: node.props['textDirection'] == null
+            ? null
+            : _mpTextDirection(node.props['textDirection'] as String, ''),
+        verticalDirection: _mpVerticalDirection(
+          _nodeString(node, 'verticalDirection', 'down'),
+        ),
         children: _mpFlexChildren(
           node.children,
           bindings: bindings,
@@ -154,7 +170,28 @@ class _MpRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: _mpMetric(node.props['spacing'], bindings),
+        mainAxisAlignment: _mpMainAxisAlignment(
+          _nodeString(node, 'mainAxisAlignment', 'start'),
+        ),
+        crossAxisAlignment:
+            !constraints.hasBoundedHeight &&
+                node.props['crossAxisAlignment'] == 'stretch'
+            ? CrossAxisAlignment.start
+            : _mpCrossAxisAlignment(
+                _nodeString(node, 'crossAxisAlignment', 'start'),
+              ),
+        textBaseline:
+            _nodeString(node, 'crossAxisAlignment', 'start') == 'baseline'
+            ? TextBaseline.alphabetic
+            : null,
+        mainAxisSize: _mpMainAxisSize(_nodeString(node, 'mainAxisSize', 'max')),
+        textDirection: node.props['textDirection'] == null
+            ? null
+            : _mpTextDirection(node.props['textDirection'] as String, ''),
+        verticalDirection: _mpVerticalDirection(
+          _nodeString(node, 'verticalDirection', 'down'),
+        ),
         children: _mpFlexChildren(
           node.children,
           bindings: bindings,
@@ -175,27 +212,53 @@ class _MpContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget child = _MpNodeView(node: node.children.single, bindings: bindings);
-    final padding = _mpInsets(node.props['padding'] as Map<String, dynamic>?);
-    if (padding != EdgeInsets.zero) {
-      child = Padding(padding: padding, child: child);
-    }
-
-    final decoration = _containerDecoration(node, bindings.theme);
-    if (_bool(node, 'clip')) {
-      child = ClipRRect(
-        borderRadius: decoration?.borderRadius ?? BorderRadius.zero,
+    final raw = <String, dynamic>{
+      ...?node.props['decoration'] as Map<String, dynamic>?,
+      ...node.props,
+    };
+    final padding = _mpDesignInsets(raw['padding'] as Map?, bindings);
+    if (raw['alignment'] != null)
+      child = Align(
+        alignment: _mpAlignment(raw['alignment'] as String),
         child: child,
       );
+    if (padding != EdgeInsets.zero)
+      child = Padding(padding: padding, child: child);
+    final decoration = _containerDecoration(raw, bindings);
+    if (raw['image'] case final _MpNode image) {
+      child = Stack(
+        children: [
+          Positioned.fill(
+            child: _MpNodeView(node: image, bindings: bindings),
+          ),
+          child,
+        ],
+      );
     }
-    if (decoration != null) {
+    if (_bool(node, 'clip') || raw['image'] != null) {
+      child = decoration?.shape == BoxShape.circle
+          ? ClipOval(child: child)
+          : ClipRRect(
+              borderRadius: decoration?.borderRadius ?? BorderRadius.zero,
+              child: child,
+            );
+    }
+    if (decoration != null)
       child = DecoratedBox(decoration: decoration, child: child);
-    }
-
-    final width = _optionalDouble(node, 'width');
-    final height = _optionalDouble(node, 'height');
-    if (width != null || height != null) {
+    final width = _optionalDouble(node, 'width'),
+        height = _optionalDouble(node, 'height');
+    if (width != null || height != null)
       child = SizedBox(width: width, height: height, child: child);
-    }
+    if (raw['constraints'] != null)
+      child = ConstrainedBox(
+        constraints: _mpConstraints(raw['constraints'] as Map),
+        child: child,
+      );
+    if (raw['margin'] != null)
+      child = Padding(
+        padding: _mpDesignInsets(raw['margin'] as Map, bindings),
+        child: child,
+      );
     return child;
   }
 }
@@ -215,19 +278,31 @@ class _MpScrollView extends StatelessWidget {
           node: node.children.single,
           bindings: bindings,
         );
-        if (!constraints.hasBoundedHeight) {
+        final horizontal = node.props['direction'] == 'horizontal';
+        if (horizontal
+            ? !constraints.hasBoundedWidth
+            : !constraints.hasBoundedHeight) {
           return padding == EdgeInsets.zero
               ? child
               : Padding(padding: padding, child: child);
         }
-        final viewport = _mpCollectionViewport(
-          node.children.single,
-          bindings,
-          padding,
-          primary: false,
-        );
+        final viewport = horizontal
+            ? null
+            : _mpCollectionViewport(
+                node.children.single,
+                bindings,
+                padding,
+                reverse: _bool(node, 'reverse'),
+                scrollable: _bool(node, 'scrollable'),
+                primary: false,
+              );
         if (viewport != null) return viewport;
         return SingleChildScrollView(
+          scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
+          reverse: _bool(node, 'reverse'),
+          physics: _bool(node, 'scrollable')
+              ? null
+              : const NeverScrollableScrollPhysics(),
           primary: false,
           padding: padding,
           child: child,
@@ -265,18 +340,28 @@ class _MpStack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: _mpAlignment(_string(node, 'alignment')),
-      clipBehavior: _bool(node, 'clip') ? Clip.hardEdge : Clip.none,
-      children: node.children
-          .map(
-            (child) => _MpNodeView(
-              node: child,
-              bindings: bindings,
-              parentKind: _MpParentKind.stack,
-            ),
-          )
-          .toList(growable: false),
+    return LayoutBuilder(
+      builder: (context, constraints) => Stack(
+        fit:
+            node.props['fit'] == 'expand' &&
+                constraints.hasBoundedWidth &&
+                constraints.hasBoundedHeight
+            ? StackFit.expand
+            : node.props['fit'] == 'passthrough'
+            ? StackFit.passthrough
+            : StackFit.loose,
+        alignment: _mpAlignment(_string(node, 'alignment')),
+        clipBehavior: _bool(node, 'clip') ? Clip.hardEdge : Clip.none,
+        children: node.children
+            .map(
+              (child) => _MpNodeView(
+                node: child,
+                bindings: bindings,
+                parentKind: _MpParentKind.stack,
+              ),
+            )
+            .toList(growable: false),
+      ),
     );
   }
 }
@@ -301,77 +386,223 @@ class _MpPositioned extends StatelessWidget {
   }
 }
 
-BoxDecoration? _containerDecoration(_MpNode node, _MpThemeData? theme) {
-  final backgroundColor = node.props['backgroundColor'] as String?;
-  final borderColor = node.props['borderColor'] as String?;
-  final borderWidth = _optionalDouble(node, 'borderWidth');
-  final borderRadius = _optionalDouble(node, 'borderRadius');
-  final gradient = node.props['gradient'] as Map<String, dynamic>?;
-  final shadows = node.props['shadows'] as List<Map<String, dynamic>>?;
-  if (backgroundColor == null &&
-      borderColor == null &&
-      borderWidth == null &&
-      borderRadius == null &&
-      gradient == null &&
-      shadows == null) {
-    return null;
+BoxConstraints _mpConstraints(Map raw) => BoxConstraints(
+  minWidth: (raw['minWidth'] as num?)?.toDouble() ?? 0,
+  minHeight: (raw['minHeight'] as num?)?.toDouble() ?? 0,
+  maxWidth: (raw['maxWidth'] as num?)?.toDouble() ?? double.infinity,
+  maxHeight: (raw['maxHeight'] as num?)?.toDouble() ?? double.infinity,
+);
+
+double _mpMetric(
+  Object? raw,
+  _MpRenderBindings bindings, {
+  double fallback = 0,
+  double min = 0,
+  double max = 1024,
+  bool radius = false,
+}) {
+  if (raw == null) return fallback;
+  final tokens = radius ? bindings.theme?.radii : bindings.theme?.spacing;
+  final value = raw is String && raw.startsWith('@')
+      ? (tokens?[raw.substring(1)])
+      : raw is String
+      ? bindings.resolveStringValue(raw)
+      : raw;
+  if (value is num && value.isFinite && value >= min && value <= max)
+    return value.toDouble();
+  assert(() {
+    debugPrint(
+      'Invalid dynamic metric in ${bindings.screenId}. Using default.',
+    );
+    return true;
+  }());
+  return fallback;
+}
+
+Color _mpDesignColor(String value, _MpRenderBindings bindings, Color fallback) {
+  final resolved = bindings.resolveString(value);
+  if (resolved.startsWith('#') &&
+      !MpScreenValidator._hexColorPattern.hasMatch(resolved)) {
+    assert(() {
+      debugPrint(
+        'Invalid dynamic color in ${bindings.screenId}. Using default.',
+      );
+      return true;
+    }());
+    return fallback;
   }
-  return BoxDecoration(
-    color: backgroundColor == null
-        ? null
-        : _mpThemeColor(
-            backgroundColor,
-            theme,
-            fallback: const Color(0xFFFFFFFF),
-          ),
-    border: borderColor == null && borderWidth == null
-        ? null
-        : Border.all(
-            color: _mpThemeColor(
-              borderColor ?? 'border',
-              theme,
-              fallback: const Color(0xFFE5E7EB),
-            ),
-            width: borderWidth ?? 1,
-          ),
-    borderRadius: BorderRadius.circular(borderRadius ?? 0),
-    gradient: gradient == null ? null : _mpLinearGradient(gradient, theme),
-    boxShadow: shadows
-        ?.map(
-          (shadow) => BoxShadow(
-            color: _mpThemeColor(
-              shadow['color'] as String,
-              theme,
-              fallback: const Color(0x22000000),
-            ),
-            blurRadius: (shadow['blurRadius'] as num).toDouble(),
-            spreadRadius: (shadow['spreadRadius'] as num).toDouble(),
-            offset: Offset(
-              (shadow['offsetX'] as num).toDouble(),
-              (shadow['offsetY'] as num).toDouble(),
-            ),
-          ),
-        )
-        .toList(growable: false),
+  return _mpThemeColor(resolved, bindings.theme, fallback: fallback);
+}
+
+BorderRadius _mpCorners(Map map, _MpRenderBindings bindings) {
+  Radius radius(String key) =>
+      Radius.circular(_mpMetric(map[key], bindings, radius: true));
+  return BorderRadius.only(
+    topLeft: radius('topLeft'),
+    topRight: radius('topRight'),
+    bottomLeft: radius('bottomLeft'),
+    bottomRight: radius('bottomRight'),
   );
 }
 
-LinearGradient _mpLinearGradient(
-  Map<String, dynamic> spec,
-  _MpThemeData? theme,
+EdgeInsets _mpDesignInsets(Map? map, _MpRenderBindings bindings) =>
+    EdgeInsets.fromLTRB(
+      _mpMetric(map?['left'], bindings),
+      _mpMetric(map?['top'], bindings),
+      _mpMetric(map?['right'], bindings),
+      _mpMetric(map?['bottom'], bindings),
+    );
+
+Widget _mpDesignBox(_MpNode node, _MpRenderBindings bindings) {
+  final p = node.props;
+  final child = node.children.isEmpty
+      ? const SizedBox.shrink()
+      : _MpNodeView(node: node.children.single, bindings: bindings);
+  final alignment = _mpAlignment(p['alignment'] as String? ?? 'center');
+  return switch (node.type) {
+    'constrainedBox' => ConstrainedBox(
+      constraints: _mpConstraints(p['constraints'] as Map),
+      child: child,
+    ),
+    'fractionallySizedBox' => LayoutBuilder(
+      builder: (_, c) => FractionallySizedBox(
+        widthFactor: c.hasBoundedWidth
+            ? _optionalDouble(node, 'widthFactor')
+            : null,
+        heightFactor: c.hasBoundedHeight
+            ? _optionalDouble(node, 'heightFactor')
+            : null,
+        alignment: alignment,
+        child: child,
+      ),
+    ),
+    'fittedBox' => FittedBox(
+      fit: BoxFit.values.byName(p['fit'] as String),
+      alignment: alignment,
+      clipBehavior: _bool(node, 'clip') ? Clip.hardEdge : Clip.none,
+      child: child,
+    ),
+    'clipRect' => ClipRect(child: child),
+    'clipOval' => ClipOval(child: child),
+    'clipRRect' => ClipRRect(
+      borderRadius: _mpCorners(p['borderRadius'] as Map, bindings),
+      child: child,
+    ),
+    'square' => SizedBox.square(
+      dimension: _optionalDouble(node, 'dimension'),
+      child: child,
+    ),
+    'expand' => LayoutBuilder(
+      builder: (_, c) => SizedBox(
+        width: c.hasBoundedWidth ? c.maxWidth : null,
+        height: c.hasBoundedHeight ? c.maxHeight : null,
+        child: child,
+      ),
+    ),
+    _ => SizedBox.shrink(child: child),
+  };
+}
+
+List<BoxShadow>? _mpShadows(Object? raw, _MpRenderBindings bindings) {
+  final items = raw is String ? bindings.theme?.shadows[raw.substring(1)] : raw;
+  if (items is! List) return null;
+  return [
+    for (final shadow in items.cast<Map>())
+      BoxShadow(
+        color: _mpDesignColor(
+          shadow['color'] as String? ?? '#22000000',
+          bindings,
+          const Color(0x22000000),
+        ),
+        blurRadius: (shadow['blurRadius'] as num?)?.toDouble() ?? 0,
+        spreadRadius: (shadow['spreadRadius'] as num?)?.toDouble() ?? 0,
+        offset: Offset(
+          (shadow['offsetX'] as num?)?.toDouble() ?? 0,
+          (shadow['offsetY'] as num?)?.toDouble() ?? 0,
+        ),
+      ),
+  ];
+}
+
+BoxDecoration? _containerDecoration(
+  Map<String, dynamic> p,
+  _MpRenderBindings bindings,
 ) {
-  final (begin, end) = switch (spec['direction']) {
+  final color = p['backgroundColor'] ?? p['color'];
+  final radius = p['borderRadius'];
+  final sides = p['border'];
+  final circle = p['shape'] == 'circle';
+  final gradient = p['gradient'] as Map?;
+  if (color == null &&
+      radius == null &&
+      sides == null &&
+      p['borderColor'] == null &&
+      p['borderWidth'] == null &&
+      gradient == null &&
+      p['shadows'] == null &&
+      !circle)
+    return null;
+  BorderSide side(String name) {
+    final raw = sides[name] as Map?;
+    if (raw == null) return BorderSide.none;
+    return BorderSide(
+      color: _mpDesignColor(
+        raw['color'] as String,
+        bindings,
+        const Color(0xFFE5E7EB),
+      ),
+      width: _mpMetric(raw['width'], bindings, fallback: 1, max: 128),
+    );
+  }
+
+  final border = sides != null
+      ? Border(
+          top: side('top'),
+          bottom: side('bottom'),
+          left: side('left'),
+          right: side('right'),
+        )
+      : p['borderColor'] != null || p['borderWidth'] != null
+      ? Border.all(
+          color: _mpDesignColor(
+            p['borderColor'] as String? ?? 'border',
+            bindings,
+            const Color(0xFFE5E7EB),
+          ),
+          width: (p['borderWidth'] as num?)?.toDouble() ?? 1,
+        )
+      : null;
+  final colors = gradient == null
+      ? <Color>[]
+      : [
+          for (final color in gradient['colors'] as List)
+            _mpDesignColor(color as String, bindings, const Color(0xFFFFFFFF)),
+        ];
+  final (begin, end) = switch (gradient?['direction']) {
     'horizontal' => (Alignment.centerLeft, Alignment.centerRight),
     'diagonal' => (Alignment.topLeft, Alignment.bottomRight),
     _ => (Alignment.topCenter, Alignment.bottomCenter),
   };
-  return LinearGradient(
-    begin: begin,
-    end: end,
-    colors: [
-      for (final color in spec['colors'] as List<String>)
-        _mpThemeColor(color, theme, fallback: const Color(0xFFFFFFFF)),
-    ],
+  return BoxDecoration(
+    shape: circle ? BoxShape.circle : BoxShape.rectangle,
+    color: color == null
+        ? null
+        : _mpDesignColor(color as String, bindings, const Color(0xFFFFFFFF)),
+    border: border,
+    borderRadius: circle
+        ? null
+        : radius is Map
+        ? _mpCorners(radius, bindings)
+        : BorderRadius.circular((radius as num?)?.toDouble() ?? 0),
+    gradient: gradient == null
+        ? null
+        : gradient['direction'] == 'radial'
+        ? RadialGradient(
+            colors: colors,
+            radius: (gradient['radius'] as num?)?.toDouble() ?? 0.5,
+          )
+        : LinearGradient(begin: begin, end: end, colors: colors),
+    boxShadow: _mpShadows(p['shadows'], bindings),
   );
 }
 
@@ -384,6 +615,7 @@ List<Widget> _mpFlexChildren(
   return children
       .map((child) {
         if (child.type == 'spacer') {
+          if (!hasBoundedMainAxis) return const SizedBox.shrink();
           return Spacer(flex: _int(child, 'flex', fallback: 1));
         }
         if (child.type == 'expanded' || child.type == 'flexible') {
@@ -405,7 +637,7 @@ List<Widget> _mpFlexChildren(
           );
         }
         final view = _MpNodeView(node: child, bindings: bindings);
-        return isRow ? Flexible(child: view) : view;
+        return isRow && hasBoundedMainAxis ? Flexible(child: view) : view;
       })
       .toList(growable: false);
 }
@@ -416,6 +648,29 @@ FlexFit _mpFlexFit(String value) {
     _ => FlexFit.loose,
   };
 }
+
+MainAxisAlignment _mpMainAxisAlignment(String value) => switch (value) {
+  'end' => MainAxisAlignment.end,
+  'center' => MainAxisAlignment.center,
+  'spaceBetween' => MainAxisAlignment.spaceBetween,
+  'spaceAround' => MainAxisAlignment.spaceAround,
+  'spaceEvenly' => MainAxisAlignment.spaceEvenly,
+  _ => MainAxisAlignment.start,
+};
+
+CrossAxisAlignment _mpCrossAxisAlignment(String value) => switch (value) {
+  'end' => CrossAxisAlignment.end,
+  'center' => CrossAxisAlignment.center,
+  'stretch' => CrossAxisAlignment.stretch,
+  'baseline' => CrossAxisAlignment.baseline,
+  _ => CrossAxisAlignment.start,
+};
+
+MainAxisSize _mpMainAxisSize(String value) =>
+    value == 'max' ? MainAxisSize.max : MainAxisSize.min;
+
+VerticalDirection _mpVerticalDirection(String value) =>
+    value == 'up' ? VerticalDirection.up : VerticalDirection.down;
 
 Alignment _mpAlignment(String value) {
   return switch (value) {
@@ -439,3 +694,6 @@ EdgeInsets _mpInsets(Map<String, dynamic>? padding) {
     top: _mapDouble(padding, 'top'),
   );
 }
+
+String _nodeString(_MpNode node, String key, String fallback) =>
+    node.props[key] as String? ?? fallback;

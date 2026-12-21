@@ -41,6 +41,7 @@ Future<MiniProgramBuildManifest> loadMiniProgramBuildManifest({
     screenFormat: screenFormat,
   );
   return MiniProgramBuildManifest(
+    sdkVersionRange: manifest['sdkVersionRange']?.toString(),
     miniProgramId: miniProgramId,
     entryScreenId: entryScreenId,
     screenFormat: screenFormat,
@@ -82,7 +83,7 @@ int? resolveMiniProgramBuildScreenSchemaVersion(
       '$manifestPath',
     );
   }
-  if (rawValue != 1) {
+  if (rawValue != 1 && rawValue != 2) {
     throw MiniProgramBuildException(
       'Unsupported Mp screenSchemaVersion "$rawValue": $manifestPath',
     );

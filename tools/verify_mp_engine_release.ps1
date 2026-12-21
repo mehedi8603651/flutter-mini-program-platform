@@ -152,7 +152,10 @@ foreach ($fixture in $Fixtures) {
   $publishRoot = Join-Path $StaticOutputRoot $appId
 
   Invoke-Step "build $appId" $RepoRoot 'dart' @('run', $Cli, 'build', '--mini-program-root', $fixtureRoot)
-  Invoke-Step "validate $appId" $RepoRoot 'dart' @('run', $Cli, 'validate', '--mini-program-root', $fixtureRoot)
+  Invoke-Step "validate $appId" $RepoRoot 'dart' @('run', $Cli, 'validate', '--mini-program-root', $fixtureRoot, '--skip-pub-get')
+  foreach ($area in 'routes', 'theme') {
+    Invoke-Step "$area validate $appId" $RepoRoot 'dart' @('run', $Cli, $area, 'validate', '--mini-program-root', $fixtureRoot, '--skip-pub-get', '--json')
+  }
   Invoke-Step "static publish $appId" $RepoRoot 'dart' @(
     'run', $Cli, 'publish',
     '--target', 'static',
@@ -162,8 +165,8 @@ foreach ($fixture in $Fixtures) {
   )
 
   Assert-FileExists (Join-Path $publishRoot "artifacts\$appId\latest.json")
-  Assert-FileExists (Join-Path $publishRoot "artifacts\$appId\1.0.0\manifest.json")
-  Assert-FileExists (Join-Path $publishRoot "artifacts\$appId\1.0.0\screens\$($appId)_home.json")
+  Assert-FileExists (Join-Path $publishRoot "artifacts\$appId\2.0.0\manifest.json")
+  Assert-FileExists (Join-Path $publishRoot "artifacts\$appId\2.0.0\screens\$($appId)_home.json")
 
   $statusRaw = & dart run $Cli workflow status --workspace $fixtureRoot --json
   if ($LASTEXITCODE -ne 0) {
@@ -171,7 +174,7 @@ foreach ($fixture in $Fixtures) {
   }
   $status = $statusRaw | ConvertFrom-Json
   Assert-JsonValue $status 'miniProgram.screenFormat' 'mp'
-  Assert-JsonValue $status 'miniProgram.screenSchemaVersion' 1
+  Assert-JsonValue $status 'miniProgram.screenSchemaVersion' 2
   Assert-JsonValue $status 'miniProgram.build.entryScreenExists' $true
 
   if ($appId -eq 'mp_rewards_center') {

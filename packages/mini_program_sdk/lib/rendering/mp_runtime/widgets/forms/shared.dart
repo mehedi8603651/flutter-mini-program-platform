@@ -32,7 +32,9 @@ class _MpFieldFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final field=_FieldPresentation.of(context);
+ final prefix=field?.slot('prefix'),suffix=field?.slot('suffix');
+ return Padding(
       padding: EdgeInsets.only(bottom: theme?.space('fieldGap', 12) ?? 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -44,7 +46,7 @@ class _MpFieldFrame extends StatelessWidget {
               style: _mpThemeTextStyle(
                 theme,
                 'fieldLabel',
-                defaultColor: _mpThemeToken(
+                defaultColor: field?.color('labelColor')??_mpThemeToken(
                   theme,
                   'text',
                   fallback: const Color(0xFF111827),
@@ -55,7 +57,10 @@ class _MpFieldFrame extends StatelessWidget {
             ),
             const SizedBox(height: 6),
           ],
-          child,
+          if(prefix==null&&suffix==null)child else Row(children:[if(prefix!=null)prefix,Expanded(child:child),if(suffix!=null)suffix]),
+          if(field?.slot('counter') case final counter?)counter,
+          if(error==null&&field?.slot('helper')!=null)field!.slot('helper')!,
+
           if (hint != null && hint!.isNotEmpty && error == null) ...<Widget>[
             const SizedBox(height: 4),
             Text(
@@ -63,7 +68,7 @@ class _MpFieldFrame extends StatelessWidget {
               style: _mpThemeTextStyle(
                 theme,
                 'fieldHint',
-                defaultColor: _mpThemeToken(
+                defaultColor: field?.color('hintColor')??field?.color('helperColor')??_mpThemeToken(
                   theme,
                   'textMuted',
                   fallback: const Color(0xFF6B7280),
@@ -77,12 +82,12 @@ class _MpFieldFrame extends StatelessWidget {
             const SizedBox(height: 4),
             Semantics(
               liveRegion: true,
-              child: Text(
+              child: field?.slot('error')??Text(
                 error!,
                 style: _mpThemeTextStyle(
                   theme,
                   'fieldError',
-                  defaultColor: _mpThemeToken(
+                  defaultColor: field?.color('errorColor')??_mpThemeToken(
                     theme,
                     'danger',
                     fallback: const Color(0xFFB91C1C),
@@ -100,21 +105,21 @@ class _MpFieldFrame extends StatelessWidget {
 }
 
 BoxDecoration _fieldDecoration({
-  String? error,
+  String? error,_FieldPresentation? field,
   bool focused = false,
   _MpThemeData? theme,
 }) {
   return BoxDecoration(
-    color: _mpThemeToken(theme, 'surface', fallback: const Color(0xFFFFFFFF)),
+    color: field?.color("backgroundColor")??_mpThemeToken(theme, 'surface', fallback: const Color(0xFFFFFFFF)),
     border: Border.all(
-      color: error != null
+      color: (error!=null?field?.color("errorColor"):focused?field?.color("focusedBorderColor"):field?.color("borderColor"))??(error != null
           ? _mpThemeToken(theme, 'danger', fallback: const Color(0xFFDC2626))
           : focused
           ? _mpThemeToken(theme, 'focus', fallback: const Color(0xFF0B7A75))
-          : _mpThemeToken(theme, 'border', fallback: const Color(0xFFD1D5DB)),
-      width: focused ? 2 : 1,
+          : _mpThemeToken(theme, 'border', fallback: const Color(0xFFD1D5DB))),
+      width:(field?.node.props['borderWidth'] as num?)?.toDouble()??(focused ? 2 : 1),
     ),
-    borderRadius: BorderRadius.circular(theme?.radius('control', 8) ?? 8),
+    borderRadius: BorderRadius.circular((field?.node.props['borderRadius'] as num?)?.toDouble()??theme?.radius('control', 8) ?? 8),
   );
 }
 
@@ -147,11 +152,11 @@ Map<String, dynamic>? _optionForValue(_MpNode node, String value) {
 class _MpOptionDialog extends StatelessWidget {
   const _MpOptionDialog({
     required this.title,
-    required this.options,
+    required this.options,this.field,
     required this.onSelected,
   });
 
-  final String title;
+  final String title; final _FieldPresentation? field;
   final List<Map<String, dynamic>> options;
   final ValueChanged<String> onSelected;
 
@@ -186,8 +191,7 @@ class _MpOptionDialog extends StatelessWidget {
                     onTap: () => onSelected(option['value'] as String),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(
-                        option['label'] as String,
+                      child: field?.slot('option${options.indexOf(option)}')??Text(option['label'] as String,
                         style: const TextStyle(
                           color: Color(0xFF111827),
                           fontSize: 15,

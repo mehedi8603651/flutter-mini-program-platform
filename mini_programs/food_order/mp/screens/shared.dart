@@ -1,19 +1,39 @@
 import 'package:mini_program_ui/mini_program_ui.dart';
 
-MpNode stack(List<MpNode> nodes) => Mp.column(
-  children: [
-    for (final node in nodes) ...[node, Mp.sizedBox(height: 12)],
-  ],
-);
+MpNode stack(List<MpNode> nodes) => Mp.column(spacing: 12, children: nodes);
 
 MpNode page(String title, List<MpNode> nodes, {bool back = true}) => Mp.page(
-  child: Mp.scrollView(
-    paddingAll: 16,
-    child: stack([
-      if (back) Mp.chip(label: 'Back', action: Mp.router.pop()),
-      Mp.heading(title, size: 26, color: '#164535'),
-      ...nodes,
-    ]),
+  child: Mp.column(
+    children: [
+      Mp.expanded(
+        child: Mp.scrollView(
+          paddingAll: 16,
+          child: stack([
+            if (back) Mp.chip(label: 'Back', action: Mp.router.pop()),
+            Mp.heading(title, size: 26, color: '#164535'),
+            ...nodes,
+          ]),
+        ),
+      ),
+      Mp.bottomNavigationBar(
+        selectedIndex: '{{route.branchIndex}}',
+        style: const MpNavigationStyle(floating: true, borderRadius: 18),
+        items: [
+          for (final (name, icon, label) in [
+            ('home', 'home', 'Home'),
+            ('search', 'search', 'Search'),
+            ('cart', 'menu', 'Cart'),
+            ('orders', 'history', 'Orders'),
+            ('profile', 'person', 'Profile'),
+          ])
+            MpBottomNavigationItem(
+              icon: icon,
+              label: label,
+              action: Mp.router.goBranch(name),
+            ),
+        ],
+      ),
+    ],
   ),
 );
 
@@ -75,8 +95,7 @@ MpAction change(String id, String op) => Mp.backend.query(
   body: {'id': id, 'op': op},
 );
 
-MpNode cartLink() => button(
-  'Cart ({{backend.cart.data.count}})',
-  Mp.router.push('food_order_cart'),
-);
-MpNode track() => button('Track order', Mp.router.push('status'), light: true);
+MpNode cartLink() =>
+    button('Cart ({{backend.cart.data.count}})', Mp.router.goBranch('cart'));
+MpNode track() =>
+    button('Track order', Mp.router.pushNamed('status'), light: true);

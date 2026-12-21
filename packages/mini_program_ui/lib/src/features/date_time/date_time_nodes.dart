@@ -1,3 +1,4 @@
+import '../controls/component_styles.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart';
 
 import '../../core/authoring_validation.dart';
@@ -25,7 +26,7 @@ final class MpDateTime {
     bool required = false,
     bool enabled = true,
     MpAction? onChanged,
-  }) => _field(
+  MpInputDecoration? decoration,Object readOnly=false,}) => withPresentation(_field(
     'dateField',
     stateKey,
     label,
@@ -37,7 +38,7 @@ final class MpDateTime {
     required,
     enabled,
     onChanged,
-  );
+  ),style:decoration,slots:decoration?.slots??const {},options:{if(enabled!=true)'fieldEnabled':enabled,if(readOnly!=false)'readOnly':readOnly});
 
   /// Selects one clock time, stored as 24-hour `HH:mm` regardless of display.
   MpNode timeField({
@@ -49,7 +50,7 @@ final class MpDateTime {
     bool required = false,
     bool enabled = true,
     MpAction? onChanged,
-  }) => _field(
+  MpInputDecoration? decoration,Object readOnly=false,}) => withPresentation(_field(
     'timeField',
     stateKey,
     label,
@@ -61,7 +62,7 @@ final class MpDateTime {
     required,
     enabled,
     onChanged,
-  );
+  ),style:decoration,slots:decoration?.slots??const {},options:{if(enabled!=true)'fieldEnabled':enabled,if(readOnly!=false)'readOnly':readOnly});
 
   /// Selects an inclusive range stored as `{"start": date, "end": date}`.
   /// A same-day range is valid. Cancellation keeps the existing state.
@@ -76,7 +77,7 @@ final class MpDateTime {
     bool required = false,
     bool enabled = true,
     MpAction? onChanged,
-  }) => _field(
+  MpInputDecoration? decoration,Object readOnly=false,}) => withPresentation(_field(
     'dateRangeField',
     stateKey,
     label,
@@ -88,7 +89,7 @@ final class MpDateTime {
     required,
     enabled,
     onChanged,
-  );
+  ),style:decoration,slots:decoration?.slots??const {},options:{if(enabled!=true)'fieldEnabled':enabled,if(readOnly!=false)'readOnly':readOnly});
 
   MpNode _field(
     String type,

@@ -45,6 +45,19 @@ appId: dev.miniprogram.mini_program_preview_host
 - scrollUntilVisible:
     element: Checkout
 - tapOn: Checkout
+- assertVisible: Sign in to continue
+- tapOn: Sign in
+- tapOn:
+    text: Email
+- inputText: shopper@example.test
+- tapOn:
+    text: Password
+- inputText: demo1234
+- tapOn:
+    text: Sign in
+- extendedWaitUntil:
+    visible: Place order
+    timeout: 30000
 - scrollUntilVisible:
     element: Place order
 - tapOn: Place order

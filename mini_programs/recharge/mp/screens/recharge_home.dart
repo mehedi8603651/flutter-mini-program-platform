@@ -44,7 +44,7 @@ MpNode buildRechargeHome() {
       Mp.sizedBox(height: 16),
       Mp.primaryButton(
         label: 'Continue',
-        action: Mp.navigation.openScreen('recharge_confirm'),
+        action: Mp.router.pushNamed('confirm'),
       ),
     ],
   );

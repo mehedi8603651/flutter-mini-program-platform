@@ -209,7 +209,7 @@ class _MpStateTextFieldState extends State<_MpStateTextField> {
           borderRadius: borderRadius,
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(
+          padding: widget.node.props['padding']!=null?_mpInsets(widget.node.props['padding'] as Map<String,dynamic>):EdgeInsets.symmetric(
             horizontal: _double(
               node,
               'paddingHorizontal',
@@ -230,6 +230,9 @@ class _MpStateTextFieldState extends State<_MpStateTextField> {
               _MpEditableField(
                 label: label,
                 child: EditableText(
+ readOnly:widget.bindings.resolveValue(widget.node.props['readOnly'])==true || widget.bindings.resolveValue(widget.node.props['fieldEnabled'])==false,
+ selectionColor:_FieldPresentation.of(context)?.color('selectionColor'),
+
                   controller: _controller,
                   focusNode: _focusNode,
                   autofocus: _bool(widget.node, 'autofocus'),
@@ -278,7 +281,7 @@ TextInputType _stateTextKeyboardType(String value) {
 
 TextInputAction _stateTextInputAction(String value) {
   return switch (value) {
-    'next' => TextInputAction.next,
+    'next' => TextInputAction.next,'previous'=>TextInputAction.previous,'search'=>TextInputAction.search,'send'=>TextInputAction.send,
     'newline' => TextInputAction.newline,
     _ => TextInputAction.done,
   };

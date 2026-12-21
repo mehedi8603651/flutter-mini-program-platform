@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as path;
 
+import '../../screen_bundle.dart';
 import '../models.dart';
 import '../shared/constants.dart';
 import '../shared/data_assets.dart';
@@ -76,6 +77,7 @@ Future<ArtifactMetrics> verifyArtifactVersion(
     recursive: false,
     required: true,
   );
+  final screens = <String, Map<String, dynamic>>{};
   for (final screenFile in screenFiles) {
     if (path.extension(screenFile.path).toLowerCase() != '.json') {
       throw MiniProgramArtifactException(
@@ -89,6 +91,7 @@ Future<ArtifactMetrics> verifyArtifactVersion(
       code: MiniProgramArtifactErrorCodes.structureInvalid,
       label: 'Artifact screen',
     );
+    screens[screenId] = screenJson;
     validateArtifactScreen(
       screenJson,
       expectedScreenId: screenId,
@@ -100,6 +103,19 @@ Future<ArtifactMetrics> verifyArtifactVersion(
     throw MiniProgramArtifactException(
       code: MiniProgramArtifactErrorCodes.fileMissing,
       message: 'Artifact entry screen is missing for $expectedVersion.',
+    );
+  }
+  try {
+    validateScreenBundle(
+      entry: manifest.entry,
+      schemaVersion: manifest.screenSchemaVersion ?? 1,
+      screens: screens,
+      sdkVersionRange: manifest.sdkVersionRange.value,
+    );
+  } on FormatException catch (e) {
+    throw MiniProgramArtifactException(
+      code: MiniProgramArtifactErrorCodes.structureInvalid,
+      message: '${e.message} ($versionRoot)',
     );
   }
   if (!await Directory(path.join(versionRoot, 'assets')).exists()) {

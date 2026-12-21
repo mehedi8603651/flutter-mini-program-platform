@@ -34,6 +34,21 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   MiniProgramBackendConnector? _activeBackendConnector;
   DisposableMiniProgramBackendConnector? _ownedBackendConnector;
   bool _usedStaleManifestCache = false;
+  MpRouteRegistry? _routeRegistry;
+  String? _branch;
+  final _branches = <String, List<_RenderedMiniProgramScreen>>{};
+  final _branchHistory = <String>[];
+  final _routeStates = <Object, _RouteState>{};
+  final _enteredRoutes = <Object>{};
+  int _nextRouteId = 0;
+  bool _confirmingExit = false;
+  bool _reverseMotion = false;
+  bool _allowSystemExit = false;
+  Map<String, dynamic>? _motion;
+  Map<String, dynamic>? _pendingRoute;
+  Object? _pendingLogin;
+  BuildContext? _routeContext;
+
   List<_RenderedMiniProgramScreen> _screenStack =
       const <_RenderedMiniProgramScreen>[];
   bool _appIsForeground = true;
@@ -74,14 +89,18 @@ class _MiniProgramHostState extends State<MiniProgramHost>
         : MiniProgramNfcManager(widget.nfcProvider!);
     _shareManager = _shareManagerFor(widget.shareProvider);
     _rebuildRendererRegistry();
+    _listenForRoutes(widget);
     _restartLoad();
   }
 
   @override
   void didUpdateWidget(covariant MiniProgramHost oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _unlistenForRoutes(oldWidget);
+    _listenForRoutes(widget);
 
     if (widget.miniProgramId != oldWidget.miniProgramId ||
+        widget.routing != oldWidget.routing ||
         widget.sdkVersion != oldWidget.sdkVersion ||
         widget.source != oldWidget.source ||
         widget.hostBridge != oldWidget.hostBridge ||
@@ -225,6 +244,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     _navigationGeneration++;
     _loadGeneration++;
     _manifest = null;
+    _clearRoutes();
     _activeCacheAppId = null;
     _activeCachePolicy = null;
     _usedStaleManifestCache = false;
@@ -239,6 +259,8 @@ class _MiniProgramHostState extends State<MiniProgramHost>
 
   @override
   void dispose() {
+    _unlistenForRoutes(widget);
+    _clearRoutes();
     _hostDisposed = true;
     WidgetsBinding.instance.removeObserver(this);
     _closeActiveCacheApp();
@@ -373,11 +395,11 @@ class _MiniProgramHostState extends State<MiniProgramHost>
         _screenStack.isEmpty ? null : _screenStack.last.navigationIdentity,
       ),
       onBack: () async {
-        if (_screenStack.length <= 1) return false;
+        if (!_canRouteBack) return false;
         await _handleWillPop();
         return true;
       },
-      canGoBack: () => _screenStack.length > 1,
+      canGoBack: () => _canRouteBack,
       child: child,
     );
   }

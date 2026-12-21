@@ -258,7 +258,7 @@ Future<void> _mount(
       home: Scaffold(
         body: MiniProgramHost(
           miniProgramId: 'mp_ai_controls_demo',
-          sdkVersion: '1.0.0',
+          sdkVersion: '2.0.0',
           source: _Source(files),
           hostBridge: _Bridge(),
           capabilityRegistry: CapabilityRegistry(const []),

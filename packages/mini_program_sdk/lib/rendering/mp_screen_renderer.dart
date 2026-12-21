@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
@@ -89,6 +90,8 @@ part 'mp_runtime/validation/nodes/motion.dart';
 part 'mp_runtime/validation/nodes/canvas.dart';
 part 'mp_runtime/validation/nodes/interaction.dart';
 part 'mp_runtime/validation/nodes/controls_forms.dart';
+part 'mp_runtime/validation/nodes/component_styles.dart';
+part 'mp_runtime/widgets/components.dart';
 part 'mp_runtime/validation/nodes/floating_action_button.dart';
 part 'mp_runtime/validation/nodes/date_time.dart';
 part 'mp_runtime/validation/nodes/lifecycle.dart';

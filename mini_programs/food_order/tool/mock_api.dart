@@ -74,6 +74,7 @@ class FoodShop {
   final quantities = <String, int>{};
   final orders = <String, Json>{};
   String? draft;
+  String profileName = 'Demo shopper';
   int revision = 0;
 
   Json page(Map<String, String> params) {
@@ -125,8 +126,50 @@ class FoodShop {
     };
   }
 
+  Json demoSession() => {
+    'authenticated': true,
+    'user': {'uid': 'test-shopper', 'email': 'shopper@example.test'},
+    'idToken': 'demo-session',
+    'refreshToken': 'demo-refresh',
+    'expiresIn': 3600,
+  };
   Json handle(String method, Uri uri, Json body) {
     switch ((method, uri.path)) {
+      case ('POST', '/auth/email/sign-in'):
+        if (body['email'] != 'shopper@example.test' ||
+            body['password'] != 'demo1234')
+          throw HttpStatus.unauthorized;
+        return demoSession();
+      case ('POST', '/auth/refresh'):
+        if (body['refreshToken'] != 'demo-refresh')
+          throw HttpStatus.unauthorized;
+        return demoSession();
+      case ('POST', '/auth/sign-out'):
+        return {'ok': true};
+      case ('GET', '/profile'):
+        return {'name': profileName};
+      case ('POST', '/profile'):
+        final name = body['name'];
+        if (name is! String || name.trim().isEmpty || name.length > 40)
+          throw HttpStatus.badRequest;
+        profileName = name.trim();
+        return {'name': profileName};
+      case ('POST', '/delivery'):
+        final address = body['address'];
+        if (address is! String ||
+            address.trim().isEmpty ||
+            address.length > 120)
+          throw HttpStatus.badRequest;
+        return {'valid': true};
+      case ('POST', '/product'):
+        return menu[body['id']] ?? (throw HttpStatus.notFound);
+      case ('GET', '/orders'):
+        return {'items': orders.values.toList().reversed.toList()};
+      case ('POST', '/order'):
+        return orders.values.firstWhere(
+          (o) => o['orderId'].toString() == body['id'].toString(),
+          orElse: () => throw HttpStatus.notFound,
+        );
       case ('GET', '/health'):
         return {'ok': true};
       case ('GET', '/menu') || ('GET', '/menu/search'):
@@ -204,6 +247,15 @@ Future<HttpServer> serve({int port = 9090, bool failFirstOrder = false}) async {
           ? <String, dynamic>{}
           : jsonDecode(utf8.decode(bytes));
       if (body is! Json) throw const FormatException();
+      if (req.method == 'POST' &&
+          const {
+            '/orders/draft',
+            '/orders',
+            '/profile',
+            '/delivery',
+          }.contains(req.uri.path) &&
+          req.headers.value('authorization') != 'Bearer demo-session')
+        throw HttpStatus.unauthorized;
       response.write(jsonEncode(shop.handle(req.method, req.uri, body)));
     } on FormatException {
       response.statusCode = 400;

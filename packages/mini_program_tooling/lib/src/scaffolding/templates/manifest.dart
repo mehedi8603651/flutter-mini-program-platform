@@ -13,10 +13,10 @@ String buildScaffoldManifest({
     'version': '1.0.0',
     'entry': entryScreenId,
     'contractVersion': '1.0.0',
-    'sdkVersionRange': '>=1.0.0 <2.0.0',
+    'sdkVersionRange': '>=2.0.0 <3.0.0',
     'requiredCapabilities': capabilities,
     'screenFormat': MiniProgramScreenFormats.mp,
-    'screenSchemaVersion': 1,
+    'screenSchemaVersion': 2,
     'cachePolicy': usesSecureApi
         ? <String, dynamic>{
             'manifest': <String, dynamic>{'mode': 'noCache'},

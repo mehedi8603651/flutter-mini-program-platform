@@ -24,9 +24,20 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
     final renderer = _rendererRegistry.resolve(loadedMiniProgram.manifest);
     await renderer.ensureInitialized(logger: widget.logger);
 
+    final routes = loadedMiniProgram.entryScreenJson['routes'];
+    final registry = routes is Map<String, dynamic>
+        ? MpRouteRegistry.fromJson(routes)
+        : null;
+    if (registry != null &&
+        registry.entry['screenId'] != loadedMiniProgram.manifest.entry) {
+      throw const FormatException(
+        'Mp initialRoute must match the manifest entry.',
+      );
+    }
     final initialScreen = _RenderedMiniProgramScreen.content(
       screenId: loadedMiniProgram.manifest.entry,
       screenJson: loadedMiniProgram.entryScreenJson,
+      routeParams: registry?.resolve(registry.initialRoute) ?? const {},
       usedStaleCache: loadedMiniProgram.usedStaleEntryScreenCache,
       cachedAssetCount: loadedMiniProgram.cachedAssetCount,
       downloadedAssetCount: loadedMiniProgram.downloadedAssetCount,
@@ -66,9 +77,12 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
     if (!mounted || generation != _loadGeneration) return;
     _updateState(() {
       _manifest = loadedMiniProgram.manifest;
+      _routeRegistry = registry;
+      _branch = registry?.entry['branch'] as String?;
       _usedStaleManifestCache = loadedMiniProgram.usedStaleManifestCache;
       _screenStack = <_RenderedMiniProgramScreen>[initialScreen];
     });
     _scheduleForegroundLifecycle();
+    if (registry != null) await _startRouting();
   }
 }

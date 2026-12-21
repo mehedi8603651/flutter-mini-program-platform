@@ -8,12 +8,16 @@ class _MpThemeData {
     this.typography = const <String, _MpTypographyStyle>{},
     this.spacing = const <String, num>{},
     this.radii = const <String, num>{},
+    this.shadows = const {},
+    this.components = const <String, Map<String, dynamic>>{},
   });
 
   final Map<String, String> colors;
   final Map<String, _MpTypographyStyle> typography;
   final Map<String, num> spacing;
   final Map<String, num> radii;
+  final Map<String, List> shadows;
+  final Map<String, Map<String, dynamic>> components;
 
   double space(String name, double fallback) =>
       spacing[name]?.toDouble() ?? fallback;
@@ -30,6 +34,13 @@ class _MpThemeData {
     return _MpThemeData(
       spacing: (node.props['spacing'] as Map?)?.cast<String, num>() ?? const {},
       radii: (node.props['radii'] as Map?)?.cast<String, num>() ?? const {},
+      shadows:
+          (node.props['shadows'] as Map?)?.cast<String, List>() ?? const {},
+      components: <String, Map<String, dynamic>>{
+        for (final entry
+            in ((node.props['components'] as Map?) ?? const {}).entries)
+          entry.key: Map<String, dynamic>.from(entry.value as Map),
+      },
       colors: <String, String>{
         for (final entry in rawColors.entries) entry.key: entry.value as String,
       },
@@ -47,6 +58,12 @@ class _MpThemeData {
       colors: <String, String>{...colors, ...child.colors},
       spacing: {...spacing, ...child.spacing},
       radii: {...radii, ...child.radii},
+      shadows: {...shadows, ...child.shadows},
+      components: {
+        ...components,
+        for (final entry in child.components.entries)
+          entry.key: {...?components[entry.key], ...entry.value},
+      },
       typography: <String, _MpTypographyStyle>{
         ...typography,
         for (final entry in child.typography.entries)
@@ -58,6 +75,7 @@ class _MpThemeData {
 
 class _MpTypographyStyle {
   const _MpTypographyStyle({
+    this.raw = const {},
     this.size,
     this.weight,
     this.lineHeight,
@@ -66,19 +84,24 @@ class _MpTypographyStyle {
 
   factory _MpTypographyStyle.fromMap(Map<String, dynamic> style) {
     return _MpTypographyStyle(
-      size: (style['size'] as num?)?.toDouble(),
+      raw: style,
+      size: style['size'] is num ? (style['size'] as num).toDouble() : null,
       weight: style['weight'] as String?,
-      lineHeight: (style['lineHeight'] as num?)?.toDouble(),
+      lineHeight: style['lineHeight'] is num
+          ? (style['lineHeight'] as num).toDouble()
+          : null,
       color: style['color'] as String?,
     );
   }
 
+  final Map<String, dynamic> raw;
   final double? size;
   final String? weight;
   final double? lineHeight;
   final String? color;
 
   _MpTypographyStyle merge(_MpTypographyStyle child) => _MpTypographyStyle(
+    raw: {...raw, ...child.raw},
     size: child.size ?? size,
     weight: child.weight ?? weight,
     lineHeight: child.lineHeight ?? lineHeight,
@@ -135,6 +158,9 @@ class _MpButtonColors {
 
 FontWeight _mpFontWeight(String value) {
   return switch (value) {
+    'thin' => FontWeight.w100,
+    'light' => FontWeight.w300,
+    'black' => FontWeight.w900,
     'medium' => FontWeight.w500,
     'semibold' => FontWeight.w600,
     'bold' => FontWeight.w700,
@@ -221,7 +247,8 @@ Color _mpThemeColor(
   if (value.startsWith('#')) {
     return _mpColor(value, fallback: fallback);
   }
-  final tokenColor = theme?.colors[value];
+  final tokenColor =
+      theme?.colors[value.startsWith('@') ? value.substring(1) : value];
   if (tokenColor == null) {
     return fallback;
   }

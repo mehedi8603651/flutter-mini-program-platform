@@ -106,6 +106,93 @@ extension _MpCompositionNavigationActionValidation on MpScreenValidator {
     );
   }
 
+  _MpAction _parseRouterNamedAction(
+    String type,
+    Map<String, dynamic> props,
+    String path,
+  ) {
+    _validateObjectKeys(props, const <String>{
+      'name',
+      'pathParameters',
+      'queryParameters',
+      'extra',
+      'requestId',
+    }, path: '$path.props');
+    return _MpAction(
+      type: type,
+      props: <String, dynamic>{
+        'name': _requiredStableString(props, 'name', path: '$path.props'),
+        'pathParameters': _optionalMap(
+          props['pathParameters'],
+          path: '$path.props.pathParameters',
+        ),
+        'queryParameters': _optionalMap(
+          props['queryParameters'],
+          path: '$path.props.queryParameters',
+        ),
+        'extra': _optionalMap(props['extra'], path: '$path.props.extra'),
+        if (props.containsKey('requestId'))
+          'requestId': _requiredStableString(
+            props,
+            'requestId',
+            path: '$path.props',
+          ),
+      },
+    );
+  }
+
+  _MpAction _parseRouterLocationAction(
+    String type,
+    Map<String, dynamic> props,
+    String path,
+  ) {
+    _validateObjectKeys(props, const <String>{
+      'location',
+      'extra',
+      'requestId',
+    }, path: '$path.props');
+    return _MpAction(
+      type: type,
+      props: <String, dynamic>{
+        'location': _requiredStableString(
+          props,
+          'location',
+          path: '$path.props',
+        ),
+        'extra': _optionalMap(props['extra'], path: '$path.props.extra'),
+        if (props.containsKey('requestId'))
+          'requestId': _requiredStableString(
+            props,
+            'requestId',
+            path: '$path.props',
+          ),
+      },
+    );
+  }
+
+  _MpAction _parseRouterBranchAction(
+    String type,
+    Map<String, dynamic> props,
+    String path,
+  ) {
+    _validateObjectKeys(props, const <String>{
+      'branch',
+      'requestId',
+    }, path: '$path.props');
+    return _MpAction(
+      type: type,
+      props: <String, dynamic>{
+        'branch': _requiredStableString(props, 'branch', path: '$path.props'),
+        if (props.containsKey('requestId'))
+          'requestId': _requiredStableString(
+            props,
+            'requestId',
+            path: '$path.props',
+          ),
+      },
+    );
+  }
+
   _MpAction _parseRouterResultAction(
     String type,
     Map<String, dynamic> props,

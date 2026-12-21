@@ -1,15 +1,83 @@
 part of '../mini_program_host.dart';
 
+Widget _routeTransition(
+  String type,
+  Widget child,
+  Animation<double> animation,
+) {
+  switch (type) {
+    case 'slideLeft':
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(1, 0),
+          end: Offset.zero,
+        ).animate(animation),
+        child: child,
+      );
+    case 'slideRight':
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(-1, 0),
+          end: Offset.zero,
+        ).animate(animation),
+        child: child,
+      );
+    case 'slideUp':
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 1),
+          end: Offset.zero,
+        ).animate(animation),
+        child: child,
+      );
+    case 'slideDown':
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, -1),
+          end: Offset.zero,
+        ).animate(animation),
+        child: child,
+      );
+    case 'scale':
+      return ScaleTransition(
+        scale: Tween<double>(begin: .92, end: 1).animate(animation),
+        child: child,
+      );
+    case 'fadeScale':
+      return FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(
+          scale: Tween<double>(begin: .96, end: 1).animate(animation),
+          child: child,
+        ),
+      );
+    default:
+      return FadeTransition(opacity: animation, child: child);
+  }
+}
+
 extension _MiniProgramHostRendering on _MiniProgramHostState {
   Future<bool> _handleWillPop() async {
-    if (_screenStack.length <= 1) {
-      return true;
+    if (!_canRouteBack) {
+      if (!_hasExitGuard) return true;
+      final generation = _navigationGeneration;
+      if (await _allowExit() &&
+          mounted &&
+          _navigationGeneration == generation) {
+        _updateState(() => _allowSystemExit = true);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || _navigationGeneration != generation) return;
+          unawaited(
+            Navigator.of(context).maybePop().whenComplete(() {
+              if (mounted) _updateState(() => _allowSystemExit = false);
+            }),
+          );
+        });
+      }
+      return false;
     }
 
-    await _popMiniProgramScreen(
-      const PopMiniProgramScreenActionPayload(),
-      null,
-    );
+    await _mpRouterPop(const <String, dynamic>{}, null);
     return false;
   }
 
@@ -41,6 +109,12 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
           pop: _mpRouterPop,
           popToRoot: _mpRouterPopToRoot,
           popToScreen: _mpRouterPopToScreen,
+          go: _mpRouterGo,
+          goNamed: _mpRouterGoNamed,
+          pushNamed: _mpRouterPushNamed,
+          replaceNamed: _mpRouterReplaceNamed,
+          goBranch: _mpRouterGoBranch,
+          resume: _mpRouterResume,
         );
         return MiniProgramSdkScope(
           miniProgramId: manifest.id,
@@ -94,9 +168,19 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
               ? widget.source as MiniProgramJsonAssetSource
               : null,
           backendStore: _backendStore,
-          stateManager: _stateManager,
+          stateManager: _routeRegistry == null
+              ? _stateManager
+              : _routeState(currentScreen),
           router: router,
-          routeParams: currentScreen.routeParams,
+          routeParams: {
+            ...currentScreen.routeParams,
+            'canPop': _canRouteBack,
+            if (_branch != null) 'branch': _branch,
+            if (_branch != null)
+              'branchIndex': _routeRegistry!.branches.indexWhere(
+                (b) => b['name'] == _branch,
+              ),
+          },
           featureFlagEvaluator: widget.featureFlagEvaluator,
           logger: widget.logger,
           openMiniProgramScreen: _openMiniProgramScreen,
@@ -106,7 +190,10 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
           popToMiniProgramRoot: _popToMiniProgramRoot,
           popToMiniProgramScreen: _popToMiniProgramScreen,
           child: PopScope<void>(
-            canPop: !handlesSystemBack || _screenStack.length <= 1,
+            canPop:
+                !handlesSystemBack ||
+                _allowSystemExit ||
+                (!_canRouteBack && !_hasExitGuard),
             onPopInvokedWithResult: (didPop, _) async {
               if (!didPop && handlesSystemBack) {
                 await _handleWillPop();
@@ -118,7 +205,8 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
                   return _buildError(context, currentScreen.failure!);
                 }
 
-                late final Widget rendered;
+                _bindRoute(context, currentScreen);
+                late Widget rendered;
                 try {
                   rendered = KeyedSubtree(
                     key: ObjectKey(currentScreen.navigationIdentity),
@@ -149,6 +237,43 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
                   );
                 }
 
+                final motion = _motion;
+                if (motion != null &&
+                    motion['type'] != 'none' &&
+                    !MediaQuery.disableAnimationsOf(context)) {
+                  final type = motion['type'] as String;
+                  final effect = _reverseMotion
+                      ? switch (type) {
+                          'slideLeft' => 'slideRight',
+                          'slideRight' => 'slideLeft',
+                          'slideUp' => 'slideDown',
+                          'slideDown' => 'slideUp',
+                          _ => type,
+                        }
+                      : type;
+                  rendered = TweenAnimationBuilder<double>(
+                    key: ObjectKey(currentScreen.navigationIdentity),
+                    tween: Tween(begin: 0.0, end: 1.0),
+                    duration: Duration(milliseconds: motion['durationMs']),
+                    curve: switch (motion['curve']) {
+                      'linear' => Curves.linear,
+                      'easeIn' => Curves.easeIn,
+                      'easeOut' => Curves.easeOut,
+                      'easeOutCubic' => Curves.easeOutCubic,
+                      'easeInCubic' => Curves.easeInCubic,
+                      _ => Curves.easeInOut,
+                    },
+                    child: rendered,
+                    builder: (context, value, child) => IgnorePointer(
+                      ignoring: value < 1,
+                      child: _routeTransition(
+                        effect,
+                        child!,
+                        AlwaysStoppedAnimation(value),
+                      ),
+                    ),
+                  );
+                }
                 if (!_usedStaleManifestCache && !currentScreen.usedStaleCache) {
                   return rendered;
                 }

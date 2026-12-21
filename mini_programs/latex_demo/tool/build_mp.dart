@@ -6,22 +6,40 @@ const _paragraph =
 
 Future<void> main(List<String> arguments) => writeMpBuildOutput(
   MpProgram(
-    screens: {
-      'latex_home': () => Mp.column(
-        children: [
-          Mp.heading('LaTeX layout demo'),
-          _sample('Inline equation', 560),
-          _sample('Following text on a new line', 410),
-          _sample('Equation on its own line', 235),
-          _sample('Swipe the equation', 164),
-          Mp.heading('Display equation', level: 2),
-          Mp.formula(
-            r'\sum_{n=1}^{\infty}\frac{1}{n^2}=\frac{\pi^2}{6}',
-            size: 24,
-          ),
-        ],
+    initialRoute: '/home',
+    routes: [
+      MpRoute(
+        name: 'home',
+        path: '/home',
+        screenId: 'latex_home',
+        screen: () => Mp.column(
+          children: [
+            Mp.heading('LaTeX layout demo'),
+            Mp.richText(
+              spans: const [
+                MpTextSpan(
+                  text: 'উদাহরণ ',
+                  style: MpTextStyle(weight: MpFontWeight.bold),
+                ),
+                MpTextSpan(
+                  text: 'Equation layout',
+                  style: MpTextStyle(color: '#155E54'),
+                ),
+              ],
+            ),
+            _sample('Inline equation', 560),
+            _sample('Following text on a new line', 410),
+            _sample('Equation on its own line', 235),
+            _sample('Swipe the equation', 164),
+            Mp.heading('Display equation', level: 2),
+            Mp.formula(
+              r'\sum_{n=1}^{\infty}\frac{1}{n^2}=\frac{\pi^2}{6}',
+              size: 24,
+            ),
+          ],
+        ),
       ),
-    },
+    ],
   ),
   arguments: arguments,
 );

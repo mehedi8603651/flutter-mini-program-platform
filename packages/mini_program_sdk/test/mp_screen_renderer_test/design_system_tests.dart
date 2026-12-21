@@ -171,11 +171,11 @@ void _mpDesignSystemTests() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(state.get<int>('tab'), 1);
-    final selected = tester.widget<TextButton>(
-      find.widgetWithText(TextButton, 'Settings'),
+    final selected = tester.widget<Container>(
+      find.byKey(const ValueKey('mp.indicator.1')),
     );
     expect(
-      selected.style!.backgroundColor!.resolve({}),
+      (selected.decoration as BoxDecoration).color,
       const Color(0xFFB9F2DF),
     );
     await tester.tap(find.text('Save changes'));

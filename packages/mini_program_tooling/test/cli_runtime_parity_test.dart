@@ -27,6 +27,8 @@ Commands:
   artifact verify [mini-program-id]
   preview -d <chrome|edge|ios|linux|macos|windows|emulator-5554|android-device-id|android-wifi-device-id> [mini-program-id]
   validate [mini-program-id]
+  routes list|validate|generate [mini-program-id] [--json]
+  theme validate [mini-program-id] [--json]
   publish [mini-program-id] [--target local|static] [--output <folder>] [--clean]
   workflow status [--workspace <path>] [--env <env-name>] [--remote] [--json]
   partner package <mini-program-id> --artifact-base-url <url>

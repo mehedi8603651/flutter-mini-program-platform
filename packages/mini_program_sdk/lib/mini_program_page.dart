@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'mini_program_routing.dart';
 
 import 'mini_program_host.dart';
 import 'mini_program_runtime.dart';
@@ -11,6 +12,7 @@ class MiniProgramPage extends StatelessWidget {
   const MiniProgramPage({
     super.key,
     required this.miniProgramId,
+    this.routing,
     this.title,
     this.runtime,
     this.visibility = MiniProgramVisibility.foreground,
@@ -18,6 +20,7 @@ class MiniProgramPage extends StatelessWidget {
     this.backgroundColor = const Color(0xFFF8FAFC),
   });
 
+  final MiniProgramRoutingPolicy? routing;
   final String miniProgramId;
   final String? title;
   final MiniProgramRuntime? runtime;
@@ -34,6 +37,7 @@ class MiniProgramPage extends StatelessWidget {
       appBar: showAppBar ? AppBar(title: Text(resolvedTitle)) : null,
       backgroundColor: backgroundColor,
       body: MiniProgramHost(
+        routing: routing,
         miniProgramId: miniProgramId,
         sdkVersion: resolvedRuntime.sdkVersion,
         source: resolvedRuntime.source,

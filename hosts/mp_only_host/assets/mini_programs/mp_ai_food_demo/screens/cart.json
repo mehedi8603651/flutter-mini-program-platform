@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "screenId": "cart",
   "root": {
     "type": "column",
@@ -32,25 +32,14 @@
         "type": "stateTextField",
         "props": {
           "autofocus": false,
-          "backgroundColor": "#FFFFFFFF",
-          "borderColor": "#FFD1D5DB",
-          "borderRadius": 8,
-          "borderWidth": 1,
-          "cursorColor": "#FF0B7A75",
           "debounceMs": 0,
-          "focusedBorderColor": "#FF0B7A75",
-          "fontSize": 15,
-          "hintColor": "#FF6B7280",
           "initialValue": "",
           "keyboardType": "text",
           "label": "Delivery note",
           "maxLength": 200,
           "maxLines": 1,
           "minLines": 1,
-          "paddingHorizontal": 12,
-          "paddingVertical": 10,
           "stateKey": "delivery.note",
-          "textColor": "#FF111827",
           "textInputAction": "done"
         },
         "children": []

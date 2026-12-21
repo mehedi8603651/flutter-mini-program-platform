@@ -178,7 +178,7 @@ const String _expectedManifest = '''{
   "version": "1.0.0",
   "entry": "phase_nine_home",
   "contractVersion": "1.0.0",
-  "sdkVersionRange": ">=1.0.0 <2.0.0",
+  "sdkVersionRange": ">=2.0.0 <3.0.0",
   "requiredCapabilities": [
     "auth",
     "analytics",
@@ -186,7 +186,7 @@ const String _expectedManifest = '''{
     "native_navigation"
   ],
   "screenFormat": "mp",
-  "screenSchemaVersion": 1,
+  "screenSchemaVersion": 2,
   "cachePolicy": {
     "manifest": {
       "mode": "noCache"

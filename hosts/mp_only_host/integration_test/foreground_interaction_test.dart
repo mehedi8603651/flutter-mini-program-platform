@@ -36,7 +36,7 @@ void main() {
           home: Scaffold(
             body: MiniProgramHost(
               miniProgramId: 'mp_ai_food_demo',
-              sdkVersion: '1.0.0',
+              sdkVersion: '2.0.0',
               source: _FixtureSource(),
               hostBridge: _Bridge(),
               capabilityRegistry: CapabilityRegistry(const []),

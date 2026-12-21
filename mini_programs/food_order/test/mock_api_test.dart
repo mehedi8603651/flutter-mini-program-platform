@@ -15,6 +15,7 @@ void main() {
     String path, {
     Map<String, dynamic>? post,
     int status = 200,
+    bool authorized = true,
   }) async {
     final req = await client.open(
       post == null ? 'GET' : 'POST',
@@ -22,6 +23,7 @@ void main() {
       server.port,
       '/$path',
     );
+    if (authorized) req.headers.set('authorization', 'Bearer demo-session');
     if (post != null) req.write(jsonEncode(post));
     final response = await req.close();
     final body = await utf8.decoder.bind(response).join();
@@ -29,6 +31,24 @@ void main() {
     return jsonDecode(body) as Map<String, dynamic>;
   }
 
+  test('demo session, profile, protected writes and product lookup', () async {
+    await request('orders/draft', post: {}, authorized: false, status: 401);
+    await request('auth/email/sign-in', post: {}, status: 401);
+    expect(
+      (await request(
+        'auth/email/sign-in',
+        post: {'email': 'shopper@example.test', 'password': 'demo1234'},
+      ))['authenticated'],
+      true,
+    );
+    await request('profile', post: {'name': 'Asha'});
+    expect((await request('profile'))['name'], 'Asha');
+    await request('delivery', post: {'address': ''}, status: 400);
+    expect(
+      (await request('product', post: {'id': 'biryani'}))['name'],
+      'Chicken biryani',
+    );
+  });
   test('pages, category, Bengali search and empty results', () async {
     final page = await request('menu?limit=2');
     final next = await request('menu?limit=2&cursor=${page["nextCursor"]}');

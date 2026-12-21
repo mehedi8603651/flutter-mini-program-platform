@@ -12,7 +12,7 @@ import '../services/auth_session_service.dart';
 import 'app_routes.dart';
 
 const String superAppHostId = 'super_app_host';
-const String superAppHostSdkVersion = '1.0.0';
+const String superAppHostSdkVersion = '2.0.0';
 const String superAppHostVersion = '1.0.0';
 
 class SuperAppHostApp extends StatefulWidget {

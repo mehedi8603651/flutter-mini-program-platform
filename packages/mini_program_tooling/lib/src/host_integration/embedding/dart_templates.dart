@@ -416,7 +416,7 @@ import 'package:mini_program_sdk/mini_program_sdk.dart';
 import 'app_host_bridge.dart';${aiAssistant ? "\nimport 'ai/host_ai_interaction.dart';" : ''}
 
 const String _hostAppId = '$hostAppId';
-const String _sdkVersion = '1.0.0';
+const String _sdkVersion = '2.0.0';
 const String _hostVersion = '$hostVersion';
 const String _configuredBackendBaseUrl = String.fromEnvironment(
   'MINI_PROGRAM_BACKEND_BASE_URL',

@@ -47,6 +47,8 @@ extension _MpContentNodeValidation on MpScreenValidator {
       'textDirection',
       'locale',
       'variant',
+      'style',
+      'selectable',
     };
     _validateObjectKeys(
       props,
@@ -59,6 +61,127 @@ extension _MpContentNodeValidation on MpScreenValidator {
       props: _parseTextProps(type: type, props: props, path: '$path.props'),
       children: const <_MpNode>[],
     );
+  }
+
+  _MpNode _parseRichTextNode({
+    required int depth,
+    required _MpValidationState state,
+    required Map<String, dynamic> props,
+    required List<_MpNode> children,
+    required String path,
+  }) {
+    _validateObjectKeys(props, const {
+      'align',
+      'textDirection',
+      'spans',
+      'selectable',
+      'style',
+    }, path: '$path.props');
+    _validateNoChildren(children, path: '$path.children');
+    final raw = props['spans'];
+    if (raw is! List || raw.isEmpty || raw.length > 256) {
+      _fail('Rich text requires one to 256 spans.', path: '$path.props.spans');
+    }
+    final spans = <Map<String, dynamic>>[];
+    for (var index = 0; index < raw.length; index++) {
+      final value = raw[index];
+      if (value is! Map) {
+        _fail(
+          'Rich text span must be an object.',
+          path: '$path.props.spans[$index]',
+        );
+      }
+      final map = Map<String, dynamic>.from(value);
+      _validateObjectKeys(map, const {
+        'text',
+        'style',
+        'action',
+        'child',
+      }, path: '$path.props.spans[$index]');
+      if (map.containsKey('child')) {
+        if (map['child'] is! Map || map.length != 1) {
+          _fail(
+            'Widget span child must be a node.',
+            path: '$path.props.spans[$index].child',
+          );
+        }
+        spans.add(<String, dynamic>{
+          'child': _parseNode(
+            Map<String, dynamic>.from(map['child'] as Map),
+            path: '$path.props.spans[$index].child',
+            depth: depth + 1,
+            state: state,
+          ),
+        });
+      } else {
+        spans.add(<String, dynamic>{
+          'text': _requiredString(
+            map,
+            'text',
+            path: '$path.props.spans[$index]',
+          ),
+          if (map['style'] != null)
+            'style': _parseRichTextStyle(
+              map['style'],
+              '$path.props.spans[$index].style',
+            ),
+          if (map['action'] != null)
+            'action': _parseAction(
+              map['action'],
+              path: '$path.props.spans[$index].action',
+            ),
+        });
+      }
+    }
+    return _MpNode(
+      type: 'richText',
+      props: <String, dynamic>{
+        'align':
+            _optionalTextAlign(props, 'align', path: '$path.props') ?? 'start',
+        'textDirection': _richTextDirection(props, path),
+        'spans': spans,
+        'selectable':
+            _optionalBool(
+              props['selectable'],
+              path: '$path.props.selectable',
+            ) ??
+            false,
+        if (props.containsKey('style'))
+          'style': _parseRichTextStyle(props['style'], '$path.props.style'),
+      },
+      children: const [],
+    );
+  }
+
+  Map<String, dynamic> _parseRichTextStyle(Object? value, String path) {
+    if (value is! Map) _fail('Rich text style must be an object.', path: path);
+    final map = Map<String, dynamic>.from(value);
+    _validateObjectKeys(map, const {
+      'size',
+      'weight',
+      'color',
+      'italic',
+      'decoration',
+      'lineHeight',
+      'letterSpacing',
+      'wordSpacing',
+      'fontFamily',
+      'shadows',
+    }, path: path);
+    try {
+      MpDesignValidation.textStyle(map, path);
+    } on FormatException catch (e) {
+      _fail(e.message, path: path);
+    }
+    return map;
+  }
+
+  String _richTextDirection(Map<String, dynamic> props, String path) {
+    final value = props['textDirection'] ?? 'auto';
+    if (value is! String || !const {'auto', 'ltr', 'rtl'}.contains(value)) {
+      _fail('Unsupported text direction.', path: '$path.props.textDirection');
+    }
+    return value;
   }
 
   Map<String, dynamic> _parseTextProps({
@@ -76,6 +199,10 @@ extension _MpContentNodeValidation on MpScreenValidator {
       if (props.containsKey('color'))
         'color': _requiredHexColor(props, 'color', path: path),
       'data': _requiredString(props, 'data', path: path),
+      if (props['style'] != null)
+        'style': _parseRichTextStyle(props['style'], '$path.style'),
+      'selectable':
+          _optionalBool(props['selectable'], path: '$path.selectable') ?? false,
       '_explicitTextProps': explicitTextProps,
       if (props.containsKey('lineHeight'))
         'lineHeight': _requiredPositiveNumber(props, 'lineHeight', path: path),

@@ -88,11 +88,27 @@ extension _MpThemeChartNodeValidation on MpScreenValidator {
       'typography',
       'spacing',
       'radii',
+      'shadows',
+      'components',
     }, path: '$path.props');
+    try {
+      MpDesignValidation.theme(props);
+    } on FormatException catch (e) {
+      _fail(e.message, path: '$path.props');
+    }
+    for (final entry in (props['components'] as Map? ?? const {}).entries) {
+      _validateComponentStyle(
+        entry.key as String,
+        Map<String, dynamic>.from(entry.value as Map),
+        '$path.props.components.${entry.key}',
+      );
+    }
     _validateSingleChild(children, nodeType: 'theme', path: path);
     return _MpNode(
       type: 'theme',
       props: <String, dynamic>{
+        if (props.containsKey('components')) 'components': props['components'],
+        if (props.containsKey('shadows')) 'shadows': props['shadows'],
         if (props.containsKey('colors'))
           'colors': _parseThemeColors(
             props['colors'],

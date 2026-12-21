@@ -11,7 +11,7 @@ extension _MpInteractionNodeValidation on MpScreenValidator {
       'swipeLeftLabel': 'onSwipeLeft',
       'swipeRightLabel': 'onSwipeRight',
     };
-    const actions = {'onLongPress', 'onSwipeLeft', 'onSwipeRight', 'onDragEnd'};
+    const actions = {'onTap','onDoubleTap','onDragStart','onDragUpdate','onSwipeUp','onSwipeDown','onScaleStart','onScaleUpdate','onScaleEnd','onPanStart','onPanUpdate','onPanEnd','onLongPress', 'onSwipeLeft', 'onSwipeRight', 'onDragEnd'};
     final propsPath = '$path.props';
     _validateObjectKeys(props, {
       'dragAxis',
@@ -38,7 +38,12 @@ extension _MpInteractionNodeValidation on MpScreenValidator {
     if (axis != 'horizontal' && (axis != 'vertical' || hasSwipe)) {
       _fail('Mp swipes require horizontal drag.', path: '$propsPath.dragAxis');
     }
-    for (final entry in labels.entries) {
+    if((parsedActions.containsKey('onSwipeUp')||parsedActions.containsKey('onSwipeDown'))&&axis!='vertical')_fail('Expected vertical drag.',path:propsPath);
+if(parsedActions.keys.any((k)=>k.startsWith('onPan')||k.startsWith('onScale'))&&parsedActions.keys.any((k)=>k.startsWith('onSwipe')||k.startsWith('onDrag')))_fail('Incompatible gesture modes.',path:propsPath);
+for(final e in parsedActions.entries){
+ if(e.key.endsWith('Update')&&!const {'state.set','state.put','state.patch'}.contains(e.value.type))_fail('Continuous gestures may only update state.',path:propsPath);
+}
+for (final entry in labels.entries) {
       if (props.containsKey(entry.key) &&
           !parsedActions.containsKey(entry.value)) {
         _fail(

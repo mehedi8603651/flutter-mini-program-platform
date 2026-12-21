@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "screenId": "home",
   "root": {
     "type": "scrollView",
@@ -139,9 +139,9 @@
             "type": "secondaryButton",
             "props": {
               "action": {
-                "type": "navigation.openScreen",
+                "type": "router.pushNamed",
                 "props": {
-                  "screenId": "catalog"
+                  "name": "catalog"
                 }
               },
               "label": "Browse catalog"
@@ -149,6 +149,21 @@
             "children": []
           }
         ]
+      }
+    ]
+  },
+  "routes": {
+    "initialRoute": "/home",
+    "entries": [
+      {
+        "name": "home",
+        "path": "/home",
+        "screenId": "home"
+      },
+      {
+        "name": "catalog",
+        "path": "/catalog",
+        "screenId": "catalog"
       }
     ]
   }

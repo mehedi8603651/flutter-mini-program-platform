@@ -19,13 +19,17 @@ MpNode buildMpProfileCenterHome() {
               'This screen is authored with Mp.* and bundled as versioned Mp JSON.',
             ),
             Mp.text('Fixture id: mp_profile_center'),
+            Mp.condition(
+              condition: '{{route.result.updated}}',
+              whenTrue: Mp.text('Saved display name: {{state.profile.name}}'),
+            ),
           ],
         ),
       ),
       Mp.sizedBox(height: 16),
       Mp.primaryButton(
         label: 'Open Mp profile details',
-        action: Mp.navigation.openScreen('mp_profile_center_details'),
+        action: Mp.router.pushNamed('details'),
       ),
     ],
   );

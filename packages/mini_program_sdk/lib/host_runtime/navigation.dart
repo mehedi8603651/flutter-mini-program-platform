@@ -4,479 +4,487 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
   Future<HostActionResult> _openMiniProgramScreen(
     OpenMiniProgramScreenActionPayload payload,
     String? requestId,
-  ) async {
-    final manifest = _manifest;
-    if (manifest == null) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: ActionNames.openMiniProgramScreen,
-        message: 'Mini-program runtime is not ready for screen navigation.',
-      );
-    }
-
-    final generation = ++_navigationGeneration;
-    final screen = await _loadNavigationScreen(
-      generation: generation,
-      manifest: manifest,
-      screenId: payload.screenId,
-    );
-    if (screen == null || !_navigationCurrent(manifest, generation)) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: ActionNames.openMiniProgramScreen,
-        message: 'Mini-program navigation was superseded.',
-        errorCode: 'navigation_superseded',
-      );
-    }
-
-    _updateState(() {
-      _screenStack = <_RenderedMiniProgramScreen>[..._screenStack, screen];
-    });
-
-    return screen.failure == null
-        ? HostActionResult.success(
-            requestId: requestId,
-            actionName: ActionNames.openMiniProgramScreen,
-            message: 'Opened mini-program screen "${payload.screenId}".',
-            data: <String, dynamic>{'screenId': payload.screenId},
-          )
-        : HostActionResult.failed(
-            requestId: requestId,
-            actionName: ActionNames.openMiniProgramScreen,
-            message: screen.failure!.message,
-            errorCode: screen.failure!.errorCode,
-            data: <String, dynamic>{
-              'screenId': payload.screenId,
-              ...screen.failure!.details,
-            },
-          );
-  }
-
+  ) => _navigate(
+    'push',
+    ActionNames.openMiniProgramScreen,
+    requestId,
+    screenId: payload.screenId,
+  );
   Future<HostActionResult> _replaceMiniProgramScreen(
     ReplaceMiniProgramScreenActionPayload payload,
     String? requestId,
-  ) async {
-    final manifest = _manifest;
-    if (manifest == null) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: ActionNames.replaceMiniProgramScreen,
-        message: 'Mini-program runtime is not ready for screen navigation.',
-      );
-    }
-
-    final generation = ++_navigationGeneration;
-    final screen = await _loadNavigationScreen(
-      generation: generation,
-      manifest: manifest,
-      screenId: payload.screenId,
-    );
-    if (screen == null || !_navigationCurrent(manifest, generation)) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: ActionNames.replaceMiniProgramScreen,
-        message: 'Mini-program navigation was superseded.',
-        errorCode: 'navigation_superseded',
-      );
-    }
-
-    _updateState(() {
-      if (_screenStack.isEmpty) {
-        _screenStack = <_RenderedMiniProgramScreen>[screen];
-      } else {
-        final updatedStack = List<_RenderedMiniProgramScreen>.from(_screenStack)
-          ..removeLast()
-          ..add(screen);
-        _screenStack = updatedStack;
-      }
-    });
-
-    return screen.failure == null
-        ? HostActionResult.success(
-            requestId: requestId,
-            actionName: ActionNames.replaceMiniProgramScreen,
-            message: 'Replaced with mini-program screen "${payload.screenId}".',
-            data: <String, dynamic>{'screenId': payload.screenId},
-          )
-        : HostActionResult.failed(
-            requestId: requestId,
-            actionName: ActionNames.replaceMiniProgramScreen,
-            message: screen.failure!.message,
-            errorCode: screen.failure!.errorCode,
-            data: <String, dynamic>{
-              'screenId': payload.screenId,
-              ...screen.failure!.details,
-            },
-          );
-  }
-
+  ) => _navigate(
+    'replace',
+    ActionNames.replaceMiniProgramScreen,
+    requestId,
+    screenId: payload.screenId,
+  );
   Future<HostActionResult> _resetMiniProgramStack(
     ResetMiniProgramStackActionPayload payload,
     String? requestId,
-  ) async {
-    final manifest = _manifest;
-    if (manifest == null) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: ActionNames.resetMiniProgramStack,
-        message: 'Mini-program runtime is not ready for screen navigation.',
-      );
-    }
-
-    final generation = ++_navigationGeneration;
-    final screen = await _loadNavigationScreen(
-      generation: generation,
-      manifest: manifest,
-      screenId: payload.screenId,
-    );
-    if (screen == null || !_navigationCurrent(manifest, generation)) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: ActionNames.resetMiniProgramStack,
-        message: 'Mini-program navigation was superseded.',
-        errorCode: 'navigation_superseded',
-      );
-    }
-
-    _updateState(() {
-      _screenStack = <_RenderedMiniProgramScreen>[screen];
-    });
-
-    return screen.failure == null
-        ? HostActionResult.success(
-            requestId: requestId,
-            actionName: ActionNames.resetMiniProgramStack,
-            message:
-                'Reset mini-program stack to screen "${payload.screenId}".',
-            data: <String, dynamic>{'screenId': payload.screenId},
-          )
-        : HostActionResult.failed(
-            requestId: requestId,
-            actionName: ActionNames.resetMiniProgramStack,
-            message: screen.failure!.message,
-            errorCode: screen.failure!.errorCode,
-            data: <String, dynamic>{
-              'screenId': payload.screenId,
-              ...screen.failure!.details,
-            },
-          );
-  }
-
+  ) => _navigate(
+    'reset',
+    ActionNames.resetMiniProgramStack,
+    requestId,
+    screenId: payload.screenId,
+  );
   Future<HostActionResult> _popMiniProgramScreen(
     PopMiniProgramScreenActionPayload payload,
     String? requestId,
-  ) async {
-    _navigationGeneration++;
-    if (_screenStack.length <= 1) {
-      return HostActionResult.cancelled(
-        requestId: requestId,
-        actionName: ActionNames.popMiniProgramScreen,
-        message: 'Mini-program is already showing the root screen.',
-        data: payload.toJson(),
-      );
-    }
-
-    _updateState(() {
-      final updatedStack = List<_RenderedMiniProgramScreen>.from(_screenStack)
-        ..removeLast();
-      _screenStack = updatedStack;
-    });
-
-    return HostActionResult.success(
-      requestId: requestId,
-      actionName: ActionNames.popMiniProgramScreen,
-      message: 'Returned to the previous mini-program screen.',
-      data: payload.toJson(),
-    );
-  }
-
+  ) => _navigate('pop', ActionNames.popMiniProgramScreen, requestId);
   Future<HostActionResult> _popToMiniProgramRoot(
     PopToMiniProgramRootActionPayload payload,
     String? requestId,
-  ) async {
-    _navigationGeneration++;
-    if (_screenStack.isEmpty) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: ActionNames.popToMiniProgramRoot,
-        message: 'Mini-program runtime is not ready for screen navigation.',
-      );
-    }
-
-    final rootScreen = _screenStack.first;
-    final didPop = _screenStack.length > 1;
-    if (didPop) {
-      _updateState(() {
-        _screenStack = <_RenderedMiniProgramScreen>[rootScreen];
-      });
-    }
-
-    return HostActionResult.success(
-      requestId: requestId,
-      actionName: ActionNames.popToMiniProgramRoot,
-      message: didPop
-          ? 'Returned to the root mini-program screen.'
-          : 'Mini-program is already showing the root screen.',
-      data: <String, dynamic>{'screenId': rootScreen.screenId},
-    );
-  }
-
+  ) => _navigate('root', ActionNames.popToMiniProgramRoot, requestId);
   Future<HostActionResult> _popToMiniProgramScreen(
     PopToMiniProgramScreenActionPayload payload,
     String? requestId,
-  ) async {
-    _navigationGeneration++;
-    final targetIndex = _screenStack.lastIndexWhere(
-      (screen) => screen.screenId == payload.screenId,
-    );
-    if (targetIndex < 0) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: ActionNames.popToMiniProgramScreen,
-        message:
-            'Screen "${payload.screenId}" is not present in the current mini-program stack.',
-        errorCode: MiniProgramErrorCodes.screenNotInStack,
-        data: <String, dynamic>{'screenId': payload.screenId},
-      );
-    }
-
-    final didPop = targetIndex < _screenStack.length - 1;
-    if (didPop) {
-      _updateState(() {
-        _screenStack = List<_RenderedMiniProgramScreen>.from(
-          _screenStack.take(targetIndex + 1),
-        );
-      });
-    }
-
-    return HostActionResult.success(
-      requestId: requestId,
-      actionName: ActionNames.popToMiniProgramScreen,
-      message: didPop
-          ? 'Returned to mini-program screen "${payload.screenId}".'
-          : 'Mini-program is already showing screen "${payload.screenId}".',
-      data: <String, dynamic>{'screenId': payload.screenId},
-    );
-  }
-
+  ) => _navigate(
+    'backTo',
+    ActionNames.popToMiniProgramScreen,
+    requestId,
+    screenId: payload.screenId,
+  );
   Future<HostActionResult> _mpRouterPush(
     String screenId,
-    Map<String, dynamic> params,
+    Map<String, dynamic> data,
     String? requestId,
-  ) async {
-    final manifest = _manifest;
-    if (manifest == null) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: 'router.push',
-        message: 'Mini-program runtime is not ready for screen navigation.',
-      );
-    }
-    final generation = ++_navigationGeneration;
-    final screen = await _loadNavigationScreen(
-      generation: generation,
-      manifest: manifest,
-      screenId: screenId,
-      routeParams: _normalizeRouteMap(params),
-    );
-    if (screen == null || !_navigationCurrent(manifest, generation)) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: 'router.push',
-        message: 'Mini-program navigation was superseded.',
-        errorCode: 'navigation_superseded',
-      );
-    }
-    _updateState(() {
-      _screenStack = <_RenderedMiniProgramScreen>[..._screenStack, screen];
-    });
-    return _routerResult(
-      requestId: requestId,
-      actionName: 'router.push',
-      screen: screen,
-    );
-  }
-
+  ) => _navigate(
+    'push',
+    'router.push',
+    requestId,
+    screenId: screenId,
+    data: data,
+  );
   Future<HostActionResult> _mpRouterReplace(
     String screenId,
-    Map<String, dynamic> params,
+    Map<String, dynamic> data,
     String? requestId,
-  ) async {
-    final manifest = _manifest;
-    if (manifest == null) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: 'router.replace',
-        message: 'Mini-program runtime is not ready for screen navigation.',
-      );
-    }
-    final generation = ++_navigationGeneration;
-    final screen = await _loadNavigationScreen(
-      generation: generation,
-      manifest: manifest,
-      screenId: screenId,
-      routeParams: _normalizeRouteMap(params),
-    );
-    if (screen == null || !_navigationCurrent(manifest, generation)) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: 'router.replace',
-        message: 'Mini-program navigation was superseded.',
-        errorCode: 'navigation_superseded',
-      );
-    }
-    _updateState(() {
-      if (_screenStack.isEmpty) {
-        _screenStack = <_RenderedMiniProgramScreen>[screen];
-      } else {
-        _screenStack = List<_RenderedMiniProgramScreen>.from(_screenStack)
-          ..removeLast()
-          ..add(screen);
-      }
-    });
-    return _routerResult(
-      requestId: requestId,
-      actionName: 'router.replace',
-      screen: screen,
-    );
-  }
-
+  ) => _navigate(
+    'replace',
+    'router.replace',
+    requestId,
+    screenId: screenId,
+    data: data,
+  );
   Future<HostActionResult> _mpRouterReset(
     String screenId,
-    Map<String, dynamic> params,
+    Map<String, dynamic> data,
     String? requestId,
-  ) async {
-    final manifest = _manifest;
-    if (manifest == null) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: 'router.reset',
-        message: 'Mini-program runtime is not ready for screen navigation.',
-      );
-    }
-    final generation = ++_navigationGeneration;
-    final screen = await _loadNavigationScreen(
-      generation: generation,
-      manifest: manifest,
-      screenId: screenId,
-      routeParams: _normalizeRouteMap(params),
-    );
-    if (screen == null || !_navigationCurrent(manifest, generation)) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: 'router.reset',
-        message: 'Mini-program navigation was superseded.',
-        errorCode: 'navigation_superseded',
-      );
-    }
-    _updateState(() {
-      _screenStack = <_RenderedMiniProgramScreen>[screen];
-    });
-    return _routerResult(
-      requestId: requestId,
-      actionName: 'router.reset',
-      screen: screen,
-    );
-  }
-
+  ) => _navigate(
+    'reset',
+    'router.reset',
+    requestId,
+    screenId: screenId,
+    data: data,
+  );
   Future<HostActionResult> _mpRouterPop(
-    Map<String, dynamic> result,
+    Map<String, dynamic> data,
     String? requestId,
-  ) async {
-    _navigationGeneration++;
-    if (_screenStack.length <= 1) {
-      return HostActionResult.cancelled(
-        requestId: requestId,
-        actionName: 'router.pop',
-        message: 'Mini-program is already showing the root screen.',
-      );
-    }
-    final routeResult = _normalizeRouteMap(result);
-    _updateState(() {
-      final updatedStack = List<_RenderedMiniProgramScreen>.from(_screenStack)
-        ..removeLast();
-      updatedStack[updatedStack.length - 1] = updatedStack.last.withRouteResult(
-        routeResult,
-      );
-      _screenStack = updatedStack;
-    });
-    return HostActionResult.success(
-      requestId: requestId,
-      actionName: 'router.pop',
-      message: 'Returned to the previous mini-program screen.',
-      data: <String, dynamic>{'result': routeResult},
-    );
-  }
-
+  ) => _navigate('pop', 'router.pop', requestId, data: data);
   Future<HostActionResult> _mpRouterPopToRoot(
-    Map<String, dynamic> result,
+    Map<String, dynamic> data,
     String? requestId,
-  ) async {
-    _navigationGeneration++;
-    if (_screenStack.isEmpty) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: 'router.popToRoot',
-        message: 'Mini-program runtime is not ready for screen navigation.',
-      );
-    }
-    final routeResult = _normalizeRouteMap(result);
-    final rootScreen = _screenStack.first.withRouteResult(routeResult);
-    final didPop = _screenStack.length > 1;
-    _updateState(() {
-      _screenStack = <_RenderedMiniProgramScreen>[rootScreen];
-    });
-    return HostActionResult.success(
-      requestId: requestId,
-      actionName: 'router.popToRoot',
-      message: didPop
-          ? 'Returned to the root mini-program screen.'
-          : 'Mini-program is already showing the root screen.',
-      data: <String, dynamic>{
-        'screenId': rootScreen.screenId,
-        'result': routeResult,
-      },
-    );
-  }
-
+  ) => _navigate('root', 'router.popToRoot', requestId, data: data);
   Future<HostActionResult> _mpRouterPopToScreen(
     String screenId,
-    Map<String, dynamic> result,
+    Map<String, dynamic> data,
     String? requestId,
-  ) async {
-    _navigationGeneration++;
-    final targetIndex = _screenStack.lastIndexWhere(
-      (screen) => screen.screenId == screenId,
-    );
-    if (targetIndex < 0) {
-      return HostActionResult.failed(
-        requestId: requestId,
-        actionName: 'router.popToScreen',
-        message:
-            'Screen "$screenId" is not present in the current mini-program stack.',
-        errorCode: MiniProgramErrorCodes.screenNotInStack,
-        data: <String, dynamic>{'screenId': screenId},
+  ) => _navigate(
+    'backTo',
+    'router.popToScreen',
+    requestId,
+    screenId: screenId,
+    data: data,
+  );
+  Future<HostActionResult> _mpRouterGoNamed(
+    String name,
+    Map<String, dynamic> path,
+    Map<String, dynamic> query,
+    Map<String, dynamic> extra,
+    String? requestId,
+  ) => _navigate(
+    'go',
+    'router.goNamed',
+    requestId,
+    target: (r) => r.named(name, path: path, query: query, extra: extra),
+  );
+  Future<HostActionResult> _mpRouterPushNamed(
+    String name,
+    Map<String, dynamic> path,
+    Map<String, dynamic> query,
+    Map<String, dynamic> extra,
+    String? requestId,
+  ) => _navigate(
+    'push',
+    'router.pushNamed',
+    requestId,
+    target: (r) => r.named(name, path: path, query: query, extra: extra),
+  );
+  Future<HostActionResult> _mpRouterReplaceNamed(
+    String name,
+    Map<String, dynamic> path,
+    Map<String, dynamic> query,
+    Map<String, dynamic> extra,
+    String? requestId,
+  ) => _navigate(
+    'replace',
+    'router.replaceNamed',
+    requestId,
+    target: (r) => r.named(name, path: path, query: query, extra: extra),
+  );
+  Future<HostActionResult> _mpRouterGo(
+    String location,
+    Map<String, dynamic> extra,
+    String? requestId,
+  ) => _navigate(
+    'go',
+    'router.go',
+    requestId,
+    target: (r) => r.resolve(location, extra: extra),
+  );
+  Future<HostActionResult> _mpRouterGoBranch(
+    String branch,
+    String? requestId,
+  ) => _navigate('branch', 'router.goBranch', requestId, branch: branch);
+  Future<HostActionResult> _mpRouterResume() async {
+    final target = _pendingRoute;
+    if (target == null ||
+        _screenStack.isEmpty ||
+        !identical(_pendingLogin, _screenStack.last.navigationIdentity)) {
+      return HostActionResult.cancelled(
+        actionName: 'router.resume',
+        message: 'The redirect is no longer active.',
       );
     }
-    final routeResult = _normalizeRouteMap(result);
-    final didPop = targetIndex < _screenStack.length - 1;
-    _updateState(() {
-      final updatedStack = List<_RenderedMiniProgramScreen>.from(
-        _screenStack.take(targetIndex + 1),
+    return _navigate('replace', 'router.resume', null, target: (_) => target);
+  }
+
+  /// Flatten a validated hierarchy from root to leaf, supplying only declared
+  /// parent parameters from the already-normalized child values.
+  List<Map<String, dynamic>> _hierarchy(
+    MpRouteRegistry registry,
+    Map<String, dynamic> target,
+  ) {
+    final chain = [target];
+    var route = registry.byName(target['name']);
+    final values = <String, dynamic>{...target['path'], ...target['query']};
+    while (route.containsKey('parent')) {
+      route = registry.byName(route['parent']);
+      final keys = (route['path'] as String)
+          .split('/')
+          .where((part) => part.startsWith(':'))
+          .map((part) => part.substring(1))
+          .toSet();
+      chain.insert(
+        0,
+        registry.named(
+          route['name'],
+          path: {
+            for (final key in keys)
+              if (values.containsKey(key)) key: values[key],
+          },
+          query: {
+            for (final key in (route['parameters'] as Map? ?? const {}).keys)
+              if (!keys.contains(key) && values.containsKey(key))
+                key: values[key],
+          },
+        ),
       );
-      updatedStack[updatedStack.length - 1] = updatedStack.last.withRouteResult(
-        routeResult,
-      );
-      _screenStack = updatedStack;
-    });
-    return HostActionResult.success(
+    }
+    return chain;
+  }
+
+  Map<String, dynamic>? _blocked(
+    MpRouteRegistry registry,
+    Map<String, dynamic> target,
+  ) {
+    for (final item in _hierarchy(registry, target)) {
+      final guard = registry.byName(item['name'])['guard'] as Map?;
+      if (guard == null) continue;
+      final auth = widget.authController?.snapshot(widget.miniProgramId);
+      final key = guard['key'] as String?;
+      final allowed = switch (guard['kind']) {
+        'authenticated' => auth?.authenticated == true,
+        'guest' => auth == null || auth.signedOut,
+        'state' || 'onboarding' => _stateManager.get<Object?>(key!) == true,
+        'capability' =>
+          widget.capabilityRegistry.supports(key!) &&
+              (key != CapabilityIds.renderLatex ||
+                  widget.latexRenderer != null),
+        'featureFlag' => widget.featureFlagEvaluator.isEnabled(key!),
+        _ => false,
+      };
+      if (!allowed) return Map<String, dynamic>.from(guard);
+    }
+    return null;
+  }
+
+  /// All entry points, including legacy actions, Android Back, host links and
+  /// branch switches, stage a new history and commit it once under generation.
+  Future<HostActionResult> _navigate(
+    String mode,
+    String action,
+    String? requestId, {
+    String? screenId,
+    String? branch,
+    Map<String, dynamic> data = const {},
+    Map<String, dynamic> Function(MpRouteRegistry)? target,
+  }) async {
+    HostActionResult failure(String code, String message) =>
+        HostActionResult.failed(
+          actionName: action,
+          requestId: requestId,
+          message: message,
+          errorCode: code,
+        );
+    HostActionResult cancelled() => HostActionResult.cancelled(
+      actionName: action,
       requestId: requestId,
-      actionName: 'router.popToScreen',
-      message: didPop
-          ? 'Returned to mini-program screen "$screenId".'
-          : 'Mini-program is already showing screen "$screenId".',
-      data: <String, dynamic>{'screenId': screenId, 'result': routeResult},
+      message: 'No change to the current mini-program route.',
     );
+    HostActionResult superseded() => failure(
+      'navigation_superseded',
+      'Mini-program navigation was superseded.',
+    );
+    final manifest = _manifest;
+    if (manifest == null || _screenStack.isEmpty || _hostDisposed)
+      return failure('routes_unavailable', 'Navigation is unavailable.');
+    if (_confirmingExit) return cancelled();
+    final generation = ++_navigationGeneration;
+    bool current() => _navigationCurrent(manifest, generation);
+    final registry = _routeRegistry;
+    final previous = _screenStack.last;
+    var active = _branch;
+    final stacks = {..._branches};
+    final history = [..._branchHistory];
+    var stack = [..._screenStack];
+    Map<String, dynamic>? pending;
+    final reverse = const {'pop', 'root', 'backTo'}.contains(mode);
+    final wasBack = reverse;
+    var result = <String, dynamic>{};
+    try {
+      if (_hasExitGuard && !await _allowExit()) return cancelled();
+      if (!current()) return superseded();
+      var returnToBranch = false;
+      Map<String, dynamic>? destination;
+      if (reverse) {
+        if (mode == 'pop' && stack.length == 1 && history.isNotEmpty) {
+          branch = history.removeLast();
+          mode = 'branch';
+          returnToBranch = true;
+        } else {
+          final index = switch (mode) {
+            'root' => 0,
+            'backTo' => stack.lastIndexWhere(
+              (e) =>
+                  e.screenId == screenId || e.routeParams['name'] == screenId,
+            ),
+            _ => stack.length - 2,
+          };
+          if (index < 0) {
+            if (mode == 'backTo')
+              return failure(
+                'screen_not_in_stack',
+                'The requested screen is not in this history.',
+              );
+            return cancelled();
+          }
+          if (index == stack.length - 1) return cancelled();
+          if (data.isNotEmpty)
+            result = registry?.result(previous.screenId, data) ?? data;
+          stack = stack.take(index + 1).toList();
+          stack.last = stack.last.withRouteResult(result);
+          if (registry != null) destination = stack.last.routeParams;
+        }
+      }
+
+      if (mode == 'branch') {
+        if (registry == null)
+          throw const FormatException('No shell configured.');
+        final config = registry.branch(branch!);
+        if (active == branch) {
+          if (config['preserveOnReselect'] == true || stack.length == 1)
+            return cancelled();
+          stack = [stack.first.withRouteResult({})];
+          destination = stack.last.routeParams;
+        } else {
+          if (active != null) {
+            stacks[active] = stack;
+            if (!returnToBranch) {
+              history.remove(active);
+              history.add(active);
+            }
+          }
+          history.remove(branch);
+          active = branch;
+          stack = stacks.remove(branch) ?? [];
+          if (stack.isEmpty) {
+            mode = 'go';
+            destination = registry.resolve(config['initialRoute']);
+          } else {
+            stack.last = stack.last.withRouteResult({});
+            destination = stack.last.routeParams;
+          }
+        }
+      } else if (!reverse) {
+        if (target != null) {
+          if (registry == null)
+            throw const FormatException('No declarative route registry.');
+          destination = target(registry);
+        } else if (registry != null) {
+          final route = registry.byScreen(screenId!);
+          final keys = (route['path'] as String)
+              .split('/')
+              .where((p) => p.startsWith(':'))
+              .map((p) => p.substring(1))
+              .toSet();
+          final path = {
+            for (final key in keys)
+              if (data.containsKey(key)) key: data[key],
+          };
+          final query = <String, dynamic>{
+            for (final key in (route['parameters'] as Map? ?? const {}).keys)
+              if (data.containsKey(key) && !keys.contains(key)) key: data[key],
+          };
+          destination = {
+            ...data,
+            ...registry.named(
+              route['name'],
+              path: path,
+              query: query,
+              extra: data,
+            ),
+          }..remove('result');
+        } else {
+          destination = data;
+        }
+      }
+
+      if (registry != null && destination != null) {
+        for (var redirects = 0; ; redirects++) {
+          final guard = _blocked(registry, destination!);
+          if (guard == null) break;
+          if (redirects >= 8)
+            return failure('route_redirect_loop', 'Too many route redirects.');
+          if (guard['kind'] == 'authenticated' &&
+              guard['resumeAfterLogin'] == true)
+            pending = destination;
+          destination = registry.resolve(guard['redirect']);
+          if (mode == 'branch' || reverse) mode = 'replace';
+        }
+      }
+
+      if (!const {'branch', 'pop', 'root', 'backTo'}.contains(mode)) {
+        final next = destination!;
+        final newBranch = next['branch'] as String?;
+        if (newBranch != null && newBranch != active) {
+          if (active != null) {
+            stacks[active] = stack;
+            history.remove(active);
+            history.add(active);
+          }
+          active = newBranch;
+          history.remove(active);
+          stack = stacks.remove(active) ?? [];
+        }
+        if (mode == 'reset' || mode == 'go') stack = [];
+        if (mode == 'replace' && stack.isNotEmpty) stack.removeLast();
+        final chain = mode == 'go' && registry != null
+            ? _hierarchy(registry, next)
+            : [next];
+        for (final params in chain) {
+          if (stack.length >= 32 ||
+              stack.length +
+                      stacks.values.fold<int>(0, (n, b) => n + b.length) >=
+                  64) {
+            return failure('route_limit', 'Route history is full.');
+          }
+          final id = registry == null
+              ? screenId!
+              : registry.byName(params['name'])['screenId'] as String;
+          final loaded = await _loadNavigationScreen(
+            generation: generation,
+            manifest: manifest,
+            screenId: id,
+            routeParams: params,
+          );
+          if (!current() || loaded == null) return superseded();
+          if (registry != null && _blocked(registry, params) != null)
+            return failure(
+              'route_guard_rejected',
+              'Access changed while loading the route.',
+            );
+          stack.add(loaded);
+          if (loaded.failure != null) break;
+        }
+      }
+      if (!current()) return superseded();
+      final screen = stack.last;
+      if (registry != null) {
+        final retained = {
+          for (final entry in [
+            ...stack,
+            ...stacks.values.expand((items) => items),
+          ])
+            entry.navigationIdentity,
+        };
+        final retainedOld = retained.contains(previous.navigationIdentity);
+        _emitRouteEvent('onLeave', previous);
+        if (retainedOld) _emitRouteEvent('onPause', previous);
+        if (!current()) return superseded();
+        for (final old in [
+          ..._screenStack,
+          ..._branches.values.expand((items) => items),
+        ]) {
+          final key = old.navigationIdentity;
+          if (!retained.contains(key)) {
+            _emitRouteEvent('onDispose', old);
+            _routeStates.remove(key)?.dispose();
+            _enteredRoutes.remove(key);
+          }
+        }
+        if (retainedOld)
+          _routeStates[previous.navigationIdentity]?.active = false;
+        _routeState(screen).active = true;
+        _routeContext = null;
+        _motion =
+            registry.byScreen(
+                  wasBack ? previous.screenId : screen.screenId,
+                )['transition']
+                as Map<String, dynamic>?;
+        _reverseMotion = wasBack;
+        _pendingRoute = pending;
+        _pendingLogin = pending == null ? null : screen.navigationIdentity;
+      }
+      _updateState(() {
+        _branches
+          ..clear()
+          ..addAll(stacks);
+        _branchHistory
+          ..clear()
+          ..addAll(history);
+        _branch = active;
+        _screenStack = stack;
+      });
+      if (wasBack && screen.failure == null) {
+        return HostActionResult.success(
+          requestId: requestId,
+          actionName: action,
+          message: 'Returned to previous route.',
+          data: {'screenId': screen.screenId, 'result': result},
+        );
+      }
+      return _routerResult(
+        requestId: requestId,
+        actionName: action,
+        screen: screen,
+      );
+    } on FormatException catch (error) {
+      return failure('route_invalid', error.message);
+    } on ArgumentError {
+      return failure('route_invalid', 'Invalid route data.');
+    }
   }
 
   HostActionResult _routerResult({
@@ -504,10 +512,6 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
               ...screen.failure!.details,
             },
           );
-  }
-
-  Map<String, dynamic> _normalizeRouteMap(Map<String, dynamic> value) {
-    return Map<String, dynamic>.from(value);
   }
 
   bool _navigationCurrent(MiniProgramManifest manifest, int generation) =>

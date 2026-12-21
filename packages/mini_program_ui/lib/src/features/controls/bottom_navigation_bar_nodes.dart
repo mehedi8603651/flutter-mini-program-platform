@@ -10,7 +10,7 @@ final class MpBottomNavigationItem implements MpJsonEncodable {
     required this.label,
     required this.action,
     this.selectedIcon,
-    this.enabled = true,
+    this.enabled = true,this.child,this.selectedChild,
   });
 
   /// Supported icon name. Icons are literal, never bindings.
@@ -26,7 +26,7 @@ final class MpBottomNavigationItem implements MpJsonEncodable {
   final String? selectedIcon;
 
   /// Whether the destination accepts taps.
-  final bool enabled;
+  final bool enabled; final MpNode? child,selectedChild;
 
   @override
   Map<String, Object?> toJson() => <String, Object?>{
@@ -53,13 +53,13 @@ final class MpTabItem implements MpJsonEncodable {
     required this.label,
     required this.action,
     this.icon,
-    this.enabled = true,
+    this.enabled = true,this.child,this.selectedChild,
   });
 
   final String label;
   final MpAction action;
   final String? icon;
-  final bool enabled;
+  final bool enabled; final MpNode? child,selectedChild;
 
   @override
   Map<String, Object?> toJson() => {

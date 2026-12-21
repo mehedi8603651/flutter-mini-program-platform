@@ -7,25 +7,34 @@ class _MpScreenView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bindings = _MpRenderBindings(
+    var bindings = _MpRenderBindings(
       scope: MiniProgramSdkScope.maybeOf(context),
       screenId: screen.screenId,
     );
-    if (screen.root.type == 'refreshIndicator') {
+    var root = screen.root;
+    while (root.type == 'theme') {
+      bindings = bindings.copyWith(
+        theme: (bindings.theme ?? const _MpThemeData()).merge(
+          _MpThemeData.fromNode(root),
+        ),
+      );
+      root = root.children.single;
+    }
+    if (root.type == 'refreshIndicator') {
       return SafeArea(
-        child: _MpRefreshViewport(node: screen.root, bindings: bindings),
+        child: _MpRefreshViewport(node: root, bindings: bindings),
       );
     }
-    if (screen.root.type == 'page') {
-      return _MpNodeView(node: screen.root, bindings: bindings);
+    if (root.type == 'page') {
+      return _MpNodeView(node: root, bindings: bindings);
     }
-    if (screen.root.type == 'scrollSections') {
+    if (root.type == 'scrollSections') {
       return SafeArea(
-        child: _MpNodeView(node: screen.root, bindings: bindings),
+        child: _MpNodeView(node: root, bindings: bindings),
       );
     }
     final viewport = _mpCollectionViewport(
-      screen.root,
+      root,
       bindings,
       const EdgeInsets.all(18),
     );
@@ -33,7 +42,7 @@ class _MpScreenView extends StatelessWidget {
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-        child: _MpNodeView(node: screen.root, bindings: bindings),
+        child: _MpNodeView(node: root, bindings: bindings),
       ),
     );
   }
@@ -58,30 +67,48 @@ class _MpNodeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = bindings.scope?.stateManager;
+    final name = _componentName(node.type);
+    final paths = <String>{
+      ...node.stateBindingPaths,
+      if (node.props['variant'] != null)
+        ..._stateBindingPaths(
+          bindings.theme?.typography[node.props['variant']]?.raw,
+        ),
+      if (name != null) ..._stateBindingPaths(bindings.theme?.components[name]),
+    };
     if (state == null ||
         node.type == 'condition' ||
         node.type == 'countdown' ||
-        node.type == 'bottomNavigationBar' ||
-        node.type == 'tabBar' ||
-        node.stateBindingPaths.isEmpty) {
+        paths.isEmpty) {
       return _buildNode(context);
     }
     return AnimatedBuilder(
-      animation: Listenable.merge(
-        node.stateBindingPaths.map(state.watch).toList(),
-      ),
+      animation: Listenable.merge(paths.map(state.watch).toList()),
       builder: (context, _) => _buildNode(context),
     );
   }
 
   Widget _buildNode(BuildContext context) {
-    return switch (node.type) {
+    final node = _styledComponent(this.node, bindings);
+    final custom = _componentContent(context, node, bindings);
+    if (custom != null) return custom;
+    final result = switch (node.type) {
       'column' => _MpColumn(node: node, bindings: bindings),
       'row' => _MpRow(node: node, bindings: bindings),
       'text' ||
       'heading' ||
       'mathText' ||
       'formula' => _MpText(node: node, bindings: bindings),
+      'richText' => _MpRichText(node: node, bindings: bindings),
+      'constrainedBox' ||
+      'fractionallySizedBox' ||
+      'fittedBox' ||
+      'clipRect' ||
+      'clipRRect' ||
+      'clipOval' ||
+      'expand' ||
+      'shrink' ||
+      'square' => _mpDesignBox(node, bindings),
       'sizedBox' => SizedBox(
         width: (node.props['width'] as num?)?.toDouble(),
         height: (node.props['height'] as num?)?.toDouble(),
@@ -133,6 +160,14 @@ class _MpNodeView extends StatelessWidget {
       'gesture' => _MpGesture(node: node, bindings: bindings),
       'transform' => _MpTransform(node: node, bindings: bindings),
       'canvas' => _MpCanvas(node: node, bindings: bindings),
+      'animatedScale' ||
+      'animatedRotation' ||
+      'animatedSlide' ||
+      'animatedAlign' ||
+      'animatedPadding' ||
+      'animatedPositioned' ||
+      'animatedContainer' ||
+      'animatedSwitcher' ||
       'animatedOpacity' ||
       'animatedSize' => _MpMotion(node: node, bindings: bindings),
       'listView' => _MpListView(node: node, bindings: bindings),
@@ -231,5 +266,28 @@ class _MpNodeView extends StatelessWidget {
         details: <String, dynamic>{'nodeType': node.type},
       ),
     };
+    if (!_componentFields.contains(node.type)) return result;
+    final enabled = bindings.resolveValue(node.props['fieldEnabled']) != false;
+    final locked =
+        !enabled || bindings.resolveValue(node.props['readOnly']) == true;
+    final editable = const {
+      'textInput',
+      'textArea',
+      'stateTextField',
+      'searchInput',
+      'searchField',
+    }.contains(node.type);
+    return _FieldPresentation(
+      node: node,
+      bindings: bindings,
+      child: Semantics(
+        enabled: enabled,
+        readOnly: locked,
+        child: IgnorePointer(
+          ignoring: !enabled || (locked && !editable),
+          child: ExcludeFocus(excluding: !enabled, child: result),
+        ),
+      ),
+    );
   }
 }

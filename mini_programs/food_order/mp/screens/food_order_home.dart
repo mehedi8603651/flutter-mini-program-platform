@@ -5,7 +5,7 @@ MpNode buildFoodOrderHome() => menuPage('menu', 'Food Order');
 
 MpNode menuPage(String key, String title) {
   final home = key == 'menu';
-  final endpoint = home ? 'menu' : 'menu?category=$key';
+  final endpoint = home || key == 'search' ? 'menu' : 'menu?category=$key';
   final more = Mp.backend.loadMore(
     requestId: key,
     endpoint: endpoint,
@@ -24,6 +24,19 @@ MpNode menuPage(String key, String title) {
     empty: Mp.text('No dishes available.'),
   );
   return page(title, [
+    if (home)
+      Mp.card(
+        backgroundColor: '#EAF4EA',
+        child: Mp.richText(
+          spans: const [
+            MpTextSpan(
+              text: 'আজকের মেনু  ',
+              style: MpTextStyle(weight: MpFontWeight.bold, color: '#164535'),
+            ),
+            MpTextSpan(text: 'Fresh from our kitchen'),
+          ],
+        ),
+      ),
     request(
       'cart',
       'cart',
@@ -35,7 +48,7 @@ MpNode menuPage(String key, String title) {
         ),
       ]),
     ),
-    if (home) ...[
+    if (home || key == 'search') ...[
       Mp.searchInput(
         stateKey: 'query',
         targetState: 'matches',
@@ -46,8 +59,8 @@ MpNode menuPage(String key, String title) {
       ),
       Mp.wrap(
         children: [
-          Mp.chip(label: 'Meals', action: Mp.router.push('meals')),
-          Mp.chip(label: 'Drinks', action: Mp.router.push('drinks')),
+          Mp.chip(label: 'Meals', action: Mp.router.pushNamed('meals')),
+          Mp.chip(label: 'Drinks', action: Mp.router.pushNamed('drinks')),
         ],
       ),
       Mp.stateBuilder(
@@ -65,36 +78,49 @@ MpNode menuPage(String key, String title) {
       ),
     ] else
       list,
-  ], back: !home);
+  ], back: !home && key != 'search');
 }
 
-MpNode _meal() => Mp.card(
-  paddingAll: 14,
-  child: stack([
-    Mp.heading('{{item.name}}', size: 20),
-    Mp.text('{{item.bn}}', size: 17),
-    Mp.text('{{item.price}}', weight: 'bold', color: '#176145'),
-    button(
-      'Details',
-      Mp.router.push(
-        'details',
-        params: {
-          for (final key in ['id', 'name', 'bn', 'description', 'price'])
-            key: '{{item.$key}}',
-        },
-      ),
-      light: true,
-    ),
-  ]),
-);
+MpNode searchPage() => menuPage('search', 'Find food');
+MpNode _meal() => const MealCard().build();
 
-MpNode details() => page('{{route.name}}', [
-  Mp.text('{{route.bn}}', size: 18),
-  Mp.text('{{route.description}}'),
-  Mp.heading('{{route.price}}', size: 22),
+class MealCard extends MpComponent {
+  const MealCard();
+  @override
+  MpNode build() => Mp.card(
+    paddingAll: 14,
+    child: stack([
+      Mp.heading('{{item.name}}', size: 20),
+      Mp.text('{{item.bn}}', size: 17),
+      Mp.text('{{item.price}}', weight: 'bold', color: '#176145'),
+      button(
+        'Details',
+        Mp.router.pushNamed('details', pathParameters: {'id': '{{item.id}}'}),
+        light: true,
+      ),
+    ]),
+  );
+}
+
+MpNode details() => page('Dish details', [
+  request(
+    'product',
+    'product',
+    stack([
+      Mp.heading('{{backend.product.data.name}}'),
+      Mp.text('{{backend.product.data.bn}}', size: 18),
+      Mp.text('{{backend.product.data.description}}'),
+      Mp.heading('{{backend.product.data.price}}', size: 22),
+    ]),
+    method: 'POST',
+    body: {'id': '{{route.path.id}}'},
+  ),
   request(
     'cart',
     'cart',
-    stack([button('Add to cart', change('{{route.id}}', 'add')), cartLink()]),
+    stack([
+      button('Add to cart', change('{{route.path.id}}', 'add')),
+      cartLink(),
+    ]),
   ),
 ]);

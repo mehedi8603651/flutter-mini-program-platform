@@ -1,15 +1,134 @@
+import 'package:mini_program_contracts/mini_program_contracts.dart';
 import '../../core/mp_action.dart';
 import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
+import '../shared/design_models.dart';
 import 'decoration_models.dart';
 import 'responsive_models.dart';
 
-MpNode buildColumnNode({required List<MpNode> children}) {
-  return MpNode('column', children: children);
+MpNode buildColumnNode({
+  required List<MpNode> children,
+  MpMainAxisAlignment? mainAxisAlignment,
+  MpCrossAxisAlignment? crossAxisAlignment,
+  MpMainAxisSize? mainAxisSize,
+  Object? spacing,
+  String? textDirection,
+  String? verticalDirection,
+}) => buildFlexNode(
+  direction: 'vertical',
+  children: children,
+  mainAxisAlignment: mainAxisAlignment,
+  crossAxisAlignment: crossAxisAlignment,
+  mainAxisSize: mainAxisSize,
+  spacing: spacing,
+  textDirection: textDirection,
+  verticalDirection: verticalDirection,
+);
+
+MpNode buildRowNode({
+  required List<MpNode> children,
+  MpMainAxisAlignment? mainAxisAlignment,
+  MpCrossAxisAlignment? crossAxisAlignment,
+  MpMainAxisSize? mainAxisSize,
+  Object? spacing,
+  String? textDirection,
+  String? verticalDirection,
+}) => buildFlexNode(
+  direction: 'horizontal',
+  children: children,
+  mainAxisAlignment: mainAxisAlignment,
+  crossAxisAlignment: crossAxisAlignment,
+  mainAxisSize: mainAxisSize,
+  spacing: spacing,
+  textDirection: textDirection,
+  verticalDirection: verticalDirection,
+);
+
+MpNode buildFlexNode({
+  required String direction,
+  required List<MpNode> children,
+  MpMainAxisAlignment? mainAxisAlignment,
+  MpCrossAxisAlignment? crossAxisAlignment,
+  MpMainAxisSize? mainAxisSize,
+  Object? spacing,
+  String? textDirection,
+  String? verticalDirection,
+}) {
+  if (direction != 'horizontal' && direction != 'vertical') {
+    throw ArgumentError.value(direction, 'direction');
+  }
+  if (direction == 'vertical' &&
+      crossAxisAlignment == MpCrossAxisAlignment.baseline) {
+    throw ArgumentError(
+      'Baseline alignment is only supported by horizontal rows.',
+    );
+  }
+  if (textDirection != null && !{'ltr', 'rtl'}.contains(textDirection)) {
+    throw ArgumentError.value(textDirection, 'textDirection');
+  }
+  if (verticalDirection != null &&
+      !{'up', 'down'}.contains(verticalDirection)) {
+    throw ArgumentError.value(verticalDirection, 'verticalDirection');
+  }
+  if (spacing != null) {
+    try {
+      MpDesignValidation.metric(spacing, 'spacing', max: 1024);
+    } on FormatException catch (e) {
+      throw ArgumentError(e.message);
+    }
+  }
+  return MpNode(
+    direction == 'horizontal' ? 'row' : 'column',
+    props: <String, Object?>{
+      if (mainAxisAlignment != null)
+        'mainAxisAlignment': mainAxisAlignment.name,
+      if (crossAxisAlignment != null)
+        'crossAxisAlignment': crossAxisAlignment.name,
+      if (mainAxisSize != null) 'mainAxisSize': mainAxisSize.name,
+      if (spacing != null) 'spacing': spacing,
+      if (textDirection != null) 'textDirection': textDirection,
+      if (verticalDirection != null) 'verticalDirection': verticalDirection,
+    },
+    children: children,
+  );
 }
 
-MpNode buildRowNode({required List<MpNode> children}) {
-  return MpNode('row', children: children);
+MpNode buildDesignBox(String type, MpNode? child, Map<String, Object?> props) {
+  if (props['alignment'] is String) {
+    widgetAlignment(props['alignment'] as String);
+  }
+  final fit = props['fit'];
+  if (fit is String &&
+      !{
+        'fill',
+        'contain',
+        'cover',
+        'fitWidth',
+        'fitHeight',
+        'none',
+        'scaleDown',
+      }.contains(fit)) {
+    throw ArgumentError.value(fit, 'fit');
+  }
+  if (type == 'fractionallySizedBox' &&
+      props['widthFactor'] == null &&
+      props['heightFactor'] == null) {
+    throw ArgumentError('At least one fractional dimension is required.');
+  }
+  for (final key in const ['widthFactor', 'heightFactor', 'dimension']) {
+    final value = props[key];
+    if (value is num &&
+        (!value.isFinite ||
+            value < 0 ||
+            value > (key == 'dimension' ? 4096 : 1))) {
+      throw ArgumentError.value(value, key);
+    }
+  }
+  return MpNode(
+    type,
+    props: props,
+    children: <MpNode>[if (child != null) child],
+  );
 }
 
 MpNode buildPageNode({
@@ -164,6 +283,11 @@ MpNode buildFlexibleNode({
 
 MpNode buildContainerNode({
   required MpNode child,
+  MpInsets? padding,
+  MpInsets? margin,
+  MpDecoration? decoration,
+  MpConstraints? constraints,
+  String? alignment,
   num? width,
   num? height,
   num? paddingAll,
@@ -188,7 +312,7 @@ MpNode buildContainerNode({
       'Use at most four shadows.',
     );
   }
-  final padding = widgetSpacing(
+  final legacyPadding = widgetSpacing(
     all: paddingAll,
     horizontal: paddingHorizontal,
     vertical: paddingVertical,
@@ -200,15 +324,20 @@ MpNode buildContainerNode({
   return MpNode(
     'container',
     props: <String, Object?>{
+      if (padding != null) 'padding': padding,
+      if (margin != null) 'margin': margin,
+      if (decoration != null) 'decoration': decoration,
+      if (constraints != null) 'constraints': constraints,
+      if (alignment != null) 'alignment': widgetAlignment(alignment),
       if (backgroundColor != null)
-        'backgroundColor': themeTypographyColor(backgroundColor),
-      if (borderColor != null) 'borderColor': themeTypographyColor(borderColor),
+        'backgroundColor': _designColor(backgroundColor),
+      if (borderColor != null) 'borderColor': _designColor(borderColor),
       if (borderRadius != null)
         'borderRadius': nonNegativeWidgetNumber(borderRadius, 'borderRadius'),
       if (borderWidth != null)
         'borderWidth': nonNegativeWidgetNumber(borderWidth, 'borderWidth'),
       if (height != null) 'height': nonNegativeWidgetNumber(height, 'height'),
-      if (padding.isNotEmpty) 'padding': padding,
+      if (legacyPadding.isNotEmpty && padding == null) 'padding': legacyPadding,
       if (width != null) 'width': nonNegativeWidgetNumber(width, 'width'),
       if (gradient != null) 'gradient': gradient,
       if (shadows.isNotEmpty) 'shadows': shadows,
@@ -218,8 +347,16 @@ MpNode buildContainerNode({
   );
 }
 
+String _designColor(String value) =>
+    (MpDesignValidation.binding(value) || MpDesignValidation.token(value))
+    ? value
+    : themeTypographyColor(value);
+
 MpNode buildScrollViewNode({
   required MpNode child,
+  String direction = 'vertical',
+  bool reverse = false,
+  bool scrollable = true,
   num? paddingAll,
   num? paddingHorizontal,
   num? paddingVertical,
@@ -237,9 +374,17 @@ MpNode buildScrollViewNode({
     right: paddingRight,
     bottom: paddingBottom,
   );
+  if (!{'vertical', 'horizontal'}.contains(direction)) {
+    throw ArgumentError.value(direction, 'direction');
+  }
   return MpNode(
     'scrollView',
-    props: <String, Object?>{if (padding.isNotEmpty) 'padding': padding},
+    props: <String, Object?>{
+      if (direction != 'vertical') 'direction': direction,
+      if (reverse) 'reverse': true,
+      if (!scrollable) 'scrollable': false,
+      if (padding.isNotEmpty) 'padding': padding,
+    },
     children: <MpNode>[child],
   );
 }
@@ -306,6 +451,7 @@ MpNode buildAspectRatioNode({required MpNode child, required num aspectRatio}) {
 }
 
 MpNode buildStackNode({
+  String fit = 'loose',
   required List<MpNode> children,
   String alignment = 'topLeft',
   bool clip = true,
@@ -313,6 +459,9 @@ MpNode buildStackNode({
   return MpNode(
     'stack',
     props: <String, Object?>{
+      'fit': {'loose', 'expand', 'passthrough'}.contains(fit)
+          ? fit
+          : (throw ArgumentError.value(fit, 'fit')),
       'alignment': widgetAlignment(alignment),
       'clip': clip,
     },

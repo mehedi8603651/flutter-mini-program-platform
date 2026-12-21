@@ -21,7 +21,7 @@ void main() {
 
       expect(miniProgram.buildScreensJson(), <String, Object?>{
         'coupon_home': <String, Object?>{
-          'schemaVersion': 1,
+          'schemaVersion': 2,
           'screenId': 'coupon_home',
           'root': <String, Object?>{
             'type': 'column',
@@ -1384,7 +1384,14 @@ void main() {
           },
           <String, Object?>{
             'type': 'wrap',
-            'props': <String, Object?>{'runSpacing': 6, 'spacing': 4},
+            'props': <String, Object?>{
+              'alignment': 'start',
+              'crossAxisAlignment': 'start',
+              'direction': 'horizontal',
+              'runAlignment': 'start',
+              'runSpacing': 6,
+              'spacing': 4,
+            },
             'children': <Object?>[
               <String, Object?>{
                 'type': 'chip',
@@ -1650,6 +1657,7 @@ void main() {
             'props': <String, Object?>{
               'alignment': 'bottomRight',
               'clip': false,
+              'fit': 'loose',
             },
             'children': <Object?>[
               <String, Object?>{

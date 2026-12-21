@@ -11,7 +11,7 @@ import '../services/auth_session_service.dart';
 import 'app_routes.dart';
 
 const String partnerAppHostId = 'partner_app_host';
-const String partnerAppHostSdkVersion = '1.0.0';
+const String partnerAppHostSdkVersion = '2.0.0';
 const String partnerAppHostVersion = '1.0.0';
 
 class PartnerAppHostApp extends StatefulWidget {

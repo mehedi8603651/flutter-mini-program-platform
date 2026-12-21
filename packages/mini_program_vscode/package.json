@@ -83,6 +83,26 @@
         "icon": "$(check)"
       },
       {
+        "command": "miniProgramTools.routesList",
+        "title": "MiniProgram: List Routes",
+        "icon": "$(symbol-method)"
+      },
+      {
+        "command": "miniProgramTools.routesValidate",
+        "title": "MiniProgram: Validate Routes",
+        "icon": "$(symbol-method)"
+      },
+      {
+        "command": "miniProgramTools.routesGenerate",
+        "title": "MiniProgram: Generate Route Helpers",
+        "icon": "$(symbol-method)"
+      },
+      {
+        "command": "miniProgramTools.themeValidate",
+        "title": "MiniProgram: Validate Theme",
+        "icon": "$(symbol-method)"
+      },
+      {
         "command": "miniProgramTools.preview",
         "title": "MiniProgram: Preview",
         "icon": "$(device-mobile)"

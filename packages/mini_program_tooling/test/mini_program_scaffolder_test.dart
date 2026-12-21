@@ -49,12 +49,12 @@ void main() {
 
       expect(result.screenFormat, 'mp');
       expect(manifest['screenFormat'], 'mp');
-      expect(manifest['screenSchemaVersion'], 1);
+      expect(manifest['screenSchemaVersion'], 2);
       expect(manifest['entry'], 'mp_coupon_center_home');
       expect(manifest['requiredCapabilities'], <String>['analytics']);
       expect(pubspec, contains('mini_program_ui:'));
-      expect(program, contains("'mp_coupon_center_home':"));
-      expect(program, contains("'mp_coupon_center_details':"));
+      expect(program, contains("screenId: 'mp_coupon_center_home'"));
+      expect(program, contains("screenId: 'mp_coupon_center_details'"));
       expect(buildScript, contains('writeMpBuildOutput(miniProgram'));
       expect(home, contains('Mp.backendBuilder('));
       expect(home, contains("endpoint: 'home/bootstrap'"));
@@ -62,10 +62,7 @@ void main() {
       expect(home, contains("endpoint: 'coupons/page'"));
       expect(home, contains('Mp.backend.loadMore('));
       expect(home, contains('Mp.authBuilder('));
-      expect(
-        home,
-        contains("Mp.navigation.openScreen('mp_coupon_center_details')"),
-      );
+      expect(home, contains("Mp.router.pushNamed('details')"));
       expect(gitignore, contains('mp/.build/'));
       expect(
         await File(

@@ -4,9 +4,10 @@ import 'dart:io';
 import 'package:mini_program_contracts/mini_program_contracts.dart';
 import 'package:path/path.dart' as p;
 
+import '../screen_bundle.dart';
 import 'models.dart';
 
-Future<void> validateMiniProgramBuildEntryScreen({
+Future<Map<String, dynamic>> validateMiniProgramBuildEntryScreen({
   required String entryScreenJsonPath,
   required String entryScreenId,
   required int? screenSchemaVersion,
@@ -26,7 +27,7 @@ Future<void> validateMiniProgramBuildEntryScreen({
       'Mp entry screen JSON must be an object: $entryScreenJsonPath',
     );
   }
-  final json = decoded.map((key, value) => MapEntry(key.toString(), value));
+  final json = Map<String, dynamic>.from(decoded);
   if (json['schemaVersion'] != screenSchemaVersion) {
     throw MiniProgramBuildException(
       'Mp entry screen schemaVersion "${json['schemaVersion']}" does not '
@@ -50,30 +51,47 @@ Future<void> validateMiniProgramBuildEntryScreen({
   } on FormatException catch (error) {
     throw MiniProgramBuildException('${error.message} ($entryScreenJsonPath)');
   }
+  return json;
 }
 
 Future<void> validateMiniProgramBuildScreens({
+  required String? sdkVersionRange,
   required String screensDirectoryPath,
   required String entryScreenJsonPath,
   required String entryScreenId,
   required int? screenSchemaVersion,
 }) async {
-  await validateMiniProgramBuildEntryScreen(
+  final entry = await validateMiniProgramBuildEntryScreen(
     entryScreenJsonPath: entryScreenJsonPath,
     entryScreenId: entryScreenId,
     screenSchemaVersion: screenSchemaVersion,
   );
+  final screens = {entryScreenId: entry};
   await for (final file in Directory(
     screensDirectoryPath,
   ).list(recursive: true, followLinks: false)) {
     if (file is File &&
         p.extension(file.path) == '.json' &&
         !p.equals(file.path, entryScreenJsonPath)) {
-      await validateMiniProgramBuildEntryScreen(
+      final id = p.basenameWithoutExtension(file.path);
+      if (screens.containsKey(id)) {
+        throw MiniProgramBuildException('Duplicate screen "$id".');
+      }
+      screens[id] = await validateMiniProgramBuildEntryScreen(
         entryScreenJsonPath: file.path,
-        entryScreenId: p.basenameWithoutExtension(file.path),
+        entryScreenId: id,
         screenSchemaVersion: screenSchemaVersion,
       );
     }
+  }
+  try {
+    validateScreenBundle(
+      entry: entryScreenId,
+      schemaVersion: screenSchemaVersion ?? 1,
+      screens: screens,
+      sdkVersionRange: sdkVersionRange,
+    );
+  } on FormatException catch (e) {
+    throw MiniProgramBuildException(e.message);
   }
 }

@@ -94,198 +94,48 @@ class _MpBottomNavigationBarState extends State<_MpBottomNavigationBar> {
       'navigationIndicator',
       Color.alphaBlend(primary.withValues(alpha: 0.14), background),
     );
-    final focus = _mpThemeToken(theme, 'focus', fallback: primary);
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(theme.radius('navigation', 10)),
-    );
-    TextStyle labelStyle(Color color, bool selected) => _mpThemeTextStyle(
-      theme,
-      'navigationLabel',
-      defaultColor: color,
-      defaultSize: 13,
-      defaultWeight: selected ? 'semibold' : 'medium',
-    ).copyWith(color: color);
-    Color itemColor(Set<WidgetState> states) {
-      if (states.contains(WidgetState.disabled)) return disabledColor;
-      return states.contains(WidgetState.selected)
-          ? selectedColor
-          : unselectedColor;
+    final vertical=node.props['vertical']==true;
+    final tabs=node.type=='tabBar';
+    final height=_double(node,'height',fallback:tabs?48:80);
+    final center=_slot(node,bindings,'centerAction');
+    final count=items.length+(center==null?0:1);
+    final behavior=node.props['labelBehavior']??'alwaysShow';
+    Widget destination(int i){
+      final item=items[i] as Map;
+      final active=i==selected;
+      final enabled=item['enabled']==true&&!_running;
+      final fg=enabled?(active?selectedColor:unselectedColor):disabledColor;
+      final icon=active?item['selectedIcon']??item['icon']:item['icon'];
+      final label=bindings.resolveString(item['label'] as String);
+      final custom=(active?_slot(node,bindings,'selected$i'):null)??_slot(node,bindings,'item$i');
+      final onTap=enabled?()=>unawaited(_select(i)):null;
+      return Semantics(key:ValueKey('mp.destination.$i'),selected:active,button:true,label:label,enabled:enabled,excludeSemantics:true,onTap:onTap,
+      child:FocusableActionDetector(enabled:enabled,actions:{ActivateIntent:CallbackAction<ActivateIntent>(onInvoke:(_){onTap?.call();return null;})},
+      child:GestureDetector(behavior:HitTestBehavior.opaque,onTap:onTap,child:Container(
+        key:ValueKey('mp.indicator.$i'),alignment:Alignment.center,
+        decoration:BoxDecoration(color:active?indicator:Colors.transparent,borderRadius:BorderRadius.circular(_double(node,'indicatorRadius',fallback:theme.radius('navigation',10)))),
+        child:custom!=null?IgnorePointer(child:custom):Flex(direction:tabs?Axis.horizontal:Axis.vertical,mainAxisAlignment:MainAxisAlignment.center,children:[
+        if(icon!=null)Icon(_mpIconData(icon as String),size:tabs?18:22,color:fg),
+        if(behavior=='alwaysShow'||(active&&behavior=='onlyShowSelected'))Flexible(child:Text(label,maxLines:1,overflow:TextOverflow.ellipsis,style:_mpThemeTextStyle(theme,'navigationLabel',defaultColor:fg,defaultSize:13,defaultWeight:active?'semibold':'medium').copyWith(color:fg))),
+      ])))));
     }
-
-    Color? overlay(Set<WidgetState> states) {
-      if (states.contains(WidgetState.disabled)) return null;
-      if (states.contains(WidgetState.focused)) {
-        return focus.withValues(alpha: 0.20);
-      }
-      if (states.contains(WidgetState.pressed)) {
-        return focus.withValues(alpha: 0.14);
-      }
-      if (states.contains(WidgetState.hovered)) {
-        return focus.withValues(alpha: 0.08);
-      }
-      return null;
-    }
-
-    if (node.type == 'tabBar') {
-      return ColoredBox(
-        color: background,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          primary: false,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) SizedBox(width: theme.space('tabGap', 6)),
-                Semantics(
-                  selected: i == selected,
-                  child: TextButton(
-                    onPressed: (items[i] as Map)['enabled'] == true && !_running
-                        ? () => unawaited(_select(i))
-                        : null,
-                    style: ButtonStyle(
-                      minimumSize: WidgetStatePropertyAll(
-                        Size(48, _double(node, 'height', fallback: 48)),
-                      ),
-                      padding: WidgetStatePropertyAll(
-                        EdgeInsets.symmetric(
-                          horizontal: theme.space('controlHorizontal', 16),
-                        ),
-                      ),
-                      textStyle: WidgetStatePropertyAll(
-                        labelStyle(
-                          i == selected ? selectedColor : unselectedColor,
-                          i == selected,
-                        ),
-                      ),
-                      backgroundColor: WidgetStatePropertyAll(
-                        i == selected ? indicator : Colors.transparent,
-                      ),
-                      foregroundColor: WidgetStateProperty.resolveWith(
-                        (states) => states.contains(WidgetState.disabled)
-                            ? disabledColor
-                            : i == selected
-                            ? selectedColor
-                            : unselectedColor,
-                      ),
-                      overlayColor: WidgetStateProperty.resolveWith(overlay),
-                      side: WidgetStateProperty.resolveWith(
-                        (states) => states.contains(WidgetState.focused)
-                            ? BorderSide(color: focus, width: 2)
-                            : BorderSide.none,
-                      ),
-                      shape: WidgetStatePropertyAll(shape),
-                      visualDensity: VisualDensity.standard,
-                      splashFactory: NoSplash.splashFactory,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if ((items[i] as Map)['icon']
-                            case final String icon) ...[
-                          Icon(_mpIconData(icon), size: 18),
-                          const SizedBox(width: 6),
-                        ],
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 240),
-                          child: Text(
-                            bindings.resolveString(
-                              (items[i] as Map)['label'] as String,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      );
-    }
-
-    return NavigationBarTheme(
-      data: NavigationBarThemeData(
-        iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(color: itemColor(states), size: 24),
-        ),
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => labelStyle(
-            itemColor(states),
-            states.contains(WidgetState.selected),
-          ),
-        ),
-      ),
-      // The surrounding Mp.page/safeArea owns display insets, as for Mp.appBar.
-      child: MediaQuery.removePadding(
-        context: context,
-        removeTop: true,
-        removeBottom: true,
-        removeLeft: true,
-        removeRight: true,
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final width = constraints.maxWidth.isFinite
-                ? constraints.maxWidth
-                : MediaQuery.sizeOf(context).width;
-            final contentWidth = math.max(width, items.length * 64.0);
-            final bar = SizedBox(
-              width: contentWidth,
-              child: NavigationBar(
-                selectedIndex: selected,
-                onDestinationSelected: (index) => unawaited(_select(index)),
-                height: _double(node, 'height', fallback: 80),
-                elevation: _double(node, 'elevation', fallback: 0),
-                backgroundColor: background,
-                indicatorColor: indicator,
-                indicatorShape: shape,
-                shadowColor: _mpThemeToken(
-                  theme,
-                  'navigationShadow',
-                  fallback: Colors.transparent,
-                ),
-                overlayColor: WidgetStateProperty.resolveWith(overlay),
-                surfaceTintColor: Colors.transparent,
-                labelBehavior: switch (_string(node, 'labelBehavior')) {
-                  'onlyShowSelected' =>
-                    NavigationDestinationLabelBehavior.onlyShowSelected,
-                  'alwaysHide' => NavigationDestinationLabelBehavior.alwaysHide,
-                  _ => NavigationDestinationLabelBehavior.alwaysShow,
-                },
-                destinations: <Widget>[
-                  for (final raw in items)
-                    DefaultTextStyle.merge(
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      child: NavigationDestination(
-                        icon: Icon(_mpIconData((raw as Map)['icon'] as String)),
-                        selectedIcon: raw['selectedIcon'] == null
-                            ? null
-                            : Icon(_mpIconData(raw['selectedIcon'] as String)),
-                        label: bindings.resolveString(raw['label'] as String),
-                        enabled: raw['enabled'] == true && !_running,
-                      ),
-                    ),
-                ],
-              ),
-            );
-            return contentWidth <= width
-                ? bar
-                : SizedBox(
-                    width: width,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      primary: false,
-                      child: bar,
-                    ),
-                  );
-          },
-        ),
-      ),
-    );
+    final elevation=_double(node,'elevation',fallback:0);
+    return Container(key:const ValueKey('mp.nav.surface'),height:vertical?height*count:height,
+      margin:node.props['floating']==true?const EdgeInsets.all(8):null,
+      padding:_mpInsets(node.props['padding'] as Map<String,dynamic>?),
+      decoration:BoxDecoration(color:background,borderRadius:BorderRadius.circular(_double(node,'borderRadius',fallback:0)),boxShadow:elevation>0?[BoxShadow(color:const Color(0x33000000),blurRadius:elevation)]:null),
+      child:LayoutBuilder(builder:(_,constraints){
+        final axis=vertical?Axis.vertical:Axis.horizontal;
+        final minimum=vertical?height:tabs?80.0:64.0;
+        final extent=vertical?constraints.maxHeight:constraints.maxWidth;
+        final scroll=node.props['scrollable']==true||!extent.isFinite||extent<count*minimum;
+        Widget cell(Widget child)=>scroll?SizedBox(width:vertical?null:minimum,height:vertical?height:null,child:child):Expanded(child:child);
+        final body=Flex(direction:axis,mainAxisSize:scroll?MainAxisSize.min:MainAxisSize.max,children:[
+        for(var i=0;i<items.length;i++)...[
+          if(center!=null&&i==items.length~/2)cell(center),
+          cell(destination(i)),
+        ]]);
+        return scroll?SingleChildScrollView(primary:false,scrollDirection:axis,child:body):body;
+      }));
   }
 }

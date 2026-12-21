@@ -107,6 +107,7 @@ void main() {
         );
         expect(mainDart, isNot(contains('legacyStacRenderers')));
         expect(mainDart, contains('PreviewHostBridge'));
+      expect(mainDart, contains('authController: _auth'));
         expect(mainDart, contains("status.json"));
         expect(
           mainDart,
@@ -172,7 +173,7 @@ void main() {
       ).readAsBytes();
       expect(
         sha256.convert(mainBytes).toString(),
-        '231281e18f4596430445115a0db6bc1acc0981b0b81f12fa9c6347743b3d88a2',
+        '2a91d4228ac1a89548a2f1857320d58185cf17019a32d541683bfacdfea7e983',
       );
     });
 

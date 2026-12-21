@@ -19,6 +19,22 @@ typedef MpRouterPopToScreenHandler =
       Map<String, dynamic> result,
       String? requestId,
     );
+typedef MpRouterNamedHandler =
+    Future<HostActionResult> Function(
+      String name,
+      Map<String, dynamic> pathParameters,
+      Map<String, dynamic> queryParameters,
+      Map<String, dynamic> extra,
+      String? requestId,
+    );
+typedef MpRouterLocationHandler =
+    Future<HostActionResult> Function(
+      String location,
+      Map<String, dynamic> extra,
+      String? requestId,
+    );
+typedef MpRouterBranchHandler =
+    Future<HostActionResult> Function(String branch, String? requestId);
 
 /// Lightweight router facade used by Mp JSON actions.
 class MpRouter {
@@ -30,6 +46,12 @@ class MpRouter {
     required this.pop,
     required this.popToRoot,
     required this.popToScreen,
+    this.go,
+    this.goNamed,
+    this.pushNamed,
+    this.replaceNamed,
+    this.goBranch,
+    this.resume,
   });
 
   /// Pushes [screenId] and exposes [params] under `{{route.*}}`.
@@ -49,4 +71,10 @@ class MpRouter {
 
   /// Pops to [screenId] and returns [result].
   final MpRouterPopToScreenHandler popToScreen;
+  final MpRouterLocationHandler? go;
+  final MpRouterNamedHandler? goNamed;
+  final MpRouterNamedHandler? pushNamed;
+  final MpRouterNamedHandler? replaceNamed;
+  final MpRouterBranchHandler? goBranch;
+  final Future<HostActionResult> Function()? resume;
 }

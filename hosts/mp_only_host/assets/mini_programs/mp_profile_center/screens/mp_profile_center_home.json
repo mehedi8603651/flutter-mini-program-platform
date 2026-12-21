@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "screenId": "mp_profile_center_home",
   "root": {
     "type": "column",
@@ -30,6 +30,11 @@
         "type": "image",
         "props": {
           "alt": "Profile workspace image",
+          "cache": true,
+          "fadeInDurationMs": 200,
+          "fit": "cover",
+          "semanticLabel": "Profile workspace image",
+          "source": "auto",
           "src": "https://picsum.photos/seed/mp_profile_center/640/320"
         },
         "children": []
@@ -69,6 +74,20 @@
                   "data": "Fixture id: mp_profile_center"
                 },
                 "children": []
+              },
+              {
+                "type": "condition",
+                "props": {
+                  "condition": "{{route.result.updated}}",
+                  "whenTrue": {
+                    "type": "text",
+                    "props": {
+                      "data": "Saved display name: {{state.profile.name}}"
+                    },
+                    "children": []
+                  }
+                },
+                "children": []
               }
             ]
           }
@@ -85,14 +104,34 @@
         "type": "primaryButton",
         "props": {
           "action": {
-            "type": "navigation.openScreen",
+            "type": "router.pushNamed",
             "props": {
-              "screenId": "mp_profile_center_details"
+              "name": "details"
             }
           },
           "label": "Open Mp profile details"
         },
         "children": []
+      }
+    ]
+  },
+  "routes": {
+    "initialRoute": "/home",
+    "entries": [
+      {
+        "name": "home",
+        "path": "/home",
+        "screenId": "mp_profile_center_home"
+      },
+      {
+        "name": "details",
+        "path": "/details",
+        "screenId": "mp_profile_center_details",
+        "onExit": {
+          "condition": "{{state.profile_draft.dirty}}",
+          "title": "Discard changes?",
+          "message": "Your new display name has not been saved."
+        }
       }
     ]
   }

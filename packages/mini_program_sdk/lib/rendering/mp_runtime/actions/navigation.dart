@@ -1,6 +1,55 @@
 part of '../../mp_screen_renderer.dart';
 
 abstract final class _MpNavigationActionHandler {
+  static Future<HostActionResult> _named(
+    MiniProgramSdkScope scope,
+    Map<String, dynamic> props,
+    String action,
+  ) {
+    final router = scope.router;
+    final handler = action == 'router.pushNamed'
+        ? router?.pushNamed
+        : action == 'router.replaceNamed'
+        ? router?.replaceNamed
+        : router?.goNamed;
+    if (handler == null) return Future.value(_routerUnavailable(action));
+    return handler(
+      _stringProp(props, 'name'),
+      _mapProp(props, 'pathParameters'),
+      _mapProp(props, 'queryParameters'),
+      _mapProp(props, 'extra'),
+      _optionalStringProp(props, 'requestId'),
+    );
+  }
+
+  static Future<HostActionResult> _go(
+    MiniProgramSdkScope scope,
+    Map<String, dynamic> props,
+  ) {
+    final router = scope.router;
+    if (router?.go == null)
+      return Future.value(_routerUnavailable('router.go'));
+    return router!.go!(
+      _stringProp(props, 'location'),
+      _mapProp(props, 'extra'),
+      _optionalStringProp(props, 'requestId'),
+    );
+  }
+
+  static Future<HostActionResult> _branch(
+    MiniProgramSdkScope scope,
+    Map<String, dynamic> props,
+  ) {
+    final router = scope.router;
+    if (router?.goBranch == null) {
+      return Future.value(_routerUnavailable('router.goBranch'));
+    }
+    return router!.goBranch!(
+      _stringProp(props, 'branch'),
+      _optionalStringProp(props, 'requestId'),
+    );
+  }
+
   static Future<HostActionResult> _routerPush(
     MiniProgramSdkScope scope,
     Map<String, dynamic> props,

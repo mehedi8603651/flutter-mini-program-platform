@@ -175,11 +175,37 @@ extension _MpCollectionNodeValidation on MpScreenValidator {
     _validateObjectKeys(props, const <String>{
       'spacing',
       'runSpacing',
+      'direction',
+      'alignment',
+      'runAlignment',
+      'crossAxisAlignment',
     }, path: '$path.props');
+    for (final key in [
+      'direction',
+      'alignment',
+      'runAlignment',
+      'crossAxisAlignment',
+    ]) {
+      final allowed = switch (key) {
+        'direction' => const {'horizontal', 'vertical'},
+        'crossAxisAlignment' => const {'start', 'center', 'end'},
+        _ => const {
+          'start',
+          'end',
+          'center',
+          'spaceBetween',
+          'spaceAround',
+          'spaceEvenly',
+        },
+      };
+      if (props.containsKey(key) && !allowed.contains(props[key]))
+        _fail('Unsupported wrap $key.', path: '$path.props.$key');
+    }
     _validateNonEmptyChildren(children, nodeType: 'wrap', path: path);
     return _MpNode(
       type: 'wrap',
       props: <String, dynamic>{
+        ...props,
         'runSpacing':
             _optionalNonNegativeNumberValue(
               props['runSpacing'],

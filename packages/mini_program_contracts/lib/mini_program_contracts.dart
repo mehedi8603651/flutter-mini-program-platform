@@ -10,6 +10,7 @@ export 'action_payloads.dart';
 // Host capability contract values.
 export 'capability.dart';
 export 'mini_program_latex.dart';
+export 'mp_routes.dart';
 export 'mini_program_system.dart';
 
 // Stable cross-layer error code constants.
@@ -53,6 +54,8 @@ export 'publisher_backend_contract.dart';
 
 // Screen document format contract values.
 export 'mp_screen_limits.dart';
+export 'mp_motion_limits.dart';
+export 'mp_design_validation.dart';
 export 'screen_format.dart';
 
 // SDK semver compatibility helpers.

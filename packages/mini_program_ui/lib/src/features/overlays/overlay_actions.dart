@@ -3,6 +3,7 @@ import 'package:mini_program_contracts/mini_program_contracts.dart';
 import '../../core/authoring_validation.dart';
 import '../../core/mp_action.dart';
 import '../../core/mp_node.dart';
+import '../controls/component_styles.dart';
 import '../shared/presentation_validation.dart';
 
 /// Opens custom side panels using ordinary Mp nodes and actions.
@@ -142,9 +143,11 @@ final class MpDialogActions {
     String? backgroundColor,
     String? barrierColor,
     String? semanticLabel,
+    MpDialogStyle? style,
   }) => MpAction(
     ActionNames.dialogOpen,
     props: <String, Object?>{
+      if (style != null) 'componentStyle': style,
       if (title != null) 'title': requiredAuthoringString(title, 'title'),
       'message': requiredAuthoringString(message, 'message'),
       'confirmLabel': requiredAuthoringString(confirmLabel, 'confirmLabel'),
@@ -171,9 +174,11 @@ final class MpDialogActions {
     String? backgroundColor,
     String? barrierColor,
     String? semanticLabel,
+    MpDialogStyle? style,
   }) => MpAction(
     ActionNames.dialogOpen,
     props: <String, Object?>{
+      if (style != null) 'componentStyle': style,
       'child': child,
       'width': _number(width, 'width', 80, 1200),
       ..._surface(

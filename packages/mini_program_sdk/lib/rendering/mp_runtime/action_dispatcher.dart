@@ -265,6 +265,28 @@ abstract final class _MpActionDispatcher {
           bindings,
           callContext,
         ),
+        'router.pushNamed' => _MpNavigationActionHandler._named(
+          scope,
+          props,
+          'router.pushNamed',
+        ),
+        'router.goNamed' => _MpNavigationActionHandler._named(
+          scope,
+          props,
+          'router.goNamed',
+        ),
+        'router.replaceNamed' => _MpNavigationActionHandler._named(
+          scope,
+          props,
+          'router.replaceNamed',
+        ),
+        'router.go' => _MpNavigationActionHandler._go(scope, props),
+        'router.goBranch' => _MpNavigationActionHandler._branch(scope, props),
+        'router.resume' =>
+          scope.router?.resume?.call() ??
+              Future<HostActionResult>.value(
+                _MpNavigationActionHandler._routerUnavailable('router.resume'),
+              ),
         'router.push' => _MpNavigationActionHandler._routerPush(scope, props),
         'router.replace' => _MpNavigationActionHandler._routerReplace(
           scope,

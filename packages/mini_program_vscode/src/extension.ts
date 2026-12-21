@@ -142,6 +142,38 @@ export function activate(context: vscode.ExtensionContext): void {
         refreshStatus,
       ),
     ),
+    vscode.commands.registerCommand('miniProgramTools.routesList', () =>
+      runMiniProgramWorkspaceCliCommand(
+        'List Routes',
+        (workspacePath) => ['routes', 'list', '--mini-program-root', workspacePath],
+        output,
+        refreshStatus,
+      ),
+    ),
+    vscode.commands.registerCommand('miniProgramTools.routesValidate', () =>
+      runMiniProgramWorkspaceCliCommand(
+        'Validate Routes',
+        (workspacePath) => ['routes', 'validate', '--mini-program-root', workspacePath],
+        output,
+        refreshStatus,
+      ),
+    ),
+    vscode.commands.registerCommand('miniProgramTools.routesGenerate', () =>
+      runMiniProgramWorkspaceCliCommand(
+        'Generate Route Helpers',
+        (workspacePath) => ['routes', 'generate', '--mini-program-root', workspacePath],
+        output,
+        refreshStatus,
+      ),
+    ),
+    vscode.commands.registerCommand('miniProgramTools.themeValidate', () =>
+      runMiniProgramWorkspaceCliCommand(
+        'Validate Theme',
+        (workspacePath) => ['theme', 'validate', '--mini-program-root', workspacePath],
+        output,
+        refreshStatus,
+      ),
+    ),
     vscode.commands.registerCommand('miniProgramTools.preview', () =>
       previewMiniProgram(),
     ),

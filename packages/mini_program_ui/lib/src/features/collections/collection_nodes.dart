@@ -100,6 +100,10 @@ MpNode buildGridNode({
 }
 
 MpNode buildWrapNode({
+  String direction = 'horizontal',
+  String alignment = 'start',
+  String runAlignment = 'start',
+  String crossAxisAlignment = 'start',
   required List<MpNode> children,
   num spacing = 8,
   num runSpacing = 8,
@@ -107,6 +111,10 @@ MpNode buildWrapNode({
   return MpNode(
     'wrap',
     props: <String, Object?>{
+      'direction': _collectionDirection(direction),
+      'alignment': alignment,
+      'runAlignment': runAlignment,
+      'crossAxisAlignment': crossAxisAlignment,
       'runSpacing': nonNegativeWidgetNumber(runSpacing, 'runSpacing'),
       'spacing': nonNegativeWidgetNumber(spacing, 'spacing'),
     },

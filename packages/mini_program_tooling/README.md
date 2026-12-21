@@ -26,6 +26,36 @@ The CLI supports the current MVP architecture:
 For the beginner static-only walkthrough, start here:
 [Quickstart: static mini-program to host app](../../docs/quickstart_static_miniprogram_to_host.md).
 
+## Inspect a schema 2 mini-program
+
+The development CLI builds schema 2 projects against the local UI package.
+Use a host advertising runtime compatibility `2.0.0` and declare
+`screenSchemaVersion: 2` and `sdkVersionRange: ">=2.0.0 <3.0.0"` in the
+manifest. These runtime compatibility numbers are independent of package
+release versions. Existing published directories stay immutable.
+
+Run these commands from a trusted mini-program project with its Dart build
+script. Each command builds the project before inspecting it.
+
+```powershell
+miniprogram routes list
+miniprogram routes validate --json
+miniprogram routes generate
+miniprogram theme validate --json
+```
+
+Use `--mini-program-root <path>` from another directory. Use `--skip-pub-get`
+when dependencies are already resolved. JSON reports use `valid` and, on
+failure, `error`. The route table is stored on the entry screen. Route
+validation checks destinations, parameters and branch hierarchy. Theme
+validation checks scoped tokens and shared decoration, typography, layout
+and animation limits. The same checks run in build and artifact verification.
+
+Declare routes first, run `routes generate`, then import `mp/routes.g.dart`.
+For a route named `product` with integer path parameter `id`, call
+`MpRoutes.pushProduct(id: 42)`. Every helper returns an `MpAction`. A generated
+file can be regenerated, but an existing handwritten file will be preserved.
+
 ## Install
 
 ```powershell

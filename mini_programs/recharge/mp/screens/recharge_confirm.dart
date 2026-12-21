@@ -20,10 +20,17 @@ MpNode buildRechargeConfirm() {
         'this mini-program only owns the portable UI.',
       ),
       Mp.sizedBox(height: 16),
-      Mp.secondaryButton(
-        label: 'Back to bundles',
-        action: Mp.navigation.popScreen(),
+      Mp.primaryButton(
+        label: 'Review demo order',
+        action: Mp.dialog(
+          title: 'Confirm BDT 199 bundle?',
+          message: 'This demo does not charge your account.',
+          confirmLabel: 'Confirm demo',
+          cancelLabel: 'Cancel',
+          onConfirm: Mp.router.pop(result: {'confirmed': true}),
+        ),
       ),
+      Mp.secondaryButton(label: 'Back to bundles', action: Mp.router.pop()),
     ],
   );
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'mini_program_routing.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart'
     hide MiniProgramCachePolicy;
 
@@ -41,6 +42,7 @@ import 'maps/mini_program_maps.dart';
 import 'bluetooth/mini_program_bluetooth.dart';
 import 'nfc/mini_program_nfc.dart';
 import 'rendering/mini_program_screen_renderer.dart';
+import 'rendering/mp_screen_renderer.dart';
 import 'sdk_context.dart';
 import 'state/mp_state.dart';
 import 'widgets/sdk_error_view.dart';
@@ -53,6 +55,7 @@ part 'host_runtime/policies.dart';
 part 'host_runtime/publisher_backend.dart';
 part 'host_runtime/cache_lifecycle.dart';
 part 'host_runtime/navigation.dart';
+part 'host_runtime/route_lifecycle.dart';
 part 'host_runtime/rendering.dart';
 part 'host_runtime/failures.dart';
 part 'host_runtime/models.dart';
@@ -65,6 +68,7 @@ class MiniProgramHost extends StatefulWidget {
   const MiniProgramHost({
     super.key,
     required this.miniProgramId,
+    this.routing,
     required this.sdkVersion,
     required this.source,
     required this.hostBridge,
@@ -102,6 +106,7 @@ class MiniProgramHost extends StatefulWidget {
     this.errorBuilder,
   });
 
+  final MiniProgramRoutingPolicy? routing;
   final String miniProgramId;
   final String sdkVersion;
   final MiniProgramSource source;

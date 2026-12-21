@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "screenId": "home",
   "root": {
     "type": "column",
@@ -23,14 +23,34 @@
         "type": "primaryButton",
         "props": {
           "action": {
-            "type": "navigation.openScreen",
+            "type": "router.pushNamed",
             "props": {
-              "screenId": "menu"
+              "name": "menu"
             }
           },
           "label": "Browse menu"
         },
         "children": []
+      }
+    ]
+  },
+  "routes": {
+    "initialRoute": "/home",
+    "entries": [
+      {
+        "name": "home",
+        "path": "/home",
+        "screenId": "home"
+      },
+      {
+        "name": "menu",
+        "path": "/menu",
+        "screenId": "menu"
+      },
+      {
+        "name": "cart",
+        "path": "/cart",
+        "screenId": "cart"
       }
     ]
   }

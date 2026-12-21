@@ -11,7 +11,7 @@ class MpScreenRenderer extends MiniProgramScreenRenderer {
   MiniProgramScreenFormat get screenFormat => MiniProgramScreenFormats.mp;
 
   @override
-  Set<int> get supportedSchemaVersions => const <int>{1};
+  Set<int> get supportedSchemaVersions => const <int>{1, 2};
 
   @override
   Widget render(MiniProgramRenderRequest request) {
@@ -184,14 +184,15 @@ class MpScreenValidator {
     _validateMpPayloadBudget(json, path: r'$', screenId: expectedScreenId);
     _validateObjectKeys(json, const <String>{
       'schemaVersion',
+      'routes',
       'screenId',
       'root',
     }, path: r'$');
 
     final schemaVersion = json['schemaVersion'];
-    if (schemaVersion != 1) {
+    if (schemaVersion is! int || (schemaVersion != 1 && schemaVersion != 2)) {
       _fail(
-        'Mp screen schemaVersion must be 1.',
+        'Mp screen schemaVersion must be 1 or 2.',
         path: r'$.schemaVersion',
         details: <String, dynamic>{'schemaVersion': schemaVersion},
       );
@@ -216,6 +217,30 @@ class MpScreenValidator {
       );
     }
 
+    if (json.containsKey('routes')) {
+      final routes = json['routes'];
+      if (schemaVersion != 2 || routes is! Map<String, dynamic>)
+        _fail('Expected a V2 route registry.', path: r'$.routes');
+      try {
+        final registry = MpRouteRegistry.fromJson(routes);
+        if (registry.entry['screenId'] != screenId) {
+          _fail(
+            'Expected initialRoute to resolve to the entry screen.',
+            path: r'$.routes.initialRoute',
+          );
+        }
+        for (final route in registry.entries) {
+          for (final event in MpRouteRegistry.events.where(route.containsKey)) {
+            _parseAction(
+              route[event],
+              path: r'$.routes.entries.' + '${route['name']}.$event',
+            );
+          }
+        }
+      } on FormatException catch (e) {
+        _fail(e.message, path: r'$.routes');
+      }
+    }
     final rawRoot = json['root'];
     if (rawRoot is! Map) {
       _fail('Mp screen root must be an object.', path: r'$.root');
@@ -261,13 +286,17 @@ class MpScreenValidator {
     }, path: path);
 
     final type = _requiredStableString(json, 'type', path: path);
+    if (type == 'animatedPositioned' && parentType != 'stack')
+      _fail('Animated position requires stack.', path: path);
     if ((type == 'pinnedHeader' ||
             type == 'sliverList' ||
             type == 'sliverGrid') &&
         parentType != 'scrollSections') {
       _fail('Mp $type must be directly inside scrollSections.', path: path);
     }
-    final props = _optionalMap(json['props'], path: '$path.props');
+    final props = Map<String, dynamic>.of(
+      _optionalMap(json['props'], path: '$path.props'),
+    );
     if (type == 'mathText' || type == 'formula') {
       final data = props['data'];
       if (data is String && _MpBindingResolver.isLatexDataBinding(data)) {
@@ -304,7 +333,14 @@ class MpScreenValidator {
         ),
     ];
 
-    return switch (type) {
+    final presentation = _takePresentation(
+      type,
+      props,
+      '$path.props',
+      depth,
+      state,
+    );
+    final parsed = switch (type) {
       'scrollSections' => _parseScrollSectionsNode(
         props,
         parsedChildren,
@@ -320,6 +356,14 @@ class MpScreenValidator {
         depth: depth,
         state: state,
       ),
+      'animatedScale' ||
+      'animatedRotation' ||
+      'animatedSlide' ||
+      'animatedAlign' ||
+      'animatedPadding' ||
+      'animatedPositioned' ||
+      'animatedContainer' ||
+      'animatedSwitcher' ||
       'animatedOpacity' ||
       'animatedSize' => _parseMotionNode(type, props, parsedChildren, path),
       'gesture' => _parseGestureNode(props, parsedChildren, path),
@@ -327,6 +371,13 @@ class MpScreenValidator {
       'canvas' => _parseCanvasNode(props, parsedChildren, path),
       'mathText' ||
       'formula' => _parseMathNode(type, props, parsedChildren, path),
+      'richText' => _parseRichTextNode(
+        depth: depth,
+        state: state,
+        props: props,
+        children: parsedChildren,
+        path: path,
+      ),
       'column' || 'row' => _parseSimpleContainer(
         type: type,
         props: props,
@@ -339,6 +390,15 @@ class MpScreenValidator {
         children: parsedChildren,
         path: path,
       ),
+      'constrainedBox' ||
+      'fractionallySizedBox' ||
+      'fittedBox' ||
+      'clipRect' ||
+      'clipRRect' ||
+      'clipOval' ||
+      'expand' ||
+      'shrink' ||
+      'square' => _parseDesignBox(type, props, parsedChildren, path),
       'sizedBox' => _parseSizedBoxNode(
         props: props,
         children: parsedChildren,
@@ -450,6 +510,8 @@ class MpScreenValidator {
         path: path,
       ),
       'container' => _parseContainerNode(
+        depth: depth,
+        state: state,
         props: props,
         children: parsedChildren,
         path: path,
@@ -458,6 +520,7 @@ class MpScreenValidator {
         props: props,
         children: parsedChildren,
         path: path,
+        parentType: parentType,
       ),
       'responsive' => _parseResponsiveNode(
         props: props,
@@ -713,6 +776,12 @@ class MpScreenValidator {
       ),
       _ => _unsupportedNode(type, path: path),
     };
+    if (presentation.isEmpty) return parsed;
+    return _MpNode(
+      type: parsed.type,
+      props: {...parsed.props, ...presentation},
+      children: parsed.children,
+    );
   }
 
   _MpAction _parseAction(Object? value, {required String path}) {
@@ -840,6 +909,11 @@ class MpScreenValidator {
       'sequence' => _parseSequenceAction(type, props, path),
       'action.ifElse' => _parseIfElseAction(type, props, path),
       'action.call' => _parseActionCall(type, props, path),
+      'router.pushNamed' ||
+      'router.goNamed' ||
+      'router.replaceNamed' => _parseRouterNamedAction(type, props, path),
+      'router.go' => _parseRouterLocationAction(type, props, path),
+      'router.goBranch' => _parseRouterBranchAction(type, props, path),
       'router.push' ||
       'router.replace' ||
       'router.reset' => _parseRouterScreenAction(type, props, path),

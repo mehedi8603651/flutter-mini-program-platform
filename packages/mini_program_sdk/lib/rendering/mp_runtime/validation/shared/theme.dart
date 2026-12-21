@@ -58,25 +58,7 @@ Map<String, dynamic> _parseThemeTypographyStyle(
     _fail('Mp theme typography style must be an object.', path: path);
   }
   final style = Map<String, dynamic>.from(value);
-  _validateObjectKeys(style, const <String>{
-    'size',
-    'weight',
-    'lineHeight',
-    'color',
-  }, path: path);
-  return <String, dynamic>{
-    if (style.containsKey('color'))
-      'color': _themeTypographyColor(style['color'], path: '$path.color'),
-    if (style.containsKey('lineHeight'))
-      'lineHeight': _themePositiveNumber(
-        style['lineHeight'],
-        path: '$path.lineHeight',
-      ),
-    if (style.containsKey('size'))
-      'size': _themePositiveNumber(style['size'], path: '$path.size'),
-    if (style.containsKey('weight'))
-      'weight': _themeTextWeight(style['weight'], path: '$path.weight'),
-  };
+  return style;
 }
 
 String _themeTokenName(String value, {required String path}) {
@@ -115,22 +97,7 @@ String _themeTypographyColor(Object? value, {required String path}) {
   if (MpScreenValidator._hexColorPattern.hasMatch(value)) {
     return value;
   }
+  if (MpDesignValidation.token(value) || MpDesignValidation.binding(value))
+    return value;
   return _themeTokenName(value, path: path);
-}
-
-num _themePositiveNumber(Object? value, {required String path}) {
-  if (value is! num || value <= 0 || !value.isFinite) {
-    _fail('Mp theme numeric value must be finite and positive.', path: path);
-  }
-  return value;
-}
-
-String _themeTextWeight(Object? value, {required String path}) {
-  if (value is! String || !MpScreenValidator._textWeightNames.contains(value)) {
-    _fail(
-      'Mp theme text weight must be one of: ${MpScreenValidator._textWeightNames.join(', ')}.',
-      path: path,
-    );
-  }
-  return value;
 }

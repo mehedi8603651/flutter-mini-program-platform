@@ -158,6 +158,15 @@ class _MpGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spacing = _double(node, 'spacing', fallback: 8);
+    final runSpacing = _double(node, 'runSpacing', fallback: spacing);
+    Widget item(_MpNode child) {
+      final view = _MpNodeView(node: child, bindings: bindings);
+      final aspect = _optionalDouble(node, 'childAspectRatio');
+      return aspect == null
+          ? view
+          : AspectRatio(aspectRatio: aspect, child: view);
+    }
+
     Widget layout(double maxWidth) {
       final minItemWidth = _optionalDouble(node, 'minItemWidth');
       final columns = minItemWidth == null
@@ -166,7 +175,9 @@ class _MpGrid extends StatelessWidget {
               1,
               math.min(
                 _int(node, 'maxColumns', fallback: 6),
-                ((maxWidth + spacing) / (minItemWidth + spacing)).floor(),
+                node.props['maxItemExtent'] == null
+                    ? ((maxWidth + spacing) / (minItemWidth + spacing)).floor()
+                    : ((maxWidth + spacing) / (minItemWidth + spacing)).ceil(),
               ),
             );
       final itemWidth = (maxWidth - (spacing * (columns - 1))) / columns;
@@ -175,7 +186,7 @@ class _MpGrid extends StatelessWidget {
         return SliverList.builder(
           itemCount: rows,
           itemBuilder: (_, row) => Padding(
-            padding: EdgeInsets.only(bottom: row == rows - 1 ? 0 : spacing),
+            padding: EdgeInsets.only(bottom: row == rows - 1 ? 0 : runSpacing),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -187,10 +198,7 @@ class _MpGrid extends StatelessWidget {
                   if (i % columns != 0) SizedBox(width: spacing),
                   SizedBox(
                     width: math.max(0.0, itemWidth),
-                    child: _MpNodeView(
-                      node: node.children[i],
-                      bindings: bindings,
-                    ),
+                    child: item(node.children[i]),
                   ),
                 ],
               ],
@@ -200,13 +208,10 @@ class _MpGrid extends StatelessWidget {
       }
       return Wrap(
         spacing: spacing,
-        runSpacing: spacing,
+        runSpacing: runSpacing,
         children: <Widget>[
           for (final child in node.children)
-            SizedBox(
-              width: itemWidth < 0 ? 0 : itemWidth,
-              child: _MpNodeView(node: child, bindings: bindings),
-            ),
+            SizedBox(width: itemWidth < 0 ? 0 : itemWidth, child: item(child)),
         ],
       );
     }
@@ -232,6 +237,18 @@ class _MpWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
+      direction: node.props['direction'] == 'vertical'
+          ? Axis.vertical
+          : Axis.horizontal,
+      alignment: WrapAlignment.values.byName(
+        _nodeString(node, 'alignment', 'start'),
+      ),
+      runAlignment: WrapAlignment.values.byName(
+        _nodeString(node, 'runAlignment', 'start'),
+      ),
+      crossAxisAlignment: WrapCrossAlignment.values.byName(
+        _nodeString(node, 'crossAxisAlignment', 'start'),
+      ),
       spacing: _double(node, 'spacing', fallback: 8),
       runSpacing: _double(node, 'runSpacing', fallback: 8),
       children: <Widget>[

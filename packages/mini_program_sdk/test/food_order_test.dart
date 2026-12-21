@@ -126,7 +126,9 @@ void main() {
       expect(find.text('Milk tea'), findsOneWidget);
       await open('drinks');
       expect(find.text('Mango lassi'), findsOneWidget);
-      await open('details', menu['biryani']!);
+      await open('details', <String, dynamic>{
+        'path': <String, dynamic>{'id': menu['biryani']!['id']},
+      });
       await tap('Add to cart');
       expect(find.text('Cart (1)'), findsOneWidget);
       await open('food_order_cart');
@@ -135,7 +137,9 @@ void main() {
       await tap('−');
       await open('checkout');
       expect(find.text('Total ৳260.00'), findsOneWidget);
-      await open('receipt', {'draftId': connector.shop.draft});
+      await open('receipt', <String, dynamic>{
+        'extra': <String, dynamic>{'draftId': connector.shop.draft},
+      });
       await tap('Retry');
       expect(find.text('Order #1'), findsOneWidget);
       await open('status');

@@ -2,6 +2,11 @@
 
 VS Code extension for MiniProgram CLI workflows.
 
+From a trusted schema 2 workspace, choose **MiniProgram: List Routes**,
+**Validate Routes**, **Generate Route Helpers** or **Validate Theme**.
+These commands use the configured CLI to build and inspect the mini-program.
+Route helpers are written under `mp/routes.g.dart`.
+
 The extension is a UI wrapper around the installed `miniprogram` CLI. It does
 not replace the CLI. It prompts for common inputs, runs the matching CLI command,
 shows output in the `MiniProgram` output channel, and refreshes workspace status.

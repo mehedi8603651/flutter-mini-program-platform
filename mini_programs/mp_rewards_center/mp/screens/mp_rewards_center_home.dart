@@ -4,7 +4,10 @@ MpNode buildMpRewardsCenterHome() {
   return Mp.column(
     children: <MpNode>[
       Mp.heading('Mp Rewards Center'),
-      Mp.text('Auth, backend, and paged list coverage from Mp JSON.'),
+      Mp.text(
+        'Auth, backend, and paged list coverage from Mp JSON.',
+        style: const MpTextStyle(color: '{{state.rewards.accent}}'),
+      ),
       Mp.sizedBox(height: 16),
       Mp.authBuilder(
         loading: Mp.text('Checking reward session...'),

@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "screenId": "catalog",
   "root": {
     "type": "page",
@@ -33,7 +33,7 @@
                 "type": "secondaryButton",
                 "props": {
                   "action": {
-                    "type": "navigation.popScreen",
+                    "type": "router.pop",
                     "props": {}
                   },
                   "label": "Back to preferences"

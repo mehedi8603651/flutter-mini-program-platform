@@ -122,10 +122,7 @@ extension _MpBottomNavigationBarValidation on MpScreenValidator {
           'unselectedItemColor',
         ])
           if (props.containsKey(color))
-            color: _themeTypographyColor(
-              props[color],
-              path: '$path.props.$color',
-            ),
+            color: _requiredHexColor(props, color, path: '$path.props.$color'),
       },
       children: const <_MpNode>[],
     );

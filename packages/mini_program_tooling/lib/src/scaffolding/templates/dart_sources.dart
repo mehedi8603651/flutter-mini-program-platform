@@ -21,10 +21,11 @@ import 'screens/$detailsScreenId.dart';
 import 'screens/$entryScreenId.dart';
 
 final miniProgram = MpProgram(
-  screens: <String, MpScreenBuilder>{
-    '$entryScreenId': $homeFunctionName,
-    '$detailsScreenId': $detailsFunctionName,
-  },
+  initialRoute: '/home',
+  routes: [
+    MpRoute(name: 'home', path: '/home', screenId: '$entryScreenId', screen: $homeFunctionName),
+    MpRoute(name: 'details', path: '/details', screenId: '$detailsScreenId', screen: $detailsFunctionName),
+  ],
 );
 ''';
 
@@ -96,7 +97,7 @@ ${withMockBackend ? buildScaffoldBackendUiSection() : ''}
       ),
       Mp.primaryButton(
         label: 'Open profile details',
-        action: Mp.navigation.openScreen('$detailsScreenId'),
+        action: Mp.router.pushNamed('details'),
       ),
       Mp.text(
         'Keep the default starter simple: one internal route from home to '
@@ -178,7 +179,7 @@ MpNode $detailsFunctionName() {
       ),
       Mp.secondaryButton(
         label: 'Back',
-        action: Mp.navigation.popScreen(),
+        action: Mp.router.pop(),
       ),
     ],
   );

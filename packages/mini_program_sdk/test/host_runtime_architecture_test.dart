@@ -35,6 +35,7 @@ void main() {
       'loading.dart',
       'models.dart',
       'navigation.dart',
+      'route_lifecycle.dart',
       'policies.dart',
       'publisher_backend.dart',
       'rendering.dart',

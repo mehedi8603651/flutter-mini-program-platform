@@ -153,7 +153,7 @@ void main() {
             version: '1.0.0',
             entry: 'mp_profile_center_home',
             contractVersion: '1.0.0',
-            sdkVersionRange: SdkVersionRange(value: '>=1.0.0 <2.0.0'),
+            sdkVersionRange: SdkVersionRange(value: '>=2.0.0 <3.0.0'),
             requiredCapabilities: <CapabilityId>[
               CapabilityIds.analytics,
               CapabilityIds.nativeNavigation,
@@ -569,7 +569,7 @@ void main() {
     final client = MockClient((request) async {
       requestUri = request.url;
       return http.Response(
-        '{"id":"mp_profile_center","version":"1.0.0","entry":"mp_profile_center_home","contractVersion":"1.0.0","sdkVersionRange":">=1.0.0 <2.0.0","screenFormat":"mp","screenSchemaVersion":1,"requiredCapabilities":["analytics"]}',
+        '{"id":"mp_profile_center","version":"1.0.0","entry":"mp_profile_center_home","contractVersion":"1.0.0","sdkVersionRange":">=2.0.0 <3.0.0","screenFormat":"mp","screenSchemaVersion":1,"requiredCapabilities":["analytics"]}',
         200,
         headers: <String, String>{'content-type': 'application/json'},
       );
@@ -624,7 +624,7 @@ class _PartnerLaneMiniProgramSource implements MiniProgramSource {
           version: '1.0.0',
           entry: 'mp_profile_center_home',
           contractVersion: '1.0.0',
-          sdkVersionRange: SdkVersionRange(value: '>=1.0.0 <2.0.0'),
+          sdkVersionRange: SdkVersionRange(value: '>=2.0.0 <3.0.0'),
           requiredCapabilities: <CapabilityId>[CapabilityIds.analytics],
           fallback: MiniProgramFallback(
             strategy: MiniProgramFallbackStrategy.errorView,
@@ -638,7 +638,7 @@ class _PartnerLaneMiniProgramSource implements MiniProgramSource {
           version: '1.0.0',
           entry: 'mp_rewards_center_home',
           contractVersion: '1.0.0',
-          sdkVersionRange: SdkVersionRange(value: '>=1.0.0 <2.0.0'),
+          sdkVersionRange: SdkVersionRange(value: '>=2.0.0 <3.0.0'),
           requiredCapabilities: <CapabilityId>[
             CapabilityIds.auth,
             CapabilityIds.analytics,
@@ -735,7 +735,7 @@ class _MissingCapabilityMiniProgramSource implements MiniProgramSource {
       version: '1.0.0',
       entry: 'mp_profile_center_home',
       contractVersion: '1.0.0',
-      sdkVersionRange: SdkVersionRange(value: '>=1.0.0 <2.0.0'),
+      sdkVersionRange: SdkVersionRange(value: '>=2.0.0 <3.0.0'),
       requiredCapabilities: <CapabilityId>[CapabilityIds.nativeNavigation],
       fallback: MiniProgramFallback(
         strategy: MiniProgramFallbackStrategy.errorView,
@@ -800,7 +800,7 @@ class _CatalogDiscoveryMiniProgramSource implements MiniProgramSource {
       version: '1.0.0',
       entry: '${miniProgramId}_home',
       contractVersion: '1.0.0',
-      sdkVersionRange: const SdkVersionRange(value: '>=1.0.0 <2.0.0'),
+      sdkVersionRange: const SdkVersionRange(value: '>=2.0.0 <3.0.0'),
       requiredCapabilities: const <CapabilityId>[
         CapabilityIds.analytics,
         CapabilityIds.nativeNavigation,

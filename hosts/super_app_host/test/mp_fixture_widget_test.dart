@@ -73,7 +73,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    await tester.scrollUntilVisible(find.text('Back to Mp profile home'), 300);
+    // The edit field owns its own scrollable as well as the page viewport.
+    await tester.ensureVisible(find.text('Back to Mp profile home'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Back to Mp profile home'));
     await tester.pumpAndSettle();

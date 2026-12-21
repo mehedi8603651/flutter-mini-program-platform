@@ -76,7 +76,7 @@ extension _MpControlFormNodeValidation on MpScreenValidator {
     return _MpNode(
       type: 'button',
       props: <String, dynamic>{
-        'label': _requiredString(props, 'label', path: '$path.props'),
+        if(props.containsKey('label')) 'label': _requiredString(props, 'label', path: '$path.props'),
         'action': _parseAction(props['action'], path: '$path.props.action'),
         if (props.containsKey('enabled'))
           'enabled': _requiredBooleanOrBindingValue(
@@ -89,7 +89,7 @@ extension _MpControlFormNodeValidation on MpScreenValidator {
           'foregroundColor',
           'borderColor',
         ])
-          if (props.containsKey(color))
+          if (props[color] is String && _MpBindingResolver.isSingleBindingExpression(props[color] as String)) color:props[color] else if (props.containsKey(color))
             color: _themeTypographyColor(
               props[color],
               path: '$path.props.$color',

@@ -37,6 +37,7 @@ class _PreviewHostAppState extends State<PreviewHostApp> {
   late final Uri _previewBaseUri;
   late final PreviewMiniProgramSource _source;
   late final PreviewHostBridge _hostBridge;
+  final _auth = MiniProgramAuthController.inMemory();
   late final CapabilityRegistry _capabilityRegistry;
   late final MiniProgramDeliveryContext _deliveryContext;
   late MiniProgramCacheBundle _cacheBundle;
@@ -81,6 +82,7 @@ class _PreviewHostAppState extends State<PreviewHostApp> {
     _pollTimer?.cancel();
     _statusClient.close();
     _source.close();
+    _auth.dispose();
     super.dispose();
   }
 
@@ -90,9 +92,10 @@ class _PreviewHostAppState extends State<PreviewHostApp> {
         ? _status.title!
         : _configuredTitle;
     final runtime = MiniProgramRuntime(
-      sdkVersion: '1.0.0',
+      sdkVersion: '2.0.0',
       source: _source,
       hostBridge: _hostBridge,
+      authController: _auth,
       capabilityRegistry: _capabilityRegistry,
       cacheBundle: _cacheBundle,
     );

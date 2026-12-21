@@ -13,6 +13,33 @@ class _MpMotion extends StatelessWidget {
     final duration = reducedMotion
         ? Duration.zero
         : Duration(milliseconds: _int(node, 'durationMs', fallback: 200));
+    final bounds=MpMotionLimits.bounds[node.type];
+    if(bounds!=null){
+      final delay=reducedMotion?0:_int(node,'delayMs',fallback:0);
+      final total=duration+Duration(milliseconds:delay);
+      final Curve base=switch(node.props['curve']){
+      'linear'=>Curves.linear,'easeIn'=>Curves.easeIn,'easeOut'=>Curves.easeOut,'easeOutCubic'=>Curves.easeOutCubic,_=>Curves.easeInOut};
+      final curve=delay==0?base:Interval(delay/total.inMilliseconds,1,curve:base);
+      double number(String key){
+        final v=bindings.resolveValue(node.props[key]);final limits=bounds[key]!;
+        return v is num && v.isFinite ?v.clamp(limits.first,limits.last).toDouble():0;
+      }
+      switch(node.type){
+      case 'animatedSlide':return AnimatedSlide(offset:Offset(number('dx'),number('dy')),duration:total,curve:curve,child:child);
+case 'animatedScale':return AnimatedScale(scale:number('scale'),duration:total,curve:curve,child:child);
+case 'animatedRotation':return AnimatedRotation(turns:number('turns'),duration:total,curve:curve,child:child);
+case 'animatedPadding':return AnimatedPadding(padding:EdgeInsets.all(number('padding')),duration:total,curve:curve,child:child);
+case 'animatedPositioned':return AnimatedPositioned(left:number('left'),top:number('top'),duration:total,curve:curve,child:child);
+case 'animatedAlign':return AnimatedAlign(alignment:Alignment(number('x'),number('y')),duration:total,curve:curve,child:child);
+      case 'animatedSwitcher':
+        final key=bindings.resolveValue(node.props['value']);
+        return AnimatedSwitcher(duration:total,switchInCurve:curve,switchOutCurve:curve,child:KeyedSubtree(key:ValueKey(key),child:child));
+      case 'animatedContainer':
+        final color=bindings.resolveValue(node.props['color']);
+        return AnimatedContainer(width:number('width'),height:number('height'),duration:total,curve:curve,decoration:BoxDecoration(
+        borderRadius:BorderRadius.circular(number('borderRadius')),color:color is String?_mpThemeColor(color,bindings.theme,fallback:Colors.transparent):Colors.transparent),child:child);
+      }
+    }
     if (node.type == 'animatedSize') {
       return _MpAnimatedSize(duration: duration, child: child);
     }

@@ -6,6 +6,87 @@ final class MpRouterActions {
   /// Creates router action helpers.
   const MpRouterActions();
 
+  MpAction go(
+    String location, {
+    Map<String, Object?> extra = const {},
+    String? requestId,
+  }) => MpAction(
+    'router.go',
+    props: {
+      'location': requiredAuthoringString(location, 'location'),
+      if (extra.isNotEmpty) 'extra': extra,
+      if (requestId != null) 'requestId': requestId,
+    },
+  );
+  MpAction goBranch(String branch, {String? requestId}) => MpAction(
+    'router.goBranch',
+    props: {
+      'branch': requiredAuthoringString(branch, 'branch'),
+      if (requestId != null) 'requestId': requestId,
+    },
+  );
+  MpAction resume() => MpAction('router.resume');
+  MpAction goNamed(
+    String name, {
+    Map<String, Object?> pathParameters = const {},
+    Map<String, Object?> queryParameters = const {},
+    Map<String, Object?> extra = const {},
+    String? requestId,
+  }) => _named(
+    'router.goNamed',
+    name,
+    pathParameters,
+    queryParameters,
+    extra,
+    requestId,
+  );
+  MpAction pushNamed(
+    String name, {
+    Map<String, Object?> pathParameters = const {},
+    Map<String, Object?> queryParameters = const {},
+    Map<String, Object?> extra = const {},
+    String? requestId,
+  }) => _named(
+    'router.pushNamed',
+    name,
+    pathParameters,
+    queryParameters,
+    extra,
+    requestId,
+  );
+  MpAction replaceNamed(
+    String name, {
+    Map<String, Object?> pathParameters = const {},
+    Map<String, Object?> queryParameters = const {},
+    Map<String, Object?> extra = const {},
+    String? requestId,
+  }) => _named(
+    'router.replaceNamed',
+    name,
+    pathParameters,
+    queryParameters,
+    extra,
+    requestId,
+  );
+
+  MpAction _named(
+    String type,
+    String name,
+    Map<String, Object?> path,
+    Map<String, Object?> query,
+    Map<String, Object?> extra,
+    String? requestId,
+  ) => MpAction(
+    type,
+    props: {
+      'name': requiredAuthoringString(name, 'name'),
+      if (path.isNotEmpty) 'pathParameters': path,
+      if (query.isNotEmpty) 'queryParameters': query,
+      if (extra.isNotEmpty) 'extra': extra,
+      if (requestId != null) 'requestId': requestId,
+    },
+  );
+
   /// Pushes [screenId] and exposes [params] under `{{route.*}}`.
   MpAction push(
     String screenId, {

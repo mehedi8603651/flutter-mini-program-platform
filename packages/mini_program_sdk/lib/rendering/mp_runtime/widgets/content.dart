@@ -52,11 +52,24 @@ class _MpText extends StatelessWidget {
           : _mpFontWeight(resolvedWeight),
       height: resolvedHeight,
     );
+    final properties = <String, dynamic>{
+      ...?variant?.raw,
+      ...?node.props['style'] as Map<String, dynamic>?,
+    };
+    for (final key in explicitProps) {
+      properties.remove(key);
+    }
+    final effectiveStyle = _mpDesignTextStyle(
+      context,
+      properties,
+      bindings,
+      style,
+    );
     final textAlign = _mpTextAlign(_string(node, 'align'));
     final direction = _mpTextDirection(_string(node, 'textDirection'), data);
     if (isLatex) {
       if (data.length > MiniProgramLatexLimits.maxSourceLength) {
-        return Text('LaTeX content is too long.', style: style);
+        return Text('LaTeX content is too long.', style: effectiveStyle);
       }
       final renderer = MiniProgramSdkScope.maybeOf(context)?.latexRenderer;
       if (renderer != null && data.isNotEmpty) {
@@ -67,14 +80,14 @@ class _MpText extends StatelessWidget {
               context,
               data: data,
               display: node.type == 'formula',
-              style: style,
+              style: effectiveStyle,
               textAlign: textAlign,
             ),
           ),
         );
       }
     }
-    return Text(
+    final text = Text(
       data,
       maxLines: node.props['maxLines'] as int?,
       overflow: _mpTextOverflow(_string(node, 'overflow')),
@@ -82,9 +95,180 @@ class _MpText extends StatelessWidget {
       textAlign: textAlign,
       textDirection: direction,
       locale: _mpLocale(node.props['locale'] as String?),
-      style: style,
+      style: effectiveStyle,
+    );
+    return _bool(node, 'selectable') ? SelectionArea(child: text) : text;
+  }
+}
+
+/// Host-provided map of allowed font aliases to locally installed families.
+class MpFontRegistry extends InheritedWidget {
+  const MpFontRegistry({
+    super.key,
+    required this.families,
+    required super.child,
+  });
+  final Map<String, String> families;
+  static String? resolve(BuildContext context, String key) => context
+      .dependOnInheritedWidgetOfExactType<MpFontRegistry>()
+      ?.families[key];
+  @override
+  bool updateShouldNotify(MpFontRegistry oldWidget) =>
+      !mapEquals(families, oldWidget.families);
+}
+
+class _MpRichText extends StatefulWidget {
+  const _MpRichText({required this.node, required this.bindings});
+  final _MpNode node;
+  final _MpRenderBindings bindings;
+  @override
+  State<_MpRichText> createState() => _MpRichTextState();
+}
+
+class _MpRichTextState extends State<_MpRichText> {
+  final _taps = <int, TapGestureRecognizer>{};
+  @override
+  void dispose() {
+    for (final tap in _taps.values) {
+      tap.dispose();
+    }
+    super.dispose();
+  }
+
+  void _dispatch(_MpAction action) {
+    if (!mounted || MiniProgramSdkScope.maybeOf(context)?.isForeground != true)
+      return;
+    MiniProgramInteractionSurface.userInput(context);
+    unawaited(
+      _MpActionDispatcher.dispatch(
+        context,
+        action,
+        widget.bindings,
+        const _MpActionCallContext(userGesture: true),
+      ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final node = widget.node, bindings = widget.bindings;
+    final spans = (node.props['spans'] as List).cast<Map<String, dynamic>>();
+    final base = _mpDesignTextStyle(
+      context,
+      node.props['style'] as Map<String, dynamic>? ?? const {},
+      bindings,
+      DefaultTextStyle.of(context).style,
+    );
+    final used = <int>{};
+    final children = <InlineSpan>[];
+    for (final (index, span) in spans.indexed) {
+      if (span['child'] case final _MpNode child) {
+        children.add(
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: _MpNodeView(node: child, bindings: bindings),
+          ),
+        );
+      } else {
+        TapGestureRecognizer? tap;
+        if (span['action'] case final _MpAction action) {
+          used.add(index);
+          tap = _taps.putIfAbsent(index, TapGestureRecognizer.new)
+            ..onTap = () => _dispatch(action);
+        }
+        final text = bindings.resolveString(span['text'] as String);
+        children.add(
+          TextSpan(
+            text: text,
+            style: _mpDesignTextStyle(
+              context,
+              span['style'] as Map<String, dynamic>? ?? const {},
+              bindings,
+              base,
+            ),
+            recognizer: tap,
+          ),
+        );
+      }
+    }
+    _taps.removeWhere((i, tap) {
+      if (used.contains(i)) return false;
+      tap.dispose();
+      return true;
+    });
+    final direction = _mpTextDirection(
+      _string(node, 'textDirection'),
+      children.map((e) => e.toPlainText()).join(),
+    );
+    final text = Text.rich(
+      TextSpan(children: children),
+      style: base,
+      textDirection: direction,
+      textAlign: _mpTextAlign(_string(node, 'align')),
+    );
+    return _bool(node, 'selectable') ? SelectionArea(child: text) : text;
+  }
+}
+
+TextStyle _mpDesignTextStyle(
+  BuildContext context,
+  Map<String, dynamic> style,
+  _MpRenderBindings bindings,
+  TextStyle base,
+) {
+  if (style.isEmpty) return base;
+  final font = style['fontFamily'] as String?;
+  final italic = style['italic'] as bool?;
+  return base.copyWith(
+    color: style['color'] is String
+        ? _mpDesignColor(
+            style['color'] as String,
+            bindings,
+            base.color ?? const Color(0xFF263238),
+          )
+        : null,
+    fontFamily: font == null ? null : MpFontRegistry.resolve(context, font),
+    fontSize: style.containsKey('size')
+        ? _mpMetric(
+            style['size'],
+            bindings,
+            min: 1,
+            max: 256,
+            fallback: base.fontSize ?? 15,
+          )
+        : null,
+    height: style.containsKey('lineHeight')
+        ? _mpMetric(
+            style['lineHeight'],
+            bindings,
+            min: 0.1,
+            max: 10,
+            fallback: base.height ?? 1.35,
+          )
+        : null,
+    letterSpacing: style.containsKey('letterSpacing')
+        ? _mpMetric(style['letterSpacing'], bindings, min: -16, max: 64)
+        : null,
+    wordSpacing: style.containsKey('wordSpacing')
+        ? _mpMetric(style['wordSpacing'], bindings, min: -16, max: 64)
+        : null,
+    fontStyle: italic == null
+        ? null
+        : italic
+        ? FontStyle.italic
+        : FontStyle.normal,
+    fontWeight: style['weight'] == null
+        ? null
+        : _mpFontWeight(style['weight'] as String),
+    decoration: switch (style['decoration']) {
+      'underline' => TextDecoration.underline,
+      'lineThrough' => TextDecoration.lineThrough,
+      'overline' => TextDecoration.overline,
+      'none' => TextDecoration.none,
+      _ => null,
+    },
+    shadows: _mpShadows(style['shadows'], bindings),
+  );
 }
 
 class _MpSkeleton extends StatelessWidget {
@@ -192,21 +376,40 @@ class _MpCard extends StatelessWidget {
           fallback: const Color(0xFFFFFFFF),
         ),
         border: Border.all(
-          color: _mpThemeToken(
-            bindings.theme,
-            'border',
-            fallback: const Color(0xFFE5E7EB),
-          ),
+          width: _double(node, 'borderWidth', fallback: 1),
+          color: node.props['borderColor'] != null
+              ? _mpThemeColor(
+                  node.props['borderColor'] as String,
+                  theme,
+                  fallback: const Color(0xffe5e7eb),
+                )
+              : _mpThemeToken(
+                  bindings.theme,
+                  'border',
+                  fallback: const Color(0xFFE5E7EB),
+                ),
         ),
         borderRadius: BorderRadius.circular(
           _double(node, 'borderRadius', fallback: theme.radius('card', 8)),
         ),
       ),
       child: Padding(
-        padding: EdgeInsets.all(
-          _double(node, 'paddingAll', fallback: theme.space('card', 14)),
-        ),
-        child: _MpNodeView(node: node.children.single, bindings: bindings),
+        padding: node.props['padding'] != null
+            ? _mpInsets(node.props['padding'] as Map<String, dynamic>)
+            : EdgeInsets.all(
+                _double(node, 'paddingAll', fallback: theme.space('card', 14)),
+              ),
+        child: node.props['slots'] == null
+            ? _MpNodeView(node: node.children.single, bindings: bindings)
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_slot(node, bindings, 'header') case final h?) h,
+                  _MpNodeView(node: node.children.single, bindings: bindings),
+                  if (_slot(node, bindings, 'footer') case final f?) f,
+                ],
+              ),
       ),
     );
   }
@@ -438,23 +641,39 @@ class _MpProgress extends StatelessWidget {
     final max = _double(node, 'max', fallback: 1);
     final fraction = max <= 0 ? 0.0 : (value / max).clamp(0.0, 1.0);
     final label = _optionalResolvedString(node, bindings, 'label');
-    final bar = ClipRRect(
-      borderRadius: BorderRadius.circular(999),
-      child: SizedBox(
-        height: 8,
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: colors.background),
-          child: FractionallySizedBox(
-            alignment: Alignment.centerLeft,
-            widthFactor: fraction,
-            child: DecoratedBox(
-              decoration: BoxDecoration(color: colors.foreground),
-              child: const SizedBox.expand(),
+    final fg = node.props['progressColor'] == null
+        ? colors.foreground
+        : _mpThemeColor(
+            node.props['progressColor'] as String,
+            bindings.theme,
+            fallback: colors.foreground,
+          );
+    final bar = node.props['circular'] == true
+        ? SizedBox.square(
+            dimension: _double(node, 'size', fallback: 36),
+            child: CircularProgressIndicator(
+              value: fraction,
+              color: fg,
+              strokeWidth: _double(node, 'thickness', fallback: 3),
             ),
-          ),
-        ),
-      ),
-    );
+          )
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(999),
+            child: SizedBox(
+              height: _double(node, 'thickness', fallback: 8),
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: colors.background),
+                child: FractionallySizedBox(
+                  alignment: Alignment.centerLeft,
+                  widthFactor: fraction,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: fg),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
+          );
     if (label == null) {
       return bar;
     }

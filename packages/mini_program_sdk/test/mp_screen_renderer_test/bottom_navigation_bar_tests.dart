@@ -1,5 +1,7 @@
 part of '../mp_screen_renderer_test.dart';
 
+Finder _destination(int index)=>find.byKey(ValueKey('mp.destination.$index'));
+int _selectionOf(WidgetTester tester)=>tester.widget<Semantics>(_destination(0)).properties.selected==true?0:1;
 List<MpBottomNavigationItem> _bottomItems() => [
   MpBottomNavigationItem(
     icon: 'home',
@@ -200,14 +202,14 @@ void _mpBottomNavigationBarTests() {
         state: state,
       );
       expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        _selectionOf(tester),
         0,
       );
       await tester.tap(find.text('Orders'));
       await tester.pumpAndSettle();
       expect(state.get('shop.tab'), 1);
       expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        _selectionOf(tester),
         1,
       );
       state.set('orders.label', 'My orders');
@@ -218,9 +220,7 @@ void _mpBottomNavigationBarTests() {
         state.set('shop.tab', invalid);
         await tester.pumpAndSettle();
         expect(
-          tester
-              .widget<NavigationBar>(find.byType(NavigationBar))
-              .selectedIndex,
+          _selectionOf(tester),
           0,
           reason: '$invalid',
         );
@@ -243,9 +243,7 @@ void _mpBottomNavigationBarTests() {
         await tester.pumpAndSettle();
         expect(state.get('shop.tab'), 1);
         expect(
-          tester
-              .widget<NavigationBar>(find.byType(NavigationBar))
-              .selectedIndex,
+          _selectionOf(tester),
           0,
         );
         final disabled = MpBottomNavigationItem(
@@ -287,17 +285,11 @@ void _mpBottomNavigationBarTests() {
             return pending.future;
           },
         );
-        final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-        bar.onDestinationSelected!(1);
-        bar.onDestinationSelected!(1);
+        await tester.tap(find.text('Open orders'));await tester.tap(find.text('Open orders'));
         await tester.pump();
         expect(calls, 1);
         expect(
-          tester
-              .widgetList<NavigationDestination>(
-                find.byType(NavigationDestination),
-              )
-              .every((item) => !item.enabled),
+          [0,1].every((i)=>tester.widget<Semantics>(_destination(i)).properties.enabled==false),
           isTrue,
         );
         await tester.pumpWidget(const SizedBox.shrink());
@@ -332,7 +324,7 @@ void _mpBottomNavigationBarTests() {
       },
     );
 
-    testWidgets('custom colors and selected icons use Material navigation', (
+    testWidgets('custom colors and selected icons use the neutral navigation renderer', (
       tester,
     ) async {
       await _pumpBottomBar(
@@ -347,26 +339,15 @@ void _mpBottomNavigationBarTests() {
           unselectedItemColor: '#AABBCC',
         ),
       );
-      final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
-      expect(bar.height, 96);
-      expect(bar.backgroundColor, const Color(0xFF123456));
-      expect(bar.indicatorColor, const Color(0xFF223344));
-      final context = tester.element(find.byType(NavigationBar));
-      final theme = NavigationBarTheme.of(context);
-      expect(
-        theme.iconTheme!.resolve({WidgetState.selected})!.color,
-        Colors.white,
-      );
-      expect(theme.labelTextStyle!.resolve({})!.color, const Color(0xFFAABBCC));
-      expect(
-        tester
-            .widgetList<NavigationDestination>(
-              find.byType(NavigationDestination),
-            )
-            .first
-            .selectedIcon,
-        isA<Icon>(),
-      );
+      final surface=find.byKey(const ValueKey('mp.nav.surface'));
+expect(tester.getSize(surface).height,96);
+expect((tester.widget<Container>(surface).decoration as BoxDecoration).color,const Color(0xFF123456));
+expect((tester.widget<Container>(find.byKey(const ValueKey('mp.indicator.1'))).decoration as BoxDecoration).color,const Color(0xFF223344));
+expect(tester.widget<Icon>(find.descendant(of:_destination(1),matching:find.byType(Icon))).color,Colors.white);
+expect(tester.widget<Text>(find.text('Home')).style?.color,const Color(0xFFAABBCC));
+expect(find.byType(NavigationBar),findsNothing);
+await _pumpBottomBar(tester,Mp.bottomNavigationBar(items:_bottomItems()));
+expect(find.descendant(of:_destination(0),matching:find.byType(Icon)),findsOneWidget);
     });
 
     testWidgets('five long labels fit narrow RTL layouts with large text', (
@@ -403,7 +384,7 @@ void _mpBottomNavigationBarTests() {
       );
       expect(label.maxLines ?? defaults.maxLines, 1);
       expect(label.overflow ?? defaults.overflow, TextOverflow.ellipsis);
-      expect(find.byType(NavigationDestination), findsNWidgets(5));
+      for(var i=0;i<5;i++){expect(_destination(i),findsOneWidget);}
       expect(
         find.byWidgetPredicate(
           (widget) =>
@@ -467,8 +448,8 @@ void _mpBottomNavigationBarTests() {
         state: state,
         padding: const EdgeInsets.only(top: 24, bottom: 20),
       );
-      final position = tester.getTopLeft(find.byType(NavigationBar));
-      expect(tester.getSize(find.byType(NavigationBar)).height, 80);
+      final position = tester.getTopLeft(find.byKey(const ValueKey('mp.nav.surface')));
+      expect(tester.getSize(find.byKey(const ValueKey('mp.nav.surface'))).height, 80);
       await tester.enterText(find.byType(EditableText), 'booking draft');
       await tester.tap(find.text('Orders'));
       await tester.pumpAndSettle();
@@ -482,7 +463,7 @@ void _mpBottomNavigationBarTests() {
         const Offset(0, -250),
       );
       await tester.pumpAndSettle();
-      expect(tester.getTopLeft(find.byType(NavigationBar)), position);
+      expect(tester.getTopLeft(find.byKey(const ValueKey('mp.nav.surface'))), position);
       expect(tester.takeException(), isNull);
     });
   });

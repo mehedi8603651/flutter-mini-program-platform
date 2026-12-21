@@ -1,5 +1,8 @@
+import 'package:mini_program_contracts/mini_program_contracts.dart';
 import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
+
+enum MpCurve {linear,easeIn,easeOut,easeInOut,easeOutCubic}
 
 MpNode buildAnimatedOpacityNode({
   required Object opacity,
@@ -39,4 +42,15 @@ int _motionDuration(int value) {
     throw ArgumentError.value(value, 'durationMs', 'Expected 0 to 1000.');
   }
   return value;
+}
+
+MpNode buildMotionNode(String type,MpNode child,Map<String,Object> targets,int durationMs,int delayMs,MpCurve curve){
+ for(final e in MpMotionLimits.bounds[type]!.entries){
+ final value=targets[e.key];
+ if(value is String){widgetBindingExpression(value,e.key);}
+ else if(value is! num||!value.isFinite||value<e.value.first||value>e.value.last){throw ArgumentError.value(value,e.key);}
+ }
+ final color=targets['color'];
+ if(color is String){if(color.startsWith('{{')){widgetBindingExpression(color,'color');}else{themeTypographyColor(color);}}
+ return MpNode(type,props:{...targets,'durationMs':_motionDuration(durationMs),'delayMs':_motionDuration(delayMs),'curve':curve.name},children:[child]);
 }

@@ -192,12 +192,15 @@ class _MpSearchInputFieldState extends State<_MpSearchInputField> {
       label: _string(widget.node, 'label'),
       hint: widget.node.props['hint'] as String?,
       child: DecoratedBox(
-        decoration: _fieldDecoration(focused: _focusNode.hasFocus),
+        decoration: _fieldDecoration(field:_FieldPresentation.of(context),focused: _focusNode.hasFocus),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          padding: widget.node.props['padding']!=null?_mpInsets(widget.node.props['padding'] as Map<String,dynamic>):const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
           child: _MpEditableField(
             label: _string(widget.node, 'label'),
             child: EditableText(
+ readOnly:widget.bindings.resolveValue(widget.node.props['readOnly'])==true || widget.bindings.resolveValue(widget.node.props['fieldEnabled'])==false,
+ selectionColor:_FieldPresentation.of(context)?.color('selectionColor'),
+
               controller: _controller,
               focusNode: _focusNode,
               keyboardType: TextInputType.text,
@@ -209,7 +212,7 @@ class _MpSearchInputFieldState extends State<_MpSearchInputField> {
                 fontSize: 15,
                 height: 1.35,
               ),
-              cursorColor: const Color(0xFF0B7A75),
+              cursorColor: _FieldPresentation.of(context)?.color('cursorColor')??const Color(0xFF0B7A75),
               backgroundCursorColor: const Color(0xFFE5E7EB),
               onChanged: _handleChanged,
             ),

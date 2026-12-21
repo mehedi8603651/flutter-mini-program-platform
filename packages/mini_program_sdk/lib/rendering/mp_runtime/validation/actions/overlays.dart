@@ -110,11 +110,17 @@ extension _MpOverlayActionValidation on MpScreenValidator {
     String path,
   ) {
     final custom = props.containsKey('child');
+    final style = props['componentStyle'];
+    if (props.containsKey('componentStyle')) {
+      if (style is! Map<String,dynamic>) _fail('Expected dialog style.',path:path);
+      _validateComponentStyle('dialog',style,'$path.props.componentStyle');
+    }
     _validateObjectKeys(props, <String>{
       'dismissible',
       'backgroundColor',
       'barrierColor',
       'semanticLabel',
+      'componentStyle',
       if (custom) ...[
         'child',
         'width',
@@ -138,6 +144,7 @@ extension _MpOverlayActionValidation on MpScreenValidator {
           defaultRadius: 24,
           defaultPadding: 24,
         ),
+        if (style != null) 'componentStyle': style,
         'width': _boundedNumber(
           props['width'] ?? 420,
           path: '$path.props.width',

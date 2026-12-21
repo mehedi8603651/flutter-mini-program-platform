@@ -331,6 +331,11 @@ extension CliCoreCommands on CliContext {
   Future<int> _runValidate(List<String> arguments) async {
     final parser = ArgParser()
       ..addFlag(
+        'skip-pub-get',
+        negatable: false,
+        help: 'Skip pub get when rebuilding a schema 2 mini-program.',
+      )
+      ..addFlag(
         'help',
         abbr: 'h',
         negatable: false,
@@ -386,6 +391,22 @@ extension CliCoreCommands on CliContext {
       additionalSearchRoots: <String>[resolved.miniProgramRootPath],
       required: true,
     );
+    final manifestFile = File(
+      p.join(resolved.miniProgramRootPath, 'manifest.json'),
+    );
+    if (await manifestFile.exists()) {
+      final manifest = jsonDecode(await manifestFile.readAsString());
+      if (manifest is Map && manifest['screenSchemaVersion'] == 2) {
+        await _builder.build(
+          MiniProgramBuildRequest(
+            miniProgramId: miniProgramId,
+            miniProgramRootPath: resolved.miniProgramRootPath,
+            repoRootPath: resolved.repoRootPath,
+            skipPubGet: results.flag('skip-pub-get'),
+          ),
+        );
+      }
+    }
     final report = await _validator.validate(
       repoRootPath: backendRootPath!,
       authoredRepoRootPath:

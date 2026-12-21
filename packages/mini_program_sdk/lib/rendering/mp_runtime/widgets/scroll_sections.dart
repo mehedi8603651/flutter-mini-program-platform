@@ -5,6 +5,8 @@ Widget? _mpCollectionViewport(
   _MpRenderBindings bindings,
   EdgeInsets padding, {
   bool? primary,
+  bool reverse = false,
+  bool scrollable = true,
 }) {
   final sections = root.type == 'column' ? root.children : [root];
   if (!sections.any(_mpUsesSliver) ||
@@ -14,6 +16,8 @@ Widget? _mpCollectionViewport(
     return null;
   }
   return CustomScrollView(
+    reverse: reverse,
+    physics: scrollable ? null : const NeverScrollableScrollPhysics(),
     primary: primary,
     slivers: [
       for (var i = 0; i < sections.length; i++)

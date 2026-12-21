@@ -77,7 +77,7 @@ void main() {
               )
               as Map<String, dynamic>;
 
-      expect(home['schemaVersion'], 1);
+      expect(home['schemaVersion'], 2);
       expect(home['screenId'], 'coupon_home');
       expect((home['root'] as Map<String, dynamic>)['type'], 'heading');
       expect(details['screenId'], 'coupon_details');

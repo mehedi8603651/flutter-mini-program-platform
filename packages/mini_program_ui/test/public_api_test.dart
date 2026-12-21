@@ -277,11 +277,11 @@ void main() {
     expect(action.type, 'state.clear');
     expect(Mp.cache.data, isA<MpCacheBucketActions>());
     expect(program.buildScreensJson(), contains('home'));
-    expect(document.toJson()['schemaVersion'], 1);
+    expect(document.toJson()['schemaVersion'], 2);
     expect(buildWriter, isNotNull);
     expect(MpImageSource.asset.wireName, 'asset');
     expect(MpImageFit.cover.wireName, 'cover');
     expect(MpSkeletonVariant.box.name, 'box');
-    expect(MpSchema.schemaVersion, 1);
+    expect(MpSchema.schemaVersion, 2);
   });
 }

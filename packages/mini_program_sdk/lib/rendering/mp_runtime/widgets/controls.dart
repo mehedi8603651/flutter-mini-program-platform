@@ -107,19 +107,20 @@ class _MpButton extends StatefulWidget {
 class _MpButtonState extends State<_MpButton> {
   bool _hovered = false;
   bool _focused = false;
-  bool _pressed = false;
+  bool _pressed = false; bool _running=false;
 
   @override
   Widget build(BuildContext context) {
     final label = widget.bindings.resolveString(
-      widget.node.props['label'] as String,
+      (widget.node.props['semanticLabel']??widget.node.props['label']??'') as String,
     );
     final styled = widget.node.type == 'button';
     final node = widget.node;
     final theme = widget.bindings.theme ?? const _MpThemeData();
-    final enabled =
+    final loading=widget.bindings.resolveValue(node.props['loading'])==true;
+    final enabled = !loading && (
         !node.props.containsKey('enabled') ||
-        widget.bindings.resolveValue(node.props['enabled']) == true;
+        widget.bindings.resolveValue(node.props['enabled']) == true);
     final colors = _mpButtonColors(
       primary: widget.primary,
       enabled: enabled,
@@ -129,16 +130,18 @@ class _MpButtonState extends State<_MpButton> {
     );
     Color asColor(String key, Color fallback) {
       final value = node.props[key] as String?;
-      return enabled && value != null
+      return (enabled||key=='disabledColor') && value != null
           ? _mpThemeColor(value, theme, fallback: fallback)
           : fallback;
     }
 
     final background = asColor('backgroundColor', colors.background);
-    final pressedBackground =
+    final defaultPressed =
         enabled && _pressed && node.props['backgroundColor'] != null
         ? Color.lerp(background, const Color(0xFF000000), 0.14)!
         : background;
+    final pressedBackground=!enabled ? asColor('disabledColor',background) : _pressed ? asColor('pressedColor',defaultPressed) : _focused ? asColor('focusedColor',background) : background;
+    final customChild=(loading?_slot(node,widget.bindings,'loadingChild'):!enabled?_slot(node,widget.bindings,'disabledChild'):null)??_slot(node,widget.bindings,'child');
     final foreground = asColor('foregroundColor', colors.foreground);
     final showFocus = enabled && _focused;
     final border = showFocus
@@ -162,24 +165,19 @@ class _MpButtonState extends State<_MpButton> {
               : _mpFontWeight(node.props['fontWeight'] as String),
         );
 
-    void activate() {
-      if (!enabled) return;
-      unawaited(
-        _MpActionDispatcher.dispatch(
-          context,
-          node.props['action'] as _MpAction,
-          widget.bindings,
-          const _MpActionCallContext(userGesture: true),
-        ),
-      );
-    }
+    Future<void> activate() async {
+ if(!enabled || (_running&&node.props['preventDuplicate']!=false))return;
+ _running=true;
+ try{await _MpActionDispatcher.dispatch(context,node.props['action'] as _MpAction,widget.bindings,const _MpActionCallContext(userGesture:true));}
+ finally{_running=false;}
+ }
 
     return Semantics(
       button: true,
       enabled: enabled,
-      label: label,
+      label: label.isEmpty?null:label,
       onTap: enabled ? activate : null,
-      excludeSemantics: true,
+      excludeSemantics: label.isNotEmpty,
       child: FocusableActionDetector(
         enabled: enabled,
         mouseCursor: enabled
@@ -201,8 +199,8 @@ class _MpButtonState extends State<_MpButton> {
           onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
           onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
           onTap: enabled ? activate : null,
-          child: SizedBox(
-            height: _optionalDouble(node, 'height'),
+          child: Container(
+            constraints:BoxConstraints(minWidth:_double(node,'minWidth',fallback:0),minHeight:math.max(_double(node,'minHeight',fallback:0),_double(node,'height',fallback:0))),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: pressedBackground,
@@ -219,16 +217,13 @@ class _MpButtonState extends State<_MpButton> {
                 ),
               ),
               child: Padding(
-                padding: EdgeInsets.symmetric(
+                padding: node.props['padding']!=null?_mpInsets(node.props['padding'] as Map<String,dynamic>):EdgeInsets.symmetric(
                   horizontal: theme.space('controlHorizontal', styled ? 8 : 16),
                   vertical: styled ? 0 : theme.space('controlVertical', 11),
                 ),
                 child: Center(
                   widthFactor: 1,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(label, maxLines: 1, style: style),
-                  ),
+                  child: customChild==null?Text(widget.bindings.resolveString(node.props['label'] as String),style:style,textAlign:TextAlign.center):IgnorePointer(child:DefaultTextStyle(style:style,child:customChild)),
                 ),
               ),
             ),

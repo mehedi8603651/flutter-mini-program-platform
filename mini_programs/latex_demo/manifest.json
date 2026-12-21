@@ -1,10 +1,12 @@
 {
   "id": "latex_demo",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "entry": "latex_home",
   "contractVersion": "1.0.0",
-  "sdkVersionRange": ">=1.0.0 <2.0.0",
+  "sdkVersionRange": ">=2.0.0 <3.0.0",
   "screenFormat": "mp",
-  "screenSchemaVersion": 1,
-  "requiredCapabilities": ["render.latex"]
+  "screenSchemaVersion": 2,
+  "requiredCapabilities": [
+    "render.latex"
+  ]
 }

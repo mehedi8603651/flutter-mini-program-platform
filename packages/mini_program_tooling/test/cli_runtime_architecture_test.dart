@@ -38,6 +38,7 @@ void main() {
         'publisher_backend_contract_commands.dart',
         'publisher_backend_output_helpers.dart',
         'result_formatters.dart',
+        'route_commands.dart',
         'runtime.dart',
         'shared_helpers.dart',
         'support.dart',

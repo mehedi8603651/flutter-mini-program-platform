@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "screenId": "menu",
   "root": {
     "type": "column",
@@ -53,9 +53,9 @@
         "type": "primaryButton",
         "props": {
           "action": {
-            "type": "navigation.openScreen",
+            "type": "router.pushNamed",
             "props": {
-              "screenId": "cart"
+              "name": "cart"
             }
           },
           "label": "View cart"

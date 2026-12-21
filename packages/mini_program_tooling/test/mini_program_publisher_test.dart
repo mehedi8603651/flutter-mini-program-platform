@@ -81,7 +81,7 @@ void main() {
 
       expect(result.version, '1.0.0');
       expect(result.buildResult.screenFormat, 'mp');
-      expect(result.buildResult.screenSchemaVersion, 1);
+      expect(result.buildResult.screenSchemaVersion, 2);
       expect(result.buildResult.screensDirectoryPath, contains('mp\\.build'));
       expect(result.screensDirectoryPath, isNot(contains('mp\\.build')));
       expect(result.copiedScreenCount, 2);
@@ -95,7 +95,7 @@ void main() {
           jsonDecode(await File(result.latestManifestPath).readAsString())
               as Map<String, dynamic>;
       expect(latestManifest['screenFormat'], 'mp');
-      expect(latestManifest['screenSchemaVersion'], 1);
+      expect(latestManifest['screenSchemaVersion'], 2);
     });
 
     test(

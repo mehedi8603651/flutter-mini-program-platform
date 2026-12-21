@@ -1,8 +1,10 @@
 import '../../core/mp_node.dart';
+import '../shared/design_models.dart';
 import '../shared/presentation_validation.dart';
 
 MpNode buildThemeNode({
   required MpNode child,
+  MpThemeData? data,
   Map<String, String>? colors,
   Map<String, Map<String, Object?>>? typography,
   Map<String, num>? spacing,
@@ -13,6 +15,7 @@ MpNode buildThemeNode({
   return MpNode(
     'theme',
     props: <String, Object?>{
+      ...?data?.toJson(),
       if (normalizedColors.isNotEmpty) 'colors': normalizedColors,
       if (normalizedTypography.isNotEmpty) 'typography': normalizedTypography,
       if (spacing != null && spacing.isNotEmpty)

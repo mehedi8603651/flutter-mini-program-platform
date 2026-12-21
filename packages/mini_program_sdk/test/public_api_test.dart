@@ -7,7 +7,7 @@ void main() {
     const validator = MpScreenValidator();
     const runner = MpActionRunner();
 
-    expect(renderer.supportedSchemaVersions, const <int>{1});
+    expect(renderer.supportedSchemaVersions, const <int>{1, 2});
     expect(runner, isA<MpActionRunner>());
     expect(
       () => validator.validate(<String, dynamic>{

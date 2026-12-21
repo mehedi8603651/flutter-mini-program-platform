@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "screenId": "mp_rewards_center_home",
   "root": {
     "type": "column",
@@ -15,7 +15,10 @@
       {
         "type": "text",
         "props": {
-          "data": "Auth, backend, and paged list coverage from Mp JSON."
+          "data": "Auth, backend, and paged list coverage from Mp JSON.",
+          "style": {
+            "color": "{{state.rewards.accent}}"
+          }
         },
         "children": []
       },
@@ -192,10 +195,11 @@
         "children": []
       },
       {
-        "type": "pagedBackendBuilder",
+        "type": "lazyChunk",
         "props": {
-          "cacheTtlSeconds": 30,
-          "cursorParam": "cursor",
+          "bucket": "data",
+          "cacheKeyPrefix": "rewards_chunk",
+          "cursorState": "rewards.next_cursor",
           "empty": {
             "type": "text",
             "props": {
@@ -210,15 +214,31 @@
             },
             "children": []
           },
-          "endpoint": "coupons/page",
           "error": {
             "type": "text",
             "props": {
-              "data": "{{backend.rewards.message}}"
+              "data": "Rewards failed to load."
             },
             "children": []
           },
-          "hasMorePath": "hasMore",
+          "hasMoreState": "rewards.has_more",
+          "id": "rewards_chunk",
+          "initialActions": [
+            {
+              "type": "backend.loadMore",
+              "props": {
+                "cacheTtlSeconds": 30,
+                "cursorParam": "cursor",
+                "endpoint": "coupons/page",
+                "hasMorePath": "hasMore",
+                "itemsPath": "items",
+                "limit": 1,
+                "limitParam": "limit",
+                "nextCursorPath": "nextCursor",
+                "requestId": "rewards"
+              }
+            }
+          ],
           "itemTemplate": {
             "type": "card",
             "props": {},
@@ -252,35 +272,36 @@
               }
             ]
           },
-          "itemsPath": "items",
-          "limit": 1,
-          "limitParam": "limit",
+          "itemsState": "rewards.items",
           "loadMore": {
             "type": "secondaryButton",
             "props": {
               "action": {
-                "type": "backend.loadMore",
+                "type": "lazy.chunk.loadMore",
                 "props": {
-                  "cursorParam": "cursor",
-                  "hasMorePath": "hasMore",
-                  "itemsPath": "items",
-                  "limit": 20,
-                  "limitParam": "limit",
-                  "nextCursorPath": "nextCursor",
-                  "requestId": "rewards"
+                  "id": "rewards_chunk"
                 }
               },
               "label": "Load more rewards"
             },
             "children": []
           },
-          "loading": {
-            "type": "text",
-            "props": {
-              "data": "Loading rewards..."
-            },
-            "children": []
-          },
+          "loadMoreActions": [
+            {
+              "type": "backend.loadMore",
+              "props": {
+                "cacheTtlSeconds": 30,
+                "cursorParam": "cursor",
+                "endpoint": "coupons/page",
+                "hasMorePath": "hasMore",
+                "itemsPath": "items",
+                "limit": 1,
+                "limitParam": "limit",
+                "nextCursorPath": "nextCursor",
+                "requestId": "rewards"
+              }
+            }
+          ],
           "loadingMore": {
             "type": "text",
             "props": {
@@ -288,10 +309,38 @@
             },
             "children": []
           },
-          "nextCursorPath": "nextCursor",
-          "requestId": "rewards"
+          "once": true,
+          "placeholder": {
+            "type": "text",
+            "props": {
+              "data": "Loading rewards..."
+            },
+            "children": []
+          },
+          "refreshIfCached": false,
+          "retry": 0,
+          "retryDelayMs": 300,
+          "statusState": "rewards.status",
+          "ttlMs": 30000
         },
         "children": []
+      }
+    ]
+  },
+  "routes": {
+    "initialRoute": "/home",
+    "entries": [
+      {
+        "name": "home",
+        "path": "/home",
+        "screenId": "mp_rewards_center_home",
+        "onEnter": {
+          "type": "state.set",
+          "props": {
+            "key": "rewards.accent",
+            "value": "#176849"
+          }
+        }
       }
     ]
   }

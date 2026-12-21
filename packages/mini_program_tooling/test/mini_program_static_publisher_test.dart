@@ -220,7 +220,7 @@ void main() {
       );
 
       expect(result.buildResult.screenFormat, 'mp');
-      expect(result.buildResult.screenSchemaVersion, 1);
+      expect(result.buildResult.screenSchemaVersion, 2);
       expect(result.buildResult.screensDirectoryPath, contains('mp\\.build'));
       expect(result.screensDirectoryPath, isNot(contains('mp\\.build')));
       expect(

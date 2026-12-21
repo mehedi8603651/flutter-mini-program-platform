@@ -9,12 +9,12 @@ MpNode buildFoodOrderCart() => page('Your cart', [
       condition: '{{backend.cart.data.hasItems}}',
       whenTrue: stack([
         _lines('cart', editable: true),
-        button('Checkout', Mp.router.push('checkout')),
+        button('Checkout', Mp.router.pushNamed('checkout')),
       ]),
       whenFalse: Mp.text('Your cart is empty.'),
     ),
   ),
-  button('Menu', Mp.router.popToRoot(), light: true),
+  button('Menu', Mp.router.go('/home'), light: true),
 ]);
 
 MpNode _lines(String key, {bool editable = false}) => stack([
@@ -55,12 +55,38 @@ MpNode checkout() => page('Review order', [
     'orders/draft',
     stack([
       _lines('draft'),
-      Mp.text('Pickup • Demo only, no payment'),
-      button(
-        'Place order',
-        Mp.router.replace(
-          'receipt',
-          params: {'draftId': '{{backend.draft.data.draftId}}'},
+      Mp.text('Delivery demo • no payment'),
+      Mp.form(
+        id: 'delivery',
+        children: [
+          Mp.textInput(
+            name: 'address',
+            label: 'Delivery address',
+            hint: 'Demo address only',
+            required: true,
+            maxLength: 120,
+            decoration: MpInputDecoration(
+              prefix: Mp.icon('location'),
+              focusedBorderColor: '#176145',
+            ),
+          ),
+          Mp.formSubmit(
+            label: 'Save address',
+            endpoint: 'delivery',
+            requestId: 'saveAddress',
+            onSuccess: Mp.state.set('local.ready', true),
+          ),
+        ],
+      ),
+      Mp.condition(
+        condition: '{{state.local.ready}}',
+        whenFalse: Mp.text('Save a demo address to continue.'),
+        whenTrue: button(
+          'Place order',
+          Mp.router.replaceNamed(
+            'receipt',
+            extra: {'draftId': '{{backend.draft.data.draftId}}'},
+          ),
         ),
       ),
     ]),
@@ -79,9 +105,9 @@ MpNode receipt() => page('Order receipt', [
       _lines('receipt'),
     ]),
     method: 'POST',
-    body: {'draftId': '{{route.draftId}}'},
+    body: {'draftId': '{{route.extra.draftId}}'},
   ),
-  button('Menu', Mp.router.reset('food_order_home'), light: true),
+  button('Menu', Mp.router.go('/home'), light: true),
 ], back: false);
 
 MpNode status() => page('Latest order', [

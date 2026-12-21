@@ -6,6 +6,7 @@ import 'core_commands.dart';
 import 'env_commands.dart';
 import 'host_partner_commands.dart';
 import 'json_output_helpers.dart';
+import 'route_commands.dart';
 import 'publisher_backend_commands.dart';
 import 'usage_helpers.dart';
 import 'workflow_commands.dart';
@@ -40,6 +41,12 @@ Future<int> runMiniprogramCli(
         return await context.runPreviewCommand(arguments.sublist(1));
       case 'validate':
         return await context.runValidateCommand(arguments.sublist(1));
+      case 'routes':
+      case 'theme':
+        return await context.runInspectionCommand(
+          arguments.first,
+          arguments.sublist(1),
+        );
       case 'publish':
         return await context.runPublishCommand(arguments.sublist(1));
       case 'access-key':

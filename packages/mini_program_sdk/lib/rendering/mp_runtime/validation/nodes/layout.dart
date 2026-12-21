@@ -5,8 +5,10 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
     required Map<String, dynamic> props,
     required List<_MpNode> children,
     required String path,
+    String? parentType,
   }) {
-    if (path != r'$.root') {
+    // A V2 screen may place its page below the root theme wrapper.
+    if (path != r'$.root' && parentType != 'theme') {
       _fail('Mp page is supported only as the screen root.', path: path);
     }
     _validateObjectKeys(props, const <String>{
@@ -140,12 +142,157 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
     required List<_MpNode> children,
     required String path,
   }) {
-    _validateNoProps(props, path: '$path.props');
+    _validateObjectKeys(props, const <String>{
+      'mainAxisAlignment',
+      'crossAxisAlignment',
+      'mainAxisSize',
+      'spacing',
+      'textDirection',
+      'verticalDirection',
+    }, path: '$path.props');
+    final main = props['mainAxisAlignment'];
+    final cross = props['crossAxisAlignment'];
+    final size = props['mainAxisSize'];
+    final direction = props['textDirection'];
+    final vertical = props['verticalDirection'];
+    if (main != null &&
+        !const {
+          'start',
+          'end',
+          'center',
+          'spaceBetween',
+          'spaceAround',
+          'spaceEvenly',
+        }.contains(main)) {
+      _fail(
+        'Unsupported main axis alignment.',
+        path: '$path.props.mainAxisAlignment',
+      );
+    }
+    if (cross != null &&
+        !const {
+          'start',
+          'end',
+          'center',
+          'stretch',
+          'baseline',
+        }.contains(cross)) {
+      _fail(
+        'Unsupported cross axis alignment.',
+        path: '$path.props.crossAxisAlignment',
+      );
+    }
+    if (type == 'column' && cross == 'baseline') {
+      _fail(
+        'Baseline alignment is only supported by rows.',
+        path: '$path.props.crossAxisAlignment',
+      );
+    }
+    if (size != null && !const {'min', 'max'}.contains(size)) {
+      _fail('Unsupported main axis size.', path: '$path.props.mainAxisSize');
+    }
+    if (direction != null && !const {'ltr', 'rtl'}.contains(direction)) {
+      _fail('Unsupported text direction.', path: '$path.props.textDirection');
+    }
+    if (vertical != null && !const {'up', 'down'}.contains(vertical)) {
+      _fail(
+        'Unsupported vertical direction.',
+        path: '$path.props.verticalDirection',
+      );
+    }
+    if (props['spacing'] != null &&
+        !MpDesignValidation.binding(props['spacing']) &&
+        !MpDesignValidation.token(props['spacing'])) {
+      _boundedNumber(
+        props['spacing'],
+        path: '$path.props.spacing',
+        minimum: 0,
+        maximum: 1024,
+      );
+    }
     return _MpNode(
       type: type,
-      props: const <String, dynamic>{},
+      props: Map<String, dynamic>.from(props),
       children: children,
     );
+  }
+
+  Map<String, dynamic> _mpDesignInsets(Object? raw, String path) {
+    try {
+      MpDesignValidation.insets(raw, path);
+      return Map<String, dynamic>.from(raw as Map);
+    } on FormatException catch (e) {
+      _fail(e.message, path: path);
+    }
+  }
+
+  _MpNode _parseDesignBox(
+    String type,
+    Map<String, dynamic> props,
+    List<_MpNode> children,
+    String path,
+  ) {
+    final keys = switch (type) {
+      'constrainedBox' => {'constraints'},
+      'fractionallySizedBox' => {'widthFactor', 'heightFactor', 'alignment'},
+      'fittedBox' => {'fit', 'alignment', 'clip'},
+      'clipRRect' => {'borderRadius'},
+      'square' => {'dimension'},
+      _ => <String>{},
+    };
+    _validateObjectKeys(props, keys, path: '$path.props');
+    if (children.length > 1 ||
+        children.isEmpty && !{'expand', 'shrink', 'square'}.contains(type))
+      _fail('Invalid child count for $type.', path: '$path.children');
+    if (props.containsKey('alignment'))
+      _optionalAlignment(props, 'alignment', path: '$path.props');
+    try {
+      if (type == 'constrainedBox')
+        MpDesignValidation.constraints(
+          props['constraints'],
+          '$path.props.constraints',
+        );
+      if (type == 'clipRRect')
+        MpDesignValidation.insets(
+          props['borderRadius'],
+          '$path.props.borderRadius',
+          corners: true,
+        );
+      if (type == 'square')
+        MpDesignValidation.metric(
+          props['dimension'],
+          '$path.props.dimension',
+          dynamicValue: false,
+        );
+      if (type == 'fittedBox') {
+        MpDesignValidation.choice(props['fit'], '$path.props.fit', {
+          'fill',
+          'contain',
+          'cover',
+          'fitWidth',
+          'fitHeight',
+          'none',
+          'scaleDown',
+        });
+        _optionalBool(props['clip'], path: '$path.props.clip');
+      }
+      if (type == 'fractionallySizedBox') {
+        if (props['heightFactor'] == null && props['widthFactor'] == null)
+          _fail('Provide at least one factor.', path: path);
+        for (final key in ['widthFactor', 'heightFactor']) {
+          if (props.containsKey(key))
+            MpDesignValidation.metric(
+              props[key],
+              '$path.props.$key',
+              max: 1,
+              dynamicValue: false,
+            );
+        }
+      }
+    } on FormatException catch (e) {
+      _fail(e.message, path: path);
+    }
+    return _MpNode(type: type, props: props, children: children);
   }
 
   _MpNode _parseSizedBoxNode({
@@ -277,6 +424,8 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
   }
 
   _MpNode _parseContainerNode({
+    required int depth,
+    required _MpValidationState state,
     required Map<String, dynamic> props,
     required List<_MpNode> children,
     required String path,
@@ -285,6 +434,10 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
       'width',
       'height',
       'padding',
+      'margin',
+      'constraints',
+      'alignment',
+      'decoration',
       'backgroundColor',
       'borderColor',
       'borderWidth',
@@ -321,7 +474,7 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
           path: '$path.props.height',
         ),
       if (props.containsKey('padding'))
-        'padding': _parseSpacing(props['padding'], path: '$path.props.padding'),
+        'padding': _mpDesignInsets(props['padding'], '$path.props.padding'),
       if (props.containsKey('width'))
         'width': _optionalNonNegativeNumberValue(
           props['width'],
@@ -340,7 +493,72 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
       if (props.containsKey('clip'))
         'clip': _requiredBoolValue(props['clip'], path: '$path.props.clip'),
     };
+
+    try {
+      if (props.containsKey('margin')) {
+        MpDesignValidation.insets(props['margin'], '$path.props.margin');
+        parsedProps['margin'] = props['margin'];
+      }
+      if (props.containsKey('constraints'))
+        parsedProps['constraints'] = _parseConstraints(
+          props['constraints'],
+          path: '$path.props.constraints',
+        );
+      if (props.containsKey('alignment'))
+        parsedProps['alignment'] = _optionalAlignment(
+          props,
+          'alignment',
+          path: '$path.props',
+        );
+      if (props.containsKey('decoration')) {
+        MpDesignValidation.decoration(
+          props['decoration'],
+          '$path.props.decoration',
+        );
+        final decoration = Map<String, dynamic>.from(
+          props['decoration'] as Map,
+        );
+        if (decoration.containsKey('image'))
+          decoration['image'] = _parseNode(
+            Map<String, dynamic>.from(decoration['image'] as Map),
+            path: '$path.props.decoration.image',
+            depth: depth + 1,
+            state: state,
+          );
+        parsedProps['decoration'] = decoration;
+      }
+    } on FormatException catch (e) {
+      _fail(e.message, path: '$path.props');
+    }
     return _MpNode(type: 'container', props: parsedProps, children: children);
+  }
+
+  Map<String, dynamic> _parseConstraints(
+    Object? value, {
+    required String path,
+  }) {
+    if (value is! Map) _fail('Constraints must be an object.', path: path);
+    final map = Map<String, dynamic>.from(value);
+    _validateObjectKeys(map, const {
+      'minWidth',
+      'maxWidth',
+      'minHeight',
+      'maxHeight',
+    }, path: path);
+    for (final entry in map.entries) {
+      _boundedNumber(
+        entry.value,
+        path: '$path.${entry.key}',
+        minimum: 0,
+        maximum: 4096,
+      );
+    }
+    for (final axis in ['Width', 'Height']) {
+      if ((map['min$axis'] ?? 0) > (map['max$axis'] ?? 4096)) {
+        _fail('Minimum constraint cannot exceed maximum.', path: path);
+      }
+    }
+    return map;
   }
 
   Map<String, dynamic> _parseContainerGradient(Object? value, String path) {
@@ -403,11 +621,32 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
     required List<_MpNode> children,
     required String path,
   }) {
-    _validateObjectKeys(props, const <String>{'padding'}, path: '$path.props');
+    _validateObjectKeys(props, const <String>{
+      'padding',
+      'direction',
+      'reverse',
+      'scrollable',
+    }, path: '$path.props');
     _validateSingleChild(children, nodeType: 'scrollView', path: path);
     return _MpNode(
       type: 'scrollView',
       props: <String, dynamic>{
+        'direction':
+            const {
+              'vertical',
+              'horizontal',
+            }.contains(props['direction'] ?? 'vertical')
+            ? props['direction'] ?? 'vertical'
+            : _fail('Unsupported scroll axis.', path: '$path.props.direction'),
+        'reverse':
+            _optionalBool(props['reverse'], path: '$path.props.reverse') ??
+            false,
+        'scrollable':
+            _optionalBool(
+              props['scrollable'],
+              path: '$path.props.scrollable',
+            ) ??
+            true,
         if (props.containsKey('padding'))
           'padding': _parseSpacing(
             props['padding'],
@@ -543,12 +782,21 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
   }) {
     _validateObjectKeys(props, const <String>{
       'alignment',
+      'fit',
       'clip',
     }, path: '$path.props');
     _validateNonEmptyChildren(children, nodeType: 'stack', path: path);
     return _MpNode(
       type: 'stack',
       props: <String, dynamic>{
+        'fit':
+            const {
+              'expand',
+              'loose',
+              'passthrough',
+            }.contains(props['fit'] ?? 'loose')
+            ? props['fit'] ?? 'loose'
+            : _fail('Unsupported stack fit.', path: '$path.props.fit'),
         'alignment':
             _optionalAlignment(props, 'alignment', path: '$path.props') ??
             'topLeft',

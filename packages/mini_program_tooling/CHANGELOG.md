@@ -1,3 +1,8 @@
+## Unreleased
+
+- Scaffold schema 2 mini-programs and runtime 2.0.0 preview and embedded hosts.
+- Validate route tables and theme tokens in builds and artifact checks. Add route inspection, Dart helper generation and theme validation commands with JSON output.
+
 ## 0.7.23
 
 - Add `miniprogram host capability init latex` for Flutter hosts. Generated projects target UI 0.3.4, SDK 0.8.0 and contracts 0.3.22.

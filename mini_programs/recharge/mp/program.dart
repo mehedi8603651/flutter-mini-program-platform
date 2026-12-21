@@ -4,8 +4,19 @@ import 'screens/recharge_confirm.dart';
 import 'screens/recharge_home.dart';
 
 final miniProgram = MpProgram(
-  screens: <String, MpScreenBuilder>{
-    'recharge_home': buildRechargeHome,
-    'recharge_confirm': buildRechargeConfirm,
-  },
+  initialRoute: '/home',
+  routes: [
+    MpRoute(
+      name: 'home',
+      path: '/home',
+      screenId: 'recharge_home',
+      screen: buildRechargeHome,
+    ),
+    MpRoute(
+      name: 'confirm',
+      path: '/confirm',
+      screenId: 'recharge_confirm',
+      screen: buildRechargeConfirm,
+    ),
+  ],
 );

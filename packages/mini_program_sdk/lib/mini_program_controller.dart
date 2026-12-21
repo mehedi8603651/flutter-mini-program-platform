@@ -66,6 +66,7 @@ class MiniProgramController {
 
     final resolvedRuntime = runtime;
     final page = MiniProgramPage(
+      routing: options.routing,
       miniProgramId: normalizedAppId,
       title: title,
       runtime: resolvedRuntime,
