@@ -68,6 +68,13 @@ export async function createMiniProgram(output: vscode.OutputChannel): Promise<v
     return;
   }
 
+  const template = await vscode.window.showQuickPick(['minimal', 'scalable'], {
+    title: 'Choose a mini-program project structure',
+    ignoreFocusOut: true,
+  });
+  if (!template) {
+    return;
+  }
   const backendChoice = await chooseMiniProgramBackendStarter();
   if (!backendChoice) {
     return;
@@ -106,6 +113,9 @@ export async function createMiniProgram(output: vscode.OutputChannel): Promise<v
       screenFormat: 'mp',
       force,
   });
+  if (template === 'scalable') {
+    args.push('--template', template);
+  }
   const ok = await runCliCommand('Create MiniProgram', args, parentFolder, output);
   if (!ok) {
     return;

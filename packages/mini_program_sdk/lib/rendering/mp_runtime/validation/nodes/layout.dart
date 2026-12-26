@@ -8,7 +8,8 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
     String? parentType,
   }) {
     // A V2 screen may place its page below the root theme wrapper.
-    if (path != r'$.root' && parentType != 'theme') {
+    if (path != r'$.root' &&
+        !(parentType == 'theme' && path == r'$.root.children[0]')) {
       _fail('Mp page is supported only as the screen root.', path: path);
     }
     _validateObjectKeys(props, const <String>{
@@ -242,28 +243,33 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
     };
     _validateObjectKeys(props, keys, path: '$path.props');
     if (children.length > 1 ||
-        children.isEmpty && !{'expand', 'shrink', 'square'}.contains(type))
+        children.isEmpty && !{'expand', 'shrink', 'square'}.contains(type)) {
       _fail('Invalid child count for $type.', path: '$path.children');
-    if (props.containsKey('alignment'))
+    }
+    if (props.containsKey('alignment')) {
       _optionalAlignment(props, 'alignment', path: '$path.props');
+    }
     try {
-      if (type == 'constrainedBox')
+      if (type == 'constrainedBox') {
         MpDesignValidation.constraints(
           props['constraints'],
           '$path.props.constraints',
         );
-      if (type == 'clipRRect')
+      }
+      if (type == 'clipRRect') {
         MpDesignValidation.insets(
           props['borderRadius'],
           '$path.props.borderRadius',
           corners: true,
         );
-      if (type == 'square')
+      }
+      if (type == 'square') {
         MpDesignValidation.metric(
           props['dimension'],
           '$path.props.dimension',
           dynamicValue: false,
         );
+      }
       if (type == 'fittedBox') {
         MpDesignValidation.choice(props['fit'], '$path.props.fit', {
           'fill',
@@ -277,16 +283,18 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
         _optionalBool(props['clip'], path: '$path.props.clip');
       }
       if (type == 'fractionallySizedBox') {
-        if (props['heightFactor'] == null && props['widthFactor'] == null)
+        if (props['heightFactor'] == null && props['widthFactor'] == null) {
           _fail('Provide at least one factor.', path: path);
+        }
         for (final key in ['widthFactor', 'heightFactor']) {
-          if (props.containsKey(key))
+          if (props.containsKey(key)) {
             MpDesignValidation.metric(
               props[key],
               '$path.props.$key',
               max: 1,
               dynamicValue: false,
             );
+          }
         }
       }
     } on FormatException catch (e) {
@@ -499,17 +507,19 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
         MpDesignValidation.insets(props['margin'], '$path.props.margin');
         parsedProps['margin'] = props['margin'];
       }
-      if (props.containsKey('constraints'))
+      if (props.containsKey('constraints')) {
         parsedProps['constraints'] = _parseConstraints(
           props['constraints'],
           path: '$path.props.constraints',
         );
-      if (props.containsKey('alignment'))
+      }
+      if (props.containsKey('alignment')) {
         parsedProps['alignment'] = _optionalAlignment(
           props,
           'alignment',
           path: '$path.props',
         );
+      }
       if (props.containsKey('decoration')) {
         MpDesignValidation.decoration(
           props['decoration'],
@@ -518,13 +528,14 @@ extension _MpLayoutNodeValidation on MpScreenValidator {
         final decoration = Map<String, dynamic>.from(
           props['decoration'] as Map,
         );
-        if (decoration.containsKey('image'))
+        if (decoration.containsKey('image')) {
           decoration['image'] = _parseNode(
             Map<String, dynamic>.from(decoration['image'] as Map),
             path: '$path.props.decoration.image',
             depth: depth + 1,
             state: state,
           );
+        }
         parsedProps['decoration'] = decoration;
       }
     } on FormatException catch (e) {

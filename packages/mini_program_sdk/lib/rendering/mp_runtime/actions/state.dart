@@ -31,6 +31,75 @@ bool _stateValuesEqual(Object? left, Object? right) {
 }
 
 abstract final class _MpStateActionHandler {
+  static Future<HostActionResult> run(
+    MiniProgramSdkScope scope,
+    String type,
+    Map<String, dynamic> props,
+  ) => switch (type) {
+    'state.compute' ||
+    'state.set' ||
+    'state.put' => _setState(scope, type, props),
+    'state.setDefault' => _setDefaultState(scope, props),
+    'state.patch' => _patchState(scope, props),
+    'state.increment' => _mutateNumberState(scope, props, subtract: false),
+    'state.decrement' => _mutateNumberState(scope, props, subtract: true),
+    'state.copy' => _copyState(scope, props),
+    'state.toggle' => _toggleState(scope, props),
+    'state.appendText' => _appendStateText(scope, props),
+    'state.backspace' => _backspaceStateText(scope, props),
+    'state.listAppend' => _addStateListValue(scope, props, prepend: false),
+    'state.listPrepend' => _addStateListValue(scope, props, prepend: true),
+    'state.listInsert' => _insertStateListValue(scope, props),
+    'state.listRemoveAt' => _removeStateListAt(scope, props),
+    'state.listRemoveValue' => _removeStateListValue(scope, props),
+    'state.remove' => _removeState(scope, props),
+    'state.clear' => _clearState(scope),
+    _ => Future.value(
+      HostActionResult.failed(
+        actionName: type,
+        message: 'Unsupported state action.',
+        errorCode: MiniProgramErrorCodes.unknownAction,
+      ),
+    ),
+  };
+  static Object _compute(Map<String, dynamic> props) {
+    final left = props['left'], right = props['right'];
+    if (left is int &&
+        right is int &&
+        const {'add', 'sub', 'mul'}.contains(props['op'])) {
+      final x = BigInt.from(left), y = BigInt.from(right);
+      final exact = switch (props['op']) {
+        'add' => x + y,
+        'sub' => x - y,
+        _ => x * y,
+      };
+      if (!exact.isValidInt) {
+        throw const FormatException('Integer overflow');
+      }
+    }
+    final result = switch (props['op']) {
+      'read' => left,
+      'eq' => left == right,
+      'lt' => (left as num) < (right as num),
+      'gt' => (left as num) > (right as num),
+      'add' => (left as num) + (right as num),
+      'sub' => (left as num) - (right as num),
+      'mul' => (left as num) * (right as num),
+      _ => throw const FormatException('Invalid operator'),
+    };
+    if (result is num && !result.isFinite) {
+      throw const FormatException('Non-finite result');
+    }
+    return switch (props['kind']) {
+      'int' => result as int,
+      'double' => result as double,
+      'num' => result as num,
+      'bool' => result as bool,
+      'string' => result as String,
+      _ => throw const FormatException('Invalid result type'),
+    };
+  }
+
   static Future<HostActionResult> _setState(
     MiniProgramSdkScope scope,
     String actionName,
@@ -40,7 +109,10 @@ abstract final class _MpStateActionHandler {
     if (state == null) {
       return _stateUnavailable(actionName);
     }
-    state.set(_stringProp(props, 'key'), props['value']);
+    state.set(
+      _stringProp(props, 'key'),
+      actionName == 'state.compute' ? _compute(props) : props['value'],
+    );
     return HostActionResult.success(actionName: actionName);
   }
 

@@ -217,13 +217,15 @@ class _MpContainer extends StatelessWidget {
       ...node.props,
     };
     final padding = _mpDesignInsets(raw['padding'] as Map?, bindings);
-    if (raw['alignment'] != null)
+    if (raw['alignment'] != null) {
       child = Align(
         alignment: _mpAlignment(raw['alignment'] as String),
         child: child,
       );
-    if (padding != EdgeInsets.zero)
+    }
+    if (padding != EdgeInsets.zero) {
       child = Padding(padding: padding, child: child);
+    }
     final decoration = _containerDecoration(raw, bindings);
     if (raw['image'] case final _MpNode image) {
       child = Stack(
@@ -243,22 +245,26 @@ class _MpContainer extends StatelessWidget {
               child: child,
             );
     }
-    if (decoration != null)
+    if (decoration != null) {
       child = DecoratedBox(decoration: decoration, child: child);
+    }
     final width = _optionalDouble(node, 'width'),
         height = _optionalDouble(node, 'height');
-    if (width != null || height != null)
+    if (width != null || height != null) {
       child = SizedBox(width: width, height: height, child: child);
-    if (raw['constraints'] != null)
+    }
+    if (raw['constraints'] != null) {
       child = ConstrainedBox(
         constraints: _mpConstraints(raw['constraints'] as Map),
         child: child,
       );
-    if (raw['margin'] != null)
+    }
+    if (raw['margin'] != null) {
       child = Padding(
         padding: _mpDesignInsets(raw['margin'] as Map, bindings),
         child: child,
       );
+    }
     return child;
   }
 }
@@ -408,8 +414,9 @@ double _mpMetric(
       : raw is String
       ? bindings.resolveStringValue(raw)
       : raw;
-  if (value is num && value.isFinite && value >= min && value <= max)
+  if (value is num && value.isFinite && value >= min && value <= max) {
     return value.toDouble();
+  }
   assert(() {
     debugPrint(
       'Invalid dynamic metric in ${bindings.screenId}. Using default.',
@@ -540,8 +547,9 @@ BoxDecoration? _containerDecoration(
       p['borderWidth'] == null &&
       gradient == null &&
       p['shadows'] == null &&
-      !circle)
+      !circle) {
     return null;
+  }
   BorderSide side(String name) {
     final raw = sides[name] as Map?;
     if (raw == null) return BorderSide.none;

@@ -2,7 +2,12 @@ import 'package:mini_program_ui/mini_program_ui.dart';
 
 MpNode stack(List<MpNode> nodes) => Mp.column(spacing: 12, children: nodes);
 
-MpNode page(String title, List<MpNode> nodes, {bool back = true}) => Mp.page(
+MpNode page(
+  String title,
+  List<MpNode> nodes, {
+  bool back = true,
+  MpController? controller,
+}) => Mp.page(
   child: Mp.column(
     children: [
       Mp.expanded(
@@ -11,7 +16,10 @@ MpNode page(String title, List<MpNode> nodes, {bool back = true}) => Mp.page(
           child: stack([
             if (back) Mp.chip(label: 'Back', action: Mp.router.pop()),
             Mp.heading(title, size: 26, color: '#164535'),
-            ...nodes,
+            if (controller == null)
+              ...nodes
+            else
+              controller.mount(stack(nodes)),
           ]),
         ),
       ),
@@ -81,18 +89,10 @@ MpNode request(
     ),
   ),
   child: Mp.condition(
-    condition: '{{backend.$key.loading}}',
+    condition: MpResource(key, endpoint).loading.bind(),
     whenTrue: Mp.text('Updating…'),
     whenFalse: child,
   ),
-);
-
-MpAction change(String id, String op) => Mp.backend.query(
-  requestId: 'cart',
-  endpoint: 'cart',
-  method: 'POST',
-  forceRefresh: true,
-  body: {'id': id, 'op': op},
 );
 
 MpNode cartLink() =>

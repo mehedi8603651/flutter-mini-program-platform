@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Scalable project template and feature, page, route, component, controller, repository, Cubit and Bloc generation.
 - Scaffold schema 2 mini-programs and runtime 2.0.0 preview and embedded hosts.
 - Validate route tables and theme tokens in builds and artifact checks. Add route inspection, Dart helper generation and theme validation commands with JSON output.
 

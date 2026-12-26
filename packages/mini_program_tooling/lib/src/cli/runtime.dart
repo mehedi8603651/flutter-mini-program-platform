@@ -7,6 +7,7 @@ import 'env_commands.dart';
 import 'host_partner_commands.dart';
 import 'json_output_helpers.dart';
 import 'route_commands.dart';
+import 'generate_commands.dart';
 import 'publisher_backend_commands.dart';
 import 'usage_helpers.dart';
 import 'workflow_commands.dart';
@@ -25,6 +26,8 @@ Future<int> runMiniprogramCli(
 
   try {
     switch (arguments.first) {
+      case 'generate':
+        return await context.runGenerate(arguments.sublist(1));
       case 'create':
         return await context.runCreateCommand(arguments.sublist(1));
       case 'capabilities':

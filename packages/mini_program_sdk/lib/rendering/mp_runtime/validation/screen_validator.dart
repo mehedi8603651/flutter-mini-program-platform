@@ -219,8 +219,9 @@ class MpScreenValidator {
 
     if (json.containsKey('routes')) {
       final routes = json['routes'];
-      if (schemaVersion != 2 || routes is! Map<String, dynamic>)
+      if (schemaVersion != 2 || routes is! Map<String, dynamic>) {
         _fail('Expected a V2 route registry.', path: r'$.routes');
+      }
       try {
         final registry = MpRouteRegistry.fromJson(routes);
         if (registry.entry['screenId'] != screenId) {
@@ -233,7 +234,9 @@ class MpScreenValidator {
           for (final event in MpRouteRegistry.events.where(route.containsKey)) {
             _parseAction(
               route[event],
-              path: r'$.routes.entries.' + '${route['name']}.$event',
+              path:
+                  r'$.routes.entries.'
+                  '${route['name']}.$event',
             );
           }
         }
@@ -286,8 +289,9 @@ class MpScreenValidator {
     }, path: path);
 
     final type = _requiredStableString(json, 'type', path: path);
-    if (type == 'animatedPositioned' && parentType != 'stack')
+    if (type == 'animatedPositioned' && parentType != 'stack') {
       _fail('Animated position requires stack.', path: path);
+    }
     if ((type == 'pinnedHeader' ||
             type == 'sliverList' ||
             type == 'sliverGrid') &&
@@ -797,6 +801,7 @@ class MpScreenValidator {
       'auth.showEmailAuth' => _parseShowEmailAuthAction(type, props, path),
       'auth.signOut' ||
       'auth.restore' ||
+      'router.resume' ||
       'auth.refresh' => _parseNoPropsAction(type, props, path),
       'backend.call' => _parseBackendCallAction(type, props, path),
       'backend.query' => _parseBackendQueryAction(type, props, path),
@@ -813,6 +818,7 @@ class MpScreenValidator {
       ActionNames.drawerClose ||
       ActionNames.sheetClose ||
       ActionNames.dialogClose => _parseNoPropsAction(type, props, path),
+      'state.compute' => _parseComputeAction(props, path),
       'state.set' || 'state.put' => _parseStateSetAction(type, props, path),
       'state.setDefault' => _parseStateSetAction(type, props, path),
       'state.patch' => _parseStatePatchAction(type, props, path),

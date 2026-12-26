@@ -10,10 +10,12 @@ class _RouteState extends MpStateManager {
   bool closed = false;
   String key(String raw) {
     final rawKey = validateStateKey(raw);
-    if (rawKey.startsWith('routelocal_'))
+    if (rawKey.startsWith('routelocal_')) {
       throw ArgumentError('Reserved state namespace.');
-    if (rawKey == 'local' || rawKey.startsWith('local.'))
+    }
+    if (rawKey == 'local' || rawKey.startsWith('local.')) {
       return prefix + rawKey.substring(5);
+    }
     return rawKey;
   }
 
@@ -53,6 +55,10 @@ class _RouteState extends MpStateManager {
         if (!e.key.startsWith('routelocal_')) e.key: e.value,
       if (all.containsKey(prefix)) 'local': all[prefix],
     };
+  }
+
+  void releaseOwned(String path) {
+    if (!closed) super.remove(key(path));
   }
 
   @override
@@ -145,8 +151,9 @@ extension _MiniProgramRouteLifecycle on _MiniProgramHostState {
   void _bindRoute(BuildContext local, _RenderedMiniProgramScreen screen) {
     if (_routeRegistry == null) return;
     if (_routeContext == local &&
-        _enteredRoutes.contains(screen.navigationIdentity))
+        _enteredRoutes.contains(screen.navigationIdentity)) {
       return;
+    }
     _routeContext = local;
     final generation = _loadGeneration;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -154,12 +161,14 @@ extension _MiniProgramRouteLifecycle on _MiniProgramHostState {
           generation != _loadGeneration ||
           _screenStack.isEmpty ||
           !identical(_screenStack.last, screen) ||
-          !local.mounted)
+          !local.mounted) {
         return;
+      }
       final entered = _enteredRoutes.add(screen.navigationIdentity);
       _emitRouteEvent(entered ? 'onEnter' : 'onResume', screen);
-      if (screen.routeParams.containsKey('result'))
+      if (screen.routeParams.containsKey('result')) {
         _emitRouteEvent('onResult', screen);
+      }
       _saveRoute(screen);
     });
   }
@@ -173,7 +182,9 @@ extension _MiniProgramRouteLifecycle on _MiniProgramHostState {
     if (event == 'onDispose') {
       if (action['type'] == 'state.remove') {
         final key = action['props']['key'];
-        if (key is String) _routeStates[screen.navigationIdentity]?.remove(key);
+        if (key is String) {
+          _routeStates[screen.navigationIdentity]?.releaseOwned(key);
+        }
       }
       return;
     }
@@ -209,8 +220,9 @@ extension _MiniProgramRouteLifecycle on _MiniProgramHostState {
             RegExp(
               'password|token|secret|credential|authorization|checkout',
               caseSensitive: false,
-            ).hasMatch(key))
+            ).hasMatch(key)) {
           return null;
+        }
       }
     }
     final location = target['location'] as String;
@@ -257,12 +269,14 @@ extension _MiniProgramRouteLifecycle on _MiniProgramHostState {
     if (raw == null ||
         _routeRegistry == null ||
         _manifest == null ||
-        !_shouldKeepForegroundResources)
+        !_shouldKeepForegroundResources) {
       return;
+    }
     try {
       final target = _routeRegistry!.resolve(raw);
-      if (policy!.allowLocation(widget.miniProgramId, target['location']))
+      if (policy!.allowLocation(widget.miniProgramId, target['location'])) {
         unawaited(_mpRouterGo(raw, const {}, null));
+      }
     } on FormatException {
       widget.logger.warn('Invalid host route request.');
     }
@@ -274,8 +288,9 @@ extension _MiniProgramRouteLifecycle on _MiniProgramHostState {
         _routeRegistry == null ||
         _screenStack.isEmpty ||
         auth.loading ||
-        auth.retryable)
+        auth.retryable) {
       return;
+    }
     if (auth.authenticated && _pendingRoute != null) {
       scheduleMicrotask(() {
         if (mounted && _pendingRoute != null) unawaited(_mpRouterResume());

@@ -86,6 +86,21 @@ void _notifyStoreChangedPaths(MpStore store, Set<String> changedPaths) {
     return;
   }
   store._revision++;
+  final observer = store.onDiagnostics;
+  if (observer != null) {
+    final metrics = store._branchMetrics.values;
+    final snapshot = MpStateDiagnostics._(
+      store._revision,
+      changedPaths.length,
+      metrics.fold<int>(0, (n, m) => n + m.entries),
+      metrics.isEmpty ? 2 : metrics.fold<int>(1, (n, m) => n + 1 + m.pairBytes),
+    );
+    try {
+      observer(snapshot);
+    } catch (_) {
+      /* Observers cannot abort a commit. */
+    }
+  }
   // Listeners can subscribe to other paths while being notified.
   final watchers = store._watchers.entries
       .where(

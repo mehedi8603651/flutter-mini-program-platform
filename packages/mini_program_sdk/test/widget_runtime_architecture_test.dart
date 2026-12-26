@@ -72,7 +72,7 @@ void main() {
       '_MpParentKind',
       '_MpNodeView',
     ]);
-    expect(source, contains('return switch (node.type)'));
+    expect(source, contains('final result = switch (node.type)'));
     expect(source, contains('Unsupported Mp node type'));
   });
 

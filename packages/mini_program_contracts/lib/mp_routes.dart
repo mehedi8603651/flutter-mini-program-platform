@@ -124,8 +124,9 @@ final class MpRouteRegistry {
           if (!keys.add(_identifier(part.substring(1), 'path key'))) {
             _bad('Duplicate parameter in $path.');
           }
-        } else if (!_segment.hasMatch(part))
+        } else if (!_segment.hasMatch(part)) {
           _bad('Invalid segment in $path.');
+        }
       }
       for (final pattern in paths) {
         if (pattern.length == parts.length &&
@@ -253,10 +254,16 @@ final class MpRouteRegistry {
         if (event == 'onDispose' && type != 'state.remove') {
           _bad('Only state.remove may run during disposal.');
         }
-        if (!type.startsWith('state.') && !const {
-          'backend.query', 'backend.call', 'backend.loadMore',
-          'cache.read', 'cache.write', 'cache.remove', 'cache.clear',
-        }.contains(type)) {
+        if (!type.startsWith('state.') &&
+            !const {
+              'backend.query',
+              'backend.call',
+              'backend.loadMore',
+              'cache.read',
+              'cache.write',
+              'cache.remove',
+              'cache.clear',
+            }.contains(type)) {
           _bad('Unsupported lifecycle action "$type" at $name.$event.');
         }
         _map(action['props'], 'action.props');
@@ -378,8 +385,9 @@ final class MpRouteRegistry {
           given.containsKey(key) ? given[key] : spec['default'],
           build: build,
         );
-      } else if (spec['required'] == true)
+      } else if (spec['required'] == true) {
         _bad('Missing parameter "$key".');
+      }
     }
     return out;
   }

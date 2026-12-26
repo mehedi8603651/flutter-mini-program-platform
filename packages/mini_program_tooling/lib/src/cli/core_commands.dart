@@ -34,6 +34,11 @@ extension CliCoreCommands on CliContext {
 
   Future<int> _runCreate(List<String> arguments) async {
     final parser = ArgParser()
+      ..addOption(
+        'template',
+        allowed: ['minimal', 'scalable'],
+        defaultsTo: 'minimal',
+      )
       ..addFlag(
         'help',
         abbr: 'h',
@@ -107,6 +112,7 @@ extension CliCoreCommands on CliContext {
         description: results.option('description'),
         capabilities: parseCapabilities(results.option('capabilities')!),
         backendTemplate: results.option('with-backend'),
+        scalable: results.option('template') == 'scalable',
         screenFormat: results.option('screen-format') ?? 'mp',
         force: results.flag('force'),
       ),

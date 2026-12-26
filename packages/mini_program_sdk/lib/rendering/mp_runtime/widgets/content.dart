@@ -136,8 +136,10 @@ class _MpRichTextState extends State<_MpRichText> {
   }
 
   void _dispatch(_MpAction action) {
-    if (!mounted || MiniProgramSdkScope.maybeOf(context)?.isForeground != true)
+    if (!mounted ||
+        MiniProgramSdkScope.maybeOf(context)?.isForeground != true) {
       return;
+    }
     MiniProgramInteractionSurface.userInput(context);
     unawaited(
       _MpActionDispatcher.dispatch(

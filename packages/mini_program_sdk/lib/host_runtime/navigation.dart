@@ -248,8 +248,9 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
       'Mini-program navigation was superseded.',
     );
     final manifest = _manifest;
-    if (manifest == null || _screenStack.isEmpty || _hostDisposed)
+    if (manifest == null || _screenStack.isEmpty || _hostDisposed) {
       return failure('routes_unavailable', 'Navigation is unavailable.');
+    }
     if (_confirmingExit) return cancelled();
     final generation = ++_navigationGeneration;
     bool current() => _navigationCurrent(manifest, generation);
@@ -267,6 +268,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
       if (_hasExitGuard && !await _allowExit()) return cancelled();
       if (!current()) return superseded();
       var returnToBranch = false;
+      String? resetBranch;
       Map<String, dynamic>? destination;
       if (reverse) {
         if (mode == 'pop' && stack.length == 1 && history.isNotEmpty) {
@@ -283,16 +285,18 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
             _ => stack.length - 2,
           };
           if (index < 0) {
-            if (mode == 'backTo')
+            if (mode == 'backTo') {
               return failure(
                 'screen_not_in_stack',
                 'The requested screen is not in this history.',
               );
+            }
             return cancelled();
           }
           if (index == stack.length - 1) return cancelled();
-          if (data.isNotEmpty)
+          if (data.isNotEmpty) {
             result = registry?.result(previous.screenId, data) ?? data;
+          }
           stack = stack.take(index + 1).toList();
           stack.last = stack.last.withRouteResult(result);
           if (registry != null) destination = stack.last.routeParams;
@@ -300,12 +304,15 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
       }
 
       if (mode == 'branch') {
-        if (registry == null)
+        if (registry == null) {
           throw const FormatException('No shell configured.');
+        }
         final config = registry.branch(branch!);
         if (active == branch) {
-          if (config['preserveOnReselect'] == true || stack.length == 1)
+          if (config['preserveOnReselect'] == true || stack.length == 1) {
             return cancelled();
+          }
+          resetBranch = branch;
           stack = [stack.first.withRouteResult({})];
           destination = stack.last.routeParams;
         } else {
@@ -329,8 +336,9 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         }
       } else if (!reverse) {
         if (target != null) {
-          if (registry == null)
+          if (registry == null) {
             throw const FormatException('No declarative route registry.');
+          }
           destination = target(registry);
         } else if (registry != null) {
           final route = registry.byScreen(screenId!);
@@ -365,11 +373,13 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         for (var redirects = 0; ; redirects++) {
           final guard = _blocked(registry, destination!);
           if (guard == null) break;
-          if (redirects >= 8)
+          if (redirects >= 8) {
             return failure('route_redirect_loop', 'Too many route redirects.');
+          }
           if (guard['kind'] == 'authenticated' &&
-              guard['resumeAfterLogin'] == true)
+              guard['resumeAfterLogin'] == true) {
             pending = destination;
+          }
           destination = registry.resolve(guard['redirect']);
           if (mode == 'branch' || reverse) mode = 'replace';
         }
@@ -410,11 +420,12 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
             routeParams: params,
           );
           if (!current() || loaded == null) return superseded();
-          if (registry != null && _blocked(registry, params) != null)
+          if (registry != null && _blocked(registry, params) != null) {
             return failure(
               'route_guard_rejected',
               'Access changed while loading the route.',
             );
+          }
           stack.add(loaded);
           if (loaded.failure != null) break;
         }
@@ -444,8 +455,12 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
             _enteredRoutes.remove(key);
           }
         }
-        if (retainedOld)
+        if (retainedOld) {
           _routeStates[previous.navigationIdentity]?.active = false;
+        }
+        if (resetBranch != null) {
+          _stateManager.remove('branch.$resetBranch');
+        }
         _routeState(screen).active = true;
         _routeContext = null;
         _motion =

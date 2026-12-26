@@ -2,6 +2,42 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_sdk/mini_program_sdk.dart';
 
 void main() {
+  test('inspector coalesces commits, excludes values and ignores rollback', () {
+    final store = MpStore();
+    addTearDown(store.dispose);
+    final events = <MpStateDiagnostics>[];
+    store.onDiagnostics = events.add;
+    store.batchUpdates(() {
+      store.set('cart.note', 'private');
+      store.set('cart.qty', 1);
+    });
+    expect(events.single.changedPaths, 2);
+    expect(events.single.entries, 3);
+    expect(events.single.toString(), isNot(contains('private')));
+    expect(
+      () => store.batchUpdates(() {
+        store.set('cart.qty', 3);
+        throw StateError('cancel');
+      }),
+      throwsStateError,
+    );
+    expect(events, hasLength(1));
+  });
+  test('one thousand writes in a batch notify one affected selector once', () {
+    final store = MpStore();
+    addTearDown(store.dispose);
+    var signals = 0;
+    store.watch('cart.qty').addListener(() => signals++);
+    store.watch('other.qty').addListener(() => fail('unrelated watcher'));
+    store.batchUpdates(() {
+      for (var i = 0; i < 1000; i++) {
+        store.set('cart.qty', i);
+      }
+    });
+    expect(signals, 1);
+    expect(store.get('cart.qty'), 999);
+  });
+
   test('outer rollback undoes a successful nested batch and clear', () {
     final s = MpStore()
       ..set('item.qty', 1)

@@ -264,3 +264,7 @@ their own AI server and execute existing UI operations through an opt-in
 controller. Mini-program authors keep their pure-Dart UI and existing actions.
 See [foreground AI interaction](docs/foreground_ai_interaction.md) for embedded
 and separate Android task setup, limits, and the emulator/live-model test.
+
+## Feature-first mini-programs
+
+See [Milestone 12](docs/milestone-12.md) for scalable projects, typed application state, lifecycle ownership, generators and diagnostics. Food Order uses mp/app/router.dart and mp/features. Keep authoring pure Dart and compile events to validated actions.

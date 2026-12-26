@@ -100,6 +100,7 @@ class MiniProgramHost extends StatefulWidget {
     this.screenCache,
     this.cacheManager,
     this.featureFlagEvaluator = const AllowAllFeatureFlagEvaluator(),
+    this.onStateDiagnostics,
     this.logger = const DebugPrintSdkLogger(),
     this.renderers = const <MiniProgramScreenRenderer>[],
     this.loadingBuilder,
@@ -139,6 +140,7 @@ class MiniProgramHost extends StatefulWidget {
   final ScreenCache? screenCache;
   final MiniProgramCacheManager? cacheManager;
   final FeatureFlagEvaluator featureFlagEvaluator;
+  final void Function(MpStateDiagnostics)? onStateDiagnostics;
   final SdkLogger logger;
   final List<MiniProgramScreenRenderer> renderers;
   final WidgetBuilder? loadingBuilder;

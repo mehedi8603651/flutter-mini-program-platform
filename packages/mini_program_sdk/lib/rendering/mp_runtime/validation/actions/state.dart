@@ -1,6 +1,40 @@
 part of '../../../mp_screen_renderer.dart';
 
 extension _MpStateActionValidation on MpScreenValidator {
+  _MpAction _parseComputeAction(Map<String, dynamic> props, String path) {
+    final op = props['op'];
+    final kind = props['kind'];
+    final left = props['left'];
+    final rhs = props['right'];
+    _validateObjectKeys(props, {
+      'key',
+      'kind',
+      'op',
+      'left',
+      if (op != 'read') 'right',
+    }, path: path);
+    _requiredStateKey(props, 'key', path: path);
+    const numeric = {'int', 'double', 'num'};
+    if (!{...numeric, 'bool', 'string'}.contains(kind) ||
+        left is! String ||
+        !_MpBindingResolver.isSingleBindingExpression(left) ||
+        !{'add', 'sub', 'mul', 'eq', 'lt', 'gt', 'read'}.contains(op) ||
+        (op != 'read' && !props.containsKey('right')) ||
+        (op == 'eq' &&
+            (kind != 'bool' ||
+                !(rhs is String || rhs is bool || rhs is num))) ||
+        (op != 'read' &&
+            op != 'eq' &&
+            (rhs is! num ||
+                !rhs.isFinite ||
+                ({'gt', 'lt'}.contains(op)
+                    ? kind != 'bool'
+                    : !numeric.contains(kind))))) {
+      _fail('Invalid typed state expression.', path: path);
+    }
+    return _MpAction(type: 'state.compute', props: props);
+  }
+
   _MpAction _parseStateSetAction(
     String type,
     Map<String, dynamic> props,

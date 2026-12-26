@@ -17,7 +17,7 @@ void main() {
 Usage: miniprogram <command> [arguments]
 
 Commands:
-  create <mini-program-id> [--screen-format mp] [--with-backend mock]
+  create <mini-program-id> [--screen-format mp] [--with-backend mock] [--template minimal|scalable]
   capabilities [--json]
   doctor [--json]
   env init|list|status
@@ -27,6 +27,7 @@ Commands:
   artifact verify [mini-program-id]
   preview -d <chrome|edge|ios|linux|macos|windows|emulator-5554|android-device-id|android-wifi-device-id> [mini-program-id]
   validate [mini-program-id]
+  generate feature|page|route|component|controller|repository|cubit|bloc <name> [--feature name]
   routes list|validate|generate [mini-program-id] [--json]
   theme validate [mini-program-id] [--json]
   publish [mini-program-id] [--target local|static] [--output <folder>] [--clean]

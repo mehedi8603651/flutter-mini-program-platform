@@ -34,47 +34,125 @@ part 'mp_screen_renderer_test/canvas_tests.dart';
 part 'mp_screen_renderer_test/test_fixtures.dart';
 
 void main() {
- testWidgets('V2 slot button binds loading, blocks submission and renders themed content',(tester)async{
- final state=MpStateManager()..set('busy',true);
- addTearDown(state.dispose);
- await _pumpBottomBar(tester,Mp.card(header:Mp.text('Items'),footer:Mp.text('Summary'),child:Mp.button(
-   child:Mp.text('Submit'),loadingChild:Mp.text('Pending'),loading:'{{state.busy}}',
-   style:const MpButtonStyle(backgroundColor:'{{state.color}}'),action:Mp.state.set('sent',true))),
- state:state);
- expect(find.text('Items'), findsOneWidget);
- expect(find.text('Summary'), findsOneWidget);
- await tester.tap(find.text('Pending'),warnIfMissed:false);
- expect(state.get('sent'),isNull);
- state.set('busy',false);state.set('color','#008800');
- await tester.pumpAndSettle();
- await tester.tap(find.text('Submit'),warnIfMissed:false);await tester.pumpAndSettle();
- expect(state.get('sent'),true);
- });
- test('V2 rejects unknown slots, invalid styles and continuous backend dispatch',(){
- final screen=_bottomScreen(Mp.button(child:Mp.text('Tap'),action:Mp.router.pop()));
- final props=(screen['root'] as Map)['props'] as Map;
- void validate()=>const MpScreenValidator().validate(screen,expectedScreenId:'coupon_home');
- validate();
- props['componentStyle']={'fontSize':-1};
- expect(validate,throwsA(isA<MiniProgramRenderException>()));
- props.remove('componentStyle');(props['slots'] as Map)['typo']=Mp.text('oops').toJson();
- expect(validate,throwsA(isA<MiniProgramRenderException>()));
- screen['root']={'type':'gesture','props':{'onPanUpdate':Mp.router.pop().toJson()},'children':[Mp.text('x').toJson()]};
- expect(validate,throwsA(isA<MiniProgramRenderException>()));
- });
- testWidgets('V2 inline fields and motion targets follow state',(tester)async{
- final state=MpStateManager()..set('zoom',1);
- addTearDown(state.dispose);
- await _pumpBottomBar(tester,Mp.column(children:[
- Mp.stateTextField(stateKey:'query',readOnly:true,decoration:MpInputDecoration(prefix:Mp.text('Prefix'),suffix:Mp.text('Suffix'))),
- Mp.animatedScale(scale:'{{state.zoom}}',child:Mp.text('Zoom')),
- ]),state:state);
- expect(find.text('Prefix'),findsOneWidget);
- expect(find.text('Suffix'),findsOneWidget);
- expect(tester.widget<EditableText>(find.byType(EditableText)).readOnly,true);
- state.set('zoom',1.25);await tester.pumpAndSettle();
- expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale,1.25);
- });
+  testWidgets('typed computation reads current state on every tap', (
+    tester,
+  ) async {
+    final manager = MpStateManager();
+    addTearDown(manager.dispose);
+    final counter = MpController(namespace: 'counter');
+    final count = counter.field<int>('count', initialValue: 1);
+    await _pumpBottomBar(
+      tester,
+      counter.mount(
+        Mp.button(label: 'Plus', action: count.assign(count.value + 2)),
+      ),
+      state: manager,
+    );
+    for (final value in [3, 5]) {
+      await tester.tap(find.text('Plus'));
+      await tester.pumpAndSettle();
+      expect(manager.get('counter.count'), value);
+    }
+    for (final bad in <Object>['wrong', 9223372036854775807]) {
+      manager.set('counter.count', bad);
+      await tester.tap(find.text('Plus'));
+      await tester.pumpAndSettle();
+      expect(manager.get('counter.count'), bad);
+    }
+  });
+
+  testWidgets(
+    'V2 slot button binds loading, blocks submission and renders themed content',
+    (tester) async {
+      final state = MpStateManager()..set('busy', true);
+      addTearDown(state.dispose);
+      await _pumpBottomBar(
+        tester,
+        Mp.card(
+          header: Mp.text('Items'),
+          footer: Mp.text('Summary'),
+          child: Mp.button(
+            child: Mp.text('Submit'),
+            loadingChild: Mp.text('Pending'),
+            loading: '{{state.busy}}',
+            style: const MpButtonStyle(backgroundColor: '{{state.color}}'),
+            action: Mp.state.set('sent', true),
+          ),
+        ),
+        state: state,
+      );
+      expect(find.text('Items'), findsOneWidget);
+      expect(find.text('Summary'), findsOneWidget);
+      await tester.tap(find.text('Pending'), warnIfMissed: false);
+      expect(state.get('sent'), isNull);
+      state.set('busy', false);
+      state.set('color', '#008800');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Submit'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(state.get('sent'), true);
+    },
+  );
+  test(
+    'V2 rejects unknown slots, invalid styles and continuous backend dispatch',
+    () {
+      final screen = _bottomScreen(
+        Mp.button(child: Mp.text('Tap'), action: Mp.router.pop()),
+      );
+      final props = (screen['root'] as Map)['props'] as Map;
+      void validate() => const MpScreenValidator().validate(
+        screen,
+        expectedScreenId: 'coupon_home',
+      );
+      validate();
+      props['componentStyle'] = {'fontSize': -1};
+      expect(validate, throwsA(isA<MiniProgramRenderException>()));
+      props.remove('componentStyle');
+      (props['slots'] as Map)['typo'] = Mp.text('oops').toJson();
+      expect(validate, throwsA(isA<MiniProgramRenderException>()));
+      screen['root'] = {
+        'type': 'gesture',
+        'props': {'onPanUpdate': Mp.router.pop().toJson()},
+        'children': [Mp.text('x').toJson()],
+      };
+      expect(validate, throwsA(isA<MiniProgramRenderException>()));
+    },
+  );
+  testWidgets('V2 inline fields and motion targets follow state', (
+    tester,
+  ) async {
+    final state = MpStateManager()..set('zoom', 1);
+    addTearDown(state.dispose);
+    await _pumpBottomBar(
+      tester,
+      Mp.column(
+        children: [
+          Mp.stateTextField(
+            stateKey: 'query',
+            readOnly: true,
+            decoration: MpInputDecoration(
+              prefix: Mp.text('Prefix'),
+              suffix: Mp.text('Suffix'),
+            ),
+          ),
+          Mp.animatedScale(scale: '{{state.zoom}}', child: Mp.text('Zoom')),
+        ],
+      ),
+      state: state,
+    );
+    expect(find.text('Prefix'), findsOneWidget);
+    expect(find.text('Suffix'), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).readOnly,
+      true,
+    );
+    state.set('zoom', 1.25);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale,
+      1.25,
+    );
+  });
 
   test('validates mixed text and display formulas in an Mp screen', () {
     final screen = _screenWith((json) {

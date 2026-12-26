@@ -30,6 +30,7 @@ void main() {
         'context.dart',
         'core_commands.dart',
         'env_commands.dart',
+        'generate_commands.dart',
         'host_partner_commands.dart',
         'json_output_helpers.dart',
         'miniprogram_cli_constants.dart',

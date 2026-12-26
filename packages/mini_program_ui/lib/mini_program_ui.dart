@@ -2,6 +2,7 @@
 library;
 
 export 'src/mp.dart';
+export 'src/features/state/application.dart';
 export 'src/core/mp_action.dart';
 export 'src/core/mp_node.dart';
 export 'src/features/content/image_models.dart';

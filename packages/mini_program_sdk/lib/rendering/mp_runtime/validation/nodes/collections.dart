@@ -198,8 +198,9 @@ extension _MpCollectionNodeValidation on MpScreenValidator {
           'spaceEvenly',
         },
       };
-      if (props.containsKey(key) && !allowed.contains(props[key]))
+      if (props.containsKey(key) && !allowed.contains(props[key])) {
         _fail('Unsupported wrap $key.', path: '$path.props.$key');
+      }
     }
     _validateNonEmptyChildren(children, nodeType: 'wrap', path: path);
     return _MpNode(

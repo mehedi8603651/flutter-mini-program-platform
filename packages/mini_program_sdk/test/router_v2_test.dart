@@ -44,6 +44,7 @@ class _Source implements MiniProgramSource {
           children: [
             Mp.text('Home {{route.branchIndex}} / {{route.result.saved}}'),
             Mp.text('Entered {{state.entered}}'),
+            Mp.text('Branch {{state.branch.home.filter}}'),
             Mp.button(
               label: 'Details',
               action: Mp.router.pushNamed('detail', pathParameters: {'id': 12}),
@@ -82,7 +83,16 @@ class _Source implements MiniProgramSource {
         screen: () => Mp.column(
           children: [
             Mp.text('Item {{route.path.id}}, count={{state.local.qty}}'),
-            Mp.button(label: 'Change', action: Mp.state.set('local.qty', 2)),
+            Mp.button(
+              label: 'Change',
+              action: Mp.action.sequence([
+                Mp.state.set('local.qty', 2),
+                MpNamespace.branch(
+                  'home',
+                ).field<String>('filter', initialValue: '').set('active'),
+              ]),
+            ),
+            Mp.button(label: 'Reselect', action: Mp.router.goBranch('home')),
             Mp.button(
               label: 'Again',
               action: Mp.router.pushNamed('detail', pathParameters: {'id': 13}),
@@ -194,6 +204,7 @@ void main() {
       expect(find.text('Item 12, count=2'), findsOneWidget);
       await _tap(tester, 'Done');
       expect(find.text('Home 0 / true'), findsOneWidget);
+      expect(find.text('Branch active'), findsOneWidget);
       await _tap(tester, 'Details');
       await _back(tester);
       expect(find.text('Home 0 / '), findsOneWidget);
@@ -201,6 +212,15 @@ void main() {
       expect(find.text('Orders 1'), findsOneWidget);
     },
   );
+  testWidgets('returning to branch root releases its namespace', (
+    tester,
+  ) async {
+    await _open(tester);
+    await _tap(tester, 'Details');
+    await _tap(tester, 'Change');
+    await _tap(tester, 'Reselect');
+    expect(find.text('Branch '), findsOneWidget);
+  });
   testWidgets('guard redirects to login and authenticated resume replaces it', (
     tester,
   ) async {

@@ -58,6 +58,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   @override
   void initState() {
     super.initState();
+    _stateManager.store.onDiagnostics = widget.onStateDiagnostics;
     _surfaceVisibility = widget.visibility;
     WidgetsBinding.instance.addObserver(this);
     _cacheManager = widget.cacheManager ?? MiniProgramCacheManager.inMemory();
@@ -96,6 +97,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   @override
   void didUpdateWidget(covariant MiniProgramHost oldWidget) {
     super.didUpdateWidget(oldWidget);
+    _stateManager.store.onDiagnostics = widget.onStateDiagnostics;
     _unlistenForRoutes(oldWidget);
     _listenForRoutes(widget);
 

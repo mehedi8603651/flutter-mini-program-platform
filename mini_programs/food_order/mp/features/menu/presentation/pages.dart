@@ -1,5 +1,6 @@
 import 'package:mini_program_ui/mini_program_ui.dart';
-import 'shared.dart';
+import '../../../shared/components.dart';
+import '../../cart/application/cart.dart';
 
 MpNode buildFoodOrderHome() => menuPage('menu', 'Food Order');
 
@@ -43,7 +44,7 @@ MpNode menuPage(String key, String title) {
       stack([
         cartLink(),
         Mp.condition(
-          condition: '{{backend.cart.data.hasOrder}}',
+          condition: cartRepository.resource.field<bool>('hasOrder').bind(),
           whenTrue: track(),
         ),
       ]),
@@ -118,9 +119,6 @@ MpNode details() => page('Dish details', [
   request(
     'cart',
     'cart',
-    stack([
-      button('Add to cart', change('{{route.path.id}}', 'add')),
-      cartLink(),
-    ]),
+    stack([button('Add to cart', addItem('{{route.path.id}}')), cartLink()]),
   ),
 ]);

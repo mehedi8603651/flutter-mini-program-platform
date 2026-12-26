@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Project template picker and mini-program generator command.
 - Expose route listing, validation, helper generation and theme validation through the configured CLI.
 
 ## 0.4.1

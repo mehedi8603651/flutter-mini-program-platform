@@ -142,6 +142,22 @@ export function activate(context: vscode.ExtensionContext): void {
         refreshStatus,
       ),
     ),
+    vscode.commands.registerCommand('miniProgramTools.generate', async () => {
+      const kind = await vscode.window.showQuickPick(
+        ['feature', 'page', 'route', 'component', 'controller', 'repository', 'cubit', 'bloc'],
+        { placeHolder: 'Choose a mini-program generator' },
+      );
+      if (!kind) return;
+      const name = await vscode.window.showInputBox({ prompt: 'Name in lower_snake_case' });
+      if (!name) return;
+      const feature = kind === 'feature' ? '' : await vscode.window.showInputBox({ prompt: 'Feature name (optional)' });
+      if (feature === undefined) return;
+      return runMiniProgramWorkspaceCliCommand(
+        'Generate ' + kind,
+        (root) => ['generate', kind, name, '--mini-program-root', root, ...(feature ? ['--feature', feature] : [])],
+        output, refreshStatus,
+      );
+    }),
     vscode.commands.registerCommand('miniProgramTools.routesList', () =>
       runMiniProgramWorkspaceCliCommand(
         'List Routes',

@@ -16,8 +16,9 @@ abstract final class MpDesignValidation {
     String path, [
     Set<String>? keys,
   ]) {
-    if (value is! Map || value.keys.any((key) => key is! String))
+    if (value is! Map || value.keys.any((key) => key is! String)) {
       _bad(path, 'an object');
+    }
     final map = value.cast<String, dynamic>();
     if (keys != null) {
       for (final key in map.keys) {
@@ -35,16 +36,18 @@ abstract final class MpDesignValidation {
     bool dynamicValue = true,
   }) {
     if (dynamicValue && (binding(value) || token(value))) return;
-    if (value is! num || !value.isFinite || value < min || value > max)
+    if (value is! num || !value.isFinite || value < min || value > max) {
       _bad(path, 'a finite number between $min and $max');
+    }
   }
 
   static void color(Object? value, String path, {bool literal = false}) {
     if (value is String &&
         (_color.hasMatch(value) ||
             (!literal &&
-                (_token.hasMatch(value) || token(value) || binding(value)))))
+                (_token.hasMatch(value) || token(value) || binding(value))))) {
       return;
+    }
     _bad(path, 'a color');
   }
 
@@ -140,8 +143,9 @@ abstract final class MpDesignValidation {
         case 'italic':
           if (v is! bool) _bad(p, 'boolean');
         case 'fontFamily':
-          if (v is! String || !_token.hasMatch(v))
+          if (v is! String || !_token.hasMatch(v)) {
             _bad(p, 'a registered font key');
+          }
         case 'decoration':
           choice(v, p, {'none', 'underline', 'overline', 'lineThrough'});
         case 'size':
@@ -167,8 +171,9 @@ abstract final class MpDesignValidation {
       metric(e.value, '$path.${e.key}', dynamicValue: false);
     }
     for (final axis in ['Width', 'Height']) {
-      if ((map['min$axis'] ?? 0) > (map['max$axis'] ?? 4096))
+      if ((map['min$axis'] ?? 0) > (map['max$axis'] ?? 4096)) {
         _bad(path, 'ordered constraints');
+      }
     }
   }
 
@@ -196,8 +201,9 @@ abstract final class MpDesignValidation {
       'image',
     });
     if (map.containsKey('color')) color(map['color'], '$path.color');
-    if (map.containsKey('shape'))
+    if (map.containsKey('shape')) {
       choice(map['shape'], path, {'circle', 'rectangle'});
+    }
     if (map.containsKey('borderRadius')) {
       if (map['shape'] == 'circle') _bad(path, 'a circle without corner radii');
       insets(map['borderRadius'], '$path.borderRadius', corners: true);
@@ -223,11 +229,13 @@ abstract final class MpDesignValidation {
                 (side) =>
                     side['color'] != sides.values.first['color'] ||
                     side['width'] != sides.values.first['width'],
-              )))
+              ))) {
         _bad(path, 'a circle with a uniform border');
+      }
     }
-    if (map.containsKey('shadows') && !token(map['shadows']))
+    if (map.containsKey('shadows') && !token(map['shadows'])) {
       shadows(map['shadows'], '$path.shadows');
+    }
     if (map.containsKey('gradient')) {
       final gradient = object(map['gradient'], '$path.gradient', {
         'direction',
@@ -241,12 +249,13 @@ abstract final class MpDesignValidation {
         'radial',
       });
       final colors = gradient['colors'];
-      if (colors is! List || colors.length < 2 || colors.length > 8)
+      if (colors is! List || colors.length < 2 || colors.length > 8) {
         _bad(path, 'two to eight gradient colors');
+      }
       for (final c in colors) {
         color(c, path);
       }
-      if (gradient.containsKey('radius'))
+      if (gradient.containsKey('radius')) {
         metric(
           gradient['radius'],
           path,
@@ -254,6 +263,7 @@ abstract final class MpDesignValidation {
           max: 10,
           dynamicValue: false,
         );
+      }
     }
     if (map.containsKey('image')) {
       final image = object(map['image'], '$path.image', {

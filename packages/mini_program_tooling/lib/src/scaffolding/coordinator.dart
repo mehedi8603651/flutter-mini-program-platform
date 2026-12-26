@@ -48,6 +48,7 @@ Future<MiniProgramScaffoldResult> scaffoldMiniProgram(
     backendTemplate: backendTemplate,
     screenFormat: screenFormat,
     force: request.force,
+    scalable: request.scalable,
   );
   final managedFiles = await buildScaffoldManagedFiles(specification);
   final createdPaths = await writeScaffoldManagedFiles(managedFiles);

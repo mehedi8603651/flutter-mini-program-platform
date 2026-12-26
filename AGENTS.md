@@ -2210,3 +2210,7 @@ At the beginning of a new task:
 5. Keep edits scoped and preserve user changes.
 6. Implement through verification; do not stop after a proposal unless the user requested planning only.
 7. Update this guide when architecture, important paths, generated boundaries, commands, or persistent future work changes.
+
+## Feature-first mini-programs
+
+See [Milestone 12](docs/milestone-12.md) for scalable projects, typed application state, lifecycle ownership, generators and diagnostics. Food Order uses mp/app/router.dart and mp/features. Keep authoring pure Dart and compile events to validated actions.

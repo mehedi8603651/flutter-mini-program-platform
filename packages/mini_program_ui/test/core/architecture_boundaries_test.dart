@@ -26,10 +26,23 @@ void main() {
         final featuresPath =
             '${Platform.pathSeparator}features${Platform.pathSeparator}';
         if (file.path.contains(corePath)) {
-          // Program assembly may depend on declarative feature models.
+          expect(source, isNot(contains('/features/')));
           expect(source, isNot(contains('/program/')));
         }
         if (file.path.contains(programPath)) {
+          final imports = RegExp(
+            r"import '../features/([^']+)'",
+          ).allMatches(source);
+          for (final match in imports) {
+            expect(
+              match[1],
+              isIn([
+                'navigation/routes.dart',
+                'shared/design_models.dart',
+                'theme/theme_nodes.dart',
+              ]),
+            );
+          }
           expect(source, isNot(contains("import '../mp.dart'")));
         }
         if (file.path.contains(featuresPath)) {

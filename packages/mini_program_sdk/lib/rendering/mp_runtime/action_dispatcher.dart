@@ -102,60 +102,11 @@ abstract final class _MpActionDispatcher {
         ),
         final type when _MpOverlayActionHandler._actions.contains(type) =>
           _MpOverlayActionHandler.run(context, action.type, props, bindings),
-        'state.set' || 'state.put' => _MpStateActionHandler._setState(
+        final type when type.startsWith('state.') => _MpStateActionHandler.run(
           scope,
-          action.type,
+          type,
           props,
         ),
-        'state.setDefault' => _MpStateActionHandler._setDefaultState(
-          scope,
-          props,
-        ),
-        'state.patch' => _MpStateActionHandler._patchState(scope, props),
-        'state.increment' => _MpStateActionHandler._mutateNumberState(
-          scope,
-          props,
-          subtract: false,
-        ),
-        'state.decrement' => _MpStateActionHandler._mutateNumberState(
-          scope,
-          props,
-          subtract: true,
-        ),
-        'state.copy' => _MpStateActionHandler._copyState(scope, props),
-        'state.toggle' => _MpStateActionHandler._toggleState(scope, props),
-        'state.appendText' => _MpStateActionHandler._appendStateText(
-          scope,
-          props,
-        ),
-        'state.backspace' => _MpStateActionHandler._backspaceStateText(
-          scope,
-          props,
-        ),
-        'state.listAppend' => _MpStateActionHandler._addStateListValue(
-          scope,
-          props,
-          prepend: false,
-        ),
-        'state.listPrepend' => _MpStateActionHandler._addStateListValue(
-          scope,
-          props,
-          prepend: true,
-        ),
-        'state.listInsert' => _MpStateActionHandler._insertStateListValue(
-          scope,
-          props,
-        ),
-        'state.listRemoveAt' => _MpStateActionHandler._removeStateListAt(
-          scope,
-          props,
-        ),
-        'state.listRemoveValue' => _MpStateActionHandler._removeStateListValue(
-          scope,
-          props,
-        ),
-        'state.remove' => _MpStateActionHandler._removeState(scope, props),
-        'state.clear' => _MpStateActionHandler._clearState(scope),
         'math.evaluate' => _MpMathActionHandler._evaluateMath(scope, props),
         'math.compare' => _MpMathActionHandler._compareMath(scope, props),
         'math.randomInt' => _MpMathActionHandler._randomMathInt(scope, props),

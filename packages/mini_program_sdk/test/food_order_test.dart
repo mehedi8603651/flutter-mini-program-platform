@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart'
@@ -37,6 +38,14 @@ class _Connector implements MiniProgramBackendConnector {
 }
 
 void main() {
+  test('all V2 screens including guarded login validate', () {
+    for (final entry in miniProgram.buildScreensJson().entries) {
+      const MpScreenValidator().validate(
+        jsonDecode(jsonEncode(entry.value)),
+        expectedScreenId: entry.key,
+      );
+    }
+  });
   testWidgets(
     'Food Order renders on a narrow screen with larger text and retries the same draft',
     (tester) async {
@@ -46,16 +55,9 @@ void main() {
       final store = MiniProgramBackendStore();
       final state = MpStateManager();
       final screens = miniProgram.buildScreensJson();
-      const manifest = MiniProgramManifest(
-        id: 'food_order',
-        version: '1.0.0',
-        entry: 'food_order_home',
-        contractVersion: '1.0.0',
-        sdkVersionRange: SdkVersionRange(value: '>=1.0.0 <2.0.0'),
-        requiredCapabilities: [],
-        screenFormat: MiniProgramScreenFormats.mp,
-        screenSchemaVersion: 1,
-      );
+      final manifest = MiniProgramManifest.fromJson(
+jsonDecode(File('../../mini_programs/food_order/manifest.json').readAsStringSync()) as Map<String,dynamic>,
+);
       Future<void> open(String screen, [Json params = const {}]) async {
         await tester.pumpWidget(
           MaterialApp(
@@ -137,7 +139,12 @@ void main() {
       await tap('−');
       await open('checkout');
       expect(find.text('Total ৳260.00'), findsOneWidget);
-      await open('receipt', <String, dynamic>{
+      expect(find.text('Place order'),findsNothing);
+await tester.enterText(find.byType(EditableText),'Demo street');
+await tester.pumpAndSettle();
+await tap('Save address');
+expect(find.text('Place order'),findsOneWidget);
+await open('receipt', <String, dynamic>{
         'extra': <String, dynamic>{'draftId': connector.shop.draft},
       });
       await tap('Retry');

@@ -97,7 +97,8 @@ String _themeTypographyColor(Object? value, {required String path}) {
   if (MpScreenValidator._hexColorPattern.hasMatch(value)) {
     return value;
   }
-  if (MpDesignValidation.token(value) || MpDesignValidation.binding(value))
+  if (MpDesignValidation.token(value) || MpDesignValidation.binding(value)) {
     return value;
+  }
   return _themeTokenName(value, path: path);
 }

@@ -83,6 +83,10 @@
         "icon": "$(check)"
       },
       {
+        "command": "miniProgramTools.generate",
+        "title": "MiniProgram: Generate Feature or File"
+      },
+      {
         "command": "miniProgramTools.routesList",
         "title": "MiniProgram: List Routes",
         "icon": "$(symbol-method)"

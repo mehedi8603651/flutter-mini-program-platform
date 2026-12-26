@@ -27,8 +27,9 @@ abstract final class _MpNavigationActionHandler {
     Map<String, dynamic> props,
   ) {
     final router = scope.router;
-    if (router?.go == null)
+    if (router?.go == null) {
       return Future.value(_routerUnavailable('router.go'));
+    }
     return router!.go!(
       _stringProp(props, 'location'),
       _mapProp(props, 'extra'),

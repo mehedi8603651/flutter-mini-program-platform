@@ -74,6 +74,55 @@ Future<Map<String, String>> buildScaffoldManagedFiles(
     p.join(root, 'assets', '.gitkeep'): '',
   };
 
+  if (specification.scalable) {
+    String mp(String relative) =>
+        p.joinAll([root, 'mp', ...relative.split('/')]);
+    for (final id in [
+      specification.entryScreenId,
+      specification.detailsScreenId,
+    ]) {
+      files[mp('features/home/presentation/$id.dart')] = files.remove(
+        mp('screens/$id.dart'),
+      )!;
+    }
+    files[mp('program.dart')] = "export 'app/router.dart' show miniProgram;\n";
+    files[mp(
+      'app/router.dart',
+    )] = """import 'package:mini_program_ui/mini_program_ui.dart';
+import '../features/home/home.dart';
+import 'theme.dart';
+
+final miniProgram = MpProgram(
+  initialRoute: '/home',
+  theme: appTheme,
+  routes: MpFeature.compose([homeFeature]),
+);
+""";
+    files[mp(
+      'app/theme.dart',
+    )] = """import 'package:mini_program_ui/mini_program_ui.dart';
+
+const appTheme = MpThemeData(colors: {'primary': '#176145'});
+""";
+    files[mp('features/home/home.dart')] =
+        """import 'package:mini_program_ui/mini_program_ui.dart';
+import 'presentation/${specification.entryScreenId}.dart';
+import 'presentation/${specification.detailsScreenId}.dart';
+
+final homeFeature = MpFeature('home', [
+  MpRoute(name: 'home', path: '/home', screenId: '${specification.entryScreenId}', screen: $homeFunctionName),
+  MpRoute(name: 'details', path: '/details', screenId: '${specification.detailsScreenId}', screen: $detailsFunctionName),
+]);
+""";
+    files[mp('shared/components/.gitkeep')] = '';
+    files[mp('core/.gitkeep')] = '';
+    files[p.join(root, 'README.md')] = '''# ${specification.title}
+
+Edit mp/app/router.dart to compose feature routes. Keep shared components in
+mp/shared and technical constants in mp/core. Run miniprogram generate feature
+cart, register CartRoutes.feature and run miniprogram build.
+''';
+  }
   if (specification.withMockBackend) {
     files.addAll(_buildMockBackendFiles(specification));
   }

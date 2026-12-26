@@ -17,10 +17,13 @@ appId: dev.miniprogram.mini_program_preview_host
     element: '.*Search menu.*'
     direction: UP
 - tapOn: '.*Search menu.*'
-- inputText: 'y'
+- waitForAnimationToEnd
+- inputText: 'biryani'
 - hideKeyboard
 - assertNotVisible: Beef tehari
-- assertVisible: Chicken biryani
+- extendedWaitUntil:
+    visible: Chicken biryani
+    timeout: 30000
 - tapOn: Details
 - tapOn: Add to cart
 - assertVisible: 'Cart \(1\)'
@@ -53,8 +56,23 @@ appId: dev.miniprogram.mini_program_preview_host
 - tapOn:
     text: Password
 - inputText: demo1234
+- pressKey: Enter
+- runFlow:
+    when:
+      visible: Continue
+    commands:
+      - tapOn: Continue
+- extendedWaitUntil:
+    visible: Review order
+    timeout: 30000
+- scrollUntilVisible:
+    element: '.*Delivery address.*'
+- tapOn: '.*Delivery address.*'
+- inputText: Demo street
+- hideKeyboard
+- waitForAnimationToEnd
 - tapOn:
-    text: Sign in
+    text: Save address
 - extendedWaitUntil:
     visible: Place order
     timeout: 30000

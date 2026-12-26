@@ -69,8 +69,8 @@ maestro --device emulator-5554 test maestro/food_order.yaml
 
 Run Maestro from a fresh mock with the failure flag and the preview host
 configured to open Food Order on launch. It checks category browsing, paging,
-search, cart restoration after force-stop, quantity changes, removal, checkout,
-retry and status. Repeat with larger system text on a small Android screen.
+search, cart restoration after force-stop, quantity changes, removal, demo sign-in, delivery address,
+checkout, retry and status. Repeat with larger system text on a small Android screen.
 Check the Bengali names, scroll to the actions and use Back from a dish and
 cart to verify menu navigation. From `packages/mini_program_sdk` run
 `flutter test test/food_order_test.dart` for the narrow layout check.

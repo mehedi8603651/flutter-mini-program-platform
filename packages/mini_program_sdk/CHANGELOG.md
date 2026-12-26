@@ -1,3 +1,7 @@
+## Unreleased
+
+- Validated state.compute actions, opt-in state diagnostics, route cleanup and guarded resume validation.
+
 ## 0.8.0
 
 - Support optional host-provided LaTeX rendering without adding a math dependency to the core SDK.

@@ -11,6 +11,7 @@ class MiniProgramScaffoldRequest {
     this.backendTemplate,
     this.screenFormat = MiniProgramScreenFormats.mp,
     this.force = false,
+    this.scalable = false,
   });
 
   final String miniProgramId;
@@ -22,6 +23,7 @@ class MiniProgramScaffoldRequest {
   final String? backendTemplate;
   final String screenFormat;
   final bool force;
+  final bool scalable;
 }
 
 class MiniProgramScaffoldResult {
@@ -77,6 +79,7 @@ class MiniProgramScaffoldSpecification {
     required this.backendTemplate,
     required this.screenFormat,
     required this.force,
+    this.scalable = false,
   });
 
   final String? repoRootPath;
@@ -88,6 +91,7 @@ class MiniProgramScaffoldSpecification {
   final String? backendTemplate;
   final String screenFormat;
   final bool force;
+  final bool scalable;
 
   bool get withMockBackend => backendTemplate == 'mock';
   String get entryScreenId => '${miniProgramId}_home';

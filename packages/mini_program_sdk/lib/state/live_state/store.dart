@@ -23,6 +23,9 @@ class MpStore {
   bool _disposed = false;
   int _revision = 0;
 
+  /// Optional aggregate-only observer for committed updates.
+  void Function(MpStateDiagnostics)? onDiagnostics;
+
   /// Monotonic accepted-write counter; contains no state values.
   int get revision => _revision;
 
@@ -138,6 +141,7 @@ class MpStore {
     for (final watcher in _watchers.values) {
       watcher.target?.dispose();
     }
+    onDiagnostics = null;
     _watchers.clear();
     _listening.clear();
     _values.clear();
@@ -170,4 +174,18 @@ class _StateWatcher extends ValueNotifier<Object?> {
     super.removeListener(listener);
     if (!hasListeners) _listening.remove(this);
   }
+}
+
+/// Immutable counters only. No state keys or values cross this boundary.
+final class MpStateDiagnostics {
+  const MpStateDiagnostics._(
+    this.revision,
+    this.changedPaths,
+    this.entries,
+    this.bytes,
+  );
+  final int revision, changedPaths, entries, bytes;
+  @override
+  String toString() =>
+      'revision=$revision changes=$changedPaths entries=$entries bytes=$bytes';
 }
