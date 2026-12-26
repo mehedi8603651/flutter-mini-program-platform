@@ -7,6 +7,68 @@ import 'package:mini_program_contracts/mini_program_contracts.dart';
 import 'package:mini_program_sdk/mini_program_sdk.dart';
 
 void main() {
+  test('noCache disables conditional reuse of both response bodies', () async {
+    final json = jsonDecode(_manifestJson) as Map<String, dynamic>;
+    json['cachePolicy'] = {'manifest': 'noCache', 'entryScreen': 'noCache'};
+    final source = HttpMiniProgramSource(
+      apiBaseUri: Uri.parse('https://static.example/'),
+      client: MockClient((request) async {
+        expect(request.headers['If-None-Match'], isNull);
+        return http.Response(
+          request.url.path.endsWith('latest.json')
+              ? jsonEncode(json)
+              : _screenJson,
+          200,
+          headers: {'etag': '"tag"'},
+        );
+      }),
+    );
+    for (var i = 0; i < 2; i++) {
+      await source.loadManifest('profile_center');
+      await source.loadScreen(
+        miniProgramId: 'profile_center',
+        version: '1.0.0',
+        screenId: 'home',
+      );
+    }
+  });
+
+  test(
+    'conditional delivery reuses exact manifest and screen bodies on 304',
+    () async {
+      final seen = <Uri>{};
+      final source = HttpMiniProgramSource(
+        apiBaseUri: Uri.parse('https://static.example/'),
+        client: MockClient((request) async {
+          if (!seen.add(request.url)) {
+            expect(request.headers['If-None-Match'], '"v1"');
+            return http.Response('', 304);
+          }
+          expect(request.headers['If-None-Match'], isNull);
+          return http.Response(
+            request.url.path.endsWith('latest.json')
+                ? _manifestJson
+                : _screenJson,
+            200,
+            headers: {'etag': '"v1"'},
+          );
+        }),
+      );
+      for (var i = 0; i < 2; i++) {
+        expect((await source.loadManifest('profile_center')).version, '1.0.0');
+        expect(
+          await source.loadScreen(
+            miniProgramId: 'profile_center',
+            version: '1.0.0',
+            screenId: 'profile_center_home',
+          ),
+          jsonDecode(_screenJson),
+        );
+      }
+      expect(seen, hasLength(2));
+    },
+  );
+
   test('stops chunked downloads at the resource limit', () async {
     final client = _OversizeClient();
     final source = HttpMiniProgramSource(

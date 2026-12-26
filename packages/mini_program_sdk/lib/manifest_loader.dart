@@ -18,6 +18,7 @@ part 'delivery_loading/publisher_backend.dart';
 part 'delivery_loading/screen_cache.dart';
 part 'delivery_loading/stale_cache.dart';
 part 'delivery_loading/validation.dart';
+part 'delivery_loading/cache_first.dart';
 
 /// Loads, validates, and resolves the entry screen for a mini-program.
 class ManifestLoader {

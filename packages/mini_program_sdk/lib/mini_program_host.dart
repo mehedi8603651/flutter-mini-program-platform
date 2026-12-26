@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'mini_program_routing.dart';
+import 'mini_program_launch_policy.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart'
     hide MiniProgramCachePolicy;
 
@@ -69,6 +70,7 @@ class MiniProgramHost extends StatefulWidget {
     super.key,
     required this.miniProgramId,
     this.routing,
+    this.launchPolicy = const MiniProgramLaunchPolicy(),
     required this.sdkVersion,
     required this.source,
     required this.hostBridge,
@@ -108,6 +110,7 @@ class MiniProgramHost extends StatefulWidget {
   });
 
   final MiniProgramRoutingPolicy? routing;
+  final MiniProgramLaunchPolicy launchPolicy;
   final String miniProgramId;
   final String sdkVersion;
   final MiniProgramSource source;

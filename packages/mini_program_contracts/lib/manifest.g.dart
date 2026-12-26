@@ -33,6 +33,7 @@ Map<String, dynamic> _$MiniProgramCacheRuleToJson(
 
 const _$MiniProgramCacheModeEnumMap = {
   MiniProgramCacheMode.staleWhileError: 'staleWhileError',
+  MiniProgramCacheMode.cacheFirst: 'cacheFirst',
   MiniProgramCacheMode.noCache: 'noCache',
 };
 
@@ -120,7 +121,7 @@ _MiniProgramManifest _$MiniProgramManifestFromJson(Map<String, dynamic> json) =>
         featureFlags: $checkedConvert(
           'featureFlags',
           (v) =>
-              (v as List<dynamic>?)?.map((e) => e as String).toList() ??
+              (v as List<dynamic>?)?.map((e) => e as FeatureFlagKey).toList() ??
               const <FeatureFlagKey>[],
         ),
         cachePolicy: $checkedConvert(

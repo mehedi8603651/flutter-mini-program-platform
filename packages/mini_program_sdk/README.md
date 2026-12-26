@@ -30,6 +30,12 @@ The SDK stays provider-neutral:
 - optional runtime data uses the artifact-owned `publisher_backend.json`
 - provider SDKs, database clients, payment clients, secrets, and business rules stay outside the host app
 
+## Cache-first launch
+
+Set both `cachePolicy.manifest.mode` and `cachePolicy.entryScreen.mode` to `cacheFirst` in the artifact manifest. The SDK validates cached UI before display and checks for updates in the background. A new release takes effect on the next launch. Use `MiniProgramLaunchOptions.launchPolicy` to pass a `MiniProgramLaunchPolicy` with prefetch limits, priority routes and an optional `onMetric` callback.
+
+Reuse a cache bundle within one delivery context. For persistence across restarts, use `MiniProgramCacheBundle.fileBacked` with a dedicated app-private directory per context. Keep sensitive entry points on `noCache`.
+
 ## Drawers, sheets, and dialogs
 
 The SDK renders custom side panels, top/bottom sheets, and dialogs as owned

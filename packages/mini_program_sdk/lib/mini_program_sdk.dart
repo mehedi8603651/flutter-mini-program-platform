@@ -26,6 +26,7 @@ export 'mini_program_controller.dart';
 export 'mini_program_discovery.dart';
 export 'mini_program_failure.dart';
 export 'mini_program_host.dart';
+export 'mini_program_launch_policy.dart';
 export 'mini_program_routing.dart';
 export 'mini_program_launch_options.dart';
 export 'mini_program_launcher.dart';

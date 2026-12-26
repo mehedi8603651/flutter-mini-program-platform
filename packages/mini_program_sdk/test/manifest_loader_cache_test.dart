@@ -6,6 +6,34 @@ import 'package:mini_program_sdk/mini_program_sdk.dart'
     hide MiniProgramCachePolicy;
 
 void main() {
+  test(
+    'memory eviction promotes hits and disk cache falls through on eviction',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('m13_');
+      addTearDown(() => dir.delete(recursive: true));
+      final memory = InMemoryScreenCache(maxEntries: 2);
+      final disk = FileScreenCache(directory: dir, maxEntries: 1);
+      for (final cache in <ScreenCache>[memory, disk]) {
+        Future<void> put(String id) => cache.write(
+          CachedScreenEntry(
+            miniProgramId: 'app',
+            version: '1',
+            screenId: id,
+            cachedAt: DateTime.now(),
+            screenJson: {'screenId': id},
+          ),
+        );
+        Future<CachedScreenEntry?> get(String id) =>
+            cache.read(miniProgramId: 'app', version: '1', screenId: id);
+        await put('a');
+        await put('b');
+        expect(await get('a'), isNotNull);
+        await put('c');
+        expect(await get('b'), identical(cache, memory) ? isNull : isNotNull);
+      }
+    },
+  );
+
   group('last successful delivery', () {
     const rule = MiniProgramCacheRule(
       mode: MiniProgramCacheMode.staleWhileError,
@@ -67,6 +95,77 @@ void main() {
         expect((await load()).manifest.version, '1.1.0');
       },
     );
+    test(
+      'loadCached resolves a validated entry without source calls',
+      () async {
+        const loader = ManifestLoader();
+        await load();
+        source.manifestException = offline;
+        source.screenException = offline;
+
+        final cached = await loader.loadCached(
+          miniProgramId: 'profile_center',
+          sdkVersion: '1.1.0',
+          manifestCache: manifests,
+          screenCache: screens,
+          capabilityRegistry: CapabilityRegistry(<String>[CapabilityIds.auth]),
+          featureFlagEvaluator: const AllowAllFeatureFlagEvaluator(),
+          logger: const DebugPrintSdkLogger(),
+        );
+
+        expect(cached, isNotNull);
+        expect(cached!.manifest.id, 'profile_center');
+        expect(cached.entryScreenJson, _helloScreenJson);
+        expect(cached.usedStaleCache, isFalse);
+        expect(source.screenCalls, 1);
+      },
+    );
+    test(
+      'warm lookup enforces publisher opt-in, scope, age and host acceptance',
+      () async {
+        final loader = const ManifestLoader();
+        Future<LoadedMiniProgram?> warm({String? scope, bool auth = true}) =>
+            loader.loadCached(
+              requireCacheFirst: true,
+              deliveryScope: scope,
+              miniProgramId: 'profile_center',
+              sdkVersion: '1.1.0',
+              manifestCache: manifests,
+              screenCache: screens,
+              capabilityRegistry: CapabilityRegistry([
+                if (auth) CapabilityIds.auth,
+              ]),
+              featureFlagEvaluator: const AllowAllFeatureFlagEvaluator(),
+              logger: const DebugPrintSdkLogger(),
+            );
+        await load();
+        expect(await warm(), isNull);
+        const policy = MiniProgramCacheRule(
+          mode: MiniProgramCacheMode.cacheFirst,
+          maxStaleSeconds: 5,
+        );
+        source.manifest = source.manifest.copyWith(
+          cachePolicy: const MiniProgramCachePolicy(
+            manifest: policy,
+            entryScreen: policy,
+          ),
+        );
+        await load();
+        expect(await warm(), isNotNull);
+        expect(await warm(scope: 'other'), isNull);
+        expect(await warm(auth: false), isNull);
+        for (final offset in [-10, 10]) {
+          await manifests.write(
+            CachedManifestEntry(
+              miniProgramId: source.manifest.id,
+              manifest: source.manifest,
+              cachedAt: DateTime.now().add(Duration(seconds: offset)),
+            ),
+          );
+          expect(await warm(), isNull);
+        }
+      },
+    );
     test('wrong fresh and cached identity never loads a screen', () async {
       source.manifest = source.manifest.copyWith(id: 'other');
       expect((await discover()).canOpen, isFalse);
@@ -101,6 +200,25 @@ void main() {
         await expectLater(load(), throwsA(isA<MiniProgramLoadException>()));
         source.manifestException = offline;
         await expectLater(load(), throwsA(isA<MiniProgramLoadException>()));
+      },
+    );
+    test(
+      'oversized cache write does not block launch or publish an incomplete release',
+      () async {
+        final dir = await Directory.systemTemp.createTemp('m13_quota_');
+        addTearDown(() => dir.delete(recursive: true));
+        final result = await const ManifestLoader().load(
+          miniProgramId: 'profile_center',
+          sdkVersion: '1.1.0',
+          source: source,
+          manifestCache: manifests,
+          screenCache: FileScreenCache(directory: dir, maxDiskBytes: 5),
+          capabilityRegistry: CapabilityRegistry([CapabilityIds.auth]),
+          featureFlagEvaluator: const AllowAllFeatureFlagEvaluator(),
+          logger: const DebugPrintSdkLogger(),
+        );
+        expect(result.entryScreenJson, _helloScreenJson);
+        expect(await manifests.read('profile_center'), isNull);
       },
     );
     test('invalid entry cannot replace a valid screen', () async {

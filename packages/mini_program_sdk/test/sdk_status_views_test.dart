@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_sdk/mini_program_sdk.dart';
 
 void main() {
-  testWidgets('loading and error text remain accessible in short windows', (
+  testWidgets('loading indicator remains accessible in short windows', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(640, 200));
@@ -12,11 +12,12 @@ void main() {
     await tester.pumpWidget(_window(const SdkLoadingView()));
     await tester.pump();
     expect(tester.takeException(), isNull);
-    await tester.ensureVisible(find.text('Preparing the latest experience...'));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.ensureVisible(find.byType(CircularProgressIndicator));
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(
-      find.text('Preparing the latest experience...').hitTestable(),
+      find.byType(CircularProgressIndicator).hitTestable(),
       findsOneWidget,
     );
 

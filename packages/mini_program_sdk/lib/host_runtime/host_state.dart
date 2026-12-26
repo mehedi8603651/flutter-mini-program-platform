@@ -34,11 +34,21 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   MiniProgramBackendConnector? _activeBackendConnector;
   DisposableMiniProgramBackendConnector? _ownedBackendConnector;
   bool _usedStaleManifestCache = false;
+  int? _pendingNavigation;
+  Future<void>? _restoringAuth;
+  static final _defaults = Expando<(ManifestCache, ScreenCache)>();
+  (ManifestCache, ScreenCache) get _delivery => _defaults[widget.source] ??= (
+    InMemoryManifestCache(),
+    InMemoryScreenCache(),
+  );
+  ScreenCache get _screens => widget.screenCache ?? _delivery.$2;
+
   MpRouteRegistry? _routeRegistry;
   String? _branch;
   final _branches = <String, List<_RenderedMiniProgramScreen>>{};
   final _branchHistory = <String>[];
   final _routeStates = <Object, _RouteState>{};
+  final _screenRefreshes = <String, Future<LoadedMiniProgramScreen>>{};
   final _enteredRoutes = <Object>{};
   int _nextRouteId = 0;
   bool _confirmingExit = false;
@@ -103,6 +113,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
 
     if (widget.miniProgramId != oldWidget.miniProgramId ||
         widget.routing != oldWidget.routing ||
+        widget.launchPolicy != oldWidget.launchPolicy ||
         widget.sdkVersion != oldWidget.sdkVersion ||
         widget.source != oldWidget.source ||
         widget.hostBridge != oldWidget.hostBridge ||
@@ -247,9 +258,12 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     _loadGeneration++;
     _manifest = null;
     _clearRoutes();
+    _screenRefreshes.clear();
     _activeCacheAppId = null;
     _activeCachePolicy = null;
     _usedStaleManifestCache = false;
+    _pendingNavigation = null;
+    _restoringAuth = null;
     _screenStack = const <_RenderedMiniProgramScreen>[];
     _backendStore.clear();
     _stateManager.clear();

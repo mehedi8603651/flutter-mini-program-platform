@@ -317,6 +317,7 @@ packages/mini_program_sdk/
 |   |-- mini_program_visibility.dart            # Foreground/hidden lifecycle signal for retained pages
 |   |-- interaction/                            # Opt-in host controller, owned semantics, execution origin, and task relay
 |   |-- mini_program_launcher.dart              # Launch orchestration from app ID/options to runtime page
+|   |-- mini_program_launch_policy.dart         # Host cache-first switch, prefetch limits and launch metrics
 |   |-- mini_program_launch_options.dart        # Per-launch route/input/options model
 |   |-- mini_program_config.dart                # Host-provided SDK dependencies and defaults
 |   |-- mini_program_scope.dart                 # Inherited runtime scope for active mini-program services
@@ -332,6 +333,7 @@ packages/mini_program_sdk/
 |   |-- mini_program_failure.dart               # Typed SDK loading/runtime failure model
 |   |-- manifest_loader.dart                    # Public loader facade, imports, and private delivery part registry
 |   |-- delivery_loading/
+|   |   |-- cache_first.dart                    # Scoped warm reads and shared transport futures
 |   |   |-- pipeline.dart                       # Manifest-to-entry-screen orchestration and public result assembly
 |   |   |-- validation.dart                     # SDK range, capability, and feature-flag acceptance order
 |   |   |-- publisher_backend.dart              # Optional artifact Publisher API contract loading and app ownership checks
@@ -2212,5 +2214,7 @@ At the beginning of a new task:
 7. Update this guide when architecture, important paths, generated boundaries, commands, or persistent future work changes.
 
 ## Feature-first mini-programs
+
+See [Milestone 13](docs/milestone-13.md) for cache-first delivery. Both manifest and entryScreen rules must opt in. Keep active releases pinned, revalidate under current host policy, and resolve publisher authority separately. Use dedicated file cache directories per delivery context.
 
 See [Milestone 12](docs/milestone-12.md) for scalable projects, typed application state, lifecycle ownership, generators and diagnostics. Food Order uses mp/app/router.dart and mp/features. Keep authoring pure Dart and compile events to validated actions.

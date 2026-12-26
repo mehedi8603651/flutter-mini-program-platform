@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:mini_program_contracts/mini_program_contracts.dart' as wire;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart';
@@ -186,7 +188,73 @@ Future<void> _back(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+class _PrefetchSource extends _Source {
+  final requests = <String>[];
+  final gate = Completer<void>();
+  bool pause = false;
+  @override
+  Future<MiniProgramManifest> loadManifest(String id) async {
+    const rule = wire.MiniProgramCacheRule(
+      mode: wire.MiniProgramCacheMode.cacheFirst,
+    );
+    return (await super.loadManifest(id)).copyWith(
+      cachePolicy: const wire.MiniProgramCachePolicy(
+        manifest: rule,
+        entryScreen: rule,
+      ),
+    );
+  }
+
+  @override
+  Future<Map<String, dynamic>> loadScreen({
+    required String miniProgramId,
+    required String version,
+    required String screenId,
+  }) async {
+    requests.add(screenId);
+    if (pause && screenId == 'orders') {
+      await gate.future;
+    }
+    return screens[screenId]!;
+  }
+}
+
 void main() {
+  testWidgets(
+    'prefetch obeys host limits and warm navigation does not wait for refresh',
+    (tester) async {
+      final source = _PrefetchSource();
+      final metrics = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MiniProgramHost(
+            miniProgramId: 'test_routes',
+            sdkVersion: '2.0.0',
+            source: source,
+            hostBridge: _Bridge(),
+            capabilityRegistry: CapabilityRegistry([]),
+            launchPolicy: MiniProgramLaunchPolicy(
+              priorityRoutes: ['checkout', 'orders'],
+              prefetchLimit: 1,
+              onMetric: (name, elapsed) => metrics.add(name),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(source.requests, ['home', 'orders']);
+      source.pause = true;
+      await _tap(tester, 'Browse');
+      expect(find.text('Orders 1'), findsOneWidget);
+      expect(
+        metrics,
+        containsAll(['launchMiss', 'firstFrame', 'prefetched', 'routeHit']),
+      );
+      source.gate.complete();
+      await tester.pumpAndSettle();
+    },
+  );
+
   testWidgets(
     'named navigation, route state, branch history and stale result clearing',
     (tester) async {

@@ -23,11 +23,14 @@ enum MiniProgramFallbackStrategy {
 ///
 /// `staleWhileError` means the SDK should prefer fresh network data but may use
 /// a previously cached copy when backend loading fails for a retryable reason.
+/// `cacheFirst` additionally permits immediate validated reuse during refresh.
 /// `noCache` means the SDK must not persist or reuse cached copies.
 @JsonEnum(alwaysCreate: true)
 enum MiniProgramCacheMode {
   @JsonValue('staleWhileError')
   staleWhileError,
+  @JsonValue('cacheFirst')
+  cacheFirst,
   @JsonValue('noCache')
   noCache,
 }
@@ -71,6 +74,8 @@ class MiniProgramCacheRuleConverter
 
   MiniProgramCacheMode _cacheModeFromWireValue(String value) {
     switch (value) {
+      case 'cacheFirst':
+        return MiniProgramCacheMode.cacheFirst;
       case 'staleWhileError':
         return MiniProgramCacheMode.staleWhileError;
       case 'noCache':
@@ -198,7 +203,7 @@ extension MiniProgramManifestX on MiniProgramManifest {
 
 extension MiniProgramCacheRuleX on MiniProgramCacheRule {
   /// Whether stale cached content may be reused for this payload.
-  bool get allowsStaleCache => mode == MiniProgramCacheMode.staleWhileError;
+  bool get allowsStaleCache => mode != MiniProgramCacheMode.noCache;
 
   /// Contract-defined maximum stale age for retryable offline fallback.
   Duration get effectiveMaxStaleAge => Duration(

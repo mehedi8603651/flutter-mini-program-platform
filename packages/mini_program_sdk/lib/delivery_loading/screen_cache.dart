@@ -9,17 +9,34 @@ extension _ScreenCacheLoading on ManifestLoader {
     required ScreenCache screenCache,
     required SdkLogger logger,
   }) async {
-    final cachedScreen = await screenCache.read(
-      miniProgramId: miniProgramId,
-      version: manifest.version,
-      screenId: screenId,
-    );
-
+    CachedScreenEntry? cachedScreen;
     try {
-      final screenJson = await source.loadScreen(
+      cachedScreen = await screenCache.read(
         miniProgramId: miniProgramId,
         version: manifest.version,
         screenId: screenId,
+      );
+    } catch (_) {
+      logger.warn('Screen cache read failed.');
+    }
+    if (cachedScreen?.deliveryScope != deliveryScopeOf(source, miniProgramId)) {
+      cachedScreen = null;
+    }
+    try {
+      final screenJson = await _once(
+        source,
+        (
+          'screen',
+          miniProgramId,
+          manifest.version,
+          manifest.screenSchemaVersion,
+          screenId,
+        ),
+        () => source.loadScreen(
+          miniProgramId: miniProgramId,
+          version: manifest.version,
+          screenId: screenId,
+        ),
       );
 
       if (screenJson.isEmpty) {
@@ -97,6 +114,7 @@ extension _ScreenCacheLoading on ManifestLoader {
   }
 
   Future<void> _commitScreen({
+    required MiniProgramSource source,
     required String miniProgramId,
     required MiniProgramManifest manifest,
     required String screenId,
@@ -106,6 +124,7 @@ extension _ScreenCacheLoading on ManifestLoader {
     if (manifest.allowsEntryScreenStaleCache) {
       await screenCache.write(
         CachedScreenEntry(
+          deliveryScope: deliveryScopeOf(source, miniProgramId),
           miniProgramId: miniProgramId,
           version: manifest.version,
           screenId: screenId,

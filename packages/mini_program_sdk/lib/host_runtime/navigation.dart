@@ -255,6 +255,11 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
     final generation = ++_navigationGeneration;
     bool current() => _navigationCurrent(manifest, generation);
     final registry = _routeRegistry;
+    if (_restoringAuth != null && registry != null) {
+      await _restoringAuth;
+      if (!current()) return superseded();
+      _restoringAuth = null;
+    }
     final previous = _screenStack.last;
     var active = _branch;
     final stacks = {..._branches};
@@ -542,14 +547,57 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
     Map<String, dynamic> routeParams = const <String, dynamic>{},
   }) async {
     try {
-      final loadedScreen = await _manifestLoader.loadScreen(
-        miniProgramId: manifest.id,
-        manifest: manifest,
-        screenId: screenId,
-        source: widget.source,
-        screenCache: widget.screenCache ?? InMemoryScreenCache.shared,
-        logger: widget.logger,
-      );
+      final timer = Stopwatch()..start();
+      final screenCache = _screens;
+      final cachedScreen = _canWarm(manifest)
+          ? await _manifestLoader.loadScreenCached(
+              deliveryScope: deliveryScopeOf(widget.source, manifest.id),
+              miniProgramId: manifest.id,
+              manifest: manifest,
+              screenId: screenId,
+              screenCache: screenCache,
+              logger: widget.logger,
+            )
+          : null;
+      if (!_navigationCurrent(manifest, generation)) return null;
+      _metric(cachedScreen == null ? 'routeMiss' : 'routeHit', timer);
+      if (cachedScreen == null) {
+        _updateState(() => _pendingNavigation = generation);
+      }
+      final loadedScreen =
+          cachedScreen ??
+          await _manifestLoader.loadScreen(
+            miniProgramId: manifest.id,
+            manifest: manifest,
+            screenId: screenId,
+            source: widget.source,
+            screenCache: screenCache,
+            logger: widget.logger,
+          );
+      if (!_navigationCurrent(manifest, generation)) return null;
+      if (cachedScreen != null) {
+        // Keep navigation responsive while validating the immutable release.
+        // The next visit will consume the refreshed entry if it changed.
+        final refreshKey = '${manifest.id}/${manifest.version}/$screenId';
+        if (!_screenRefreshes.containsKey(refreshKey)) {
+          final refresh = _manifestLoader.loadScreen(
+            miniProgramId: manifest.id,
+            manifest: manifest,
+            screenId: screenId,
+            source: widget.source,
+            screenCache: screenCache,
+            logger: widget.logger,
+          );
+          _screenRefreshes[refreshKey] = refresh;
+          unawaited(
+            _bestEffort(refresh).whenComplete(() {
+              if (identical(_screenRefreshes[refreshKey], refresh)) {
+                _screenRefreshes.remove(refreshKey);
+              }
+            }),
+          );
+        }
+      }
       if (!_navigationCurrent(manifest, generation)) return null;
       final resolvedAssets = await _assetResolver.resolveScreenAssets(
         manifest: manifest,
@@ -582,6 +630,10 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         failure: failure,
         routeParams: routeParams,
       );
+    } finally {
+      if (mounted && _pendingNavigation == generation) {
+        _updateState(() => _pendingNavigation = null);
+      }
     }
   }
 }

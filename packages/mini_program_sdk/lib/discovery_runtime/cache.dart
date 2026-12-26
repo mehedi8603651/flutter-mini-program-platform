@@ -18,6 +18,7 @@ extension _MiniProgramDiscoveryCache on MiniProgramDiscoveryResolver {
     required DateTime cachedAt,
     required Duration maxStaleAge,
   }) {
-    return _now().difference(cachedAt) <= maxStaleAge;
+    final age = _now().difference(cachedAt);
+    return !age.isNegative && age <= maxStaleAge;
   }
 }

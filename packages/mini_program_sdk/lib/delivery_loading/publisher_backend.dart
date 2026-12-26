@@ -12,12 +12,15 @@ extension _PublisherBackendContractLoading on ManifestLoader {
       return (null, false);
     }
     try {
-      final contract =
-          await (source as MiniProgramPublisherBackendContractSource)
-              .loadPublisherBackendContract(
-                miniProgramId: miniProgramId,
-                version: manifest.version,
-              );
+      final contract = await _once(
+        source,
+        ('contract', miniProgramId, manifest.version),
+        () => (source as MiniProgramPublisherBackendContractSource)
+            .loadPublisherBackendContract(
+              miniProgramId: miniProgramId,
+              version: manifest.version,
+            ),
+      );
       if (contract != null && contract.appId != miniProgramId) {
         throw MiniProgramSourceException(
           message:
@@ -25,6 +28,17 @@ extension _PublisherBackendContractLoading on ManifestLoader {
               'match "$miniProgramId".',
           errorCode: MiniProgramPublisherBackendErrorCodes.invalidContract,
         );
+      }
+      final contracts = _contracts[source] ??= {};
+      contracts.removeWhere((k, v) => k.$1 == miniProgramId);
+      if (manifest.cachePolicy.manifest.mode ==
+              MiniProgramCacheMode.cacheFirst &&
+          manifest.cachePolicy.entryScreen.mode ==
+              MiniProgramCacheMode.cacheFirst) {
+        if (contracts.length >= 32) {
+          contracts.remove(contracts.keys.first);
+        }
+        contracts[(miniProgramId, manifest.version)] = contract;
       }
       return (contract, false);
     } on MiniProgramSourceException catch (error, stackTrace) {

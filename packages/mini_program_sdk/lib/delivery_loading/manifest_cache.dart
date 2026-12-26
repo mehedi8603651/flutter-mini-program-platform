@@ -7,10 +7,22 @@ extension _ManifestCacheLoading on ManifestLoader {
     required ManifestCache manifestCache,
     required SdkLogger logger,
   }) async {
-    final cachedManifest = await manifestCache.read(miniProgramId);
+    CachedManifestEntry? cachedManifest;
+    try {
+      cachedManifest = await manifestCache.read(miniProgramId);
+    } catch (_) {
+      logger.warn('Manifest cache read failed.');
+    }
+    if (cachedManifest?.deliveryScope !=
+        deliveryScopeOf(source, miniProgramId)) {
+      cachedManifest = null;
+    }
 
     try {
-      final manifest = await source.loadManifest(miniProgramId);
+      final manifest = await _once(source, (
+        'manifest',
+        miniProgramId,
+      ), () => source.loadManifest(miniProgramId));
       return _ManifestLoadResult(manifest: manifest);
     } catch (error, stackTrace) {
       final sourceException = error is MiniProgramSourceException

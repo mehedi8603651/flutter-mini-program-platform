@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Use a minimal default loading indicator, let opted-in apps render validated cached entry and
+  route screens before background revalidation, deduplicate route refreshes,
+  and prefetch nearby active-branch screens.
+
 - Validated state.compute actions, opt-in state diagnostics, route cleanup and guarded resume validation.
 
 ## 0.8.0

@@ -1,29 +1,69 @@
 part of '../mini_program_host.dart';
 
+final _ready = Expando<bool>();
+final _initialized = Expando<Future<void>>();
+Future<void> _initialize(MiniProgramScreenRenderer renderer, SdkLogger logger) {
+  if (_ready[renderer] == true) return Future.value();
+  return _initialized[renderer] ??= renderer
+      .ensureInitialized(logger: logger)
+      .then<void>(
+        (_) {
+          _ready[renderer] = true;
+          _initialized[renderer] = null;
+        },
+        onError: (Object e, StackTrace st) {
+          _initialized[renderer] = null;
+          Error.throwWithStackTrace(e, st);
+        },
+      );
+}
+
 extension _MiniProgramHostLoading on _MiniProgramHostState {
   Future<void> _loadMiniProgram(int generation) async {
-    final miniProgramId = widget.miniProgramId;
-    final loadedMiniProgram = await _manifestLoader.load(
-      miniProgramId: miniProgramId,
-      sdkVersion: widget.sdkVersion,
-      source: widget.source,
-      manifestCache: widget.manifestCache ?? InMemoryManifestCache.shared,
-      screenCache: widget.screenCache ?? InMemoryScreenCache.shared,
-      capabilityRegistry:
-          widget.latexRenderer == null &&
-              widget.capabilityRegistry.supports(CapabilityIds.renderLatex)
-          ? CapabilityRegistry(
-              widget.capabilityRegistry.supportedCapabilities.where(
-                (capability) => capability != CapabilityIds.renderLatex,
-              ),
-            )
-          : widget.capabilityRegistry,
-      featureFlagEvaluator: widget.featureFlagEvaluator,
-      logger: widget.logger,
-    );
-    final renderer = _rendererRegistry.resolve(loadedMiniProgram.manifest);
-    await renderer.ensureInitialized(logger: widget.logger);
+    final timer = Stopwatch()..start();
+    final host = widget;
+    bool current() => mounted && generation == _loadGeneration;
+    final miniProgramId = host.miniProgramId;
+    final manifestCache = widget.manifestCache ?? _delivery.$1;
+    final screenCache = _screens;
+    final capabilityRegistry =
+        widget.latexRenderer == null &&
+            widget.capabilityRegistry.supports(CapabilityIds.renderLatex)
+        ? CapabilityRegistry(
+            widget.capabilityRegistry.supportedCapabilities.where(
+              (capability) => capability != CapabilityIds.renderLatex,
+            ),
+          )
+        : widget.capabilityRegistry;
 
+    Future<LoadedMiniProgram> refresh() => _manifestLoader.load(
+      miniProgramId: miniProgramId,
+      sdkVersion: host.sdkVersion,
+      source: host.source,
+      manifestCache: manifestCache,
+      screenCache: screenCache,
+      capabilityRegistry: capabilityRegistry,
+      featureFlagEvaluator: host.featureFlagEvaluator,
+      logger: host.logger,
+    );
+    final cached = host.launchPolicy.cacheFirst
+        ? await _manifestLoader.warmLaunch(
+            miniProgramId: miniProgramId,
+            sdkVersion: host.sdkVersion,
+            source: host.source,
+            manifestCache: manifestCache,
+            screenCache: screenCache,
+            capabilityRegistry: capabilityRegistry,
+            featureFlagEvaluator: host.featureFlagEvaluator,
+            logger: host.logger,
+          )
+        : null;
+    if (!current()) return;
+    _metric(cached == null ? 'launchMiss' : 'launchHit', timer);
+    final loadedMiniProgram = cached ?? await refresh();
+    if (!current()) return;
+    final renderer = _rendererRegistry.resolve(loadedMiniProgram.manifest);
+    await _initialize(renderer, host.logger);
     final routes = loadedMiniProgram.entryScreenJson['routes'];
     final registry = routes is Map<String, dynamic>
         ? MpRouteRegistry.fromJson(routes)
@@ -62,11 +102,42 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
     _activeCacheAppId = miniProgramId;
     _activeCachePolicy = cachePolicy;
     try {
-      _setActiveBackendConnector(_backendConnectorFor(loadedMiniProgram));
-      await widget.authController?.restore(
+      if (cached != null &&
+          host.source is MiniProgramPublisherBackendContractSource) {
+        final pending = _manifestLoader
+            .resolveCachedBackend(cached, host.source, host.logger)
+            .then(
+              (resolved) => current() ? _backendConnectorFor(resolved) : null,
+            );
+        _setActiveBackendConnector(
+          _PendingConnector(pending, host.backendConnector),
+        );
+      } else {
+        _setActiveBackendConnector(_backendConnectorFor(loadedMiniProgram));
+      }
+      final restore = host.authController?.restore(
         miniProgramId: miniProgramId,
         connector: _activeBackendConnector,
       );
+      if (restore != null) {
+        final gated =
+            registry == null ||
+            host.routing != null ||
+            _hierarchy(
+              registry,
+              initialScreen.routeParams,
+            ).any((r) => registry.byName(r['name'])['guard'] != null);
+        if (gated) {
+          await restore;
+        } else {
+          _restoringAuth = restore.then<void>(
+            (_) {},
+            onError: (Object _, StackTrace __) {
+              host.logger.warn('Public session restore failed.');
+            },
+          );
+        }
+      }
     } catch (_) {
       if (mounted && generation == _loadGeneration) {
         _closeActiveCacheApp();
@@ -83,6 +154,123 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
       _screenStack = <_RenderedMiniProgramScreen>[initialScreen];
     });
     _scheduleForegroundLifecycle();
-    if (registry != null) await _startRouting();
+    if (registry != null) {
+      final guard = _blocked(registry, initialScreen.routeParams);
+      if (guard != null) {
+        await _mpRouterGo(guard['redirect'], const {}, null);
+        if (!current()) return;
+        if (_blocked(registry, _screenStack.last.routeParams) != null) {
+          throw const FormatException('Entry guard rejected.');
+        }
+      }
+      await _startRouting();
+    }
+    if (!current()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!current()) return;
+      _metric('firstFrame', timer);
+      if (cached != null) {
+        // Pin this session. A validated update takes effect on the next open.
+        unawaited(
+          refresh().then<void>(
+            (fresh) {
+              if (!current()) return;
+              _metric(fresh.usedStaleCache ? 'offline' : 'refreshed', timer);
+              if (fresh.usedStaleCache) {
+                _updateState(() => _usedStaleManifestCache = true);
+              }
+            },
+            onError: (Object error, StackTrace _) {
+              if (!current()) return;
+              _metric('refreshFailure', timer);
+              host.logger.warn('Background release validation failed.');
+            },
+          ),
+        );
+      }
+      if (registry != null) {
+        unawaited(
+          _bestEffort(
+            _prefetchNearbyRoutes(loadedMiniProgram.manifest, registry),
+          ),
+        );
+      }
+    });
+  }
+
+  void _metric(String event, Stopwatch timer) {
+    try {
+      widget.launchPolicy.onMetric?.call(event, timer.elapsed);
+    } catch (_) {
+      /* Telemetry is optional. */
+    }
+  }
+
+  bool _canWarm(MiniProgramManifest manifest) =>
+      widget.launchPolicy.cacheFirst &&
+      manifest.cachePolicy.entryScreen.mode ==
+          MiniProgramCacheMode.cacheFirst &&
+      manifest.cachePolicy.manifest.mode == MiniProgramCacheMode.cacheFirst;
+  Future<void> _prefetchNearbyRoutes(
+    MiniProgramManifest manifest,
+    MpRouteRegistry registry,
+  ) async {
+    if (!_canWarm(manifest)) return;
+    final policy = widget.launchPolicy;
+    final source = widget.source, cache = _screens, logger = widget.logger;
+    bool current() =>
+        mounted &&
+        identical(_manifest, manifest) &&
+        _shouldKeepForegroundResources;
+    final eligible = registry.entries.where(
+      (e) =>
+          e['screenId'] != manifest.entry &&
+          e['guard'] == null &&
+          e['parent'] == null,
+    );
+    final ids = <String>{
+      for (final name in policy.priorityRoutes.take(12))
+        for (final e in eligible)
+          if (e['name'] == name) e['screenId'] as String,
+      for (final e in eligible)
+        if (_branch != null && e['branch'] == _branch) e['screenId'] as String,
+      for (final branch in registry.branches)
+        for (final e in eligible)
+          if (e['path'] == branch['initialRoute']) e['screenId'] as String,
+      for (final e in eligible) e['screenId'] as String,
+    }.take(policy.prefetchLimit.clamp(0, 12)).iterator;
+    Future<void> worker() async {
+      while (current() && ids.moveNext()) {
+        final id = ids.current;
+        final timer = Stopwatch()..start();
+        try {
+          final hit = await _manifestLoader.loadScreenCached(
+            deliveryScope: deliveryScopeOf(widget.source, manifest.id),
+            miniProgramId: manifest.id,
+            manifest: manifest,
+            screenId: id,
+            screenCache: cache,
+            logger: logger,
+          );
+          if (!current()) return;
+          if (hit != null) continue;
+          await _manifestLoader.loadScreen(
+            miniProgramId: manifest.id,
+            manifest: manifest,
+            screenId: id,
+            source: source,
+            screenCache: cache,
+            logger: logger,
+          );
+          if (current()) _metric('prefetched', timer);
+        } catch (_) {
+          if (current()) _metric('prefetchFailure', timer);
+        }
+      }
+    }
+
+    await Future.wait(
+      List.generate(policy.prefetchConcurrency.clamp(0, 3), (_) => worker()),
+    );
   }
 }

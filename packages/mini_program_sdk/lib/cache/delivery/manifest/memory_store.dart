@@ -1,13 +1,14 @@
+import '../recent_entries.dart';
 import 'entry.dart';
 import 'store.dart';
 
 class InMemoryManifestCache implements ManifestCache {
-  InMemoryManifestCache();
+  InMemoryManifestCache({int maxEntries = 32})
+    : _entries = RecentEntries(maxEntries);
 
   static final InMemoryManifestCache shared = InMemoryManifestCache();
 
-  final Map<String, CachedManifestEntry> _entries =
-      <String, CachedManifestEntry>{};
+  final RecentEntries<CachedManifestEntry> _entries;
 
   @override
   Future<CachedManifestEntry?> read(String miniProgramId) async {

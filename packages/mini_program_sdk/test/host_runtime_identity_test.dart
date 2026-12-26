@@ -1,12 +1,117 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:mini_program_contracts/mini_program_contracts.dart' as wire;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart'
     hide MiniProgramCachePolicy;
 import 'package:mini_program_sdk/mini_program_sdk.dart';
 
+class _WaitingContract extends _WarmSource
+    implements MiniProgramPublisherBackendContractSource {
+  final pending = Completer<MiniProgramPublisherBackendContract?>();
+  @override
+  Future<MiniProgramPublisherBackendContract?> loadPublisherBackendContract({
+    required String miniProgramId,
+    required String version,
+  }) => pending.future;
+}
+
 void main() {
+  testWidgets(
+    'persistent public UI does not wait for a new publisher contract',
+    (tester) async {
+      final manifests = InMemoryManifestCache(),
+          screens = InMemoryScreenCache();
+      final caps = CapabilityRegistry([]);
+      await const ManifestLoader().load(
+        miniProgramId: 'warm',
+        sdkVersion: '1.0.0',
+        source: _WarmSource(),
+        manifestCache: manifests,
+        screenCache: screens,
+        capabilityRegistry: caps,
+        featureFlagEvaluator: const AllowAllFeatureFlagEvaluator(),
+        logger: const DebugPrintSdkLogger(),
+      );
+      final source = _WaitingContract();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MiniProgramHost(
+            miniProgramId: 'warm',
+            sdkVersion: '1.0.0',
+            source: source,
+            manifestCache: manifests,
+            screenCache: screens,
+            hostBridge: const _HostBridge(),
+            capabilityRegistry: caps,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Content for warm'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      source.pending.complete(null);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'warm launches show content while refresh waits and pin the active version',
+    (tester) async {
+      final source = _WarmSource();
+      final caps = CapabilityRegistry([]);
+      Future<void> open() async {
+        await tester.pumpWidget(
+          _hostApp(appId: 'warm', source: source, capabilities: caps),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      await tester.pumpWidget(const SizedBox());
+      source.gate = Completer<void>();
+      await open();
+      expect(find.text('Content for warm'), findsOneWidget);
+      expect(
+        find.text('Showing cached content while the backend is unavailable.'),
+        findsNothing,
+      );
+      expect(source.manifestLoads, 2);
+      source.version = '1.1.0';
+      source.gate!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Content for warm'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open();
+      expect(find.text('Updated'), findsOneWidget);
+    },
+  );
+  test(
+    'concurrent cold requests share delivery and recover for next launch',
+    () async {
+      final source = _WarmSource();
+      final manifests = InMemoryManifestCache(),
+          screens = InMemoryScreenCache();
+      Future<LoadedMiniProgram> load() => const ManifestLoader().load(
+        miniProgramId: 'warm',
+        sdkVersion: '1.0.0',
+        source: source,
+        manifestCache: manifests,
+        screenCache: screens,
+        capabilityRegistry: CapabilityRegistry([]),
+        featureFlagEvaluator: const AllowAllFeatureFlagEvaluator(),
+        logger: const DebugPrintSdkLogger(),
+      );
+      await Future.wait([load(), load()]);
+      expect(source.manifestLoads, 1);
+      expect(source.screenLoads, 1);
+      await load();
+      expect(source.manifestLoads, 2);
+    },
+  );
+
   testWidgets('builder-only updates do not reload the mini-program', (
     tester,
   ) async {
@@ -259,5 +364,42 @@ class _HostBridge implements HostBridge {
   @override
   Future<HostActionResult> trackEvent(TrackEventActionPayload payload) async {
     return HostActionResult.success(actionName: ActionNames.trackEvent);
+  }
+}
+
+class _WarmSource extends _CountingSource {
+  Completer<void>? gate;
+  String version = '1.0.0';
+  @override
+  Future<MiniProgramManifest> loadManifest(String miniProgramId) async {
+    final m = await super.loadManifest(miniProgramId);
+    await gate?.future;
+    const rule = wire.MiniProgramCacheRule(
+      mode: wire.MiniProgramCacheMode.cacheFirst,
+    );
+    return m.copyWith(
+      version: version,
+      cachePolicy: const wire.MiniProgramCachePolicy(
+        manifest: rule,
+        entryScreen: rule,
+      ),
+    );
+  }
+
+  @override
+  Future<Map<String, dynamic>> loadScreen({
+    required String miniProgramId,
+    required String version,
+    required String screenId,
+  }) async {
+    final json = await super.loadScreen(
+      miniProgramId: miniProgramId,
+      version: version,
+      screenId: screenId,
+    );
+    if (version != '1.0.0') {
+      json['root']['props']['data'] = 'Updated';
+    }
+    return json;
   }
 }

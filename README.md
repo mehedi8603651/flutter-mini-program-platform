@@ -268,3 +268,11 @@ and separate Android task setup, limits, and the emulator/live-model test.
 ## Feature-first mini-programs
 
 See [Milestone 12](docs/milestone-12.md) for scalable projects, typed application state, lifecycle ownership, generators and diagnostics. Food Order uses mp/app/router.dart and mp/features. Keep authoring pure Dart and compile events to validated actions.
+
+## Instant mini-program launch
+
+The SDK uses a minimal loading indicator. Apps that opt into `cacheFirst` for
+both manifest and entryScreen can display validated cached content before
+refreshing the delivery source. See [Milestone 13](docs/milestone-13.md)
+for cache-first entry screens, route refresh deduplication, and nearby-route
+prefetch behavior.

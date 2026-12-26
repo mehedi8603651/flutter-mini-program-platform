@@ -53,3 +53,73 @@ extension _MiniProgramHostPublisherBackend on _MiniProgramHostState {
     _activeBackendConnector = null;
   }
 }
+
+/// A disk hit can paint before contract lookup. No request can leave until
+/// the trusted source and current host policy have resolved a connector.
+class _PendingConnector
+    implements
+        DisposableMiniProgramBackendConnector,
+        MiniProgramBackendTransferResolver {
+  _PendingConnector(
+    Future<MiniProgramBackendConnector?> pending,
+    this.hostConnector,
+  ) {
+    ready = pending.then<void>(
+      (value) {
+        if (closed) {
+          _release(value);
+        } else {
+          delegate = value;
+        }
+      },
+      onError: (Object _, StackTrace __) {
+        /* Remain unavailable. */
+      },
+    );
+  }
+  final MiniProgramBackendConnector? hostConnector;
+  late final Future<void> ready;
+  MiniProgramBackendConnector? delegate;
+  bool closed = false;
+  @override
+  Future<MiniProgramBackendResult> call(
+    MiniProgramBackendRequest request,
+  ) async {
+    await ready;
+    final connector = delegate;
+    if (closed || connector == null) {
+      return MiniProgramBackendResult.failed(
+        message: 'Publisher API unavailable.',
+        errorCode: MiniProgramErrorCodes.backendUnreachable,
+      );
+    }
+    return connector.call(request);
+  }
+
+  @override
+  MiniProgramResolvedBackendTransfer resolveTransfer(
+    MiniProgramBackendRequest request,
+  ) {
+    final connector = delegate;
+    if (closed || connector is! MiniProgramBackendTransferResolver) {
+      throw StateError('Publisher transfers unavailable.');
+    }
+    return (connector as MiniProgramBackendTransferResolver).resolveTransfer(
+      request,
+    );
+  }
+
+  void _release(MiniProgramBackendConnector? connector) {
+    if (connector is DisposableMiniProgramBackendConnector &&
+        !identical(connector, hostConnector)) {
+      connector.dispose();
+    }
+  }
+
+  @override
+  void dispose() {
+    closed = true;
+    _release(delegate);
+    delegate = null;
+  }
+}

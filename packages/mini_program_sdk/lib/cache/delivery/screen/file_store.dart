@@ -5,16 +5,26 @@ import 'package:path/path.dart' as p;
 
 import '../atomic_write.dart';
 import '../storage_key_codec.dart';
+import '../recent_entries.dart';
 import 'entry.dart';
 import 'keys.dart';
 import 'store.dart';
 
 class FileScreenCache implements ScreenCache {
-  FileScreenCache({required Directory directory}) : _directory = directory;
+  FileScreenCache({
+    required Directory directory,
+    int maxEntries = 64,
+    this.maxDiskBytes = 32 * 1024 * 1024,
+  }) : _directory = directory,
+       _entries = RecentEntries(maxEntries) {
+    if (maxDiskBytes <= 0) {
+      throw ArgumentError.value(maxDiskBytes, 'maxDiskBytes');
+    }
+  }
+  final int maxDiskBytes;
 
   final Directory _directory;
-  final Map<String, CachedScreenEntry> _entries = <String, CachedScreenEntry>{};
-  final Set<String> _loadedKeys = <String>{};
+  final RecentEntries<CachedScreenEntry> _entries;
 
   @override
   Future<CachedScreenEntry?> read({
@@ -27,17 +37,18 @@ class FileScreenCache implements ScreenCache {
       version: version,
       screenId: screenId,
     );
-    if (_loadedKeys.contains(cacheKey)) {
-      return _entries[cacheKey];
-    }
-
-    _loadedKeys.add(cacheKey);
+    final hit = _entries[cacheKey];
+    if (hit != null) return hit;
     final file = _fileFor(cacheKey);
     if (!await file.exists()) {
       return null;
     }
 
     try {
+      if (await file.length() > maxDiskBytes) {
+        await _safeDelete(file);
+        return null;
+      }
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is! Map) {
         await _safeDelete(file);
@@ -57,12 +68,12 @@ class FileScreenCache implements ScreenCache {
 
   @override
   Future<void> write(CachedScreenEntry entry) async {
-    await writeDeliveryEntry(
+    await writeBoundedEntry(
+      maxDiskBytes,
       _fileFor(entry.cacheKey),
       jsonEncode(entry.toJson()),
     );
     _entries[entry.cacheKey] = entry;
-    _loadedKeys.add(entry.cacheKey);
   }
 
   @override
@@ -77,14 +88,12 @@ class FileScreenCache implements ScreenCache {
       screenId: screenId,
     );
     _entries.remove(cacheKey);
-    _loadedKeys.add(cacheKey);
     await _safeDelete(_fileFor(cacheKey));
   }
 
   @override
   Future<void> clear() async {
     _entries.clear();
-    _loadedKeys.clear();
     if (await _directory.exists()) {
       await _directory.delete(recursive: true);
     }

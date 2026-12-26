@@ -1,13 +1,15 @@
+import '../recent_entries.dart';
 import 'entry.dart';
 import 'keys.dart';
 import 'store.dart';
 
 class InMemoryScreenCache implements ScreenCache {
-  InMemoryScreenCache();
+  InMemoryScreenCache({int maxEntries = 64})
+    : _entries = RecentEntries(maxEntries);
 
   static final InMemoryScreenCache shared = InMemoryScreenCache();
 
-  final Map<String, CachedScreenEntry> _entries = <String, CachedScreenEntry>{};
+  final RecentEntries<CachedScreenEntry> _entries;
 
   @override
   Future<CachedScreenEntry?> read({

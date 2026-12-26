@@ -14,7 +14,12 @@ class MiniProgramDiscoveryResolver {
     required ScreenCache screenCache,
     required MiniProgramDiscoverySourceKind sourceKind,
   }) async {
-    final cachedManifest = await manifestCache.read(miniProgramId);
+    final stored = await manifestCache.read(miniProgramId);
+    final cachedManifest =
+        stored != null &&
+            stored.deliveryScope == deliveryScopeOf(source, miniProgramId)
+        ? stored
+        : null;
 
     MiniProgramDiscoveryState mismatch() => MiniProgramDiscoveryState(
       miniProgramId: miniProgramId,

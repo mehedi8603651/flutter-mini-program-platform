@@ -90,7 +90,6 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
         if (snapshot.connectionState != ConnectionState.done) {
           return widget.loadingBuilder?.call(context) ?? const SdkLoadingView();
         }
-
         if (snapshot.hasError) {
           final failure = _toFailure(snapshot.error, snapshot.stackTrace);
           return _buildError(context, failure);
@@ -274,23 +273,30 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
                     ),
                   );
                 }
-                if (!_usedStaleManifestCache && !currentScreen.usedStaleCache) {
-                  return rendered;
-                }
 
                 return Stack(
                   children: [
                     Positioned.fill(child: rendered),
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      child: IgnorePointer(
-                        child: SdkOfflineNotice(
-                          cachedAssetCount: currentScreen.resolvedAssetCount,
+                    if (_pendingNavigation != null)
+                      const Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: IgnorePointer(
+                          child: LinearProgressIndicator(minHeight: 2),
                         ),
                       ),
-                    ),
+                    if (_usedStaleManifestCache || currentScreen.usedStaleCache)
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: IgnorePointer(
+                          child: SdkOfflineNotice(
+                            cachedAssetCount: currentScreen.resolvedAssetCount,
+                          ),
+                        ),
+                      ),
                   ],
                 );
               },

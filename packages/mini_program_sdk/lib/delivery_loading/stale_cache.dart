@@ -11,6 +11,7 @@ extension _StaleDeliveryCacheRules on ManifestLoader {
     required DateTime cachedAt,
     required Duration maxStaleAge,
   }) {
-    return DateTime.now().difference(cachedAt) <= maxStaleAge;
+    final age = DateTime.now().difference(cachedAt);
+    return !age.isNegative && age <= maxStaleAge;
   }
 }

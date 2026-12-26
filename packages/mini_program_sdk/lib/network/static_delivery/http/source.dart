@@ -8,14 +8,23 @@ typedef ManifestRequestQueryParametersBuilder =
 class HttpMiniProgramSource
     implements
         DisposableMiniProgramSource,
+        MiniProgramDeliveryScope,
         MiniProgramJsonAssetSource,
         MiniProgramMediaAssetSource,
         MiniProgramPublisherBackendContractSource,
         MiniProgramDeliveryContextProvider {
+  @override
+  String deliveryScopeFor(String appId) => jsonEncode([
+    apiBaseUri.scheme,
+    apiBaseUri.host,
+    apiBaseUri.port,
+    apiBaseUri.path,
+    deliveryContext?.toQueryParameters(),
+  ]);
   HttpMiniProgramSource({
     required this.apiBaseUri,
     this.manifestRequestQueryParametersBuilder,
-    this.headers = const <String, String>{},
+    Map<String, String> headers = const {},
     this.requestTimeout = const Duration(seconds: 5),
     this.enableLocalLoopbackFallback = true,
     this.deliveryContext,
@@ -23,7 +32,8 @@ class HttpMiniProgramSource
     this.maxScreenBytes = MpScreenLimits.maxPayloadBytes,
     this.maxDataBytes = 2 * 1024 * 1024,
     http.Client? client,
-  }) : _client = client ?? http.Client(),
+  }) : headers = Map.unmodifiable(headers),
+       _client = client ?? http.Client(),
        _ownsClient = client == null;
 
   factory HttpMiniProgramSource.fromDeliveryContext({
@@ -57,6 +67,25 @@ class HttpMiniProgramSource
   final int maxDataBytes;
   final _pending = <Completer<void>>{};
   bool _disposed = false;
+  // Conditional GETs never mix clients, URIs or release versions.
+  final _validators = <Uri, (String, List<int>)>{};
+  final _cacheableScreens = <String, String>{};
+  void _remember(Uri uri, String? tag, List<int> body) {
+    _validators.remove(uri);
+    if (_disposed ||
+        tag == null ||
+        tag.length > 512 ||
+        tag.contains('\r') ||
+        tag.contains('\n') ||
+        body.length > 512 * 1024) {
+      return;
+    }
+    if (_validators.length >= 16) {
+      _validators.remove(_validators.keys.first);
+    }
+    _validators[uri] = (tag, body);
+  }
+
   final Uri apiBaseUri;
   final ManifestRequestQueryParametersBuilder?
   manifestRequestQueryParametersBuilder;
@@ -72,6 +101,8 @@ class HttpMiniProgramSource
   void dispose() {
     if (_disposed) return;
     _disposed = true;
+    _validators.clear();
+    _cacheableScreens.clear();
     for (final request in _pending) {
       if (!request.isCompleted) request.complete();
     }
@@ -91,8 +122,19 @@ class HttpMiniProgramSource
         queryParameters: queryParameters,
       ),
       resourceLabel: 'manifest',
+      conditional: true,
     );
-    return MiniProgramManifest.fromJson(manifestJson);
+    final manifest = MiniProgramManifest.fromJson(manifestJson);
+    if (manifest.id == miniProgramId) {
+      _cacheableScreens.remove(miniProgramId);
+      if (manifest.allowsEntryScreenStaleCache) {
+        if (_cacheableScreens.length >= 32) {
+          _cacheableScreens.remove(_cacheableScreens.keys.first);
+        }
+        _cacheableScreens[miniProgramId] = manifest.version;
+      }
+    }
+    return manifest;
   }
 
   @override
@@ -104,6 +146,7 @@ class HttpMiniProgramSource
     return _loadJsonObject(
       _resolve('artifacts/$miniProgramId/$version/screens/$screenId.json'),
       resourceLabel: 'screen',
+      conditional: _cacheableScreens[miniProgramId] == version,
     );
   }
 

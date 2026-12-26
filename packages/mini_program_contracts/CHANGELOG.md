@@ -1,3 +1,7 @@
+## Unreleased
+
+- Add the opt-in `cacheFirst` delivery mode to manifest cache rules.
+
 ## 0.3.22
 
 - Define the optional `render.latex` capability and its 4,096-character source limit.

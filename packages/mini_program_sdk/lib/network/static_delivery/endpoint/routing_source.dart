@@ -5,6 +5,7 @@ class EndpointRoutingMiniProgramSource
     implements
         DisposableMiniProgramSource,
         MiniProgramCachePolicyProvider,
+        MiniProgramDeliveryScope,
         MiniProgramLiveStatePolicyProvider,
         MiniProgramPublisherApiPolicyProvider,
         MiniProgramLocationPolicyProvider,
@@ -27,6 +28,15 @@ class EndpointRoutingMiniProgramSource
         MiniProgramPublisherBackendContractSource,
         MiniProgramJsonAssetSource,
         MiniProgramMediaAssetSource {
+  @override
+  String deliveryScopeFor(String appId) {
+    final delegate = _sourceFor(appId);
+    return deliveryScopeOf(delegate, appId) ??
+        _endpointFor(
+          appId,
+        ).apiBaseUri.replace(query: '', fragment: '', userInfo: '').toString();
+  }
+
   EndpointRoutingMiniProgramSource({
     required Map<String, MiniProgramEndpoint> endpoints,
     required MiniProgramDeliveryContext deliveryContext,

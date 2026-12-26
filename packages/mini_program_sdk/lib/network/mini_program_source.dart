@@ -62,3 +62,14 @@ abstract interface class DisposableMiniProgramSource
     implements MiniProgramSource {
   void dispose();
 }
+
+/// Stable public namespace for sources sharing a persistent delivery store.
+/// Never include authentication headers, credentials or signed query strings.
+abstract interface class MiniProgramDeliveryScope {
+  String deliveryScopeFor(String appId);
+}
+
+String? deliveryScopeOf(MiniProgramSource source, String id) =>
+    source is MiniProgramDeliveryScope
+    ? (source as MiniProgramDeliveryScope).deliveryScopeFor(id)
+    : null;

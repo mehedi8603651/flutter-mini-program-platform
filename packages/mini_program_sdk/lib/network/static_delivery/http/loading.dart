@@ -4,6 +4,7 @@ extension _HttpMiniProgramSourceLoading on HttpMiniProgramSource {
   Future<Map<String, dynamic>> _loadJsonObject(
     Uri uri, {
     required String resourceLabel,
+    bool conditional = false,
   }) async {
     final candidateUris = _candidateUris(uri);
     MiniProgramSourceException? lastTransportException;
@@ -13,6 +14,7 @@ extension _HttpMiniProgramSourceLoading on HttpMiniProgramSource {
           candidateUri,
           resourceLabel: resourceLabel,
           attemptedUris: candidateUris,
+          conditional: conditional,
         );
       } on _TransportSourceException catch (error) {
         lastTransportException = error.sourceException;
@@ -37,12 +39,14 @@ extension _HttpMiniProgramSourceLoading on HttpMiniProgramSource {
   Future<Map<String, dynamic>> _loadSingleJsonObject(
     Uri uri, {
     required String resourceLabel,
+    bool conditional = false,
     required List<Uri> attemptedUris,
   }) async {
     final responseBytes = await _loadSingleBytes(
       uri,
       resourceLabel: resourceLabel,
       attemptedUris: attemptedUris,
+      conditional: conditional,
     );
     final responseBody = utf8.decode(responseBytes);
     final decoded = jsonDecode(responseBody);

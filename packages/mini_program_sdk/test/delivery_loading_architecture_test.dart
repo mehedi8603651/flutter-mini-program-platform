@@ -30,6 +30,7 @@ void main() {
 
     expect(names, <String>{
       'manifest_cache.dart',
+      'cache_first.dart',
       'models.dart',
       'pipeline.dart',
       'publisher_backend.dart',

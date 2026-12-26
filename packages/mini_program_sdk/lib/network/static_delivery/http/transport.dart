@@ -5,8 +5,10 @@ extension _HttpMiniProgramSourceTransport on HttpMiniProgramSource {
     Uri uri, {
     required String resourceLabel,
     required List<Uri> attemptedUris,
+    bool conditional = false,
   }) async {
     late final http.Response response;
+    final previous = conditional ? _validators[uri] : null;
     try {
       final limit = switch (resourceLabel) {
         'screen' => maxScreenBytes,
@@ -17,7 +19,7 @@ extension _HttpMiniProgramSourceTransport on HttpMiniProgramSource {
       final abort = Completer<void>();
       _pending.add(abort);
       try {
-        response = await _readResponse(uri, limit, abort).timeout(
+        response = await _readResponse(uri, limit, abort, previous?.$1).timeout(
           requestTimeout,
           onTimeout: () {
             if (!abort.isCompleted) abort.complete();
@@ -66,6 +68,35 @@ extension _HttpMiniProgramSourceTransport on HttpMiniProgramSource {
       );
     }
 
+    if (response.statusCode == 304 && previous != null) {
+      return previous.$2;
+    }
+    if (conditional) {
+      _validators.remove(uri);
+      final tag = response.headers['etag'];
+      if (response.statusCode == 200 &&
+          tag != null &&
+          !(response.headers['cache-control'] ?? '').toLowerCase().contains(
+            'no-store',
+          ) &&
+          response.headers['vary'] != '*') {
+        var allowed = resourceLabel == 'screen';
+        if (resourceLabel == 'manifest') {
+          try {
+            final manifest = MiniProgramManifest.fromJson(
+              jsonDecode(utf8.decode(response.bodyBytes))
+                  as Map<String, dynamic>,
+            );
+            allowed = manifest.allowsManifestStaleCache;
+          } catch (_) {
+            /* Normal decoding reports malformed documents. */
+          }
+        }
+        if (allowed) {
+          _remember(uri, tag, response.bodyBytes);
+        }
+      }
+    }
     if (response.statusCode != 200) {
       throw _buildSourceException(
         uri: uri,
@@ -81,12 +112,16 @@ extension _HttpMiniProgramSourceTransport on HttpMiniProgramSource {
     Uri uri,
     int limit,
     Completer<void> abort,
+    String? validator,
   ) async {
     final request = http.AbortableRequest(
       'GET',
       uri,
       abortTrigger: abort.future,
     )..headers.addAll(_requestHeaders());
+    if (validator != null) {
+      request.headers['If-None-Match'] = validator;
+    }
     final response = await _client.send(request);
     final buffer = BytesBuilder(copy: false);
     Never tooLarge() {

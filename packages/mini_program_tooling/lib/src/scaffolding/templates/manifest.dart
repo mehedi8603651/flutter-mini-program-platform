@@ -24,11 +24,11 @@ String buildScaffoldManifest({
           }
         : <String, dynamic>{
             'manifest': <String, dynamic>{
-              'mode': 'staleWhileError',
+              'mode': 'cacheFirst',
               'maxStaleSeconds': 86400,
             },
             'entryScreen': <String, dynamic>{
-              'mode': 'staleWhileError',
+              'mode': 'cacheFirst',
               'maxStaleSeconds': 21600,
             },
           },
