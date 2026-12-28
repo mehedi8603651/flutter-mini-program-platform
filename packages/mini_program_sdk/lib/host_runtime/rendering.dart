@@ -120,6 +120,8 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
           hostBridge: widget.hostBridge,
           capabilityRegistry: widget.capabilityRegistry,
           latexRenderer: widget.latexRenderer,
+          imagePolicy: widget.imagePolicy,
+          allowImageCache: manifest.allowsEntryScreenStaleCache,
           backendConnector: _activeBackendConnector,
           locationProvider: widget.locationProvider,
           locationPolicy: _locationPolicyFor(manifest.id),

@@ -287,6 +287,8 @@ MiniProgramSdkScope _mpPanelSdkScope(
   hostBridge: s.hostBridge,
   capabilityRegistry: s.capabilityRegistry,
   latexRenderer: s.latexRenderer,
+  imagePolicy: s.imagePolicy,
+  allowImageCache: s.allowImageCache,
   backendConnector: s.backendConnector,
   locationProvider: s.locationProvider,
   locationPolicy: s.locationPolicy,

@@ -244,6 +244,12 @@ extension _MpContentNodeValidation on MpScreenValidator {
   }) {
     _validateObjectKeys(props, const <String>{
       'alt',
+      'alignment',
+      'medium',
+      'expanded',
+      'aspectRatio',
+      'thumbnailSrc',
+      'borderRadius',
       'cache',
       'cacheKey',
       'error',
@@ -256,19 +262,30 @@ extension _MpContentNodeValidation on MpScreenValidator {
       'source',
       'src',
       'width',
+      'opacity',
     }, path: '$path.props');
     final src = _requiredImageSrc(props['src'], path: '$path.props.src');
     _validateNoChildren(children, path: '$path.children');
     final source =
         _optionalImageSource(props, 'source', path: '$path.props') ?? 'auto';
+    final thumbnail = props.containsKey('thumbnailSrc')
+        ? _requiredImageSrc(
+            props['thumbnailSrc'],
+            path: '$path.props.thumbnailSrc',
+          )
+        : null;
+    if (thumbnail != null && !_MpBindingResolver.containsBinding(thumbnail)) {
+      _validateImageUrl(thumbnail, path: '$path.props.thumbnailSrc');
+    }
+    if (props.containsKey('headers') &&
+        !const {'auto', 'network'}.contains(source)) {
+      _fail('Headers require network images.', path: path);
+    }
     if (source == 'hostMedia') {
-      _validateHostMediaReference(src, path: '$path.props.src');
-      if (props.containsKey('headers')) {
-        _fail(
-          'Mp hostMedia images do not support request headers.',
-          path: '$path.props.headers',
-        );
+      if (thumbnail != null) {
+        _fail('Host media uses an owned preview.', path: path);
       }
+      _validateHostMediaReference(src, path: '$path.props.src');
     } else if (!_MpBindingResolver.containsBinding(src)) {
       _validateImageSourceSrc(src, source: source, path: '$path.props.src');
     }
@@ -293,17 +310,42 @@ extension _MpContentNodeValidation on MpScreenValidator {
               )
             : 200,
         'fit': _optionalImageFit(props, 'fit', path: '$path.props') ?? 'cover',
+        'alignment':
+            _optionalAlignment(props, 'alignment', path: '$path.props') ??
+            'center',
+        if (thumbnail != null) 'thumbnailSrc': thumbnail,
+        for (final key in ['medium', 'expanded'])
+          if (props.containsKey(key))
+            key: _imageSize(props[key], '$path.props.$key'),
+        if (props.containsKey('aspectRatio'))
+          'aspectRatio': _boundedNumber(
+            props['aspectRatio'],
+            path: '$path.props.aspectRatio',
+            minimum: 0.01,
+            maximum: 100,
+          ),
         if (props.containsKey('headers'))
           'headers': _parseImageHeaders(
             props['headers'],
             path: '$path.props.headers',
           ),
         if (props.containsKey('height'))
-          'height': _requiredPositiveNumber(
-            props,
-            'height',
-            path: '$path.props',
+          'height': _imageDimension(props, 'height', '$path.props'),
+        if (props.containsKey('borderRadius'))
+          'borderRadius': _boundedNumber(
+            props['borderRadius'],
+            path: '$path.props.borderRadius',
+            minimum: 0,
+            maximum: MpImageRules.maxRadius,
           ),
+        'opacity': props.containsKey('opacity')
+            ? _boundedNumber(
+                props['opacity'],
+                path: '$path.props.opacity',
+                minimum: 0,
+                maximum: 1,
+              )
+            : 1,
         if (props.containsKey('semanticLabel'))
           'semanticLabel': _requiredString(
             props,
@@ -313,7 +355,7 @@ extension _MpContentNodeValidation on MpScreenValidator {
         'source': source,
         'src': src,
         if (props.containsKey('width'))
-          'width': _requiredPositiveNumber(props, 'width', path: '$path.props'),
+          'width': _imageDimension(props, 'width', '$path.props'),
         ..._parseTemplateProps(
           props,
           const <String>{'placeholder', 'error'},

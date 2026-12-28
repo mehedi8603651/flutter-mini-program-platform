@@ -17,6 +17,7 @@ export 'flashlight/mini_program_flashlight.dart';
 export 'data/mini_program_data_resource.dart';
 export 'display/mini_program_display.dart';
 export 'host_bridge.dart';
+export 'image/mini_program_image_policy.dart';
 export 'location/mini_program_location.dart';
 export 'media/mini_program_media.dart';
 export 'media_playback/mini_program_media_playback.dart';

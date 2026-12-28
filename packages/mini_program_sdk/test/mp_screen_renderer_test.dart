@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart'
     hide MiniProgramCachePolicy;
 import 'package:mini_program_sdk/mini_program_sdk.dart';
+import 'package:mini_program_sdk/image/image_loader.dart';
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 part 'mp_screen_renderer_test/validator_tests.dart';

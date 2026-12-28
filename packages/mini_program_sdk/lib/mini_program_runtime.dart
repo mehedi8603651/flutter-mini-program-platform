@@ -21,6 +21,7 @@ import 'network/mini_program_source.dart';
 import 'observability/sdk_logger.dart';
 import 'qr/mini_program_qr.dart';
 import 'rendering/mini_program_latex_renderer.dart';
+import 'image/mini_program_image_policy.dart';
 import 'share/mini_program_share.dart';
 import 'system/mini_program_system.dart';
 import 'maps/mini_program_maps.dart';
@@ -41,6 +42,7 @@ class MiniProgramRuntime {
     this.backendConnector,
     this.interactionController,
     this.latexRenderer,
+    this.imagePolicy,
     this.locationProvider,
     this.fileTransferProvider,
     this.displayBrightnessProvider,
@@ -73,6 +75,7 @@ class MiniProgramRuntime {
   final MiniProgramBackendConnector? backendConnector;
   final MiniProgramInteractionController? interactionController;
   final MiniProgramLatexRenderer? latexRenderer;
+  final MiniProgramImagePolicy? imagePolicy;
   final MiniProgramLocationProvider? locationProvider;
   final MiniProgramFileTransferProvider? fileTransferProvider;
   final MiniProgramDisplayBrightnessProvider? displayBrightnessProvider;
@@ -106,6 +109,7 @@ class MiniProgramRuntime {
     MiniProgramBackendConnector? backendConnector,
     MiniProgramInteractionController? interactionController,
     MiniProgramLatexRenderer? latexRenderer,
+    MiniProgramImagePolicy? imagePolicy,
     MiniProgramLocationProvider? locationProvider,
     MiniProgramFileTransferProvider? fileTransferProvider,
     MiniProgramDisplayBrightnessProvider? displayBrightnessProvider,
@@ -137,6 +141,7 @@ class MiniProgramRuntime {
       hostBridge: hostBridge ?? this.hostBridge,
       capabilityRegistry: capabilityRegistry ?? this.capabilityRegistry,
       latexRenderer: latexRenderer ?? this.latexRenderer,
+      imagePolicy: imagePolicy ?? this.imagePolicy,
       backendConnector: backendConnector ?? this.backendConnector,
       interactionController:
           interactionController ?? this.interactionController,
@@ -222,6 +227,7 @@ class MiniProgramRuntimeScope extends InheritedWidget {
         runtime.hostBridge != oldWidget.runtime.hostBridge ||
         runtime.capabilityRegistry != oldWidget.runtime.capabilityRegistry ||
         runtime.latexRenderer != oldWidget.runtime.latexRenderer ||
+        runtime.imagePolicy != oldWidget.runtime.imagePolicy ||
         runtime.backendConnector != oldWidget.runtime.backendConnector ||
         runtime.locationProvider != oldWidget.runtime.locationProvider ||
         runtime.fileTransferProvider !=

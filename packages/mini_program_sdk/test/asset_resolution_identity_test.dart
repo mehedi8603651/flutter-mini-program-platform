@@ -10,6 +10,33 @@ import 'package:mini_program_sdk/mini_program_sdk.dart'
 void main() {
   group('asset resolution identity', () {
     test(
+      'structured screens leave image loading to the policy-aware renderer',
+      () async {
+        var requests = 0;
+        final cache = _RecordingAssetCache();
+        final resolver = AssetResolver(
+          client: MockClient((_) async {
+            requests++;
+            return http.Response.bytes([1], 200);
+          }),
+        );
+        final screen = {
+          'root': {'type': 'page'},
+          'data': {'type': 'image', 'src': 'https://cdn.example.com/a.png'},
+        };
+        final result = await resolver.resolveEntryScreenAssets(
+          manifest: _cacheableManifest,
+          screenJson: screen,
+          assetCache: cache,
+          logger: _RecordingLogger(),
+        );
+        expect(result.screenJson, screen);
+        expect(requests, 0);
+        expect(cache.reads, isEmpty);
+        expect(cache.writes, isEmpty);
+      },
+    );
+    test(
       'disabled screen caching returns a shallow clone without work',
       () async {
         final nestedBody = <String, dynamic>{

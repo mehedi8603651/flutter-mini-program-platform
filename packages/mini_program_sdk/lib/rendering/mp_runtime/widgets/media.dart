@@ -8,105 +8,83 @@ class _MpImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final src = bindings.resolveString(node.props['src'] as String);
-    final source = _resolvedImageSource(src);
-    Widget image;
-    switch (source) {
-      case 'network':
-        if (!_isHttpImageSrc(src)) {
-          image = _imageErrorFallback(context);
-          break;
-        }
-        image = Image.network(
-          src,
-          errorBuilder: (context, error, stackTrace) =>
-              _imageErrorFallback(context),
-          fit: _mpBoxFit(_string(node, 'fit')),
-          frameBuilder: _imageFrameBuilder,
-          headers: _resolvedHeaders(),
-          semanticLabel: _semanticLabel,
-        );
-        break;
-      case 'asset':
-        image = Image.asset(
-          src,
-          errorBuilder: (context, error, stackTrace) =>
-              _imageErrorFallback(context),
-          fit: _mpBoxFit(_string(node, 'fit')),
-          frameBuilder: _imageFrameBuilder,
-          semanticLabel: _semanticLabel,
-        );
-        break;
-      case 'base64':
-        try {
-          image = Image.memory(
-            base64Decode(_paddedBase64(_base64ImagePayload(src))),
-            errorBuilder: (context, error, stackTrace) =>
-                _imageErrorFallback(context),
-            fit: _mpBoxFit(_string(node, 'fit')),
-            frameBuilder: _imageFrameBuilder,
-            semanticLabel: _semanticLabel,
+    final breakpoints = _MpResponsiveScope.of(context);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final available = box.hasBoundedWidth
+            ? box.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final dims = <String, dynamic>{
+          ...node.props,
+          if (available >= breakpoints.mediumMinWidth)
+            ...?node.props['medium'] as Map?,
+          if (available >= breakpoints.expandedMinWidth)
+            ...?node.props['expanded'] as Map?,
+        };
+        final width = (dims['width'] as num?)?.toDouble();
+        final height = (dims['height'] as num?)?.toDouble();
+        final ratio = _optionalDouble(node, 'aspectRatio');
+        Widget image = LayoutBuilder(builder: _buildImage);
+        final radius = _optionalDouble(node, 'borderRadius');
+        if (radius != null) {
+          image = ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: image,
           );
-        } on FormatException {
-          image = _imageErrorFallback(context);
         }
-        break;
-      case 'hostMedia':
-        image = _MpHostMediaImage(
-          mediaRef: src,
-          node: node,
-          bindings: bindings,
-        );
-        break;
-      default:
-        image = _imageErrorFallback(context);
-        break;
-    }
+        final opacity = _double(node, 'opacity', fallback: 1);
+        if (opacity < 1) image = Opacity(opacity: opacity, child: image);
+        if (ratio != null) {
+          if (width == null &&
+              height == null &&
+              !box.hasBoundedWidth &&
+              !box.hasBoundedHeight) {
+            image = SizedBox(
+              width: available,
+              child: AspectRatio(aspectRatio: ratio, child: image),
+            );
+          } else {
+            image = AspectRatio(aspectRatio: ratio, child: image);
+          }
+        }
+        return SizedBox(width: width, height: height, child: image);
+      },
+    );
+  }
 
-    final width = _optionalDouble(node, 'width');
-    final height = _optionalDouble(node, 'height');
-    if (width == null && height == null) {
-      return image;
+  Widget _buildImage(BuildContext context, BoxConstraints box) {
+    final src = bindings.resolveString(node.props['src'] as String);
+    final configured = _string(node, 'source');
+    final source = configured == 'auto' ? MpImageRules.infer(src) : configured;
+    if (source == 'hostMedia') {
+      if (src.isEmpty || src.length > 512) return _imageErrorFallback(context);
+      return _MpHostMediaImage(mediaRef: src, node: node, bindings: bindings);
     }
-    return SizedBox(width: width, height: height, child: image);
+    final headers =
+        (node.props['headers'] as Map?)?.cast<String, String>() ??
+        const <String, String>{};
+    final provider = _imageProvider(
+      context,
+      box,
+      node,
+      source,
+      src,
+      headers: headers,
+    );
+    if (provider == null) return _imageErrorFallback(context);
+    return Image(
+      image: provider,
+      fit: provider.fit,
+      alignment: _mpAlignment(_nodeString(node, 'alignment', 'center')),
+      frameBuilder: _imageFrameBuilder,
+      semanticLabel: _semanticLabel,
+      errorBuilder: (context, _, _) => _imageErrorFallback(context),
+    );
   }
 
   String? get _semanticLabel {
     final label = node.props['semanticLabel'] ?? node.props['alt'];
     return label == null ? null : bindings.resolveString(label as String);
-  }
-
-  String _resolvedImageSource(String src) {
-    final configured = _string(node, 'source');
-    if (configured != 'auto') {
-      return configured;
-    }
-    if (_isHttpImageSrc(src)) {
-      return 'network';
-    }
-    if (_isDataUriBase64Image(src)) {
-      return 'base64';
-    }
-    if (_isAssetLikeImageSrc(src)) {
-      return 'asset';
-    }
-    try {
-      base64Decode(_paddedBase64(_base64ImagePayload(src)));
-      return 'base64';
-    } on FormatException {
-      return 'asset';
-    }
-  }
-
-  Map<String, String>? _resolvedHeaders() {
-    final headers = node.props['headers'] as Map<String, dynamic>?;
-    if (headers == null || headers.isEmpty) {
-      return null;
-    }
-    return <String, String>{
-      for (final entry in headers.entries)
-        entry.key: bindings.resolveString(entry.value as String),
-    };
   }
 
   Widget _imageFrameBuilder(
@@ -118,7 +96,35 @@ class _MpImage extends StatelessWidget {
     if (wasSynchronouslyLoaded || frame != null) {
       return _fadeIn(child, wasSynchronouslyLoaded: wasSynchronouslyLoaded);
     }
-    return _imageLoadingFallback(context);
+
+    final thumb = node.props['thumbnailSrc'] as String?;
+    if (thumb == null) return _imageLoadingFallback(context);
+    final url = bindings.resolveString(thumb);
+    if (url == bindings.resolveString(node.props['src'] as String)) {
+      return _imageLoadingFallback(context);
+    }
+    return LayoutBuilder(
+      builder: (context, box) {
+        final provider = _imageProvider(
+          context,
+          box,
+          node,
+          'network',
+          url,
+          thumbnail: true,
+        );
+        if (provider == null) return _imageLoadingFallback(context);
+        return Image(
+          image: provider,
+          fit: provider.fit,
+          excludeFromSemantics: true,
+          alignment: _mpAlignment(_nodeString(node, 'alignment', 'center')),
+          frameBuilder: (context, child, frame, sync) =>
+              frame == null && !sync ? _imageLoadingFallback(context) : child,
+          errorBuilder: (context, _, _) => _imageLoadingFallback(context),
+        );
+      },
+    );
   }
 
   Widget _fadeIn(Widget child, {required bool wasSynchronouslyLoaded}) {
@@ -228,14 +234,30 @@ class _MpHostMediaImageState extends State<_MpHostMediaImage> {
           return _errorFallback();
         }
         final result = snapshot.data;
-        if (result == null) {
+        if (snapshot.connectionState != ConnectionState.done ||
+            result == null) {
           return _loadingFallback();
         }
-        return Image.memory(
-          result.bytes,
-          fit: _mpBoxFit(_string(widget.node, 'fit')),
-          semanticLabel: _semanticLabel,
-          errorBuilder: (context, error, stackTrace) => _errorFallback(),
+        return LayoutBuilder(
+          builder: (context, box) {
+            final provider = _imageProvider(
+              context,
+              box,
+              widget.node,
+              'hostMedia',
+              widget.mediaRef,
+              bytes: result.bytes,
+            )!;
+            return Image(
+              image: provider,
+              fit: provider.fit,
+              alignment: _mpAlignment(
+                _nodeString(widget.node, 'alignment', 'center'),
+              ),
+              semanticLabel: _semanticLabel,
+              errorBuilder: (context, _, _) => _errorFallback(),
+            );
+          },
         );
       },
     );
@@ -335,44 +357,41 @@ BoxFit _mpBoxFit(String value) {
   };
 }
 
-bool _isRenderableImageUrl(String src) {
-  final uri = Uri.tryParse(src);
-  if (uri == null || !uri.hasAuthority) {
-    return false;
-  }
-  return uri.scheme == 'https' ||
-      (uri.scheme == 'http' && _isLocalPreviewHost(uri.host));
-}
-
-bool _isHttpImageSrc(String src) {
-  final uri = Uri.tryParse(src);
-  return uri != null &&
-      uri.hasAuthority &&
-      (uri.scheme == 'http' || uri.scheme == 'https');
-}
-
-bool _isDataUriBase64Image(String src) {
-  return RegExp(
-    r'^data:image\/[-+.\w]+;base64,',
-    caseSensitive: false,
-  ).hasMatch(src.trim());
-}
-
-bool _isAssetLikeImageSrc(String src) {
-  final normalized = src.trim().toLowerCase();
-  if (normalized.startsWith('assets/') ||
-      normalized.startsWith('asset/') ||
-      normalized.startsWith('images/') ||
-      normalized.startsWith('packages/')) {
-    return true;
-  }
-  return normalized.endsWith('.png') ||
-      normalized.endsWith('.jpg') ||
-      normalized.endsWith('.jpeg') ||
-      normalized.endsWith('.gif') ||
-      normalized.endsWith('.webp') ||
-      normalized.endsWith('.bmp') ||
-      normalized.endsWith('.avif');
+MpBoundedImage? _imageProvider(
+  BuildContext context,
+  BoxConstraints box,
+  _MpNode node,
+  String source,
+  String src, {
+  Map<String, String> headers = const {},
+  bool thumbnail = false,
+  Uint8List? bytes,
+}) {
+  final scope = MiniProgramSdkScope.maybeOf(context);
+  final policy = scope?.imagePolicy ?? MiniProgramImagePolicy.defaults;
+  if (source == 'network' && !policy.permits(src, headers)) return null;
+  if (source == 'asset' && !MpImageRules.validAsset(src)) return null;
+  final dpr = MediaQuery.devicePixelRatioOf(context);
+  int? pixels(double value) => value.isFinite
+      ? (value * dpr).clamp(1, thumbnail ? 256 : 32768).ceil()
+      : thumbnail
+      ? 256
+      : null;
+  return MpBoundedImage(
+    source: source,
+    src: src,
+    headers: headers,
+    bytes: bytes,
+    bundle: source == 'asset' ? DefaultAssetBundle.of(context) : null,
+    policy: policy,
+    owner: (scope?.miniProgramId ?? '', scope?.miniProgramVersion),
+    fit: _mpBoxFit(_nodeString(node, 'fit', 'cover')),
+    width: pixels(box.maxWidth),
+    height: pixels(box.maxHeight),
+    cache:
+        scope != null && scope.allowImageCache && node.props['cache'] != false,
+    cacheKey: node.props['cacheKey'] as String?,
+  );
 }
 
 IconData _mpIconData(String name) {

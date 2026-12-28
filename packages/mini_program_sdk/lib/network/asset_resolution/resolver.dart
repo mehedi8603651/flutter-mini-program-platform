@@ -29,7 +29,10 @@ class AssetResolver {
     required AssetCache assetCache,
     required SdkLogger logger,
   }) async {
-    if (!manifest.allowsEntryScreenStaleCache) {
+    // Structured Mp screens load images lazily under the renderer's policy.
+    // Never traverse arbitrary binding data as legacy flat image widgets.
+    if (screenJson.containsKey('root') ||
+        !manifest.allowsEntryScreenStaleCache) {
       return AssetResolutionResult(
         screenJson: Map<String, dynamic>.from(screenJson),
       );

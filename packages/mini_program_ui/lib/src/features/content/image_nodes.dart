@@ -1,4 +1,4 @@
-import 'dart:convert';
+import 'package:mini_program_contracts/mini_program_contracts.dart';
 
 import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
@@ -10,6 +10,13 @@ MpNode buildImageNode({
   num? width,
   num? height,
   MpImageFit fit = MpImageFit.cover,
+  MpImageSize? medium,
+  MpImageSize? expanded,
+  double? aspectRatio,
+  String? thumbnailSrc,
+  MpImageAlignment alignment = MpImageAlignment.center,
+  num? borderRadius,
+  num opacity = 1,
   MpNode? placeholder,
   MpNode? error,
   String? semanticLabel,
@@ -20,14 +27,41 @@ MpNode buildImageNode({
   String? alt,
 }) {
   final normalizedSrc = requiredWidgetString(src, 'src');
-  if (source == MpImageSource.base64) {
-    _validateBase64ImageSource(normalizedSrc, 'src');
+
+  void check(String value, String name, String kind) {
+    if (!value.contains('{{') && !MpImageRules.validSource(value, kind)) {
+      throw ArgumentError('Invalid image $name');
+    }
+  }
+
+  check(normalizedSrc, 'src', source.wireName);
+  if (thumbnailSrc != null) {
+    if (source == MpImageSource.hostMedia) {
+      throw ArgumentError('Host media uses an owned preview.');
+    }
+    check(
+      requiredWidgetString(thumbnailSrc, 'thumbnailSrc'),
+      'thumbnailSrc',
+      'network',
+    );
+  }
+  if (headers != null &&
+      (!MpImageRules.validHeaders(headers) ||
+          ![MpImageSource.network, MpImageSource.auto].contains(source))) {
+    throw ArgumentError('Unsafe image headers');
+  }
+  if (borderRadius != null && borderRadius > MpImageRules.maxRadius) {
+    throw ArgumentError('Invalid image radius');
+  }
+  if (aspectRatio != null &&
+      (!aspectRatio.isFinite || aspectRatio < 0.01 || aspectRatio > 100)) {
+    throw ArgumentError('Invalid aspect ratio');
   }
   final normalizedSemanticLabel = semanticLabel == null
       ? null
       : requiredWidgetString(semanticLabel, 'semanticLabel');
   final normalizedAlt = alt == null ? null : requiredWidgetString(alt, 'alt');
-  final normalizedHeaders = _imageHeaders(headers);
+
   return MpNode(
     'image',
     props: <String, Object?>{
@@ -37,74 +71,46 @@ MpNode buildImageNode({
         'fadeInDuration',
       ),
       'fit': fit.wireName,
+      if (alignment != MpImageAlignment.center) 'alignment': alignment.wireName,
       'source': source.wireName,
       'src': normalizedSrc,
       if (cacheKey != null)
         'cacheKey': requiredWidgetString(cacheKey, 'cacheKey'),
       if (error != null) 'error': error,
-      if (height != null) 'height': positiveWidgetNumber(height, 'height'),
-      if (normalizedHeaders.isNotEmpty) 'headers': normalizedHeaders,
+      if (height != null) 'height': _dimension(height, 'height'),
+      if (headers != null && headers.isNotEmpty)
+        'headers': Map<String, String>.of(headers),
+      if (medium != null) 'medium': _size(medium),
+      if (expanded != null) 'expanded': _size(expanded),
+      if (aspectRatio != null) 'aspectRatio': aspectRatio,
+      if (thumbnailSrc != null) 'thumbnailSrc': thumbnailSrc.trim(),
+      if (borderRadius != null)
+        'borderRadius': nonNegativeWidgetNumber(borderRadius, 'borderRadius'),
       if (placeholder != null) 'placeholder': placeholder,
       if (normalizedSemanticLabel != null)
         'semanticLabel': normalizedSemanticLabel
       else if (normalizedAlt != null)
         'semanticLabel': normalizedAlt,
       if (normalizedAlt != null) 'alt': normalizedAlt,
-      if (width != null) 'width': positiveWidgetNumber(width, 'width'),
+      if (width != null) 'width': _dimension(width, 'width'),
+      if (opacity != 1) 'opacity': unitIntervalWidgetNumber(opacity, 'opacity'),
     },
   );
 }
 
-Map<String, Object?> _imageHeaders(Map<String, String>? headers) {
-  if (headers == null || headers.isEmpty) {
-    return const <String, Object?>{};
+num _dimension(num value, String name) {
+  if (value > MpImageRules.maxDimension) {
+    throw ArgumentError('Image size exceeds limit');
   }
-  return <String, Object?>{
-    for (final entry in headers.entries)
-      requiredWidgetString(entry.key, 'headers.key'): requiredWidgetString(
-        entry.value,
-        'headers.${entry.key}',
-      ),
+  return positiveWidgetNumber(value, name);
+}
+
+Map<String, num> _size(MpImageSize size) {
+  if (size.width == null && size.height == null) {
+    throw ArgumentError('Empty image size');
+  }
+  return {
+    if (size.width != null) 'width': _dimension(size.width!, 'width'),
+    if (size.height != null) 'height': _dimension(size.height!, 'height'),
   };
-}
-
-void _validateBase64ImageSource(String value, String name) {
-  final payload = _base64Payload(value);
-  if (payload.replaceAll(RegExp(r'\s+'), '').isEmpty) {
-    throw ArgumentError.value(
-      value,
-      name,
-      'Value must be valid base64 image data.',
-    );
-  }
-  try {
-    base64Decode(_paddedBase64(payload));
-  } on FormatException {
-    throw ArgumentError.value(
-      value,
-      name,
-      'Value must be valid base64 image data.',
-    );
-  }
-}
-
-String _base64Payload(String value) {
-  final trimmed = value.trim();
-  final dataUri = RegExp(
-    r'^data:image\/[-+.\w]+;base64,',
-    caseSensitive: false,
-  );
-  final match = dataUri.firstMatch(trimmed);
-  if (match == null) {
-    return trimmed;
-  }
-  return trimmed.substring(match.end);
-}
-
-String _paddedBase64(String value) {
-  final compact = value.replaceAll(RegExp(r'\s+'), '');
-  final remainder = compact.length % 4;
-  return remainder == 0
-      ? compact
-      : compact.padRight(compact.length + 4 - remainder, '=');
 }

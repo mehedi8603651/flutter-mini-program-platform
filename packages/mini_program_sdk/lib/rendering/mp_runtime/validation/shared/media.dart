@@ -1,21 +1,10 @@
 part of '../../../mp_screen_renderer.dart';
 
 Map<String, dynamic> _parseImageHeaders(Object? value, {required String path}) {
-  if (value is! Map) {
-    _fail('Mp image headers must be an object.', path: path);
+  if (value is! Map || !MpImageRules.validHeaders(value)) {
+    _fail('Invalid or unsafe image headers.', path: path);
   }
-  final parsed = <String, dynamic>{};
-  for (final entry in value.entries) {
-    final key = entry.key;
-    if (key is! String) {
-      _fail('Mp image header names must be strings.', path: path);
-    }
-    parsed[_imageHeaderName(key, path: '$path.$key')] = _imageHeaderValue(
-      entry.value,
-      path: '$path.$key',
-    );
-  }
-  return parsed;
+  return Map<String, dynamic>.from(value);
 }
 
 String? _optionalImageSource(
@@ -63,49 +52,10 @@ String _requiredImageSrc(Object? value, {required String path}) {
   return value.trim();
 }
 
-String _imageHeaderName(String value, {required String path}) {
-  if (value.trim().isEmpty || _MpBindingResolver.containsBinding(value)) {
-    _fail(
-      'Mp image header name must be a non-empty static string.',
-      path: path,
-    );
-  }
-  return value.trim();
-}
-
-String _imageHeaderValue(Object? value, {required String path}) {
-  if (value is! String || value.trim().isEmpty) {
-    _fail('Mp image header value must be a non-empty string.', path: path);
-  }
-  return value;
-}
-
 void _validateImageUrl(String src, {required String path}) {
-  if (src.length > MpScreenValidator.maxUrlLength) {
-    _fail(
-      'Mp image URL exceeds the maximum length.',
-      path: path,
-      details: <String, dynamic>{
-        'length': src.length,
-        'MpScreenValidator.maxUrlLength': MpScreenValidator.maxUrlLength,
-      },
-    );
+  if (MpImageRules.network(src, allowLocalPreview: true) == null) {
+    _fail('Invalid image URL.', path: path);
   }
-  final uri = Uri.tryParse(src);
-  if (uri == null || !uri.hasAuthority) {
-    _fail('Mp image src must be an absolute URL.', path: path);
-  }
-  if (uri.scheme == 'https') {
-    return;
-  }
-  if (uri.scheme == 'http' && _isLocalPreviewHost(uri.host)) {
-    return;
-  }
-  _fail(
-    'Mp image src must use https, except local preview loopback URLs.',
-    path: path,
-    details: <String, dynamic>{'scheme': uri.scheme, 'host': uri.host},
-  );
 }
 
 void _validateImageSourceSrc(
@@ -113,15 +63,10 @@ void _validateImageSourceSrc(
   required String source,
   required String path,
 }) {
-  switch (source) {
-    case 'network':
-      _validateAsyncImageNetworkUrl(src, path: path);
-    case 'base64':
-      _validateBase64Image(src, path: path);
-    case 'asset' || 'auto':
-      return;
-    case 'hostMedia':
-      _validateHostMediaReference(src, path: path);
+  final kind = source == 'auto' ? MpImageRules.infer(src) : source;
+  if (kind == 'base64') return _validateBase64Image(src, path: path);
+  if (!MpImageRules.validSource(src, kind)) {
+    _fail('Invalid image source.', path: path);
   }
 }
 
@@ -138,65 +83,24 @@ void _validateHostMediaReference(String value, {required String path}) {
   }
 }
 
-void _validateAsyncImageNetworkUrl(String src, {required String path}) {
-  if (src.length > MpScreenValidator.maxUrlLength) {
-    _fail(
-      'Mp image URL exceeds the maximum length.',
-      path: path,
-      details: <String, dynamic>{
-        'length': src.length,
-        'MpScreenValidator.maxUrlLength': MpScreenValidator.maxUrlLength,
-      },
-    );
-  }
-  final uri = Uri.tryParse(src);
-  if (uri == null || !uri.hasAuthority) {
-    _fail('Mp network image src must be an absolute URL.', path: path);
-  }
-  if (uri.scheme != 'http' && uri.scheme != 'https') {
-    _fail(
-      'Mp network image src must use http or https.',
-      path: path,
-      details: <String, dynamic>{'scheme': uri.scheme},
-    );
-  }
-}
-
 void _validateBase64Image(String src, {required String path}) {
-  final payload = _base64ImagePayload(src);
-  if (payload.replaceAll(RegExp(r'\s+'), '').isEmpty) {
-    _fail('Mp base64 image src must be valid base64 data.', path: path);
-  }
-  try {
-    base64Decode(_paddedBase64(payload));
-  } on FormatException {
-    _fail('Mp base64 image src must be valid base64 data.', path: path);
+  if (!MpImageRules.validSource(src, 'base64')) {
+    _fail('Invalid or oversized inline image.', path: path);
   }
 }
 
-String _base64ImagePayload(String value) {
-  final trimmed = value.trim();
-  final match = RegExp(
-    r'^data:image\/[-+.\w]+;base64,',
-    caseSensitive: false,
-  ).firstMatch(trimmed);
-  return match == null ? trimmed : trimmed.substring(match.end);
+Map<String, num> _imageSize(Object? raw, String path) {
+  if (raw is! Map<String, dynamic> || raw.isEmpty) {
+    _fail('Invalid image dimensions.', path: path);
+  }
+  _validateObjectKeys(raw, const {'width', 'height'}, path: path);
+  return {for (final key in raw.keys) key: _imageDimension(raw, key, path)};
 }
 
-String _paddedBase64(String value) {
-  final compact = value.replaceAll(RegExp(r'\s+'), '');
-  final remainder = compact.length % 4;
-  return remainder == 0
-      ? compact
-      : compact.padRight(compact.length + 4 - remainder, '=');
-}
-
-bool _isLocalPreviewHost(String host) {
-  final normalized = host.toLowerCase();
-  return normalized == 'localhost' ||
-      normalized == '127.0.0.1' ||
-      normalized.startsWith('127.') ||
-      normalized == '::1' ||
-      normalized == '0.0.0.0' ||
-      normalized == '10.0.2.2';
+num _imageDimension(Map<String, dynamic> props, String key, String path) {
+  final size = _requiredPositiveNumber(props, key, path: path);
+  if (size > MpImageRules.maxDimension) {
+    _fail('Image dimension exceeds limit.', path: path);
+  }
+  return size;
 }

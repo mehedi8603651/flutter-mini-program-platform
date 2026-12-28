@@ -21,6 +21,7 @@ import 'network/mini_program_source.dart';
 import 'observability/sdk_logger.dart';
 import 'qr/mini_program_qr.dart';
 import 'rendering/mini_program_latex_renderer.dart';
+import 'image/mini_program_image_policy.dart';
 import 'share/mini_program_share.dart';
 import 'system/mini_program_system.dart';
 import 'maps/mini_program_maps.dart';
@@ -70,6 +71,8 @@ class MiniProgramSdkScope extends InheritedWidget {
     required this.hostBridge,
     required this.capabilityRegistry,
     this.latexRenderer,
+    this.imagePolicy,
+    this.allowImageCache = true,
     this.backendConnector,
     this.locationProvider,
     this.locationPolicy = const MiniProgramLocationPolicy(),
@@ -130,6 +133,8 @@ class MiniProgramSdkScope extends InheritedWidget {
   final HostBridge hostBridge;
   final CapabilityRegistry capabilityRegistry;
   final MiniProgramLatexRenderer? latexRenderer;
+  final MiniProgramImagePolicy? imagePolicy;
+  final bool allowImageCache;
   final MiniProgramBackendConnector? backendConnector;
   final MiniProgramLocationProvider? locationProvider;
   final MiniProgramLocationPolicy locationPolicy;
@@ -201,6 +206,8 @@ class MiniProgramSdkScope extends InheritedWidget {
         hostBridge != oldWidget.hostBridge ||
         capabilityRegistry != oldWidget.capabilityRegistry ||
         latexRenderer != oldWidget.latexRenderer ||
+        imagePolicy != oldWidget.imagePolicy ||
+        allowImageCache != oldWidget.allowImageCache ||
         backendConnector != oldWidget.backendConnector ||
         locationProvider != oldWidget.locationProvider ||
         locationPolicy != oldWidget.locationPolicy ||

@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Apply host image policy to requests, thumbnails and avatar rendering. Bound downloads and decode sizes and honor memory-cache opt-outs.
+
+- Validate image sources more strictly, bound inline base64 images to 1 MiB,
+  and render image alignment, opacity and rounded corners safely.
 - Use a minimal default loading indicator, let opted-in apps render validated cached entry and
   route screens before background revalidation, deduplicate route refreshes,
   and prefetch nearby active-branch screens.

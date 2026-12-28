@@ -582,20 +582,31 @@ class _MpAvatar extends StatelessWidget {
       image: true,
       label: semanticLabel,
       child: ClipOval(
-        child: SizedBox(width: size, height: size, child: _avatarChild(size)),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: _avatarChild(context, size),
+        ),
       ),
     );
   }
 
-  Widget _avatarChild(double size) {
+  Widget _avatarChild(BuildContext context, double size) {
     final imageUrl = node.props['imageUrl'] as String?;
     if (imageUrl != null) {
       final resolvedUrl = bindings.resolveString(imageUrl);
-      if (!_isRenderableImageUrl(resolvedUrl)) {
+      final provider = _imageProvider(
+        context,
+        BoxConstraints.tightFor(width: size, height: size),
+        node,
+        'network',
+        resolvedUrl,
+      );
+      if (provider == null) {
         return _avatarFallback(size);
       }
-      return Image.network(
-        resolvedUrl,
+      return Image(
+        image: provider,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => _avatarFallback(size),
       );

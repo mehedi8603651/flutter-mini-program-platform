@@ -211,6 +211,7 @@ void _mpScreenRendererTests() {
       expect(find.text('Sign in'), findsOneWidget);
       expect(find.text('Cancel'), findsOneWidget);
       expect(find.byType(Image), findsOneWidget);
+      await _finishImageRequests(tester);
     });
 
     testWidgets('renders generic activity icons', (tester) async {
@@ -909,6 +910,105 @@ void _mpScreenRendererTests() {
       backendStore.dispose();
     });
 
+    testWidgets(
+      'responsive image uses page widths, ratio and a separate thumbnail',
+      (tester) async {
+        final store = MiniProgramBackendStore();
+        addTearDown(store.dispose);
+        addTearDown(() => tester.binding.setSurfaceSize(null));
+        final screen = _screenWith((json) {
+          json['root'] = Mp.align(
+            child: Mp.image(
+              src: 'https://cdn.example.org/photo',
+              thumbnailSrc: 'https://cdn.example.org/small',
+              headers: {'x-image': 'card'},
+              width: 100,
+              medium: const MpImageSize(width: 200),
+              expanded: const MpImageSize(width: 300),
+              aspectRatio: 2,
+              cache: false,
+              alignment: MpImageAlignment.topRight,
+            ),
+          ).toJson();
+        });
+        for (final pair in [(500.0, 100.0), (700.0, 200.0), (1000.0, 300.0)]) {
+          await tester.binding.setSurfaceSize(Size(pair.$1, 600));
+          await tester.pumpWidget(
+            _scopedApp(backendStore: store, screenJson: screen),
+          );
+          await tester.pump();
+          final images = find.byType(Image);
+          expect(tester.getSize(images.first), Size(pair.$2, pair.$2 / 2));
+          expect(
+            tester.widget<Image>(images.first).alignment,
+            Alignment.topRight,
+          );
+          final providers = tester
+              .widgetList<Image>(images)
+              .map((e) => e.image as MpBoundedImage)
+              .toList();
+          expect(providers.first.reusable, isFalse);
+          expect(providers.last.src, 'https://cdn.example.org/small');
+          expect(providers.last.headers, isEmpty);
+        }
+        await _finishImageRequests(tester);
+      },
+    );
+    testWidgets(
+      'host policy denies resolved image URLs before network access',
+      (tester) async {
+        final store = MiniProgramBackendStore();
+        addTearDown(store.dispose);
+        final screen = _screenWith((json) {
+          json['root'] = Mp.image(
+            src: 'https://blocked.example.org/{{state.id}}',
+            error: Mp.text('Blocked'),
+          ).toJson();
+        });
+        await tester.pumpWidget(
+          _scopedApp(
+            backendStore: store,
+            screenJson: screen,
+            imagePolicy: MiniProgramImagePolicy(
+              allowedDomains: {'cdn.example.org'},
+            ),
+          ),
+        );
+        expect(find.text('Blocked'), findsOneWidget);
+        expect(find.byType(Image), findsNothing);
+      },
+    );
+    test('untrusted image fields are validated independently of authoring', () {
+      for (final props in [
+        {'src': 'http://127.fake.org/photo'},
+        {
+          'headers': {'Authorization': 'x'},
+        },
+        {'thumbnailSrc': 'file:///test'},
+        {'aspectRatio': 0},
+        {
+          'medium': {'width': -1},
+        },
+        {
+          'expanded': {'unknown': 3},
+        },
+        {'width': 10001},
+      ]) {
+        final screen = _screenWith((json) {
+          json['root'] = {
+            'type': 'image',
+            'props': {'src': 'https://cdn.example.org/photo', ...props},
+          };
+        });
+        expect(
+          () => const MpScreenValidator().validate(
+            screen,
+            expectedScreenId: 'coupon_home',
+          ),
+          throwsA(isA<MiniProgramRenderException>()),
+        );
+      }
+    });
     testWidgets('renders async image sources and placeholders', (tester) async {
       final backendStore = MiniProgramBackendStore();
       const base64Image =
@@ -950,22 +1050,29 @@ void _mpScreenRendererTests() {
       expect(find.text('Loading network image'), findsOneWidget);
 
       final images = tester.widgetList<Image>(find.byType(Image)).toList();
-      final network = images.firstWhere((image) => image.image is NetworkImage);
-      final networkProvider = network.image as NetworkImage;
-      expect(networkProvider.url, 'https://example.com/a.png');
+      final network = images.firstWhere(
+        (image) => (image.image as MpBoundedImage).source == 'network',
+      );
+      final networkProvider = network.image as MpBoundedImage;
+      expect(networkProvider.src, 'https://example.com/a.png');
       expect(networkProvider.headers, <String, String>{'x-image': 'product'});
       expect(network.fit, BoxFit.fitHeight);
       expect(network.semanticLabel, 'Network image');
 
-      final asset = images.firstWhere((image) => image.image is AssetImage);
-      final assetProvider = asset.image as AssetImage;
-      expect(assetProvider.assetName, 'assets/logo.png');
+      final asset = images.firstWhere(
+        (image) => (image.image as MpBoundedImage).source == 'asset',
+      );
+      final assetProvider = asset.image as MpBoundedImage;
+      expect(assetProvider.src, 'assets/logo.png');
       expect(asset.fit, BoxFit.contain);
       expect(asset.semanticLabel, 'Asset image');
 
-      final memory = images.firstWhere((image) => image.image is MemoryImage);
+      final memory = images.firstWhere(
+        (image) => (image.image as MpBoundedImage).source == 'base64',
+      );
       expect(memory.fit, BoxFit.none);
       expect(memory.semanticLabel, 'Base64 image');
+      await _finishImageRequests(tester);
 
       backendStore.dispose();
     });
@@ -1152,6 +1259,7 @@ void _mpScreenRendererTests() {
         isTrue,
       );
 
+      await _finishImageRequests(tester);
       backendStore.dispose();
     });
 
@@ -6709,4 +6817,10 @@ void _mpScreenRendererTests() {
       await manager.dispose();
     });
   });
+}
+
+// Detach the images before advancing the fake clock past the HTTP deadline.
+Future<void> _finishImageRequests(WidgetTester tester) async {
+  await tester.pumpWidget(const SizedBox.shrink());
+  await tester.pump(const Duration(seconds: 16));
 }

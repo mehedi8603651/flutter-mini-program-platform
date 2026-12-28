@@ -54,6 +54,7 @@ export 'publisher_backend_contract.dart';
 
 // Screen document format contract values.
 export 'mp_screen_limits.dart';
+export 'mp_image_rules.dart';
 export 'mp_motion_limits.dart';
 export 'mp_design_validation.dart';
 export 'screen_format.dart';

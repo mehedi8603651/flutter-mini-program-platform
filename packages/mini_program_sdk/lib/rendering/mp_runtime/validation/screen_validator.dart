@@ -46,6 +46,9 @@ class MpScreenValidator {
   /// Maximum accepted URL string length.
   static const int maxUrlLength = 2048;
 
+  /// Maximum decoded bytes accepted for an inline base64 image.
+  static const int maxBase64ImageBytes = MpImageRules.maxInlineBytes;
+
   /// Maximum countdown duration accepted by the runtime.
   static const int maxCountdownDurationMs = 7 * 24 * 60 * 60 * 1000;
 

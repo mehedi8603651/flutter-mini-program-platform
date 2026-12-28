@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Add responsive image sizes, aspect ratio and thumbnailSrc. Reject unsafe image headers and sources.
+
+- Extend `Mp.image` with bounded alignment, opacity and rounded-corner options
+  while preserving the existing default JSON shape.
 - Typed selectors, state fields, expressions, feature routes, repositories, controllers, Cubit and Bloc authoring.
 
 ## 0.3.4

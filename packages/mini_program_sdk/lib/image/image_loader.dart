@@ -1,0 +1,239 @@
+import 'dart:async';
+import 'dart:typed_data' show BytesBuilder;
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+import 'package:mini_program_contracts/mini_program_contracts.dart';
+
+import 'mini_program_image_policy.dart';
+
+/// Never follow a redirect outside the host's approved origin. All failures
+/// returned to the widget are inert and contain no URL, headers or body.
+Future<({Uint8List bytes, bool reusable})> downloadImage(
+  String src,
+  Map<String, String> headers,
+  MiniProgramImagePolicy policy, {
+  http.Client Function()? createClient,
+}) async {
+  if (!policy.permits(src, headers)) {
+    throw const FormatException('Image denied');
+  }
+  final client = createClient?.call() ?? http.Client();
+  Future<({Uint8List bytes, bool reusable})> read() async {
+    final request = http.Request('GET', Uri.parse(src))
+      ..followRedirects = false;
+    request.headers.addAll(headers);
+    final response = await client.send(request);
+    final limit = policy.maxDownloadBytes;
+    final mime = response.headers['content-type']
+        ?.split(';')
+        .first
+        .trim()
+        .toLowerCase();
+    if (response.statusCode != 200 ||
+        (response.contentLength ?? 0) > limit ||
+        (mime != null &&
+            !mime.startsWith('image/') &&
+            mime != 'application/octet-stream')) {
+      await response.stream.listen(null, onError: (Object _) {}).cancel();
+      throw const FormatException();
+    }
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in response.stream) {
+      if (bytes.length + chunk.length > limit) throw const FormatException();
+      bytes.add(chunk);
+    }
+    if (bytes.isEmpty) throw const FormatException();
+    final directives = response.headers['cache-control']?.toLowerCase() ?? '';
+    return (
+      bytes: bytes.takeBytes(),
+      reusable: !RegExp(
+        r'no-store|no-cache|private|max-age\s*=\s*0',
+      ).hasMatch(directives),
+    );
+  }
+
+  try {
+    return await read().timeout(const Duration(seconds: 15));
+  } catch (_) {
+    throw const FormatException('Image download failed');
+  } finally {
+    client.close();
+  }
+}
+
+/// Use the intrinsic ratio, cap output even for unbounded parents and never
+/// upscale the source. A cover crop needs both displayed axes filled.
+ui.TargetImageSize imageTarget(
+  int w,
+  int h,
+  int? width,
+  int? height,
+  BoxFit fit,
+  int budget,
+) {
+  if (w < 1 || h < 1 || w > 32768 || h > 32768 || w * h > 64000000) {
+    throw const FormatException('Image dimensions rejected');
+  }
+  final x = width == null ? null : width / w;
+  final y = height == null ? null : height / h;
+  final scale = x == null || y == null
+      ? x ?? y ?? 1.0
+      : switch (fit) {
+          BoxFit.fitWidth => x,
+          BoxFit.fitHeight => y,
+          BoxFit.none => 1.0,
+          BoxFit.contain || BoxFit.scaleDown => math.min(x, y),
+          _ => math.max(x, y),
+        };
+  final ratio = math.min(1.0, math.min(scale, math.sqrt(budget / (w * h))));
+  final tw = (w * ratio).floor().clamp(1, budget);
+  final th = (h * ratio).floor().clamp(1, budget ~/ tw);
+  return ui.TargetImageSize(width: tw, height: th);
+}
+
+/// Flutter's bounded memory cache keys include the full request and policy.
+/// Temporary media always stays outside the shared image cache.
+final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
+  MpBoundedImage({
+    required this.source,
+    required this.src,
+    required this.policy,
+    required this.owner,
+    required this.fit,
+    required this.width,
+    required this.height,
+    required this.cache,
+    this.cacheKey,
+    this.headers = const {},
+    this.bytes,
+    this.bundle,
+    this.scale = 1,
+  });
+  final String source, src;
+  final MiniProgramImagePolicy policy;
+  final (String, String?) owner;
+  final BoxFit fit;
+  final int? width, height;
+  final bool cache;
+  final String? cacheKey;
+  final Map<String, String> headers;
+  final Uint8List? bytes;
+  final AssetBundle? bundle;
+  final double scale;
+
+  bool get reusable => cache && policy.allowCache && bytes == null;
+  Record get _identity => (
+    source,
+    src,
+    owner,
+    policy,
+    fit,
+    width,
+    height,
+    cache,
+    cacheKey,
+    bytes,
+    bundle,
+    scale,
+  );
+  @override
+  bool operator ==(Object other) =>
+      other is MpBoundedImage &&
+      other._identity == _identity &&
+      mapEquals(other.headers, headers);
+  @override
+  int get hashCode => _identity.hashCode;
+
+  @override
+  Future<MpBoundedImage> obtainKey(ImageConfiguration configuration) {
+    if (source != 'asset') return SynchronousFuture(this);
+    return AssetImage(src, bundle: bundle)
+        .obtainKey(configuration)
+        .then(
+          (asset) => MpBoundedImage(
+            source: source,
+            src: asset.name,
+            policy: policy,
+            owner: owner,
+            fit: fit,
+            width: width,
+            height: height,
+            cache: cache,
+            cacheKey: cacheKey,
+            bundle: asset.bundle,
+            scale: asset.scale,
+          ),
+        );
+  }
+
+  @override
+  void resolveStreamForKey(
+    ImageConfiguration configuration,
+    ImageStream stream,
+    MpBoundedImage key,
+    ImageErrorListener handleError,
+  ) {
+    if (reusable) {
+      super.resolveStreamForKey(configuration, stream, key, handleError);
+      return;
+    }
+    if (stream.completer == null) {
+      stream.setCompleter(
+        loadImage(key, PaintingBinding.instance.instantiateImageCodecWithSize),
+      );
+    }
+  }
+
+  @override
+  ImageStreamCompleter loadImage(
+    MpBoundedImage key,
+    ImageDecoderCallback decode,
+  ) => MultiFrameImageStreamCompleter(
+    codec: key._load(decode),
+    scale: key.scale,
+  );
+
+  Future<ui.Codec> _load(ImageDecoderCallback decode) async {
+    try {
+      final Uint8List data;
+      switch (source) {
+        case 'network':
+          final result = await downloadImage(src, headers, policy);
+          if (reusable && !result.reusable) {
+            PaintingBinding.instance.imageCache.evict(this);
+          }
+          data = result.bytes;
+        case 'asset':
+          if (!MpImageRules.validAsset(src)) throw const FormatException();
+          final asset = await bundle!.load(src);
+          data = asset.buffer.asUint8List(
+            asset.offsetInBytes,
+            asset.lengthInBytes,
+          );
+        case 'base64':
+          data = MpImageRules.decode(src);
+        case 'hostMedia':
+          data = bytes!;
+        default:
+          throw const FormatException();
+      }
+      return await decode(
+        await ui.ImmutableBuffer.fromUint8List(data),
+        getTargetSize: (w, h) =>
+            imageTarget(w, h, width, height, fit, policy.maxDecodePixels),
+      );
+    } catch (_) {
+      if (reusable) {
+        scheduleMicrotask(
+          () => PaintingBinding.instance.imageCache.evict(this),
+        );
+      }
+      throw const FormatException('Image unavailable');
+    }
+  }
+}

@@ -46,3 +46,28 @@ enum MpImageFit {
   /// Stable JSON value.
   final String wireName;
 }
+
+/// Alignment of an image inside its optional bounds.
+enum MpImageAlignment {
+  topLeft('topLeft'),
+  topCenter('topCenter'),
+  topRight('topRight'),
+  centerLeft('centerLeft'),
+  center('center'),
+  centerRight('centerRight'),
+  bottomLeft('bottomLeft'),
+  bottomCenter('bottomCenter'),
+  bottomRight('bottomRight');
+
+  const MpImageAlignment(this.wireName);
+
+  /// Stable JSON value.
+  final String wireName;
+}
+
+/// Overrides the supplied base dimensions at one page breakpoint.
+final class MpImageSize {
+  const MpImageSize({this.width, this.height});
+  final double? width;
+  final double? height;
+}

@@ -27,6 +27,7 @@ import 'maps/mini_program_maps.dart';
 import 'bluetooth/mini_program_bluetooth.dart';
 import 'nfc/mini_program_nfc.dart';
 import 'rendering/mini_program_latex_renderer.dart';
+import 'image/mini_program_image_policy.dart';
 import 'rendering/mini_program_screen_renderer.dart';
 
 @immutable
@@ -40,6 +41,7 @@ class MiniProgramConfig {
     this.backendConnector,
     this.interactionController,
     this.latexRenderer,
+    this.imagePolicy,
     this.locationProvider,
     this.fileTransferProvider,
     this.displayBrightnessProvider,
@@ -83,6 +85,7 @@ class MiniProgramConfig {
   /// Optional host-owned, foreground UI observation/interaction bridge.
   final MiniProgramInteractionController? interactionController;
   final MiniProgramLatexRenderer? latexRenderer;
+  final MiniProgramImagePolicy? imagePolicy;
   final MiniProgramLocationProvider? locationProvider;
   final MiniProgramFileTransferProvider? fileTransferProvider;
   final MiniProgramDisplayBrightnessProvider? displayBrightnessProvider;
@@ -119,6 +122,7 @@ class MiniProgramConfig {
       interactionController:
           interactionController ?? grouped?.interactionController,
       latexRenderer: latexRenderer ?? grouped?.latexRenderer,
+      imagePolicy: imagePolicy,
       locationProvider: locationProvider ?? grouped?.locationProvider,
       fileTransferProvider:
           fileTransferProvider ?? grouped?.fileTransferProvider,

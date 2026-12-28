@@ -12,6 +12,8 @@ import 'package:mini_program_contracts/mini_program_contracts.dart';
 import 'package:qr/qr.dart';
 
 import '../auth/mini_program_auth.dart';
+import '../image/image_loader.dart';
+import '../image/mini_program_image_policy.dart';
 import '../cache/runtime_cache.dart';
 import '../camera/mini_program_camera.dart';
 import '../gallery/mini_program_gallery.dart';

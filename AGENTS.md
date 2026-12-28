@@ -352,6 +352,7 @@ packages/mini_program_sdk/
 |   |-- host_bridge.dart                        # Boundary for approved host actions/capabilities
 |   |-- capability_registry.dart                # Host capability registration and checks
 |   |-- feature_flag_evaluator.dart             # Runtime feature flag evaluation
+|   |-- image/                                 # Host image policy, bounded downloads, decoding and cache identity. Shared rules live in contracts/lib/mp_image_rules.dart.
 |   |-- sdk_context.dart                        # Internal SDK context shared during rendering
 |   |-- version_validator.dart                  # Manifest/SDK compatibility checks
 |   |-- actions/

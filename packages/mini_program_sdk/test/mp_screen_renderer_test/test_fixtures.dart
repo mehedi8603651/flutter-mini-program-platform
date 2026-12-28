@@ -960,6 +960,7 @@ Widget _scopedApp({
   MiniProgramDisplayBrightnessPolicy displayBrightnessPolicy =
       const MiniProgramDisplayBrightnessPolicy(),
   String? miniProgramVersion,
+  MiniProgramImagePolicy? imagePolicy,
   Map<String, dynamic> routeParams = const <String, dynamic>{},
 }) {
   return MaterialApp(
@@ -973,6 +974,7 @@ Widget _scopedApp({
           ),
     home: MiniProgramSdkScope(
       miniProgramId: miniProgramId,
+      imagePolicy: imagePolicy,
       isForeground: isForeground,
       hostBridge: _NoopHostBridge(),
       capabilityRegistry: CapabilityRegistry(const <CapabilityId>[

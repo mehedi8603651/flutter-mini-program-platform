@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Share image source, header, dimension and inline payload limits across authoring and rendering.
+
 - Add the opt-in `cacheFirst` delivery mode to manifest cache rules.
 
 ## 0.3.22
