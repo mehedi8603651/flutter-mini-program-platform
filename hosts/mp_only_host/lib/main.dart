@@ -63,9 +63,14 @@ _MiniProgramRequest _miniProgramRequestFromRoute(String route) {
 }
 
 class MpOnlyHostApp extends StatefulWidget {
-  const MpOnlyHostApp({super.key, this.enableAi = phoneAiTestEnabled});
+  const MpOnlyHostApp({
+    super.key,
+    this.enableAi = phoneAiTestEnabled,
+    this.useDesktopNavigation,
+  });
 
   final bool enableAi;
+  final bool? useDesktopNavigation;
 
   @override
   State<MpOnlyHostApp> createState() => _MpOnlyHostAppState();
@@ -76,10 +81,7 @@ class _MpOnlyHostAppState extends State<MpOnlyHostApp> {
   final _interactionChannel = MiniProgramInteractionChannel();
   late final _catalog = HostAiCatalog(
     titles: _miniProgramTitles,
-    openMiniProgram: (appId) => _miniProgramWindowChannel.invokeMethod<void>(
-      'openMiniProgram',
-      {'appId': appId, 'title': _miniProgramTitles[appId]!},
-    ),
+    openMiniProgram: (appId) => _openMiniProgram(appId),
   );
   HostAiCoordinator? _ai;
 
@@ -124,7 +126,32 @@ class _MpOnlyHostAppState extends State<MpOnlyHostApp> {
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF006B5E)),
         ),
-        home: _HomePage(catalog: _catalog),
+        home: _HomePage(
+          catalog: _catalog,
+          onOpen: (appId) => unawaited(_openMiniProgram(appId)),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openMiniProgram(String appId) async {
+    final title = _miniProgramTitles[appId] ?? appId;
+    final useDesktopNavigation =
+        widget.useDesktopNavigation ??
+        !MiniProgramPlatform.current().isPrimaryMobile;
+    if (!useDesktopNavigation) {
+      await _miniProgramWindowChannel.invokeMethod<void>('openMiniProgram', {
+        'appId': appId,
+        'title': title,
+      });
+      return;
+    }
+
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    await navigator.push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => _DesktopMiniProgramPage(appId: appId, title: title),
       ),
     );
   }
@@ -139,9 +166,10 @@ const _miniProgramTitles = <String, String>{
 };
 
 class _HomePage extends StatelessWidget {
-  const _HomePage({required this.catalog});
+  const _HomePage({required this.catalog, required this.onOpen});
 
   final HostAiCatalog catalog;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -149,14 +177,31 @@ class _HomePage extends StatelessWidget {
       appBar: AppBar(title: const Text('Mp-only Host')),
       body: SafeArea(
         top: false,
-        child: _MiniProgramCatalog(
-          catalog: catalog,
-          onOpen: (appId) => _openMiniProgramWindow(
-            context,
-            appId: appId,
-            title: _miniProgramTitles[appId]!,
-          ),
-        ),
+        child: _MiniProgramCatalog(catalog: catalog, onOpen: onOpen),
+      ),
+    );
+  }
+}
+
+/// Desktop presentation for the same SDK runtime used by Android mini-program
+/// Activities. Desktop hosts use ordinary Flutter navigation instead of the
+/// Android-only MethodChannel window integration.
+class _DesktopMiniProgramPage extends StatelessWidget {
+  const _DesktopMiniProgramPage({required this.appId, required this.title});
+
+  final String appId;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final runtime = MiniProgramScope.of(context).controller.runtime;
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: MiniProgramPage(
+        miniProgramId: appId,
+        title: title,
+        runtime: runtime,
+        showAppBar: false,
       ),
     );
   }
@@ -215,33 +260,6 @@ class _MiniProgramButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FilledButton(onPressed: onPressed, child: Text('Open $title'));
-  }
-}
-
-Future<void> _openMiniProgramWindow(
-  BuildContext context, {
-  required String appId,
-  required String title,
-}) async {
-  try {
-    await _miniProgramWindowChannel.invokeMethod<void>('openMiniProgram', {
-      'appId': appId,
-      'title': title,
-    });
-  } on PlatformException catch (error) {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Could not open mini-program: ${error.message}')),
-    );
-  } on MissingPluginException {
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'This host build does not include Android mini-program windows.',
-        ),
-      ),
-    );
   }
 }
 

@@ -31,6 +31,8 @@ export 'mini_program_routing.dart';
 export 'mini_program_launch_options.dart';
 export 'mini_program_launcher.dart';
 export 'mini_program_page.dart';
+export 'mini_program_platform.dart';
+export 'mini_program_host_providers.dart';
 export 'mini_program_runtime.dart';
 export 'mini_program_scope.dart';
 export 'mini_program_visibility.dart';

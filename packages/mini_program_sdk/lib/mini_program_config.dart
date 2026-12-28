@@ -15,6 +15,7 @@ import 'location/mini_program_location.dart';
 import 'media/mini_program_media.dart';
 import 'media_playback/mini_program_media_playback.dart';
 import 'mini_program_runtime.dart';
+import 'mini_program_host_providers.dart';
 import 'interaction/mini_program_interaction.dart';
 import 'network/mini_program_backend_connector.dart';
 import 'network/mini_program_source.dart';
@@ -35,6 +36,7 @@ class MiniProgramConfig {
     required this.source,
     required this.hostBridge,
     required this.capabilityRegistry,
+    this.providers,
     this.backendConnector,
     this.interactionController,
     this.latexRenderer,
@@ -73,6 +75,9 @@ class MiniProgramConfig {
   final MiniProgramSource source;
   final HostBridge hostBridge;
   final CapabilityRegistry capabilityRegistry;
+
+  /// Optional grouped Android/iOS host providers.
+  final MiniProgramHostProviders? providers;
   final MiniProgramBackendConnector? backendConnector;
 
   /// Optional host-owned, foreground UI observation/interaction bridge.
@@ -104,32 +109,37 @@ class MiniProgramConfig {
   final List<MiniProgramScreenRenderer> renderers;
 
   MiniProgramRuntime createRuntime() {
+    final grouped = providers;
     return MiniProgramRuntime(
       sdkVersion: sdkVersion,
       source: source,
       hostBridge: hostBridge,
       capabilityRegistry: capabilityRegistry,
       backendConnector: backendConnector,
-      interactionController: interactionController,
-      latexRenderer: latexRenderer,
-      locationProvider: locationProvider,
-      fileTransferProvider: fileTransferProvider,
-      displayBrightnessProvider: displayBrightnessProvider,
-      cameraProvider: cameraProvider,
-      galleryProvider: galleryProvider,
-      microphoneProvider: microphoneProvider,
-      mediaProvider: mediaProvider,
-      mediaPlaybackProvider: mediaPlaybackProvider,
-      flashlightProvider: flashlightProvider,
-      qrScannerProvider: qrScannerProvider,
-      clipboardProvider: clipboardProvider,
-      vibrationProvider: vibrationProvider,
-      phoneProvider: phoneProvider,
-      mapsProvider: mapsProvider,
-      bluetoothProvider: bluetoothProvider,
-      nfcProvider: nfcProvider,
-      shareProvider: shareProvider,
-      authController: authController,
+      interactionController:
+          interactionController ?? grouped?.interactionController,
+      latexRenderer: latexRenderer ?? grouped?.latexRenderer,
+      locationProvider: locationProvider ?? grouped?.locationProvider,
+      fileTransferProvider:
+          fileTransferProvider ?? grouped?.fileTransferProvider,
+      displayBrightnessProvider:
+          displayBrightnessProvider ?? grouped?.displayBrightnessProvider,
+      cameraProvider: cameraProvider ?? grouped?.cameraProvider,
+      galleryProvider: galleryProvider ?? grouped?.galleryProvider,
+      microphoneProvider: microphoneProvider ?? grouped?.microphoneProvider,
+      mediaProvider: mediaProvider ?? grouped?.mediaProvider,
+      mediaPlaybackProvider:
+          mediaPlaybackProvider ?? grouped?.mediaPlaybackProvider,
+      flashlightProvider: flashlightProvider ?? grouped?.flashlightProvider,
+      qrScannerProvider: qrScannerProvider ?? grouped?.qrScannerProvider,
+      clipboardProvider: clipboardProvider ?? grouped?.clipboardProvider,
+      vibrationProvider: vibrationProvider ?? grouped?.vibrationProvider,
+      phoneProvider: phoneProvider ?? grouped?.phoneProvider,
+      mapsProvider: mapsProvider ?? grouped?.mapsProvider,
+      bluetoothProvider: bluetoothProvider ?? grouped?.bluetoothProvider,
+      nfcProvider: nfcProvider ?? grouped?.nfcProvider,
+      shareProvider: shareProvider ?? grouped?.shareProvider,
+      authController: authController ?? grouped?.authController,
       disposeAuthController: disposeAuthController,
       featureFlagEvaluator: featureFlagEvaluator,
       cacheBundle: cacheBundle ?? MiniProgramCacheBundle.inMemory(),

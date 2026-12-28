@@ -155,6 +155,12 @@ These are system invariants, not preferences:
     `render.latex` when it installs a renderer. Authors can declare it as
     required in the mini-program manifest.
 
+32. Android and iOS share the Dart runtime, renderer, state, routing, cache,
+    validation, and capability contracts. Host providers remain platform-owned.
+    `MiniProgramPlatform.current()` may identify the Flutter host for provider
+    selection, but platform identity never grants a capability. Hosts must
+    still register accepted capabilities through `CapabilityRegistry`.
+
 ## Repository Map
 
 The trees below list maintained source and important generated boundaries. Flutter platform boilerplate (`android/`, `ios/`, `web/`, and similar generated runner files), package build output, and repetitive test fixtures are grouped instead of listing every generated file.
@@ -318,6 +324,8 @@ packages/mini_program_sdk/
 |   |-- interaction/                            # Opt-in host controller, owned semantics, execution origin, and task relay
 |   |-- mini_program_launcher.dart              # Launch orchestration from app ID/options to runtime page
 |   |-- mini_program_launch_policy.dart         # Host cache-first switch, prefetch limits and launch metrics
+|   |-- mini_program_platform.dart              # Shared host-platform identity for provider adapters
+|   |-- mini_program_host_providers.dart        # Grouped optional Android/iOS host provider bundle
 |   |-- mini_program_launch_options.dart        # Per-launch route/input/options model
 |   |-- mini_program_config.dart                # Host-provided SDK dependencies and defaults
 |   |-- mini_program_scope.dart                 # Inherited runtime scope for active mini-program services

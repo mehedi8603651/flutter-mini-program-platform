@@ -7,6 +7,13 @@ the same bundled profile fixture with separate app IDs and independent state.
 Ordinary builds use native windows directly; no presentation-mode flag is
 required.
 
+On Windows, macOS, Linux, and other non-mobile Flutter targets, the same host
+uses an ordinary Flutter route for each mini-program. The SDK runtime, screen
+validation, state, and cache remain unchanged. The Android MethodChannel window
+integration is used only on Android and iOS-style mobile targets. This lets the
+desktop host keep useful everyday features without pretending that mobile
+hardware capabilities are available.
+
 The current integration focuses on native windows. An SDK-provided scrollable
 workspace inside the host and live transfer between presentations are deferred;
 the [future one-window design](../../docs/android_in_app_workspace_future.md)
@@ -33,6 +40,17 @@ From this directory:
 flutter pub get
 flutter build apk --release --split-per-abi
 ```
+
+For desktop validation, install the Visual Studio Desktop development with C++
+workload on Windows, then run:
+
+```powershell
+flutter run -d windows
+flutter build windows --release
+```
+
+Without that Visual Studio toolchain, Dart and Flutter tests still validate the
+desktop navigation path, but a native Windows executable cannot be compiled.
 
 Install `build/app/outputs/flutter-apk/app-arm64-v8a-release.apk` on a modern
 ARM64 phone. Use `app-x86_64-release.apk` for the x86_64 emulator. ABI splitting

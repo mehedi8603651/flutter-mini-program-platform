@@ -276,3 +276,7 @@ both manifest and entryScreen can display validated cached content before
 refreshing the delivery source. See [Milestone 13](docs/milestone-13.md)
 for cache-first entry screens, route refresh deduplication, and nearby-route
 prefetch behavior.
+
+The SDK keeps iOS and Android provider boundaries in shared Dart code. See
+[iOS readiness from Windows](docs/ios-windows-readiness.md) for the work that
+can be completed without an Apple build environment.

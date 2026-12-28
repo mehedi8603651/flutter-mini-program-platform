@@ -126,50 +126,23 @@ void main() {
     expect(find.text('Open Mp Wallet'), findsOneWidget);
   });
 
-  testWidgets('reports a full native window pool without navigating away', (
+  testWidgets('opens a mini-program in the desktop Flutter navigator', (
     tester,
   ) async {
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      _windowChannel,
-      (_) async => throw PlatformException(
-        code: 'mini_program_window_limit',
-        message: 'All mini-program windows are in use.',
-      ),
-    );
-
-    await tester.pumpWidget(const MpOnlyHostApp());
+    await tester.pumpWidget(const MpOnlyHostApp(useDesktopNavigation: true));
     await tester.tap(find.text('Open Mp Orders'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Mp-only Host'), findsOneWidget);
-    expect(find.text('Open Mp Orders'), findsOneWidget);
-    expect(
-      find.text(
-        'Could not open mini-program: All mini-program windows are in use.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Mp-only Host'), findsNothing);
+    expect(find.text('Mp Orders'), findsWidgets);
   });
 
-  testWidgets(
-    'reports missing native integration while keeping the host open',
-    (tester) async {
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        _windowChannel,
-        (_) async => throw MissingPluginException(),
-      );
-      await tester.pumpWidget(const MpOnlyHostApp());
-      await tester.tap(find.text('Open Mp Profile Center'));
-      await tester.pumpAndSettle();
+  testWidgets('opens profile center inline on desktop', (tester) async {
+    await tester.pumpWidget(const MpOnlyHostApp(useDesktopNavigation: true));
+    await tester.tap(find.text('Open Mp Profile Center'));
+    await tester.pumpAndSettle();
 
-      expect(
-        find.text(
-          'This host build does not include Android mini-program windows.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Open Mp Profile Center'), findsOneWidget);
-      expect(find.text('Open Mp profile details'), findsNothing);
-    },
-  );
+    expect(find.text('Mp Profile Center'), findsWidgets);
+    expect(find.text('Open Mp Profile Center'), findsNothing);
+  });
 }
