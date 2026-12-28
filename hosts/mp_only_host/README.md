@@ -14,6 +14,10 @@ integration is used only on Android and iOS-style mobile targets. This lets the
 desktop host keep useful everyday features without pretending that mobile
 hardware capabilities are available.
 
+The repository now includes generated `windows/`, `macos/`, and `linux/`
+desktop runners. The macOS and Linux runners are validated by the repository's
+desktop CI matrix because their native toolchains are unavailable on Windows.
+
 The current integration focuses on native windows. An SDK-provided scrollable
 workspace inside the host and live transfer between presentations are deferred;
 the [future one-window design](../../docs/android_in_app_workspace_future.md)

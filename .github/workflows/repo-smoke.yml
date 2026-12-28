@@ -129,6 +129,71 @@ jobs:
       - if: matrix.project != 'hosts/mp_only_host'
         run: dart test --concurrency=1 --timeout=2m
 
+  desktop:
+    name: Desktop ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            target: linux
+          - os: macos-14
+            target: macos
+    defaults:
+      run:
+        shell: bash
+        working-directory: hosts/mp_only_host
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+      - name: Install Linux desktop dependencies
+        if: matrix.target == 'linux'
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
+      - name: Enable desktop target
+        working-directory: .
+        run: flutter config --enable-${{ matrix.target }}-desktop
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze host
+        run: dart analyze
+      - name: Test host
+        run: flutter test --no-pub
+      - name: Build desktop host
+        run: flutter build ${{ matrix.target }} --debug
+
+  web:
+    name: Web host
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+        working-directory: hosts/mp_only_host
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        run: flutter pub get
+      - name: Analyze host
+        run: dart analyze
+      - name: Test host
+        run: flutter test --no-pub
+      - name: Build web host
+        run: flutter build web --debug
+
   extension:
     runs-on: windows-2022
     defaults:

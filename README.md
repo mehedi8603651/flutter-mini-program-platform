@@ -280,3 +280,7 @@ prefetch behavior.
 The SDK keeps iOS and Android provider boundaries in shared Dart code. See
 [iOS readiness from Windows](docs/ios-windows-readiness.md) for the work that
 can be completed without an Apple build environment.
+
+Windows, macOS and Linux desktop runners are available for the reference host.
+See [desktop platform support](docs/desktop-platform-support.md) for the
+desktop route behavior and CI build matrix.
