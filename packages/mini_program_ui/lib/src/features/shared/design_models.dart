@@ -19,7 +19,41 @@ enum MpMainAxisSize { min, max }
 
 enum MpTextDecoration { none, underline, overline, lineThrough }
 
-enum MpFontWeight { thin, light, regular, medium, semibold, bold, black }
+enum MpFontWeight {
+  thin,
+  light,
+  regular,
+  medium,
+  semibold,
+  bold,
+  black,
+  w100,
+  w200,
+  w300,
+  w400,
+  w500,
+  w600,
+  w700,
+  w800,
+  w900,
+}
+
+enum MpDecorationStyle { solid, doubleLine, dotted, dashed, wavy }
+
+enum MpPlaceholderAlignment {
+  middle,
+  top,
+  bottom,
+  baseline,
+  aboveBaseline,
+  belowBaseline,
+}
+
+enum MpTextBaseline { alphabetic, ideographic }
+
+enum MpTextWidthBasis { parent, longestLine }
+
+enum MpLeadingDistribution { proportional, even }
 
 Map<String, Object?> _checked(
   Map<String, Object?> map,
@@ -172,6 +206,19 @@ final class MpTextStyle implements MpJsonEncodable {
     this.size,
     this.weight,
     this.color,
+    this.medium,
+    this.expanded,
+    this.inherit,
+    this.backgroundColor,
+    this.decorationColor,
+    this.decorationThickness,
+    this.decorationStyle,
+    this.gradient,
+    this.strokeWidth,
+    this.strokeColor,
+    this.fontFamilyFallback = const [],
+    this.fontFeatures = const {},
+    this.fontVariations = const {},
     this.italic,
     this.decoration,
     this.lineHeight,
@@ -184,6 +231,14 @@ final class MpTextStyle implements MpJsonEncodable {
   final Object? size, lineHeight, letterSpacing, wordSpacing;
   final MpFontWeight? weight;
   final String? color, fontFamily, shadowToken;
+  final MpTextStyle? medium, expanded;
+  final String? inherit, backgroundColor, decorationColor, strokeColor;
+  final num? decorationThickness, strokeWidth;
+  final MpDecorationStyle? decorationStyle;
+  final MpLinearGradient? gradient;
+  final List<String> fontFamilyFallback;
+  final Map<String, int> fontFeatures;
+  final Map<String, num> fontVariations;
   final bool? italic;
   final MpTextDecoration? decoration;
   final List<MpBoxShadow> shadows;
@@ -192,6 +247,22 @@ final class MpTextStyle implements MpJsonEncodable {
     if (size != null) 'size': size,
     if (weight != null) 'weight': weight!.name,
     if (color != null) 'color': color,
+    if (medium != null) 'medium': medium!.toJson(),
+    if (expanded != null) 'expanded': expanded!.toJson(),
+    if (inherit != null) 'inherit': inherit,
+    if (backgroundColor != null) 'backgroundColor': backgroundColor,
+    if (decorationColor != null) 'decorationColor': decorationColor,
+    if (decorationThickness != null) 'decorationThickness': decorationThickness,
+    if (decorationStyle != null)
+      'decorationStyle': decorationStyle == MpDecorationStyle.doubleLine
+          ? 'double'
+          : decorationStyle!.name,
+    if (gradient != null) 'gradient': gradient!.toJson(),
+    if (strokeWidth != null) 'strokeWidth': strokeWidth,
+    if (strokeColor != null) 'strokeColor': strokeColor,
+    if (fontFamilyFallback.isNotEmpty) 'fontFamilyFallback': fontFamilyFallback,
+    if (fontFeatures.isNotEmpty) 'fontFeatures': fontFeatures,
+    if (fontVariations.isNotEmpty) 'fontVariations': fontVariations,
     if (italic != null) 'italic': italic,
     if (decoration != null) 'decoration': decoration!.name,
     if (lineHeight != null) 'lineHeight': lineHeight,
@@ -210,23 +281,44 @@ sealed class MpInlineSpan implements MpJsonEncodable {
 }
 
 final class MpTextSpan extends MpInlineSpan {
-  const MpTextSpan({required this.text, this.style, this.action});
+  const MpTextSpan({
+    required this.text,
+    this.style,
+    this.action,
+    this.semanticLabel,
+    this.children = const [],
+  });
+  final String? semanticLabel;
+  final List<MpInlineSpan> children;
   final String text;
   final MpTextStyle? style;
   final MpAction? action;
   @override
   Map<String, Object?> toJson() => {
     'text': text,
+    if (semanticLabel != null) 'semanticLabel': semanticLabel,
+    if (children.isNotEmpty)
+      'children': children.map((s) => s.toJson()).toList(),
     if (style != null) 'style': style!.toJson(),
     if (action != null) 'action': action!.toJson(),
   };
 }
 
 final class MpWidgetSpan extends MpInlineSpan {
-  const MpWidgetSpan({required this.child});
+  const MpWidgetSpan({
+    required this.child,
+    this.alignment = MpPlaceholderAlignment.middle,
+    this.baseline,
+  });
+  final MpPlaceholderAlignment alignment;
+  final MpTextBaseline? baseline;
   final MpNode child;
   @override
-  Map<String, Object?> toJson() => {'child': child.toJson()};
+  Map<String, Object?> toJson() => {
+    'child': child.toJson(),
+    if (alignment != MpPlaceholderAlignment.middle) 'alignment': alignment.name,
+    if (baseline != null) 'baseline': baseline!.name,
+  };
 }
 
 final class MpThemeData implements MpJsonEncodable {

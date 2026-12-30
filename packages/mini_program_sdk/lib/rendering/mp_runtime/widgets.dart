@@ -70,10 +70,18 @@ class _MpNodeView extends StatelessWidget {
     final name = _componentName(node.type);
     final paths = <String>{
       ...node.stateBindingPaths,
-      if (node.props['variant'] != null)
-        ..._stateBindingPaths(
-          bindings.theme?.typography[node.props['variant']]?.raw,
-        ),
+      for (final variant in [
+        node.props['variant'],
+        if (node.props['style'] is Map) (node.props['style'] as Map)['inherit'],
+        if (node.type == 'richText')
+          for (final style in _spanStyles(node.props['spans'] as List))
+            style['inherit'],
+        if (name != null) name,
+        if (name == 'input') ...['fieldLabel', 'fieldHint', 'fieldError'],
+        if (name == 'navigation') 'navigationLabel',
+      ].whereType<String>())
+        for (final layer in _variantLayers(bindings.theme, variant))
+          ..._stateBindingPaths(layer),
       if (name != null) ..._stateBindingPaths(bindings.theme?.components[name]),
     };
     if (state == null ||

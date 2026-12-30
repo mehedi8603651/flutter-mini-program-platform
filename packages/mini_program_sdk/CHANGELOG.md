@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Render responsive typography and nested rich text with local font aliases, bounded fitting, custom truncation and accessible expansion.
+
 - Apply host image policy to requests, thumbnails and avatar rendering. Bound downloads and decode sizes and honor memory-cache opt-outs.
 
 - Validate image sources more strictly, bound inline base64 images to 1 MiB,

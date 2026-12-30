@@ -34,7 +34,10 @@ part 'mp_screen_renderer_test/gesture_transform_tests.dart';
 part 'mp_screen_renderer_test/canvas_tests.dart';
 part 'mp_screen_renderer_test/test_fixtures.dart';
 
+part 'mp_screen_renderer_test/typography_tests.dart';
+
 void main() {
+  _typographyTests();
   testWidgets('typed computation reads current state on every tap', (
     tester,
   ) async {

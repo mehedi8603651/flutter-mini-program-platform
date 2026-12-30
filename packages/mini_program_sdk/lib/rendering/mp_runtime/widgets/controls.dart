@@ -72,8 +72,7 @@ class _MpTapButtonState extends State<_MpTapButton> {
                 widthFactor: 1,
                 child: Text(
                   widget.label,
-                  style: _mpThemeTextStyle(
-                    widget.theme,
+                  style: _mpThemeTextStyle(context,_MpRenderBindings(theme:widget.theme),
                     'button',
                     defaultColor: foreground,
                     defaultSize: 15,
@@ -149,8 +148,7 @@ class _MpButtonState extends State<_MpButton> {
         : asColor('borderColor', colors.border);
     final borderWidth = _double(node, 'borderWidth', fallback: 1);
     final style =
-        _mpThemeTextStyle(
-          theme,
+        _mpThemeTextStyle(context,widget.bindings,
           'button',
           defaultColor: foreground,
           defaultSize: 15,
@@ -374,8 +372,7 @@ class _MpListTile extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _mpThemeTextStyle(
-                        bindings.theme,
+                      style: _mpThemeTextStyle(context,bindings,
                         'listTileTitle',
                         defaultColor: text,
                         defaultSize: 15,
@@ -388,8 +385,7 @@ class _MpListTile extends StatelessWidget {
                         subtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: _mpThemeTextStyle(
-                          bindings.theme,
+                        style: _mpThemeTextStyle(context,bindings,
                           'listTileSubtitle',
                           defaultColor: textMuted,
                           defaultSize: 13,

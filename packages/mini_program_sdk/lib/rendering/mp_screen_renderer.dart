@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' as ui show FontFeature, FontVariation;
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -132,6 +133,7 @@ part 'mp_runtime/widgets/motion.dart';
 part 'mp_runtime/widgets/canvas.dart';
 part 'mp_runtime/widgets/interaction.dart';
 part 'mp_runtime/widgets/content.dart';
+part 'mp_runtime/widgets/typography.dart';
 part 'mp_runtime/widgets/media.dart';
 part 'mp_runtime/widgets/media_playback.dart';
 part 'mp_runtime/widgets/qr.dart';

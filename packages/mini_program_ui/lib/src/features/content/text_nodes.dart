@@ -6,8 +6,23 @@ import '../shared/design_models.dart';
 
 MpNode buildTextNode(
   String data, {
+  int? level,
   bool selectable = false,
   MpTextStyle? style,
+  MpTextStyle? medium,
+  MpTextStyle? expanded,
+  String? semanticLabel,
+  MpTextWidthBasis? textWidthBasis,
+  MpLeadingDistribution? leadingDistribution,
+  bool? applyHeightToFirstAscent,
+  bool? applyHeightToLastDescent,
+  num? strutHeight,
+  bool autoSize = false,
+  num? minFontSize,
+  bool expandable = false,
+  String? moreLabel,
+  String? lessLabel,
+  String? ellipsis,
   num? size,
   String? color,
   String weight = 'regular',
@@ -20,98 +35,102 @@ MpNode buildTextNode(
   String? locale,
   String? variant,
 }) {
-  final styleJson = style?.toJson();
-  return MpNode(
-    'text',
-    props: <String, Object?>{
-      ..._textProps(
-        data: data,
-        defaultWeight: 'regular',
-        size: size,
-        color: color,
-        weight: weight,
-        align: align,
-        maxLines: maxLines,
-        overflow: overflow,
-        softWrap: softWrap,
-        lineHeight: lineHeight,
-        textDirection: textDirection,
-        locale: locale,
-        variant: variant,
-      ),
-      if (selectable) 'selectable': true,
-      if (styleJson != null) 'style': styleJson,
-    },
-  );
+  final normalizedLevel = level == null ? null : headingLevel(level);
+  return _paragraph(level == null ? 'text' : 'heading', <String, Object?>{
+    if (medium != null) 'medium': medium.toJson(),
+    if (expanded != null) 'expanded': expanded.toJson(),
+    if (semanticLabel != null) 'semanticLabel': semanticLabel,
+    if (textWidthBasis != null) 'textWidthBasis': textWidthBasis.name,
+    if (leadingDistribution != null)
+      'leadingDistribution': leadingDistribution.name,
+    if (applyHeightToFirstAscent != null)
+      'applyHeightToFirstAscent': applyHeightToFirstAscent,
+    if (applyHeightToLastDescent != null)
+      'applyHeightToLastDescent': applyHeightToLastDescent,
+    if (strutHeight != null) 'strutHeight': strutHeight,
+    if (autoSize) 'autoSize': true,
+    if (minFontSize != null) 'minFontSize': minFontSize,
+    if (expandable) 'expandable': true,
+    if (moreLabel != null) 'moreLabel': moreLabel,
+    if (lessLabel != null) 'lessLabel': lessLabel,
+    if (ellipsis != null) 'ellipsis': ellipsis,
+    ..._textProps(
+      data: data,
+      defaultWeight: level == null ? 'regular' : 'bold',
+      size: size,
+      color: color,
+      weight: weight,
+      align: align,
+      maxLines: maxLines,
+      overflow: overflow,
+      softWrap: softWrap,
+      lineHeight: lineHeight,
+      textDirection: textDirection,
+      locale: locale,
+      variant: variant,
+    ),
+    if (selectable) 'selectable': true,
+    if (style != null) 'style': style,
+    if (normalizedLevel != null && normalizedLevel != 1)
+      'level': normalizedLevel,
+  });
 }
 
 MpNode buildRichTextNode({
   bool selectable = false,
   MpTextStyle? style,
+  MpTextStyle? medium,
+  MpTextStyle? expanded,
+  String? semanticLabel,
+  MpTextWidthBasis? textWidthBasis,
+  MpLeadingDistribution? leadingDistribution,
+  bool? applyHeightToFirstAscent,
+  bool? applyHeightToLastDescent,
+  num? strutHeight,
+  int? maxLines,
+  String overflow = 'clip',
+  bool softWrap = true,
+  String? locale,
+  String? variant,
   required List<MpInlineSpan> spans,
   String align = 'start',
   String textDirection = 'auto',
 }) {
-  if (spans.isEmpty || spans.length > 256) {
-    throw ArgumentError.value(
-      spans.length,
-      'spans',
-      'Use between 1 and 256 spans.',
-    );
+  var count = 0;
+  void check(List<MpInlineSpan> items, int depth) {
+    if (depth > MpDesignValidation.maxSpanDepth ||
+        (count += items.length) > MpDesignValidation.maxSpans) {
+      throw ArgumentError('Too many nested spans');
+    }
+    for (final item in items.whereType<MpTextSpan>()) {
+      if (item.children.isNotEmpty) check(item.children, depth + 1);
+    }
   }
-  return MpNode(
-    'richText',
-    props: <String, Object?>{
-      'align': widgetTextAlign(align),
-      'textDirection': widgetTextDirection(textDirection),
-      'spans': spans,
-      if (selectable) 'selectable': true,
-      if (style != null) 'style': style,
-    },
-  );
-}
 
-MpNode buildHeadingNode(
-  String data, {
-  bool selectable = false,
-  MpTextStyle? style,
-  int level = 1,
-  num? size,
-  String? color,
-  String weight = 'bold',
-  String align = 'start',
-  int? maxLines,
-  String overflow = 'clip',
-  bool softWrap = true,
-  num? lineHeight,
-  String textDirection = 'auto',
-  String? locale,
-  String? variant,
-}) {
-  final normalizedLevel = headingLevel(level);
-  return MpNode(
-    'heading',
-    props: <String, Object?>{
-      ..._textProps(
-        data: data,
-        defaultWeight: 'bold',
-        size: size,
-        color: color,
-        weight: weight,
-        align: align,
-        maxLines: maxLines,
-        overflow: overflow,
-        softWrap: softWrap,
-        lineHeight: lineHeight,
-        textDirection: textDirection,
-        locale: locale,
-        variant: variant,
-      ),
-      if (selectable) 'selectable': true,
-      if (style != null) 'style': style,
-      if (normalizedLevel != 1) 'level': normalizedLevel,
-    },
-  );
+  check(spans, 1);
+  return _paragraph('richText', <String, Object?>{
+    if (medium != null) 'medium': medium.toJson(),
+    if (expanded != null) 'expanded': expanded.toJson(),
+    if (semanticLabel != null) 'semanticLabel': semanticLabel,
+    if (textWidthBasis != null) 'textWidthBasis': textWidthBasis.name,
+    if (leadingDistribution != null)
+      'leadingDistribution': leadingDistribution.name,
+    if (applyHeightToFirstAscent != null)
+      'applyHeightToFirstAscent': applyHeightToFirstAscent,
+    if (applyHeightToLastDescent != null)
+      'applyHeightToLastDescent': applyHeightToLastDescent,
+    if (strutHeight != null) 'strutHeight': strutHeight,
+    if (maxLines != null) 'maxLines': maxLines,
+    if (overflow != 'clip') 'overflow': widgetTextOverflow(overflow),
+    if (!softWrap) 'softWrap': false,
+    if (locale != null) 'locale': widgetLocale(locale),
+    if (variant != null) 'variant': requiredWidgetString(variant, 'variant'),
+    'align': widgetTextAlign(align),
+    'textDirection': widgetTextDirection(textDirection),
+    'spans': spans,
+    if (selectable) 'selectable': true,
+    if (style != null) 'style': style,
+  });
 }
 
 MpNode buildMathNode(
@@ -181,4 +200,15 @@ Map<String, Object?> _textProps({
     if (variant != null) 'variant': requiredWidgetString(variant, 'variant'),
     if (normalizedWeight != defaultWeight) 'weight': normalizedWeight,
   };
+}
+
+MpNode _paragraph(String type, Map<String, Object?> props) {
+  final node = MpNode(type, props: props);
+  try {
+    MpDesignValidation.paragraph(node.props, type);
+    if (type == 'richText') MpDesignValidation.spans(node.props['spans'], type);
+  } on FormatException catch (e) {
+    throw ArgumentError(e.message);
+  }
+  return node;
 }

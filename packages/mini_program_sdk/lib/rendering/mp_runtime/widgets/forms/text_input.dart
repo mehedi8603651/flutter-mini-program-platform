@@ -131,8 +131,7 @@ class _MpTextInputFieldState extends State<_MpTextInputField> {
               maxLines: widget.multiline
                   ? widget.node.props['maxLines'] as int? ?? 6
                   : 1,
-              style: _mpThemeTextStyle(
-                theme,
+              style: _mpThemeTextStyle(context,widget.bindings,
                 'input',
                 defaultColor: _FieldPresentation.of(context)?.color('textColor')??_mpThemeToken(
                   theme,

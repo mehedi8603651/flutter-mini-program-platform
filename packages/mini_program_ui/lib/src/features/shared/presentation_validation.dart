@@ -1,3 +1,5 @@
+import 'package:mini_program_contracts/mini_program_contracts.dart';
+
 const Set<String> mpToneNames = <String>{
   'neutral',
   'info',
@@ -60,12 +62,7 @@ const Set<String> mpAlignmentNames = <String>{
 
 const Set<String> mpFlexFitNames = <String>{'loose', 'tight'};
 
-const Set<String> mpTextWeightNames = <String>{
-  'regular',
-  'medium',
-  'semibold',
-  'bold',
-};
+const Set<String> mpTextWeightNames = MpDesignValidation.weights;
 
 const Set<String> mpTextAlignNames = <String>{
   'left',

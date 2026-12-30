@@ -116,7 +116,7 @@ void main() {
       expect(
         () => Mp.theme(
           typography: const <String, Map<String, Object?>>{
-            'title': <String, Object?>{'fontFamily': 'Inter'},
+            'title': <String, Object?>{'fontFamily': 'file:///Inter'},
           },
           child: Mp.text('Hi'),
         ),

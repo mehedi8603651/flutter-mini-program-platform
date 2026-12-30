@@ -1584,7 +1584,8 @@ Layout and structure:
 
 Display and visualization:
 
-- `Mp.text`: renders body text, including supported runtime bindings and text styling.
+- `Mp.text` and `Mp.heading` share responsive typography, optional bounded auto-sizing and expansion. See docs/typography.md and SDK widgets/typography.dart.
+- `Mp.richText` uses the same paragraph layout controls and supports nested spans with a shared count, depth and text budget.
 - `Mp.heading`: renders hierarchy-aware heading text with supported heading styling.
 - `Mp.image`: renders a validated image source with optional placeholder and error nodes.
 - `Mp.icon`: renders a supported named icon with semantic and visual options.

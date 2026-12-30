@@ -152,12 +152,7 @@ class MpScreenValidator {
     'card',
     'list',
   };
-  static const Set<String> _textWeightNames = <String>{
-    'regular',
-    'medium',
-    'semibold',
-    'bold',
-  };
+  static const Set<String> _textWeightNames = MpDesignValidation.weights;
   static const Set<String> _textAlignNames = <String>{
     'left',
     'center',

@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Validate responsive typography, OpenType tags, inherited themes, paragraph controls and aggregate rich text limits.
+
 - Share image source, header, dimension and inline payload limits across authoring and rendering.
 
 - Add the opt-in `cacheFirst` delivery mode to manifest cache rules.

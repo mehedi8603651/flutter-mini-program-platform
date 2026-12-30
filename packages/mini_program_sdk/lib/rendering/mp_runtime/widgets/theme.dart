@@ -74,39 +74,16 @@ class _MpThemeData {
 }
 
 class _MpTypographyStyle {
-  const _MpTypographyStyle({
-    this.raw = const {},
-    this.size,
-    this.weight,
-    this.lineHeight,
-    this.color,
-  });
-
-  factory _MpTypographyStyle.fromMap(Map<String, dynamic> style) {
-    return _MpTypographyStyle(
-      raw: style,
-      size: style['size'] is num ? (style['size'] as num).toDouble() : null,
-      weight: style['weight'] as String?,
-      lineHeight: style['lineHeight'] is num
-          ? (style['lineHeight'] as num).toDouble()
-          : null,
-      color: style['color'] as String?,
-    );
-  }
-
+  const _MpTypographyStyle.fromMap(this.raw);
   final Map<String, dynamic> raw;
-  final double? size;
-  final String? weight;
-  final double? lineHeight;
-  final String? color;
-
-  _MpTypographyStyle merge(_MpTypographyStyle child) => _MpTypographyStyle(
-    raw: {...raw, ...child.raw},
-    size: child.size ?? size,
-    weight: child.weight ?? weight,
-    lineHeight: child.lineHeight ?? lineHeight,
-    color: child.color ?? color,
-  );
+  _MpTypographyStyle merge(_MpTypographyStyle child) =>
+      _MpTypographyStyle.fromMap({
+        ...raw,
+        ...child.raw,
+        for (final branch in ['medium', 'expanded'])
+          if (raw[branch] != null && child.raw[branch] != null)
+            branch: {...raw[branch] as Map, ...child.raw[branch] as Map},
+      });
 }
 
 class _MpTheme extends StatelessWidget {
@@ -157,6 +134,11 @@ class _MpButtonColors {
 }
 
 FontWeight _mpFontWeight(String value) {
+  if (value.length == 4 &&
+      value.startsWith('w') &&
+      MpDesignValidation.weights.contains(value)) {
+    return FontWeight.values[int.parse(value[1]) - 1];
+  }
   return switch (value) {
     'thin' => FontWeight.w100,
     'light' => FontWeight.w300,
@@ -267,50 +249,27 @@ Color _mpSkeletonColor(_MpThemeData? theme, String? colorToken) {
 }
 
 TextStyle _mpThemeTextStyle(
-  _MpThemeData? theme,
+  BuildContext context,
+  _MpRenderBindings bindings,
   String variant, {
   required Color defaultColor,
   required double defaultSize,
   required String defaultWeight,
   double? defaultHeight,
 }) {
-  return TextStyle(
-    color: _mpTypographyColor(theme, variant, fallback: defaultColor),
-    fontSize: _mpTypographySize(theme, variant, fallback: defaultSize),
-    fontWeight: _mpTypographyWeight(theme, variant, fallback: defaultWeight),
-    height: _mpTypographyHeight(theme, variant) ?? defaultHeight,
+  final base = TextStyle(
+    color: defaultColor,
+    fontSize: defaultSize,
+    fontWeight: _mpFontWeight(defaultWeight),
+    height: defaultHeight,
   );
-}
-
-Color _mpTypographyColor(
-  _MpThemeData? theme,
-  String variant, {
-  required Color fallback,
-}) {
-  final color = theme?.typography[variant]?.color;
-  return color == null
-      ? fallback
-      : _mpThemeColor(color, theme, fallback: fallback);
-}
-
-double _mpTypographySize(
-  _MpThemeData? theme,
-  String variant, {
-  required double fallback,
-}) {
-  return theme?.typography[variant]?.size ?? fallback;
-}
-
-FontWeight _mpTypographyWeight(
-  _MpThemeData? theme,
-  String variant, {
-  required String fallback,
-}) {
-  return _mpFontWeight(theme?.typography[variant]?.weight ?? fallback);
-}
-
-double? _mpTypographyHeight(_MpThemeData? theme, String variant) {
-  return theme?.typography[variant]?.lineHeight;
+  if (bindings.theme?.typography[variant] == null) return base;
+  return _mpDesignTextStyle(
+    context,
+    _styleLayers(context, bindings, null, variant: variant),
+    bindings,
+    base,
+  );
 }
 
 _MpButtonColors _mpButtonColors({

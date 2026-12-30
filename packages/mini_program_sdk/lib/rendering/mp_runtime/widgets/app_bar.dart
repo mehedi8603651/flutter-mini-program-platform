@@ -93,7 +93,23 @@ class _MpAppBar extends StatelessWidget {
                       padding: EdgeInsetsDirectional.only(start: padding),
                       child: _MpNodeView(node: leading, bindings: bindings),
                     ),
-              title: _MpNodeView(node: title, bindings: bindings),
+              title: _MpNodeView(
+                node:
+                    bindings.theme?.typography['appBarTitle'] != null &&
+                        const {
+                          'text',
+                          'heading',
+                          'richText',
+                        }.contains(title.type) &&
+                        title.props['variant'] == null
+                    ? _MpNode(
+                        type: title.type,
+                        props: {...title.props, 'variant': 'appBarTitle'},
+                        children: title.children,
+                      )
+                    : title,
+                bindings: bindings,
+              ),
               // A non-empty list also prevents an enclosing host Scaffold's
               // end drawer from inserting an unrelated toolbar action.
               actions: <Widget>[

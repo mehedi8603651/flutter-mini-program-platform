@@ -7,11 +7,14 @@ class _MpText extends StatelessWidget {
   final _MpRenderBindings bindings;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      _paragraphLayout(context, node, bindings, _build);
+
+  Widget _build(BuildContext context, double? width) {
     final isLatex = node.type == 'mathText' || node.type == 'formula';
     final source = _string(node, 'data');
     final data = !isLatex || _MpBindingResolver.isLatexDataBinding(source)
-        ? bindings.resolveString(source)
+        ? bindings.resolveText(source)
         : source;
     final isHeading = node.type == 'heading';
     final defaultColor = isHeading
@@ -22,48 +25,20 @@ class _MpText extends StatelessWidget {
     final toolbarTextStyle = toolbar == null || isHeading
         ? null
         : DefaultTextStyle.of(context).style;
-    final explicitProps = Set<String>.from(
-      node.props['_explicitTextProps'] as List? ?? const <String>[],
-    );
-    final variantName = node.props['variant'] as String?;
-    final variant = variantName == null
-        ? null
-        : bindings.theme?.typography[variantName];
-    final variantColor = variant?.color;
-    final resolvedColor = explicitProps.contains('color')
-        ? _mpColor(node.props['color'] as String?, fallback: defaultColor)
-        : variantColor == null
-        ? toolbar?.foregroundColor ?? defaultColor
-        : _mpThemeColor(variantColor, bindings.theme, fallback: defaultColor);
-    final resolvedSize = explicitProps.contains('size')
-        ? _optionalDouble(node, 'size') ?? _defaultTextSize(node)
-        : variant?.size ?? toolbarTextStyle?.fontSize ?? _defaultTextSize(node);
-    final resolvedWeight = explicitProps.contains('weight')
-        ? _string(node, 'weight')
-        : variant?.weight ?? _string(node, 'weight');
-    final resolvedHeight = explicitProps.contains('lineHeight')
-        ? _optionalDouble(node, 'lineHeight') ?? defaultHeight
-        : variant?.lineHeight ?? toolbarTextStyle?.height ?? defaultHeight;
-    final style = TextStyle(
-      color: resolvedColor,
-      fontSize: resolvedSize,
-      fontWeight: !explicitProps.contains('weight') && variant?.weight == null
-          ? toolbarTextStyle?.fontWeight ?? _mpFontWeight(resolvedWeight)
-          : _mpFontWeight(resolvedWeight),
-      height: resolvedHeight,
-    );
-    final properties = <String, dynamic>{
-      ...?variant?.raw,
-      ...?node.props['style'] as Map<String, dynamic>?,
-    };
-    for (final key in explicitProps) {
-      properties.remove(key);
-    }
+    final properties = _paragraphStyle(context, node, bindings, width);
     final effectiveStyle = _mpDesignTextStyle(
       context,
       properties,
       bindings,
-      style,
+      TextStyle(
+        color: toolbar?.foregroundColor ?? defaultColor,
+        fontSize: toolbarTextStyle?.fontSize ?? _defaultTextSize(node),
+        fontWeight:
+            toolbarTextStyle?.fontWeight ??
+            _mpFontWeight(_string(node, 'weight')),
+        height: toolbarTextStyle?.height ?? defaultHeight,
+      ),
+      width: width,
     );
     final textAlign = _mpTextAlign(_string(node, 'align'));
     final direction = _mpTextDirection(_string(node, 'textDirection'), data);
@@ -87,17 +62,38 @@ class _MpText extends StatelessWidget {
         );
       }
     }
-    final text = Text(
-      data,
-      maxLines: node.props['maxLines'] as int?,
-      overflow: _mpTextOverflow(_string(node, 'overflow')),
-      softWrap: _bool(node, 'softWrap'),
-      textAlign: textAlign,
-      textDirection: direction,
-      locale: _mpLocale(node.props['locale'] as String?),
-      style: effectiveStyle,
-    );
-    return _bool(node, 'selectable') ? SelectionArea(child: text) : text;
+    Widget render(String value, TextStyle style, bool expanded) {
+      final text = Text(
+        value,
+        semanticsLabel:
+            _textLabel(bindings, node.props) ?? (value != data ? data : null),
+        maxLines: expanded ? null : node.props['maxLines'] as int?,
+        overflow: _mpTextOverflow(_string(node, 'overflow')),
+        softWrap: expanded || _bool(node, 'softWrap'),
+        textAlign: textAlign,
+        textDirection: direction,
+        locale: _mpLocale(node.props['locale'] as String?),
+        textWidthBasis: _widthBasis(node.props),
+        textHeightBehavior: _heightBehavior(node.props),
+        strutStyle: _strut(node.props, style),
+        style: style,
+      );
+      return _bool(node, 'selectable') ? SelectionArea(child: text) : text;
+    }
+
+    if (node.props['autoSize'] == true ||
+        node.props['expandable'] == true ||
+        node.props['ellipsis'] != null) {
+      return _FittedParagraph(
+        data: data,
+        node: node,
+        bindings: bindings,
+        style: effectiveStyle,
+        direction: direction,
+        render: render,
+      );
+    }
+    return render(data, effectiveStyle, false);
   }
 }
 
@@ -152,47 +148,76 @@ class _MpRichTextState extends State<_MpRichText> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      _paragraphLayout(context, widget.node, widget.bindings, _build);
+
+  Widget _build(BuildContext context, double? width) {
     final node = widget.node, bindings = widget.bindings;
-    final spans = (node.props['spans'] as List).cast<Map<String, dynamic>>();
     final base = _mpDesignTextStyle(
       context,
-      node.props['style'] as Map<String, dynamic>? ?? const {},
+      _paragraphStyle(context, node, bindings, width),
       bindings,
       DefaultTextStyle.of(context).style,
+      width: width,
     );
     final used = <int>{};
-    final children = <InlineSpan>[];
-    for (final (index, span) in spans.indexed) {
-      if (span['child'] case final _MpNode child) {
-        children.add(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: _MpNodeView(node: child, bindings: bindings),
-          ),
-        );
-      } else {
+    var next = 0;
+    var budget = MpDesignValidation.maxTextLength;
+    List<InlineSpan> buildSpans(List raw, TextStyle parent) {
+      final result = <InlineSpan>[];
+      for (final span in raw.cast<Map>()) {
+        final index = next++;
+        if (span['child'] case final _MpNode child) {
+          result.add(
+            WidgetSpan(
+              alignment: PlaceholderAlignment.values.byName(
+                span['alignment'] as String? ?? 'middle',
+              ),
+              baseline: TextBaseline.values.byName(
+                span['baseline'] as String? ?? 'alphabetic',
+              ),
+              child: _MpNodeView(node: child, bindings: bindings),
+            ),
+          );
+          continue;
+        }
         TapGestureRecognizer? tap;
         if (span['action'] case final _MpAction action) {
           used.add(index);
           tap = _taps.putIfAbsent(index, TapGestureRecognizer.new)
             ..onTap = () => _dispatch(action);
         }
-        final text = bindings.resolveString(span['text'] as String);
-        children.add(
+        final value = bindings.resolveText(
+          span['text'] as String,
+          limit: budget,
+        );
+        budget -= value.length;
+        final local = span['style'] as Map?;
+        final style = local == null
+            ? parent
+            : _mpDesignTextStyle(
+                context,
+                _styleLayers(context, bindings, local, width: width),
+                bindings,
+                parent,
+                width: width,
+              );
+        result.add(
           TextSpan(
-            text: text,
-            style: _mpDesignTextStyle(
-              context,
-              span['style'] as Map<String, dynamic>? ?? const {},
-              bindings,
-              base,
-            ),
+            text: value,
+            style: style,
             recognizer: tap,
+            semanticsLabel: _textLabel(bindings, span),
+            children: span['children'] == null
+                ? null
+                : buildSpans(span['children'] as List, style),
           ),
         );
       }
+      return result;
     }
+
+    final children = buildSpans(node.props['spans'] as List, base);
     _taps.removeWhere((i, tap) {
       if (used.contains(i)) return false;
       tap.dispose();
@@ -204,6 +229,14 @@ class _MpRichTextState extends State<_MpRichText> {
     );
     final text = Text.rich(
       TextSpan(children: children),
+      semanticsLabel: _textLabel(bindings, node.props),
+      maxLines: node.props['maxLines'] as int?,
+      overflow: _mpTextOverflow(_string(node, 'overflow')),
+      softWrap: _bool(node, 'softWrap'),
+      locale: _mpLocale(node.props['locale'] as String?),
+      textWidthBasis: _widthBasis(node.props),
+      textHeightBehavior: _heightBehavior(node.props),
+      strutStyle: _strut(node.props, base),
       style: base,
       textDirection: direction,
       textAlign: _mpTextAlign(_string(node, 'align')),
@@ -216,12 +249,46 @@ TextStyle _mpDesignTextStyle(
   BuildContext context,
   Map<String, dynamic> style,
   _MpRenderBindings bindings,
-  TextStyle base,
-) {
+  TextStyle base, {
+  double? width,
+}) {
   if (style.isEmpty) return base;
   final font = style['fontFamily'] as String?;
   final italic = style['italic'] as bool?;
-  return base.copyWith(
+  Color? optionalColor(String key) => style[key] == null
+      ? null
+      : _mpDesignColor(
+          style[key] as String,
+          bindings,
+          base.color ?? const Color(0xff263238),
+        );
+  final fallback = style['fontFamilyFallback'] as List?;
+  final features = style['fontFeatures'] as Map?;
+  final axes = style['fontVariations'] as Map?;
+  final result = base.copyWith(
+    backgroundColor: optionalColor('backgroundColor'),
+    decorationColor: optionalColor('decorationColor'),
+    decorationThickness: (style['decorationThickness'] as num?)?.toDouble(),
+    decorationStyle: style['decorationStyle'] == null
+        ? null
+        : TextDecorationStyle.values.byName(style['decorationStyle'] as String),
+    fontFamilyFallback: fallback
+        ?.cast<String>()
+        .map((key) => MpFontRegistry.resolve(context, key))
+        .whereType<String>()
+        .toList(),
+    fontFeatures: features == null
+        ? null
+        : [
+            for (final e in features.entries)
+              ui.FontFeature(e.key as String, e.value as int),
+          ],
+    fontVariations: axes == null
+        ? null
+        : [
+            for (final e in axes.entries)
+              ui.FontVariation(e.key as String, (e.value as num).toDouble()),
+          ],
     color: style['color'] is String
         ? _mpDesignColor(
             style['color'] as String,
@@ -270,6 +337,15 @@ TextStyle _mpDesignTextStyle(
       _ => null,
     },
     shadows: _mpShadows(style['shadows'], bindings),
+  );
+  if (style['gradient'] == null && style['strokeWidth'] == null) return result;
+  return result.copyWith(
+    foreground: _textPaint(
+      style,
+      bindings,
+      result,
+      width ?? MediaQuery.sizeOf(context).width,
+    ),
   );
 }
 
@@ -533,7 +609,8 @@ class _MpAlert extends StatelessWidget {
                   Text(
                     bindings.resolveString(_string(node, 'title')),
                     style: _mpThemeTextStyle(
-                      bindings.theme,
+                      context,
+                      bindings,
                       'alertTitle',
                       defaultColor: colors.foreground,
                       defaultSize: 14,
@@ -545,7 +622,8 @@ class _MpAlert extends StatelessWidget {
                     Text(
                       message,
                       style: _mpThemeTextStyle(
-                        bindings.theme,
+                        context,
+                        bindings,
                         'alertMessage',
                         defaultColor: colors.foreground,
                         defaultSize: 13,
@@ -697,7 +775,8 @@ class _MpProgress extends StatelessWidget {
         Text(
           label,
           style: _mpThemeTextStyle(
-            bindings.theme,
+            context,
+            bindings,
             'progressLabel',
             defaultColor: _mpThemeToken(
               bindings.theme,
@@ -752,7 +831,8 @@ class _MpEmptyState extends StatelessWidget {
               bindings.resolveString(_string(node, 'title')),
               textAlign: TextAlign.center,
               style: _mpThemeTextStyle(
-                bindings.theme,
+                context,
+                bindings,
                 'emptyStateTitle',
                 defaultColor: text,
                 defaultSize: 16,
@@ -765,7 +845,8 @@ class _MpEmptyState extends StatelessWidget {
                 message,
                 textAlign: TextAlign.center,
                 style: _mpThemeTextStyle(
-                  bindings.theme,
+                  context,
+                  bindings,
                   'emptyStateMessage',
                   defaultColor: textMuted,
                   defaultSize: 14,
@@ -838,7 +919,8 @@ class _MpSection extends StatelessWidget {
                   Text(
                     bindings.resolveString(_string(node, 'title')),
                     style: _mpThemeTextStyle(
-                      bindings.theme,
+                      context,
+                      bindings,
                       'sectionTitle',
                       defaultColor: text,
                       defaultSize: 17,
@@ -850,7 +932,8 @@ class _MpSection extends StatelessWidget {
                     Text(
                       subtitle,
                       style: _mpThemeTextStyle(
-                        bindings.theme,
+                        context,
+                        bindings,
                         'sectionSubtitle',
                         defaultColor: textMuted,
                         defaultSize: 13,
@@ -873,7 +956,8 @@ class _MpSection extends StatelessWidget {
                   child: Text(
                     actionLabel,
                     style: _mpThemeTextStyle(
-                      bindings.theme,
+                      context,
+                      bindings,
                       'sectionAction',
                       defaultColor: primary,
                       defaultSize: 13,
@@ -933,19 +1017,13 @@ class _MpChipPill extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: _mpTypographyColor(
-                    theme,
-                    'chip',
-                    fallback: colors.foreground,
-                  ),
-                  fontSize: _mpTypographySize(theme, 'chip', fallback: 13),
-                  fontWeight: _mpTypographyWeight(
-                    theme,
-                    'chip',
-                    fallback: 'semibold',
-                  ),
-                  height: _mpTypographyHeight(theme, 'chip'),
+                style: _mpThemeTextStyle(
+                  context,
+                  _MpRenderBindings(theme: theme),
+                  'chip',
+                  defaultColor: colors.foreground,
+                  defaultSize: 13,
+                  defaultWeight: 'semibold',
                 ),
               ),
             ),
@@ -980,15 +1058,13 @@ class _MpBadgePill extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              color: _mpTypographyColor(
-                theme,
-                'badge',
-                fallback: colors.foreground,
-              ),
-              fontSize: _mpTypographySize(theme, 'badge', fallback: 12),
-              fontWeight: _mpTypographyWeight(theme, 'badge', fallback: 'bold'),
-              height: _mpTypographyHeight(theme, 'badge'),
+            style: _mpThemeTextStyle(
+              context,
+              _MpRenderBindings(theme: theme),
+              'badge',
+              defaultColor: colors.foreground,
+              defaultSize: 12,
+              defaultWeight: 'bold',
             ),
           ),
         ),

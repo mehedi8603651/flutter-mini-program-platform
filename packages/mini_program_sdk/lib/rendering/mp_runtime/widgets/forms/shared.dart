@@ -43,8 +43,7 @@ class _MpFieldFrame extends StatelessWidget {
           if (label.isNotEmpty) ...<Widget>[
             Text(
               label,
-              style: _mpThemeTextStyle(
-                theme,
+              style: _mpThemeTextStyle(context,field?.bindings??_MpRenderBindings(theme:theme),
                 'fieldLabel',
                 defaultColor: field?.color('labelColor')??_mpThemeToken(
                   theme,
@@ -65,8 +64,7 @@ class _MpFieldFrame extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               hint!,
-              style: _mpThemeTextStyle(
-                theme,
+              style: _mpThemeTextStyle(context,field?.bindings??_MpRenderBindings(theme:theme),
                 'fieldHint',
                 defaultColor: field?.color('hintColor')??field?.color('helperColor')??_mpThemeToken(
                   theme,
@@ -84,8 +82,7 @@ class _MpFieldFrame extends StatelessWidget {
               liveRegion: true,
               child: field?.slot('error')??Text(
                 error!,
-                style: _mpThemeTextStyle(
-                  theme,
+                style: _mpThemeTextStyle(context,field?.bindings??_MpRenderBindings(theme:theme),
                   'fieldError',
                   defaultColor: field?.color('errorColor')??_mpThemeToken(
                     theme,

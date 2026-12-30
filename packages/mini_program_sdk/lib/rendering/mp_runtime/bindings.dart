@@ -74,6 +74,28 @@ class _MpRenderBindings {
     return Map<String, dynamic>.from(resolveValue(value) as Map);
   }
 
+  // Check each substitution before concatenating repeated state values.
+  String resolveText(
+    String source, {
+    int limit = MpDesignValidation.maxTextLength,
+  }) {
+    if (!source.contains('{{')) return source.length <= limit ? source : '';
+    final result = StringBuffer();
+    var offset = 0;
+    for (final match in _bindingPattern.allMatches(source)) {
+      final value = _stringify(_resolvePath(match.group(1)!));
+      if (result.length + match.start - offset + value.length > limit) {
+        return '';
+      }
+      result
+        ..write(source.substring(offset, match.start))
+        ..write(value);
+      offset = match.end;
+    }
+    if (result.length + source.length - offset > limit) return '';
+    return (result..write(source.substring(offset))).toString();
+  }
+
   String resolveString(String value) {
     final resolved = resolveStringValue(value);
     return _stringify(resolved);

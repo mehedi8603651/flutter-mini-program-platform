@@ -178,8 +178,7 @@ class _MpStateTextFieldState extends State<_MpStateTextField> {
     final textColor = color('textColor', 'text', const Color(0xFF111827));
     final hintColor = color('hintColor', 'textMuted', const Color(0xFF6B7280));
     final style =
-        _mpThemeTextStyle(
-          theme,
+        _mpThemeTextStyle(context,bindings,
           'input',
           defaultColor: textColor,
           defaultSize: 15,

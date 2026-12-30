@@ -75,6 +75,15 @@ abstract final class MpDesignValidation {
             color(entry.value, path, literal: true);
           case 'typography':
             textStyle(entry.value, path);
+            final seen = <String>{};
+            String? name = entry.key;
+            while (name != null && values.containsKey(name)) {
+              if (!seen.add(name) || seen.length > 8) {
+                _bad(path, 'an acyclic chain up to 8 variants');
+              }
+              final parent = object(values[name], path)['inherit'];
+              name = parent is String ? parent : null;
+            }
           case 'shadows':
             shadows(entry.value, path);
           case 'components':
@@ -112,7 +121,169 @@ abstract final class MpDesignValidation {
     }
   }
 
-  static void textStyle(Object? value, String path) {
+  static const weights = {
+    'regular',
+    'thin',
+    'light',
+    'medium',
+    'semibold',
+    'bold',
+    'black',
+    'w100',
+    'w200',
+    'w300',
+    'w400',
+    'w500',
+    'w600',
+    'w700',
+    'w800',
+    'w900',
+  };
+  static const maxTextLength = 65536;
+  static const maxSpanDepth = 8;
+  static const maxSpans = 256;
+  static const paragraphKeys = {
+    'medium',
+    'expanded',
+    'semanticLabel',
+    'textWidthBasis',
+    'leadingDistribution',
+    'applyHeightToFirstAscent',
+    'applyHeightToLastDescent',
+    'strutHeight',
+  };
+  static const fittingKeys = {
+    'autoSize',
+    'minFontSize',
+    'expandable',
+    'moreLabel',
+    'lessLabel',
+    'ellipsis',
+  };
+
+  static void paragraph(Map<String, dynamic> props, String path) {
+    for (final key in ['medium', 'expanded']) {
+      if (props.containsKey(key)) {
+        textStyle(props[key], '$path.$key', branch: true);
+      }
+    }
+    for (final key in [
+      'applyHeightToFirstAscent',
+      'applyHeightToLastDescent',
+      'autoSize',
+      'expandable',
+    ]) {
+      if (props.containsKey(key) && props[key] is! bool) {
+        _bad('$path.$key', 'boolean');
+      }
+    }
+    for (final key in ['semanticLabel', 'moreLabel', 'lessLabel', 'ellipsis']) {
+      if (!props.containsKey(key)) continue;
+      final value = props[key];
+      if (value is! String ||
+          value.trim().isEmpty ||
+          value.length > (key == 'semanticLabel' ? 1024 : 64)) {
+        _bad('$path.$key', 'a bounded label');
+      }
+    }
+    if (props.containsKey('textWidthBasis')) {
+      choice(props['textWidthBasis'], path, {'parent', 'longestLine'});
+    }
+    if (props.containsKey('leadingDistribution')) {
+      choice(props['leadingDistribution'], path, {'even', 'proportional'});
+    }
+    if (props.containsKey('strutHeight')) {
+      metric(
+        props['strutHeight'],
+        path,
+        min: 0.1,
+        max: 10,
+        dynamicValue: false,
+      );
+    }
+    if (props.containsKey('minFontSize')) {
+      if (props['autoSize'] != true) {
+        _bad(path, 'auto-sized when minFontSize is specified');
+      }
+      metric(props['minFontSize'], path, min: 1, max: 256, dynamicValue: false);
+    }
+    if ((props['expandable'] == true || props.containsKey('ellipsis')) &&
+        props['maxLines'] == null) {
+      _bad(path, 'line limited for expansion or custom ellipsis');
+    }
+    if (props.containsKey('maxLines') &&
+        (props['maxLines'] is! int ||
+            props['maxLines'] < 1 ||
+            props['maxLines'] > 1024)) {
+      _bad(path, 'limited to 1-1024 lines');
+    }
+    if (props.containsKey('size')) {
+      metric(props['size'], path, min: 1, max: 256, dynamicValue: false);
+    }
+    if (props.containsKey('lineHeight')) {
+      metric(props['lineHeight'], path, min: 0.1, max: 10, dynamicValue: false);
+    }
+    final data = props['data'];
+    if (data is String && data.length > maxTextLength) {
+      _bad(path, 'at most $maxTextLength code units');
+    }
+  }
+
+  static void spans(Object? value, String path) {
+    var count = 0, length = 0;
+    void visit(Object? items, int depth) {
+      if (items is! List ||
+          items.isEmpty ||
+          depth > maxSpanDepth ||
+          (count += items.length) > maxSpans) {
+        _bad(path, '1-256 total spans up to 8 levels deep');
+      }
+      for (final item in items) {
+        final span = object(item, path);
+        if (span.containsKey('child')) {
+          object(item, path, {'child', 'alignment', 'baseline'});
+          object(span['child'], path);
+          if (span.containsKey('alignment')) {
+            choice(span['alignment'], path, {
+              'middle',
+              'top',
+              'bottom',
+              'baseline',
+              'aboveBaseline',
+              'belowBaseline',
+            });
+          }
+          if (span.containsKey('baseline')) {
+            choice(span['baseline'], path, {'alphabetic', 'ideographic'});
+          }
+        } else {
+          object(item, path, {
+            'text',
+            'style',
+            'action',
+            'children',
+            'semanticLabel',
+          });
+          final text = span['text'];
+          if (text is! String ||
+              (text.isEmpty && !span.containsKey('children')) ||
+              (length += text.length) > maxTextLength) {
+            _bad(path, 'bounded text');
+          }
+          if (span.containsKey('style')) textStyle(span['style'], path);
+          if (span.containsKey('semanticLabel')) {
+            paragraph({'semanticLabel': span['semanticLabel']}, path);
+          }
+          if (span.containsKey('action')) object(span['action'], path);
+          if (span.containsKey('children')) visit(span['children'], depth + 1);
+        }
+      }
+    }
+
+    visit(value, 1);
+  }
+
+  static void textStyle(Object? value, String path, {bool branch = false}) {
     final map = object(value, path, {
       'size',
       'weight',
@@ -120,6 +291,17 @@ abstract final class MpDesignValidation {
       'color',
       'italic',
       'fontFamily',
+      'fontFamilyFallback',
+      'fontFeatures',
+      'fontVariations',
+      'backgroundColor',
+      'decorationColor',
+      'decorationStyle',
+      'decorationThickness',
+      'gradient',
+      'strokeWidth',
+      'strokeColor',
+      if (!branch) ...['medium', 'expanded', 'inherit'],
       'letterSpacing',
       'wordSpacing',
       'decoration',
@@ -129,17 +311,55 @@ abstract final class MpDesignValidation {
       final v = e.value, p = '$path.${e.key}';
       switch (e.key) {
         case 'color':
+        case 'decorationColor':
+        case 'strokeColor':
+        case 'backgroundColor':
           color(v, p);
         case 'weight':
-          choice(v, p, {
-            'regular',
-            'medium',
-            'semibold',
-            'bold',
-            'thin',
-            'light',
-            'black',
+          choice(v, p, weights);
+        case 'decorationStyle':
+          choice(v, p, {'solid', 'double', 'dotted', 'dashed', 'wavy'});
+        case 'decorationThickness':
+        case 'strokeWidth':
+          metric(v, p, min: 0.01, max: 12, dynamicValue: false);
+        case 'gradient':
+          decoration({'gradient': v}, p);
+          choice((v as Map)['direction'], p, {
+            'horizontal',
+            'vertical',
+            'diagonal',
           });
+        case 'fontFamilyFallback':
+          if (v is! List ||
+              v.length > 8 ||
+              v.any((a) => a is! String || !_token.hasMatch(a))) {
+            _bad(p, 'up to 8 registered aliases');
+          }
+        case 'fontFeatures':
+        case 'fontVariations':
+          final tags = object(v, p);
+          if (tags.length > 16) _bad(p, 'up to 16 font tags');
+          for (final tag in tags.entries) {
+            if (!RegExp(r'^[a-zA-Z0-9 ]{4}$').hasMatch(tag.key)) {
+              _bad(p, 'a four character OpenType tag');
+            }
+            final feature = e.key == 'fontFeatures';
+            if (feature && tag.value is! int) _bad(p, 'an integer');
+            metric(
+              tag.value,
+              p,
+              min: feature ? 0 : -32768,
+              max: feature ? 65535 : 32767,
+              dynamicValue: false,
+            );
+          }
+        case 'medium':
+        case 'expanded':
+          textStyle(v, p, branch: true);
+        case 'inherit':
+          if (v is! String || !_token.hasMatch(v)) {
+            _bad(p, 'a typography token');
+          }
         case 'italic':
           if (v is! bool) _bad(p, 'boolean');
         case 'fontFamily':

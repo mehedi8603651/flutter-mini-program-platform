@@ -116,7 +116,7 @@ class _MpBottomNavigationBarState extends State<_MpBottomNavigationBar> {
         decoration:BoxDecoration(color:active?indicator:Colors.transparent,borderRadius:BorderRadius.circular(_double(node,'indicatorRadius',fallback:theme.radius('navigation',10)))),
         child:custom!=null?IgnorePointer(child:custom):Flex(direction:tabs?Axis.horizontal:Axis.vertical,mainAxisAlignment:MainAxisAlignment.center,children:[
         if(icon!=null)Icon(_mpIconData(icon as String),size:tabs?18:22,color:fg),
-        if(behavior=='alwaysShow'||(active&&behavior=='onlyShowSelected'))Flexible(child:Text(label,maxLines:1,overflow:TextOverflow.ellipsis,style:_mpThemeTextStyle(theme,'navigationLabel',defaultColor:fg,defaultSize:13,defaultWeight:active?'semibold':'medium').copyWith(color:fg))),
+        if(behavior=='alwaysShow'||(active&&behavior=='onlyShowSelected'))Flexible(child:Text(label,maxLines:1,overflow:TextOverflow.ellipsis,style:_mpThemeTextStyle(context,bindings,'navigationLabel',defaultColor:fg,defaultSize:13,defaultWeight:active?'semibold':'medium').copyWith(color:fg))),
       ])))));
     }
     final elevation=_double(node,'elevation',fallback:0);

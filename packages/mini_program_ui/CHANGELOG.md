@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add responsive text styles, advanced effects, nested spans, paragraph layout, fitting and expansion options.
+
 - Add responsive image sizes, aspect ratio and thumbnailSrc. Reject unsafe image headers and sources.
 
 - Extend `Mp.image` with bounded alignment, opacity and rounded-corner options

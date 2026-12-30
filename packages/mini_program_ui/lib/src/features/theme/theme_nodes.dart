@@ -1,3 +1,4 @@
+import 'package:mini_program_contracts/mini_program_contracts.dart';
 import '../../core/mp_node.dart';
 import '../shared/design_models.dart';
 import '../shared/presentation_validation.dart';
@@ -59,79 +60,10 @@ Map<String, Object?> _themeTypography(
   if (typography == null) {
     return const <String, Object?>{};
   }
-  return <String, Object?>{
-    for (final entry in typography.entries)
-      themeTokenName(entry.key, 'typography.key'): _themeTypographyStyle(
-        entry.key,
-        entry.value,
-      ),
-  };
-}
-
-Map<String, Object?> _themeTypographyStyle(
-  String variant,
-  Map<String, Object?> style,
-) {
-  final normalized = <String, Object?>{};
-  for (final entry in style.entries) {
-    switch (entry.key) {
-      case 'size':
-        final value = entry.value;
-        if (value is! num) {
-          throw ArgumentError.value(
-            value,
-            'typography.$variant.size',
-            'Typography size must be numeric.',
-          );
-        }
-        normalized['size'] = positiveWidgetNumber(
-          value,
-          'typography.$variant.size',
-        );
-        break;
-      case 'weight':
-        final value = entry.value;
-        if (value is! String) {
-          throw ArgumentError.value(
-            value,
-            'typography.$variant.weight',
-            'Typography weight must be a string.',
-          );
-        }
-        normalized['weight'] = widgetTextWeight(value);
-        break;
-      case 'lineHeight':
-        final value = entry.value;
-        if (value is! num) {
-          throw ArgumentError.value(
-            value,
-            'typography.$variant.lineHeight',
-            'Typography lineHeight must be numeric.',
-          );
-        }
-        normalized['lineHeight'] = positiveWidgetNumber(
-          value,
-          'typography.$variant.lineHeight',
-        );
-        break;
-      case 'color':
-        final value = entry.value;
-        if (value is! String) {
-          throw ArgumentError.value(
-            value,
-            'typography.$variant.color',
-            'Typography color must be a string.',
-          );
-        }
-        normalized['color'] = themeTypographyColor(value);
-        break;
-      default:
-        throw ArgumentError.value(
-          entry.key,
-          'typography.$variant',
-          'Unsupported typography field.',
-        );
-    }
+  try {
+    MpDesignValidation.theme({'typography': typography});
+  } on FormatException catch (e) {
+    throw ArgumentError(e.message);
   }
-  return normalized;
+  return typography;
 }

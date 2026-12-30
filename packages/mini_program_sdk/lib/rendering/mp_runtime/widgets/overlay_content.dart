@@ -30,9 +30,17 @@ class _MpPanelSurfaceState extends State<_MpPanelSurface> {
           : null,
     );
     if (session.kind == 'dialog') {
-      final styled = _styledComponent(_MpNode(type:'dialog', props: {
-        if(props.containsKey('componentStyle')) 'componentStyle': props['componentStyle'],
-      }, children:const []),bindings);
+      final styled = _styledComponent(
+        _MpNode(
+          type: 'dialog',
+          props: {
+            if (props.containsKey('componentStyle'))
+              'componentStyle': props['componentStyle'],
+          },
+          children: const [],
+        ),
+        bindings,
+      );
       props.addAll(styled.props);
     }
     final custom = props['child'] as _MpNode?;
@@ -46,7 +54,9 @@ class _MpPanelSurfaceState extends State<_MpPanelSurface> {
       _ => BorderRadius.circular(radius),
     };
     Widget content = Padding(
-      padding: props['padding'] is Map ? _mpDesignInsets(props['padding'] as Map,bindings) : EdgeInsets.all((props['padding'] as num).toDouble()),
+      padding: props['padding'] is Map
+          ? _mpDesignInsets(props['padding'] as Map, bindings)
+          : EdgeInsets.all((props['padding'] as num).toDouble()),
       child: custom != null
           ? _MpNodeView(node: custom, bindings: bindings)
           : _MpPanelDialog(session: session, bindings: bindings),
@@ -103,7 +113,8 @@ class _MpPanelSurfaceState extends State<_MpPanelSurface> {
       color: props['backgroundColor'] == null
           ? Theme.of(context).colorScheme.surfaceContainerLow
           : _mpThemeColor(
-              props['backgroundColor'] as String,bindings.theme,
+              props['backgroundColor'] as String,
+              bindings.theme,
               fallback: Theme.of(context).colorScheme.surfaceContainerLow,
             ),
       elevation: 16,
@@ -240,6 +251,9 @@ class _MpPanelDialogState extends State<_MpPanelDialog> {
     final paths = <String>{
       for (final key in ['title', 'message', 'confirmLabel', 'cancelLabel'])
         ..._stateBindingPaths(props[key]),
+      for (final name in ['dialogTitle', 'dialogBody', 'dialogAction'])
+        for (final style in _variantLayers(widget.bindings.theme, name))
+          ..._stateBindingPaths(style),
     };
     return AnimatedBuilder(
       animation: Listenable.merge([
@@ -247,6 +261,16 @@ class _MpPanelDialogState extends State<_MpPanelDialog> {
           for (final path in paths) state.watch(path),
       ]),
       builder: (context, _) {
+        TextStyle? dialogStyle(String name, TextStyle? base) {
+          if (widget.bindings.theme?.typography[name] == null) return base;
+          return _mpDesignTextStyle(
+            context,
+            _styleLayers(context, widget.bindings, null, variant: name),
+            widget.bindings,
+            base ?? DefaultTextStyle.of(context).style,
+          );
+        }
+
         String text(String key) =>
             widget.bindings.resolveString(props[key] as String);
         return Column(
@@ -256,11 +280,20 @@ class _MpPanelDialogState extends State<_MpPanelDialog> {
             if (props['title'] != null) ...[
               Text(
                 text('title'),
-                style: Theme.of(context).textTheme.headlineSmall,
+                style: dialogStyle(
+                  'dialogTitle',
+                  Theme.of(context).textTheme.headlineSmall,
+                ),
               ),
               const SizedBox(height: 16),
             ],
-            Text(text('message'), style: Theme.of(context).textTheme.bodyLarge),
+            Text(
+              text('message'),
+              style: dialogStyle(
+                'dialogBody',
+                Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
             const SizedBox(height: 24),
             OverflowBar(
               alignment: MainAxisAlignment.end,
@@ -270,11 +303,17 @@ class _MpPanelDialogState extends State<_MpPanelDialog> {
                 if (props['cancelLabel'] != null)
                   TextButton(
                     onPressed: _pending ? null : () => _choose('onCancel'),
-                    child: Text(text('cancelLabel')),
+                    child: Text(
+                      text('cancelLabel'),
+                      style: dialogStyle('dialogAction', null),
+                    ),
                   ),
                 TextButton(
                   onPressed: _pending ? null : () => _choose('onConfirm'),
-                  child: Text(text('confirmLabel')),
+                  child: Text(
+                    text('confirmLabel'),
+                    style: dialogStyle('dialogAction', null),
+                  ),
                 ),
               ],
             ),
