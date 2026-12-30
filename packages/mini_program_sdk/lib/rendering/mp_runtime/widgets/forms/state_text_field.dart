@@ -178,7 +178,9 @@ class _MpStateTextFieldState extends State<_MpStateTextField> {
     final textColor = color('textColor', 'text', const Color(0xFF111827));
     final hintColor = color('hintColor', 'textMuted', const Color(0xFF6B7280));
     final style =
-        _mpThemeTextStyle(context,bindings,
+        _mpThemeTextStyle(
+          context,
+          bindings,
           'input',
           defaultColor: textColor,
           defaultSize: 15,
@@ -208,18 +210,20 @@ class _MpStateTextFieldState extends State<_MpStateTextField> {
           borderRadius: borderRadius,
         ),
         child: Padding(
-          padding: widget.node.props['padding']!=null?_mpInsets(widget.node.props['padding'] as Map<String,dynamic>):EdgeInsets.symmetric(
-            horizontal: _double(
-              node,
-              'paddingHorizontal',
-              fallback: theme.space('controlHorizontal', 12),
-            ),
-            vertical: _double(
-              node,
-              'paddingVertical',
-              fallback: theme.space('controlVertical', 10),
-            ),
-          ),
+          padding: widget.node.props['padding'] != null
+              ? _mpInsets(widget.node.props['padding'] as Map<String, dynamic>)
+              : EdgeInsets.symmetric(
+                  horizontal: _double(
+                    node,
+                    'paddingHorizontal',
+                    fallback: theme.space('controlHorizontal', 12),
+                  ),
+                  vertical: _double(
+                    node,
+                    'paddingVertical',
+                    fallback: theme.space('controlVertical', 10),
+                  ),
+                ),
           child: Stack(
             children: <Widget>[
               if (_controller.text.isEmpty && hint != null)
@@ -229,8 +233,18 @@ class _MpStateTextFieldState extends State<_MpStateTextField> {
               _MpEditableField(
                 label: label,
                 child: EditableText(
- readOnly:widget.bindings.resolveValue(widget.node.props['readOnly'])==true || widget.bindings.resolveValue(widget.node.props['fieldEnabled'])==false,
- selectionColor:_FieldPresentation.of(context)?.color('selectionColor'),
+                  readOnly:
+                      widget.bindings.resolveValue(
+                            widget.node.props['readOnly'],
+                          ) ==
+                          true ||
+                      widget.bindings.resolveValue(
+                            widget.node.props['fieldEnabled'],
+                          ) ==
+                          false,
+                  selectionColor: _FieldPresentation.of(
+                    context,
+                  )?.color('selectionColor'),
 
                   controller: _controller,
                   focusNode: _focusNode,
@@ -280,7 +294,10 @@ TextInputType _stateTextKeyboardType(String value) {
 
 TextInputAction _stateTextInputAction(String value) {
   return switch (value) {
-    'next' => TextInputAction.next,'previous'=>TextInputAction.previous,'search'=>TextInputAction.search,'send'=>TextInputAction.send,
+    'next' => TextInputAction.next,
+    'previous' => TextInputAction.previous,
+    'search' => TextInputAction.search,
+    'send' => TextInputAction.send,
     'newline' => TextInputAction.newline,
     _ => TextInputAction.done,
   };

@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../performance/workers.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 

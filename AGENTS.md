@@ -161,6 +161,22 @@ These are system invariants, not preferences:
     selection, but platform identity never grants a capability. Hosts must
     still register accepted capabilities through `CapabilityRegistry`.
 
+33. Runtime resource budgets estimate SDK-managed retained bytes. They do not
+    represent total process RSS and must not be described as a guarantee that
+    larger applications have no device impact. Hosts may use
+    `MiniProgramResources` to bound caches, queued work, and opted-in hidden
+    page retention.
+
+34. Background work must be generation-safe and owner-scoped. Large JSON
+    decoding and data searches may use the bounded worker lane, while web uses
+    its main isolate. Stale completions must not replace cleared resources or
+    newer UI.
+
+35. Explicitly bounded vertical lists and repeats should use lazy delegates.
+    Unbounded nested lists retain their existing non-scrolling behavior. Image
+    work must honor foreground lifecycle and host image policy, and any decoded
+    image eviction must target only its own Flutter cache entry.
+
 ## Repository Map
 
 The trees below list maintained source and important generated boundaries. Flutter platform boilerplate (`android/`, `ios/`, `web/`, and similar generated runner files), package build output, and repetitive test fixtures are grouped instead of listing every generated file.

@@ -12,6 +12,7 @@ Future<MiniProgramDataResourceLoadResult> _loadDataResource(
   required MiniProgramCacheManager cacheManager,
   required MiniProgramCachePolicy cachePolicy,
 }) async {
+  final loadGeneration = manager._generation;
   _validateResourceId(resourceId);
   _validateJsonAssetPath(assetPath);
   _ensureDataCacheEnabled(cachePolicy);
@@ -86,12 +87,20 @@ Future<MiniProgramDataResourceLoadResult> _loadDataResource(
 
   late final Object? decoded;
   try {
-    decoded = jsonDecode(utf8.decode(bytes));
+    decoded = await decodeDocument(bytes);
   } catch (_) {
     throw MiniProgramDataException(
       code: MiniProgramErrorCodes.dataInvalidJson,
       message: 'JSON data asset "$assetPath" is malformed.',
       details: <String, dynamic>{'asset': assetPath},
+    );
+  }
+  if (manager._generation != loadGeneration) {
+    return MiniProgramDataResourceLoadResult(
+      id: resourceId,
+      asset: assetPath,
+      fromCache: false,
+      bytes: bytes.length,
     );
   }
   _validateJsonValue(decoded, bytes.length, cachePolicy);

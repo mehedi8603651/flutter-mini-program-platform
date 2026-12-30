@@ -16,6 +16,7 @@ class _MpCountdownState extends State<_MpCountdown>
   final Set<String> _inputPaths = <String>{};
 
   MpStateManager? _stateManager;
+  bool _visible = true, _resumed = true;
   Timer? _timer;
   DateTime? _lastWakeAt;
   DateTime? _suspendedAt;
@@ -42,6 +43,17 @@ class _MpCountdownState extends State<_MpCountdown>
   void didChangeDependencies() {
     super.didChangeDependencies();
     final scope = MiniProgramSdkScope.maybeOf(context);
+    final visible = scope?.isForeground ?? true;
+    if (visible != _visible) {
+      _visible = visible;
+      if (!visible) {
+        _suspendForLifecycle();
+      } else {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _visible && _resumed) _resumeFromLifecycle();
+        });
+      }
+    }
     final managerChanged = !identical(scope?.stateManager, _stateManager);
     _replaceInputListeners(scope?.stateManager);
     if (!_initialized && scope != null) {
@@ -78,11 +90,13 @@ class _MpCountdownState extends State<_MpCountdown>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _resumeFromLifecycle();
+      _resumed = true;
+      if (_visible) _resumeFromLifecycle();
     } else if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
+      _resumed = false;
       _suspendForLifecycle();
     }
   }
@@ -201,6 +215,10 @@ class _MpCountdownState extends State<_MpCountdown>
 
   void _resume() {
     if (_completed || _remaining <= Duration.zero || _lifecycleSuspended) {
+      return;
+    }
+    if (!_visible || !_resumed) {
+      _suspendForLifecycle();
       return;
     }
     _scheduleNextWake();

@@ -1,3 +1,4 @@
+import 'performance/resources.dart';
 import 'package:flutter/material.dart';
 import 'mini_program_routing.dart';
 import 'mini_program_launch_policy.dart';
@@ -90,9 +91,19 @@ class MiniProgramPage extends StatelessWidget {
     );
 
     final isForeground = visibility == MiniProgramVisibility.foreground;
-    return TickerMode(
+    final surface = TickerMode(
       enabled: isForeground,
       child: Offstage(offstage: !isForeground, child: page),
+    );
+    final resources = launchPolicy.resources;
+    if (resources == null || resources.maxSuspendedSessions == null)
+      return surface;
+    return _RetainedPage(
+      key: ValueKey((miniProgramId, resources)),
+      active: isForeground,
+      resources: resources,
+      onLifecycle: launchPolicy.onLifecycle,
+      child: surface,
     );
   }
 
@@ -106,4 +117,64 @@ class MiniProgramPage extends StatelessWidget {
         );
     return words.isEmpty ? rawMiniProgramId : words.join(' ');
   }
+}
+
+// Retaining a hidden widget preserves route, form and scroll state. Only
+// explicit host opt-in permits unmounting it under pressure or LRU overflow.
+class _RetainedPage extends StatefulWidget {
+  const _RetainedPage({
+    super.key,
+    required this.active,
+    required this.resources,
+    required this.child,
+    this.onLifecycle,
+  });
+  final bool active;
+  final MiniProgramResources resources;
+  final Widget child;
+  final ValueChanged<MiniProgramLifecycle>? onLifecycle;
+  @override
+  State<_RetainedPage> createState() => _RetainedPageState();
+}
+
+class _RetainedPageState extends State<_RetainedPage> {
+  bool _resident = false;
+  int _epoch = 0;
+  @override
+  void initState() {
+    super.initState();
+    _resident = widget.active;
+  }
+
+  @override
+  void didUpdateWidget(_RetainedPage old) {
+    super.didUpdateWidget(old);
+    if (old.active == widget.active) return;
+    final epoch = ++_epoch;
+    if (widget.active) {
+      widget.resources.resume(this);
+      _resident = true;
+      return;
+    }
+    widget.resources.suspend(this, () {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || widget.active || _epoch != epoch) return;
+        try {
+          widget.onLifecycle?.call(MiniProgramLifecycle.evicted);
+        } catch (_) {}
+        setState(() => _resident = false);
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.resources.resume(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _resident ? widget.child : const SizedBox.shrink();
 }

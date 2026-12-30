@@ -77,20 +77,28 @@ class _MpDropdownFieldState extends State<_MpDropdownField> {
         behavior: HitTestBehavior.opaque,
         onTap: () => unawaited(_chooseOption(context)),
         child: DecoratedBox(
-          decoration: _fieldDecoration(field:_FieldPresentation.of(context),error: error),
+          decoration: _fieldDecoration(
+            field: _FieldPresentation.of(context),
+            error: error,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Row(
               children: <Widget>[
                 Expanded(
-                  child: _FieldPresentation.of(context)?.slot('option${_options(widget.node).indexWhere((o)=>o["value"]==value)}')??Text(label,
-                    style: TextStyle(
-                      color: selected == null
-                          ? const Color(0xFF6B7280)
-                          : const Color(0xFF111827),
-                      fontSize: 15,
-                    ),
-                  ),
+                  child:
+                      _FieldPresentation.of(context)?.slot(
+                        'option${_options(widget.node).indexWhere((o) => o["value"] == value)}',
+                      ) ??
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: selected == null
+                              ? const Color(0xFF6B7280)
+                              : const Color(0xFF111827),
+                          fontSize: 15,
+                        ),
+                      ),
                 ),
                 const Text(
                   'v',
@@ -105,7 +113,8 @@ class _MpDropdownFieldState extends State<_MpDropdownField> {
   }
 
   Future<void> _chooseOption(BuildContext context) async {
-    final options = _options(widget.node);final field=_FieldPresentation.of(context);
+    final options = _options(widget.node);
+    final field = _FieldPresentation.of(context);
     final interactionRoute = MiniProgramInteractionSurface.routeBuilder(
       context,
     );
@@ -118,7 +127,8 @@ class _MpDropdownFieldState extends State<_MpDropdownField> {
       pageBuilder: (_, animation, secondaryAnimation) => interactionRoute(
         _MpOptionDialog(
           title: _string(widget.node, 'label'),
-          options: options,field:field,
+          options: options,
+          field: field,
           onSelected: (value) {
             _form?.setValue(_name, value);
             Navigator.of(context).pop();
@@ -196,7 +206,10 @@ class _MpCheckboxFieldState extends State<_MpCheckboxField> {
           onTap: () => _form?.setValue(_name, !value),
           child: Row(
             children: <Widget>[
-              _FieldPresentation.of(context)?.slot(value?'selectedIndicator':'unselectedIndicator')??_MpCheckMark(checked: value),
+              _FieldPresentation.of(context)?.slot(
+                    value ? 'selectedIndicator' : 'unselectedIndicator',
+                  ) ??
+                  _MpCheckMark(checked: value),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -284,7 +297,12 @@ class _MpRadioGroupFieldState extends State<_MpRadioGroupField> {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: <Widget>[
-                    _FieldPresentation.of(context)?.slot(selectedValue==option['value']?'selectedIndicator':'unselectedIndicator')??_MpRadioMark(checked: selectedValue == option['value']),
+                    _FieldPresentation.of(context)?.slot(
+                          selectedValue == option['value']
+                              ? 'selectedIndicator'
+                              : 'unselectedIndicator',
+                        ) ??
+                        _MpRadioMark(checked: selectedValue == option['value']),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(

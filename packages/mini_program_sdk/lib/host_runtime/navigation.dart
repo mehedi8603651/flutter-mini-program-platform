@@ -564,29 +564,35 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
       if (cachedScreen == null) {
         _updateState(() => _pendingNavigation = generation);
       }
+      final loader = _manifestLoader, pool = _resources;
+      final source = widget.source, logger = widget.logger;
+      Future<LoadedMiniProgramScreen> fetch() => loader.loadScreen(
+        miniProgramId: manifest.id,
+        manifest: manifest,
+        screenId: screenId,
+        source: source,
+        screenCache: screenCache,
+        logger: logger,
+      );
       final loadedScreen =
           cachedScreen ??
-          await _manifestLoader.loadScreen(
-            miniProgramId: manifest.id,
-            manifest: manifest,
-            screenId: screenId,
-            source: widget.source,
-            screenCache: screenCache,
-            logger: widget.logger,
-          );
+          await pool.schedule<LoadedMiniProgramScreen>(manifest.id, () {
+            if (!_navigationCurrent(manifest, generation))
+              throw const MiniProgramTaskCancelled();
+            return fetch();
+          });
       if (!_navigationCurrent(manifest, generation)) return null;
       if (cachedScreen != null) {
         // Keep navigation responsive while validating the immutable release.
         // The next visit will consume the refreshed entry if it changed.
         final refreshKey = '${manifest.id}/${manifest.version}/$screenId';
         if (!_screenRefreshes.containsKey(refreshKey)) {
-          final refresh = _manifestLoader.loadScreen(
-            miniProgramId: manifest.id,
-            manifest: manifest,
-            screenId: screenId,
-            source: widget.source,
-            screenCache: screenCache,
-            logger: widget.logger,
+          final refresh = pool.schedule(
+            manifest.id,
+            fetch,
+            priority: MiniProgramPriority.refresh,
+            owner: _workOwner,
+            key: (manifest.version, screenId),
           );
           _screenRefreshes[refreshKey] = refresh;
           unawaited(

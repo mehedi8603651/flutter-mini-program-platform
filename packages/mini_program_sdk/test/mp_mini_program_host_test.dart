@@ -9,6 +9,68 @@ import 'package:mini_program_contracts/mini_program_contracts.dart'
 import 'package:mini_program_sdk/mini_program_sdk.dart';
 
 void main() {
+  testWidgets(
+    'host pressure only evicts opted-in hidden sessions and reopens',
+    (tester) async {
+      final events = <MiniProgramLifecycle>[];
+      final pool = MiniProgramResources(maxSuspendedSessions: 1);
+      final policy = MiniProgramLaunchPolicy(
+        resources: pool,
+        onLifecycle: events.add,
+        trackFrames: true,
+      );
+      final runtime = MiniProgramRuntime(
+        sdkVersion: '1.0.0',
+        source: const _MpSource(),
+        hostBridge: const _HostBridge(),
+        capabilityRegistry: CapabilityRegistry([]),
+        cacheBundle: MiniProgramCacheBundle.inMemory(),
+      );
+      Future<void> show(MiniProgramVisibility visibility) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: MiniProgramPage(
+              miniProgramId: 'mp_test',
+              runtime: runtime,
+              launchPolicy: policy,
+              visibility: visibility,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show(MiniProgramVisibility.hidden);
+      expect(events, isEmpty);
+      await show(MiniProgramVisibility.foreground);
+      expect(
+        events,
+        containsAllInOrder([
+          MiniProgramLifecycle.created,
+          MiniProgramLifecycle.loading,
+          MiniProgramLifecycle.active,
+        ]),
+      );
+      tester.binding.handleMemoryPressure();
+      await tester.pumpAndSettle();
+      expect(find.text('Mp-only host screen'), findsOneWidget);
+      await show(MiniProgramVisibility.hidden);
+      expect(pool.suspended, 1);
+      tester.binding.handleMemoryPressure();
+      await tester.pumpAndSettle();
+      expect(
+        events,
+        containsAllInOrder([
+          MiniProgramLifecycle.suspended,
+          MiniProgramLifecycle.evicted,
+          MiniProgramLifecycle.disposed,
+        ]),
+      );
+      expect(find.byType(MiniProgramHost, skipOffstage: false), findsNothing);
+      await show(MiniProgramVisibility.foreground);
+      expect(find.text('Mp-only host screen'), findsOneWidget);
+    },
+  );
   testWidgets('LaTeX requires a renderer and passes the styled formula', (
     tester,
   ) async {

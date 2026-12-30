@@ -2,7 +2,9 @@ part of '../mini_program_host.dart';
 
 class _MiniProgramHostState extends State<MiniProgramHost>
     with WidgetsBindingObserver {
-  final ManifestLoader _manifestLoader = const ManifestLoader();
+  MiniProgramResources get _resources =>
+      widget.launchPolicy.resources ?? MiniProgramResources.shared;
+  ManifestLoader get _manifestLoader => ManifestLoader(resources: _resources);
   final AssetResolver _assetResolver = AssetResolver();
   final MiniProgramBackendStore _backendStore = MiniProgramBackendStore();
   final MpStateManager _stateManager = MpStateManager();
@@ -21,6 +23,8 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   MiniProgramBluetoothManager? _bluetoothManager;
   MiniProgramNfcManager? _nfcManager;
 
+  late _HostManagers _managers;
+  Object _workOwner = Object();
   late MiniProgramScreenRendererRegistry _rendererRegistry;
   late MiniProgramCacheManager _cacheManager;
   late Future<void> _loadFuture;
@@ -64,41 +68,56 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   bool _appIsForeground = true;
   bool _foregroundResourcesSuspended = false;
   bool _hostDisposed = false;
+  MiniProgramLifecycle? _phase;
+  void _transition(MiniProgramLifecycle phase) {
+    if (_phase == phase) return;
+    _phase = phase;
+    try {
+      widget.launchPolicy.onLifecycle?.call(phase);
+    } catch (_) {
+      /* Host telemetry is optional. */
+    }
+  }
+
+  void _updatePhase() {
+    if (_hostDisposed || _manifest == null) return;
+    _transition(
+      _surfaceVisibility == MiniProgramVisibility.hidden
+          ? MiniProgramLifecycle.suspended
+          : _appIsForeground
+          ? MiniProgramLifecycle.active
+          : MiniProgramLifecycle.background,
+    );
+  }
+
+  void _frames(List<FrameTiming> frames) {
+    if (_phase != MiniProgramLifecycle.active) return;
+    for (final frame in frames) {
+      try {
+        widget.launchPolicy.onMetric?.call('frameBuild', frame.buildDuration);
+        widget.launchPolicy.onMetric?.call('frameRaster', frame.rasterDuration);
+      } catch (_) {
+        /* Ignore optional diagnostics. */
+      }
+    }
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    _dataResourceManager.trimIndexes();
+    _resources.handleMemoryPressure();
+  }
 
   @override
   void initState() {
     super.initState();
+    _transition(MiniProgramLifecycle.created);
+    if (widget.launchPolicy.trackFrames)
+      WidgetsBinding.instance.addTimingsCallback(_frames);
     _stateManager.store.onDiagnostics = widget.onStateDiagnostics;
     _surfaceVisibility = widget.visibility;
     WidgetsBinding.instance.addObserver(this);
     _cacheManager = widget.cacheManager ?? MiniProgramCacheManager.inMemory();
-    _fileTransferManager = _managerFor(widget.fileTransferProvider);
-    _displayBrightnessManager = _displayBrightnessManagerFor(
-      widget.displayBrightnessProvider,
-    );
-    _mediaManager = _mediaManagerFor(
-      widget.mediaProvider ??
-          widget.galleryProvider ??
-          widget.microphoneProvider,
-    );
-    _galleryManager = _galleryManagerFor(widget.galleryProvider, _mediaManager);
-    _microphoneManager = _microphoneManagerFor(
-      widget.microphoneProvider,
-      _mediaManager,
-    );
-    _mediaPlaybackManager = _mediaPlaybackManagerFor(
-      widget.mediaPlaybackProvider,
-    );
-    _cameraManager = _cameraManagerFor(widget.cameraProvider, _mediaManager);
-    _flashlightManager = _flashlightManagerFor(widget.flashlightProvider);
-    _qrManager = _qrManagerFor(widget.qrScannerProvider);
-    _bluetoothManager = widget.bluetoothProvider == null
-        ? null
-        : MiniProgramBluetoothManager(widget.bluetoothProvider!);
-    _nfcManager = widget.nfcProvider == null
-        ? null
-        : MiniProgramNfcManager(widget.nfcProvider!);
-    _shareManager = _shareManagerFor(widget.shareProvider);
     _rebuildRendererRegistry();
     _listenForRoutes(widget);
     _restartLoad();
@@ -107,6 +126,17 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   @override
   void didUpdateWidget(covariant MiniProgramHost oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.launchPolicy.trackFrames != oldWidget.launchPolicy.trackFrames) {
+      if (widget.launchPolicy.trackFrames) {
+        WidgetsBinding.instance.addTimingsCallback(_frames);
+      } else {
+        WidgetsBinding.instance.removeTimingsCallback(_frames);
+      }
+    }
+    if (widget.launchPolicy != oldWidget.launchPolicy) {
+      (oldWidget.launchPolicy.resources ?? MiniProgramResources.shared)
+          .cancelQueued(_workOwner);
+    }
     _stateManager.store.onDiagnostics = widget.onStateDiagnostics;
     _unlistenForRoutes(oldWidget);
     _listenForRoutes(widget);
@@ -152,14 +182,12 @@ class _MiniProgramHostState extends State<MiniProgramHost>
       _cacheManager = widget.cacheManager ?? MiniProgramCacheManager.inMemory();
       if (widget.fileTransferProvider != oldWidget.fileTransferProvider) {
         unawaited(_fileTransferManager?.dispose());
-        _fileTransferManager = _managerFor(widget.fileTransferProvider);
+        _fileTransferManager = null;
       }
       if (widget.displayBrightnessProvider !=
           oldWidget.displayBrightnessProvider) {
         unawaited(_displayBrightnessManager?.dispose());
-        _displayBrightnessManager = _displayBrightnessManagerFor(
-          widget.displayBrightnessProvider,
-        );
+        _displayBrightnessManager = null;
       }
       if (widget.cameraProvider != oldWidget.cameraProvider ||
           widget.galleryProvider != oldWidget.galleryProvider ||
@@ -172,54 +200,35 @@ class _MiniProgramHostState extends State<MiniProgramHost>
             widget.galleryProvider != oldWidget.galleryProvider ||
             widget.microphoneProvider != oldWidget.microphoneProvider) {
           unawaited(_mediaManager?.dispose());
-          _mediaManager = _mediaManagerFor(
-            widget.mediaProvider ??
-                widget.galleryProvider ??
-                widget.microphoneProvider,
-          );
+          _mediaManager = null;
         }
-        _galleryManager = _galleryManagerFor(
-          widget.galleryProvider,
-          _mediaManager,
-        );
-        _microphoneManager = _microphoneManagerFor(
-          widget.microphoneProvider,
-          _mediaManager,
-        );
-        _cameraManager = _cameraManagerFor(
-          widget.cameraProvider,
-          _mediaManager,
-        );
+        _galleryManager = null;
+        _microphoneManager = null;
+        _cameraManager = null;
       }
       if (widget.flashlightProvider != oldWidget.flashlightProvider) {
         unawaited(_flashlightManager?.dispose());
-        _flashlightManager = _flashlightManagerFor(widget.flashlightProvider);
+        _flashlightManager = null;
       }
       if (widget.qrScannerProvider != oldWidget.qrScannerProvider) {
         unawaited(_qrManager?.dispose());
-        _qrManager = _qrManagerFor(widget.qrScannerProvider);
+        _qrManager = null;
       }
       if (widget.shareProvider != oldWidget.shareProvider) {
         _shareManager?.dispose();
-        _shareManager = _shareManagerFor(widget.shareProvider);
+        _shareManager = null;
       }
       if (widget.mediaPlaybackProvider != oldWidget.mediaPlaybackProvider) {
         unawaited(_mediaPlaybackManager?.dispose());
-        _mediaPlaybackManager = _mediaPlaybackManagerFor(
-          widget.mediaPlaybackProvider,
-        );
+        _mediaPlaybackManager = null;
       }
       if (widget.bluetoothProvider != oldWidget.bluetoothProvider) {
         unawaited(_bluetoothManager?.dispose());
-        _bluetoothManager = widget.bluetoothProvider == null
-            ? null
-            : MiniProgramBluetoothManager(widget.bluetoothProvider!);
+        _bluetoothManager = null;
       }
       if (widget.nfcProvider != oldWidget.nfcProvider) {
         unawaited(_nfcManager?.dispose());
-        _nfcManager = widget.nfcProvider == null
-            ? null
-            : MiniProgramNfcManager(widget.nfcProvider!);
+        _nfcManager = null;
       }
       _rebuildRendererRegistry();
       _restartLoad();
@@ -238,6 +247,9 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   }
 
   void _restartLoad() {
+    _resources.cancelQueued(_workOwner);
+    _workOwner = Object();
+    _transition(MiniProgramLifecycle.loading);
     final activeAppId = _manifest?.id;
     if (activeAppId != null) {
       unawaited(_fileTransferManager?.cancelAllFor(activeAppId));
@@ -256,6 +268,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     _disposeOwnedBackendConnector();
     _navigationGeneration++;
     _loadGeneration++;
+    _managers = _HostManagers(this, _loadGeneration);
     _manifest = null;
     _clearRoutes();
     _screenRefreshes.clear();
@@ -278,6 +291,10 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     _unlistenForRoutes(widget);
     _clearRoutes();
     _hostDisposed = true;
+    _resources.cancelQueued(_workOwner);
+    if (widget.launchPolicy.trackFrames)
+      WidgetsBinding.instance.removeTimingsCallback(_frames);
+    _transition(MiniProgramLifecycle.disposed);
     WidgetsBinding.instance.removeObserver(this);
     _closeActiveCacheApp();
     _disposeOwnedBackendConnector();
@@ -301,7 +318,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _appIsForeground = true;
+      if (!_appIsForeground) setState(() => _appIsForeground = true);
       _scheduleForegroundLifecycle();
       return;
     }
@@ -323,7 +340,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
         );
       }
     }
-    _appIsForeground = false;
+    if (_appIsForeground) setState(() => _appIsForeground = false);
     _scheduleForegroundLifecycle();
   }
 
@@ -333,6 +350,8 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   }
 
   void _scheduleForegroundLifecycle() {
+    _updatePhase();
+    if (!_shouldKeepForegroundResources) _resources.cancelQueued(_workOwner);
     _foregroundLifecycleTail = _foregroundLifecycleTail
         .then<void>((_) => _applyForegroundLifecycle())
         .catchError((Object _, StackTrace __) {
@@ -395,7 +414,10 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   @override
   Widget build(BuildContext context) {
     final controller = widget.interactionController;
-    final child = _buildHost(context);
+    final child = TickerMode(
+      enabled: _shouldKeepForegroundResources,
+      child: _buildHost(context),
+    );
     if (controller == null) return child;
     return MiniProgramInteractionSurface(
       controller: controller,
@@ -467,4 +489,112 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   MiniProgramMediaPlaybackManager? _mediaPlaybackManagerFor(
     MiniProgramMediaPlaybackProvider? provider,
   ) => provider == null ? null : MiniProgramMediaPlaybackManager(provider);
+}
+
+class _HostManagers implements MiniProgramManagerAccess {
+  _HostManagers(this.host, this.generation);
+  final _MiniProgramHostState host;
+  final int generation;
+  bool get _current =>
+      !host._hostDisposed && generation == host._loadGeneration;
+  @override
+  MiniProgramFileTransferManager? get fileTransferManager {
+    if (!_current) return null;
+    return host._fileTransferManager ??= host._managerFor(
+      host.widget.fileTransferProvider,
+    );
+  }
+
+  @override
+  MiniProgramDisplayBrightnessManager? get displayBrightnessManager {
+    if (!_current) return null;
+    return host._displayBrightnessManager ??= host._displayBrightnessManagerFor(
+      host.widget.displayBrightnessProvider,
+    );
+  }
+
+  @override
+  MiniProgramMediaManager? get mediaManager {
+    if (!_current) return null;
+    return host._mediaManager ??= host._mediaManagerFor(
+      host.widget.mediaProvider ??
+          host.widget.galleryProvider ??
+          host.widget.microphoneProvider,
+    );
+  }
+
+  @override
+  MiniProgramGalleryManager? get galleryManager {
+    if (!_current) return null;
+    return host._galleryManager ??= host._galleryManagerFor(
+      host.widget.galleryProvider,
+      mediaManager,
+    );
+  }
+
+  @override
+  MiniProgramMicrophoneManager? get microphoneManager {
+    if (!_current) return null;
+    return host._microphoneManager ??= host._microphoneManagerFor(
+      host.widget.microphoneProvider,
+      mediaManager,
+    );
+  }
+
+  @override
+  MiniProgramMediaPlaybackManager? get mediaPlaybackManager {
+    if (!_current) return null;
+    return host._mediaPlaybackManager ??= host._mediaPlaybackManagerFor(
+      host.widget.mediaPlaybackProvider,
+    );
+  }
+
+  @override
+  MiniProgramCameraManager? get cameraManager {
+    if (!_current) return null;
+    return host._cameraManager ??= host._cameraManagerFor(
+      host.widget.cameraProvider,
+      mediaManager,
+    );
+  }
+
+  @override
+  MiniProgramFlashlightManager? get flashlightManager {
+    if (!_current) return null;
+    return host._flashlightManager ??= host._flashlightManagerFor(
+      host.widget.flashlightProvider,
+    );
+  }
+
+  @override
+  MiniProgramQrManager? get qrManager {
+    if (!_current) return null;
+    return host._qrManager ??= host._qrManagerFor(
+      host.widget.qrScannerProvider,
+    );
+  }
+
+  @override
+  MiniProgramBluetoothManager? get bluetoothManager {
+    if (!_current) return null;
+    return host._bluetoothManager ??= host.widget.bluetoothProvider == null
+        ? null
+        : MiniProgramBluetoothManager(host.widget.bluetoothProvider!);
+  }
+
+  @override
+  MiniProgramNfcManager? get nfcManager {
+    if (!_current) return null;
+    return host._nfcManager ??= host.widget.nfcProvider == null
+        ? null
+        : MiniProgramNfcManager(host.widget.nfcProvider!);
+  }
+
+  @override
+  MiniProgramShareManager? get shareManager {
+    if (!_current) return null;
+    return host._shareManager ??= host._shareManagerFor(
+      host.widget.shareProvider,
+    );
+  }
 }

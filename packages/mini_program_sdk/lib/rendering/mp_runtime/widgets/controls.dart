@@ -72,7 +72,9 @@ class _MpTapButtonState extends State<_MpTapButton> {
                 widthFactor: 1,
                 child: Text(
                   widget.label,
-                  style: _mpThemeTextStyle(context,_MpRenderBindings(theme:widget.theme),
+                  style: _mpThemeTextStyle(
+                    context,
+                    _MpRenderBindings(theme: widget.theme),
                     'button',
                     defaultColor: foreground,
                     defaultSize: 15,
@@ -106,20 +108,23 @@ class _MpButton extends StatefulWidget {
 class _MpButtonState extends State<_MpButton> {
   bool _hovered = false;
   bool _focused = false;
-  bool _pressed = false; bool _running=false;
+  bool _pressed = false;
+  bool _running = false;
 
   @override
   Widget build(BuildContext context) {
     final label = widget.bindings.resolveString(
-      (widget.node.props['semanticLabel']??widget.node.props['label']??'') as String,
+      (widget.node.props['semanticLabel'] ?? widget.node.props['label'] ?? '')
+          as String,
     );
     final styled = widget.node.type == 'button';
     final node = widget.node;
     final theme = widget.bindings.theme ?? const _MpThemeData();
-    final loading=widget.bindings.resolveValue(node.props['loading'])==true;
-    final enabled = !loading && (
-        !node.props.containsKey('enabled') ||
-        widget.bindings.resolveValue(node.props['enabled']) == true);
+    final loading = widget.bindings.resolveValue(node.props['loading']) == true;
+    final enabled =
+        !loading &&
+        (!node.props.containsKey('enabled') ||
+            widget.bindings.resolveValue(node.props['enabled']) == true);
     final colors = _mpButtonColors(
       primary: widget.primary,
       enabled: enabled,
@@ -129,7 +134,7 @@ class _MpButtonState extends State<_MpButton> {
     );
     Color asColor(String key, Color fallback) {
       final value = node.props[key] as String?;
-      return (enabled||key=='disabledColor') && value != null
+      return (enabled || key == 'disabledColor') && value != null
           ? _mpThemeColor(value, theme, fallback: fallback)
           : fallback;
     }
@@ -139,8 +144,20 @@ class _MpButtonState extends State<_MpButton> {
         enabled && _pressed && node.props['backgroundColor'] != null
         ? Color.lerp(background, const Color(0xFF000000), 0.14)!
         : background;
-    final pressedBackground=!enabled ? asColor('disabledColor',background) : _pressed ? asColor('pressedColor',defaultPressed) : _focused ? asColor('focusedColor',background) : background;
-    final customChild=(loading?_slot(node,widget.bindings,'loadingChild'):!enabled?_slot(node,widget.bindings,'disabledChild'):null)??_slot(node,widget.bindings,'child');
+    final pressedBackground = !enabled
+        ? asColor('disabledColor', background)
+        : _pressed
+        ? asColor('pressedColor', defaultPressed)
+        : _focused
+        ? asColor('focusedColor', background)
+        : background;
+    final customChild =
+        (loading
+            ? _slot(node, widget.bindings, 'loadingChild')
+            : !enabled
+            ? _slot(node, widget.bindings, 'disabledChild')
+            : null) ??
+        _slot(node, widget.bindings, 'child');
     final foreground = asColor('foregroundColor', colors.foreground);
     final showFocus = enabled && _focused;
     final border = showFocus
@@ -148,7 +165,9 @@ class _MpButtonState extends State<_MpButton> {
         : asColor('borderColor', colors.border);
     final borderWidth = _double(node, 'borderWidth', fallback: 1);
     final style =
-        _mpThemeTextStyle(context,widget.bindings,
+        _mpThemeTextStyle(
+          context,
+          widget.bindings,
           'button',
           defaultColor: foreground,
           defaultSize: 15,
@@ -164,16 +183,25 @@ class _MpButtonState extends State<_MpButton> {
         );
 
     Future<void> activate() async {
- if(!enabled || (_running&&node.props['preventDuplicate']!=false))return;
- _running=true;
- try{await _MpActionDispatcher.dispatch(context,node.props['action'] as _MpAction,widget.bindings,const _MpActionCallContext(userGesture:true));}
- finally{_running=false;}
- }
+      if (!enabled || (_running && node.props['preventDuplicate'] != false))
+        return;
+      _running = true;
+      try {
+        await _MpActionDispatcher.dispatch(
+          context,
+          node.props['action'] as _MpAction,
+          widget.bindings,
+          const _MpActionCallContext(userGesture: true),
+        );
+      } finally {
+        _running = false;
+      }
+    }
 
     return Semantics(
       button: true,
       enabled: enabled,
-      label: label.isEmpty?null:label,
+      label: label.isEmpty ? null : label,
       onTap: enabled ? activate : null,
       excludeSemantics: label.isNotEmpty,
       child: FocusableActionDetector(
@@ -198,7 +226,13 @@ class _MpButtonState extends State<_MpButton> {
           onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
           onTap: enabled ? activate : null,
           child: Container(
-            constraints:BoxConstraints(minWidth:_double(node,'minWidth',fallback:0),minHeight:math.max(_double(node,'minHeight',fallback:0),_double(node,'height',fallback:0))),
+            constraints: BoxConstraints(
+              minWidth: _double(node, 'minWidth', fallback: 0),
+              minHeight: math.max(
+                _double(node, 'minHeight', fallback: 0),
+                _double(node, 'height', fallback: 0),
+              ),
+            ),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: pressedBackground,
@@ -215,13 +249,33 @@ class _MpButtonState extends State<_MpButton> {
                 ),
               ),
               child: Padding(
-                padding: node.props['padding']!=null?_mpInsets(node.props['padding'] as Map<String,dynamic>):EdgeInsets.symmetric(
-                  horizontal: theme.space('controlHorizontal', styled ? 8 : 16),
-                  vertical: styled ? 0 : theme.space('controlVertical', 11),
-                ),
+                padding: node.props['padding'] != null
+                    ? _mpInsets(node.props['padding'] as Map<String, dynamic>)
+                    : EdgeInsets.symmetric(
+                        horizontal: theme.space(
+                          'controlHorizontal',
+                          styled ? 8 : 16,
+                        ),
+                        vertical: styled
+                            ? 0
+                            : theme.space('controlVertical', 11),
+                      ),
                 child: Center(
                   widthFactor: 1,
-                  child: customChild==null?Text(widget.bindings.resolveString(node.props['label'] as String),style:style,textAlign:TextAlign.center):IgnorePointer(child:DefaultTextStyle(style:style,child:customChild)),
+                  child: customChild == null
+                      ? Text(
+                          widget.bindings.resolveString(
+                            node.props['label'] as String,
+                          ),
+                          style: style,
+                          textAlign: TextAlign.center,
+                        )
+                      : IgnorePointer(
+                          child: DefaultTextStyle(
+                            style: style,
+                            child: customChild,
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -372,7 +426,9 @@ class _MpListTile extends StatelessWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: _mpThemeTextStyle(context,bindings,
+                      style: _mpThemeTextStyle(
+                        context,
+                        bindings,
                         'listTileTitle',
                         defaultColor: text,
                         defaultSize: 15,
@@ -385,7 +441,9 @@ class _MpListTile extends StatelessWidget {
                         subtitle,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: _mpThemeTextStyle(context,bindings,
+                        style: _mpThemeTextStyle(
+                          context,
+                          bindings,
                           'listTileSubtitle',
                           defaultColor: textMuted,
                           defaultSize: 13,

@@ -10,11 +10,13 @@ class _MpListView extends StatelessWidget {
   Widget build(BuildContext context) {
     final spacing = _double(node, 'spacing', fallback: 0);
     final horizontal = _string(node, 'direction') == 'horizontal';
+    final height = _optionalDouble(node, 'height');
+    final bounded = height != null;
     final list = ListView.separated(
       scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
-      shrinkWrap: true,
+      shrinkWrap: !bounded,
       primary: false,
-      physics: horizontal
+      physics: horizontal || bounded
           ? const ClampingScrollPhysics()
           : const NeverScrollableScrollPhysics(),
       padding: _mpInsets(node.props['padding'] as Map<String, dynamic>?),
@@ -24,7 +26,6 @@ class _MpListView extends StatelessWidget {
       itemBuilder: (context, index) =>
           _MpNodeView(node: node.children[index], bindings: bindings),
     );
-    final height = _optionalDouble(node, 'height');
     return height == null ? list : SizedBox(height: height, child: list);
   }
 }
@@ -80,7 +81,8 @@ class _MpRepeat extends StatelessWidget {
       );
     }
 
-    if (horizontal || asSliver) {
+    final height = _optionalDouble(node, 'height');
+    if (horizontal || asSliver || height != null) {
       final indices = keys == null
           ? null
           : {
@@ -98,9 +100,9 @@ class _MpRepeat extends StatelessWidget {
       );
       if (asSliver) return SliverList(delegate: delegate);
       return SizedBox(
-        height: _double(node, 'height', fallback: 1),
+        height: height ?? 1,
         child: ListView.custom(
-          scrollDirection: Axis.horizontal,
+          scrollDirection: horizontal ? Axis.horizontal : Axis.vertical,
           primary: false,
           physics: const ClampingScrollPhysics(),
           childrenDelegate: delegate,
@@ -113,7 +115,6 @@ class _MpRepeat extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: children,
     );
-    final height = _optionalDouble(node, 'height');
     return height == null ? column : SizedBox(height: height, child: column);
   }
 }

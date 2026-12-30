@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../performance/workers.dart';
 import 'dart:math' as math;
 
 import 'package:diacritic/diacritic.dart';

@@ -103,22 +103,37 @@ class _MpTextInputFieldState extends State<_MpTextInputField> {
       error: error,
       theme: theme,
       child: DecoratedBox(
-        decoration: _fieldDecoration(field:_FieldPresentation.of(context),
+        decoration: _fieldDecoration(
+          field: _FieldPresentation.of(context),
           error: error,
           focused: _focusNode.hasFocus,
           theme: theme,
         ),
         child: Padding(
-          padding: widget.node.props['padding']!=null?_mpInsets(widget.node.props['padding'] as Map<String,dynamic>):EdgeInsets.symmetric(
-            horizontal: theme.space('controlHorizontal', 12),
-            vertical: theme.space('controlVertical', 2),
-          ),
+          padding: widget.node.props['padding'] != null
+              ? _mpInsets(widget.node.props['padding'] as Map<String, dynamic>)
+              : EdgeInsets.symmetric(
+                  horizontal: theme.space('controlHorizontal', 12),
+                  vertical: theme.space('controlVertical', 2),
+                ),
           child: _MpEditableField(
             label: _string(widget.node, 'label'),
             child: EditableText(
- readOnly:widget.bindings.resolveValue(widget.node.props['readOnly'])==true || widget.bindings.resolveValue(widget.node.props['fieldEnabled'])==false,
- selectionColor:_FieldPresentation.of(context)?.color('selectionColor'),
- textInputAction: widget.node.props['fieldAction']==null?null:_stateTextInputAction(widget.node.props['fieldAction'] as String),
+              readOnly:
+                  widget.bindings.resolveValue(widget.node.props['readOnly']) ==
+                      true ||
+                  widget.bindings.resolveValue(
+                        widget.node.props['fieldEnabled'],
+                      ) ==
+                      false,
+              selectionColor: _FieldPresentation.of(
+                context,
+              )?.color('selectionColor'),
+              textInputAction: widget.node.props['fieldAction'] == null
+                  ? null
+                  : _stateTextInputAction(
+                      widget.node.props['fieldAction'] as String,
+                    ),
               controller: _controller,
               focusNode: _focusNode,
               keyboardType: _keyboardType(
@@ -131,22 +146,28 @@ class _MpTextInputFieldState extends State<_MpTextInputField> {
               maxLines: widget.multiline
                   ? widget.node.props['maxLines'] as int? ?? 6
                   : 1,
-              style: _mpThemeTextStyle(context,widget.bindings,
+              style: _mpThemeTextStyle(
+                context,
+                widget.bindings,
                 'input',
-                defaultColor: _FieldPresentation.of(context)?.color('textColor')??_mpThemeToken(
-                  theme,
-                  'text',
-                  fallback: const Color(0xFF111827),
-                ),
-                defaultSize: _double(widget.node,'fontSize',fallback:15),
+                defaultColor:
+                    _FieldPresentation.of(context)?.color('textColor') ??
+                    _mpThemeToken(
+                      theme,
+                      'text',
+                      fallback: const Color(0xFF111827),
+                    ),
+                defaultSize: _double(widget.node, 'fontSize', fallback: 15),
                 defaultWeight: 'regular',
                 defaultHeight: 1.35,
               ),
-              cursorColor: _FieldPresentation.of(context)?.color('cursorColor')??_mpThemeToken(
-                theme,
-                'focus',
-                fallback: const Color(0xFF0B7A75),
-              ),
+              cursorColor:
+                  _FieldPresentation.of(context)?.color('cursorColor') ??
+                  _mpThemeToken(
+                    theme,
+                    'focus',
+                    fallback: const Color(0xFF0B7A75),
+                  ),
               backgroundCursorColor: _mpThemeToken(
                 theme,
                 'surfaceMuted',

@@ -1,3 +1,4 @@
+import '../performance/resources.dart';
 import 'dart:async';
 import 'dart:ui' as ui show FontFeature, FontVariation;
 import 'dart:convert';

@@ -1,11 +1,17 @@
+import 'dart:convert';
+
 import '../recent_entries.dart';
 import 'entry.dart';
 import 'keys.dart';
 import 'store.dart';
 
 class InMemoryScreenCache implements ScreenCache {
-  InMemoryScreenCache({int maxEntries = 64})
-    : _entries = RecentEntries(maxEntries);
+  InMemoryScreenCache({int maxEntries = 64, int maxBytes = 8 * 1024 * 1024})
+    : _entries = RecentEntries(
+        maxEntries,
+        maxBytes: maxBytes,
+        bytesOf: (entry) => jsonEncode(entry.toJson()).length * 2,
+      );
 
   static final InMemoryScreenCache shared = InMemoryScreenCache();
 

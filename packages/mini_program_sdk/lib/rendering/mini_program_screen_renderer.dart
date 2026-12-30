@@ -1,3 +1,4 @@
+import '../performance/resources.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart';
 
@@ -14,11 +15,13 @@ class MiniProgramRenderRequest {
     required this.manifest,
     required this.screenId,
     required this.screenJson,
+    this.resources,
     required this.logger,
   });
 
   /// Build context inside [MiniProgramSdkScope].
   final BuildContext context;
+  final MiniProgramResources? resources;
 
   /// Manifest that selected this renderer.
   final MiniProgramManifest manifest;

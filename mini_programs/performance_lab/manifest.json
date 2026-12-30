@@ -1,0 +1,9 @@
+{
+  "id": "performance_lab",
+  "version": "1.0.0",
+  "entry": "performance_home",
+  "contractVersion": "1.0.0",
+  "sdkVersionRange": ">=2.0.0 <3.0.0",
+  "screenFormat": "mp",
+  "screenSchemaVersion": 2
+}

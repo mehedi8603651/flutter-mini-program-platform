@@ -288,3 +288,10 @@ can be completed without an Apple build environment.
 Windows, macOS and Linux desktop runners are available for the reference host.
 See [desktop platform support](docs/desktop-platform-support.md) for the
 desktop route behavior and CI build matrix.
+
+## Runtime performance
+
+Milestone 14 adds bounded resource scheduling, parsed-screen reuse, lazy
+bounded collections and lifecycle-aware image work. See
+[runtime performance](docs/runtime-performance.md) for host configuration and
+the opt-in performance lab.

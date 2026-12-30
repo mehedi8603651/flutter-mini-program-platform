@@ -6,6 +6,7 @@ class MiniProgramDataResourceManager {
       <String, _LoadedDataResource>{};
   final Map<String, _DataSearchIndex> _indexes = <String, _DataSearchIndex>{};
   final Map<String, int> _searchGenerations = <String, int>{};
+  int _generation = 0;
 
   Future<MiniProgramDataResourceLoadResult> load({
     required String appId,
@@ -57,7 +58,9 @@ class MiniProgramDataResourceManager {
     );
   }
 
+  void trimIndexes() => _indexes.clear();
   void clear() {
+    _generation += 1;
     _resources.clear();
     _indexes.clear();
     _searchGenerations.clear();

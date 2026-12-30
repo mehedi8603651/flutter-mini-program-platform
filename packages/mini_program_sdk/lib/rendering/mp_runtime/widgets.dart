@@ -66,6 +66,9 @@ class _MpNodeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (bindings.scope != null && !bindings.scope!.isForeground) {
+      return _buildNode(context);
+    }
     final state = bindings.scope?.stateManager;
     final name = _componentName(node.type);
     final paths = <String>{

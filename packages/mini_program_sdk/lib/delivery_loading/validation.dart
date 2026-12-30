@@ -21,9 +21,17 @@ extension _ManifestHostValidation on ManifestLoader {
     if (manifest.usesMpScreenFormat) {
       if ((manifest.screenSchemaVersion == 2 && json['schemaVersion'] != 2) ||
           (json.containsKey('routes') && screenId != manifest.entry)) {
-        throw const FormatException('Mp screen schema or route registry does not match the manifest.');
+        throw const FormatException(
+          'Mp screen schema or route registry does not match the manifest.',
+        );
       }
-      const MpScreenValidator().validate(json, expectedScreenId: screenId);
+      const MpScreenValidator().validate(
+        json,
+        expectedScreenId: screenId,
+        appId: manifest.id,
+        version: manifest.version,
+        resources: manifest.allowsEntryScreenStaleCache ? resources : null,
+      );
     }
   }
 

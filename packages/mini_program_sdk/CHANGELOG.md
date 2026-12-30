@@ -1,5 +1,14 @@
 ## Unreleased
 
+- Add host-owned runtime resource scheduling with global and per-app byte LRU
+  budgets, fair priority lanes, owner cancellation, coalescing and memory
+  pressure handling.
+- Reuse validated parsed screens, decode large JSON and searches through a
+  bounded worker lane, skip hidden image work and account reusable decoded
+  images without exposing native bytes or paths.
+- Bound delivery-cache memory entries by bytes, make explicitly-height lists
+  and repeats lazy, and add the opt-in performance lab fixture and benchmark.
+
 - Render responsive typography and nested rich text with local font aliases, bounded fitting, custom truncation and accessible expansion.
 
 - Apply host image policy to requests, thumbnails and avatar rendering. Bound downloads and decode sizes and honor memory-cache opt-outs.

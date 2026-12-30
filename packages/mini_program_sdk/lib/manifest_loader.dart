@@ -1,3 +1,4 @@
+import 'performance/resources.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart';
 
 import 'cache/manifest_cache.dart';
@@ -22,7 +23,11 @@ part 'delivery_loading/cache_first.dart';
 
 /// Loads, validates, and resolves the entry screen for a mini-program.
 class ManifestLoader {
-  const ManifestLoader({this.versionValidator = const VersionValidator()});
+  final MiniProgramResources? resources;
+  const ManifestLoader({
+    this.resources,
+    this.versionValidator = const VersionValidator(),
+  });
 
   final VersionValidator versionValidator;
 

@@ -46,12 +46,43 @@ Future<Map<String, dynamic>?> _searchDataResource(
   }
   final indexKey =
       '$resourceKey\u0000${itemsPath ?? ''}\u0000${fields.join('|')}';
-  final index = manager._indexes[indexKey] ??= _buildDataSearchIndex(
-    resource.value,
-    fields: fields,
-    itemsPath: itemsPath,
+  final existing = manager._indexes[indexKey];
+  final items = itemsPath == null
+      ? resource.value
+      : _readDataPath(resource.value, itemsPath);
+  final input = (
+    existing,
+    existing == null ? items : null,
+    fields,
+    trimmedQuery,
+    limit,
   );
+  final response = items is List && items.length >= 1000
+      ? await runDataWork(_indexedSearch, input, 'mp.search')
+      : _indexedSearch(input);
+  if (manager._searchGenerations[searchKey] != generation ||
+      !identical(resource, manager._resources[resourceKey])) {
+    return null;
+  }
+  manager._indexes[indexKey] = existing ?? response.$1;
   _trimDataSearchIndexes(manager);
+  return response.$2;
+}
+
+(_DataSearchIndex, Map<String, dynamic>) _indexedSearch(
+  (_DataSearchIndex?, Object?, List<String>, String, int) input,
+) {
+  final (cached, items, fields, query, limit) = input;
+  final index =
+      cached ?? _buildDataSearchIndex(items, fields: fields, itemsPath: null);
+  return (index, _rankMatches(index, query, limit));
+}
+
+Map<String, dynamic> _rankMatches(
+  _DataSearchIndex index,
+  String trimmedQuery,
+  int limit,
+) {
   final normalizedQuery = _normalizeSearchText(trimmedQuery);
   final queryTokens = normalizedQuery
       .split(' ')
@@ -70,9 +101,7 @@ Future<Map<String, dynamic>?> _searchDataResource(
         ? rankOrder
         : left.record.sourceIndex.compareTo(right.record.sourceIndex);
   });
-  if (manager._searchGenerations[searchKey] != generation) {
-    return null;
-  }
+
   final selected = matches.take(limit).map((match) => match.record.item);
   return <String, dynamic>{
     'query': trimmedQuery,

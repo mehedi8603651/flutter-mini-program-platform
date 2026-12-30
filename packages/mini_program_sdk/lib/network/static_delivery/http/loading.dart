@@ -48,12 +48,11 @@ extension _HttpMiniProgramSourceLoading on HttpMiniProgramSource {
       attemptedUris: attemptedUris,
       conditional: conditional,
     );
-    final responseBody = utf8.decode(responseBytes);
-    final decoded = jsonDecode(responseBody);
+    final decoded=await decodeDocument(responseBytes);
     if (decoded is! Map<String, dynamic>) {
       throw FormatException(
         'Expected a JSON object for $resourceLabel at "$uri".',
-        responseBody,
+        utf8.decode(responseBytes),
       );
     }
 

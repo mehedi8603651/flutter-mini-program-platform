@@ -36,16 +36,27 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
           )
         : widget.capabilityRegistry;
 
-    Future<LoadedMiniProgram> refresh() => _manifestLoader.load(
-      miniProgramId: miniProgramId,
-      sdkVersion: host.sdkVersion,
-      source: host.source,
-      manifestCache: manifestCache,
-      screenCache: screenCache,
-      capabilityRegistry: capabilityRegistry,
-      featureFlagEvaluator: host.featureFlagEvaluator,
-      logger: host.logger,
-    );
+    final loader = _manifestLoader;
+    final pool = _resources;
+    final owner = _workOwner;
+    Future<LoadedMiniProgram> refresh({bool background = false}) =>
+        pool.schedule(
+          miniProgramId,
+          () => loader.load(
+            miniProgramId: miniProgramId,
+            sdkVersion: host.sdkVersion,
+            source: host.source,
+            manifestCache: manifestCache,
+            screenCache: screenCache,
+            capabilityRegistry: capabilityRegistry,
+            featureFlagEvaluator: host.featureFlagEvaluator,
+            logger: host.logger,
+          ),
+          priority: background
+              ? MiniProgramPriority.refresh
+              : MiniProgramPriority.screen,
+          owner: background ? owner : null,
+        );
     final cached = host.launchPolicy.cacheFirst
         ? await _manifestLoader.warmLaunch(
             miniProgramId: miniProgramId,
@@ -169,10 +180,10 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!current()) return;
       _metric('firstFrame', timer);
-      if (cached != null) {
+      if (cached != null && _shouldKeepForegroundResources) {
         // Pin this session. A validated update takes effect on the next open.
         unawaited(
-          refresh().then<void>(
+          refresh(background: true).then<void>(
             (fresh) {
               if (!current()) return;
               _metric(fresh.usedStaleCache ? 'offline' : 'refreshed', timer);
@@ -217,6 +228,7 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
   ) async {
     if (!_canWarm(manifest)) return;
     final policy = widget.launchPolicy;
+    final owner = _workOwner, pool = _resources, loader = _manifestLoader;
     final source = widget.source, cache = _screens, logger = widget.logger;
     bool current() =>
         mounted &&
@@ -254,15 +266,23 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
           );
           if (!current()) return;
           if (hit != null) continue;
-          await _manifestLoader.loadScreen(
-            miniProgramId: manifest.id,
-            manifest: manifest,
-            screenId: id,
-            source: source,
-            screenCache: cache,
-            logger: logger,
+          await pool.schedule(
+            manifest.id,
+            () => loader.loadScreen(
+              miniProgramId: manifest.id,
+              manifest: manifest,
+              screenId: id,
+              source: source,
+              screenCache: cache,
+              logger: logger,
+            ),
+            priority: MiniProgramPriority.prefetch,
+            owner: owner,
+            key: (manifest.version, id),
           );
           if (current()) _metric('prefetched', timer);
+        } on MiniProgramTaskCancelled {
+          return;
         } catch (_) {
           if (current()) _metric('prefetchFailure', timer);
         }

@@ -102,13 +102,13 @@ class _MpRenderBindings {
   }
 
   Object? resolveStringValue(String value) {
-    final matches = _bindingPattern.allMatches(value).toList();
-    if (matches.isEmpty) {
+    if (!value.contains('{{')) {
       return value;
     }
-
-    if (matches.length == 1 && matches.single.group(0) == value) {
-      return _resolvePath(matches.single.group(1)!) ?? '';
+    final first = _bindingPattern.firstMatch(value);
+    if (first == null) return value;
+    if (first.start == 0 && first.end == value.length) {
+      return _resolvePath(first.group(1)!) ?? '';
     }
 
     return value.replaceAllMapped(

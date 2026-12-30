@@ -15,7 +15,10 @@ class MpScreenRenderer extends MiniProgramScreenRenderer {
 
   @override
   Widget render(MiniProgramRenderRequest request) {
-    final screen = _validator._parse(
+    final screen = _validator._prepare(
+      resources: request.resources,
+      appId: request.manifest.id,
+      version: request.manifest.version,
       request.screenJson,
       expectedScreenId: request.screenId,
     );
@@ -170,16 +173,70 @@ class MpScreenValidator {
   static const Set<String> _textDirectionNames = <String>{'auto', 'ltr', 'rtl'};
 
   /// Validates an Mp screen document without rendering it.
-  void validate(Map<String, dynamic> json, {required String expectedScreenId}) {
-    _parse(json, expectedScreenId: expectedScreenId);
+  void validate(
+    Map<String, dynamic> json, {
+    required String expectedScreenId,
+    MiniProgramResources? resources,
+    String? appId,
+    String? version,
+  }) {
+    _prepare(
+      json,
+      expectedScreenId: expectedScreenId,
+      resources: resources,
+      appId: appId,
+      version: version,
+    );
+  }
+
+  _MpScreen _prepare(
+    Map<String, dynamic> json, {
+    required String expectedScreenId,
+    MiniProgramResources? resources,
+    String? appId,
+    String? version,
+  }) {
+    if (resources == null ||
+        appId == null ||
+        version == null ||
+        resources.maxBytes == 0 ||
+        resources.maxAppBytes == 0)
+      return _parse(json, expectedScreenId: expectedScreenId);
+    final timer = resources.onMetric == null ? null : (Stopwatch()..start());
+    final key = (_PreparedScreen, version, expectedScreenId);
+    final previous = resources.lookup(appId, key);
+    if (previous is _PreparedScreen && _sameDocument(previous.snapshot, json)) {
+      resources.metric('parsedHit', timer?.elapsed ?? Duration.zero);
+      return previous.screen;
+    }
+    // Always bound depth, members and bytes before copying an unknown tree.
+    _validateMpPayloadBudget(json, path: r'$', screenId: expectedScreenId);
+    final encoded = jsonEncode(json);
+    final privateCopy = jsonDecode(encoded) as Map<String, dynamic>;
+    final screen = _parse(
+      privateCopy,
+      expectedScreenId: expectedScreenId,
+      checkedBudget: true,
+    );
+    resources.retain(
+      appId,
+      key,
+      _PreparedScreen(privateCopy, screen),
+      encoded.length * 8 + 512,
+    );
+    resources.metric('parsedMiss', timer?.elapsed ?? Duration.zero);
+    return screen;
   }
 
   /// Parses and validates [json] into an internal Mp screen model.
   _MpScreen _parse(
     Map<String, dynamic> json, {
     required String expectedScreenId,
+    bool checkedBudget = false,
   }) {
-    _validateMpPayloadBudget(json, path: r'$', screenId: expectedScreenId);
+    if (!checkedBudget) {
+      _validateMpPayloadBudget(json, path: r'$', screenId: expectedScreenId);
+    }
     _validateObjectKeys(json, const <String>{
       'schemaVersion',
       'routes',
@@ -937,4 +994,35 @@ class MpScreenValidator {
       _ => _unsupportedAction(type, path: path),
     };
   }
+}
+
+class _PreparedScreen {
+  const _PreparedScreen(this.snapshot, this.screen);
+  final Map<String, dynamic> snapshot;
+  final _MpScreen screen;
+}
+
+// Compare against the private, already bounded tree. Do not trust mutable
+// map identity, a short hash, or a release version as proof of equivalence.
+bool _sameDocument(Object? safe, Object? incoming) {
+  if (identical(safe, incoming)) return true;
+  if (safe is Map) {
+    if (incoming is! Map || incoming.length != safe.length) return false;
+    final keys = incoming.keys.iterator;
+    for (final key in safe.keys) {
+      if (!keys.moveNext() ||
+          key != keys.current ||
+          !_sameDocument(safe[key], incoming[key]))
+        return false;
+    }
+    return true;
+  }
+  if (safe is List) {
+    if (incoming is! List || incoming.length != safe.length) return false;
+    for (var i = 0; i < safe.length; i++) {
+      if (!_sameDocument(safe[i], incoming[i])) return false;
+    }
+    return true;
+  }
+  return safe.runtimeType == incoming.runtimeType && safe == incoming;
 }

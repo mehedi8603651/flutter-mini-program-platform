@@ -53,6 +53,8 @@ class _MpImage extends StatelessWidget {
   }
 
   Widget _buildImage(BuildContext context, BoxConstraints box) {
+    final scope = MiniProgramSdkScope.maybeOf(context);
+    if (scope != null && !scope.isForeground) return const SizedBox.shrink();
     final src = bindings.resolveString(node.props['src'] as String);
     final configured = _string(node, 'source');
     final source = configured == 'auto' ? MpImageRules.infer(src) : configured;
@@ -93,6 +95,8 @@ class _MpImage extends StatelessWidget {
     int? frame,
     bool wasSynchronouslyLoaded,
   ) {
+    final scope = MiniProgramSdkScope.maybeOf(context);
+    if (scope != null && !scope.isForeground) return const SizedBox.shrink();
     if (wasSynchronouslyLoaded || frame != null) {
       return _fadeIn(child, wasSynchronouslyLoaded: wasSynchronouslyLoaded);
     }
@@ -368,6 +372,7 @@ MpBoundedImage? _imageProvider(
   Uint8List? bytes,
 }) {
   final scope = MiniProgramSdkScope.maybeOf(context);
+  if (scope != null && !scope.isForeground) return null;
   final policy = scope?.imagePolicy ?? MiniProgramImagePolicy.defaults;
   if (source == 'network' && !policy.permits(src, headers)) return null;
   if (source == 'asset' && !MpImageRules.validAsset(src)) return null;
@@ -391,6 +396,8 @@ MpBoundedImage? _imageProvider(
     cache:
         scope != null && scope.allowImageCache && node.props['cache'] != false,
     cacheKey: node.props['cacheKey'] as String?,
+    resources: scope?.resources,
+    workOwner: scope?.workOwner,
   );
 }
 

@@ -1,3 +1,4 @@
+import 'performance/resources.dart';
 import 'package:flutter/widgets.dart';
 
 import 'capability_registry.dart';
@@ -62,8 +63,28 @@ typedef MiniProgramPopToScreenHandler =
       String? requestId,
     );
 
+/// Session-owned access. Resolving a capability does not authorize its use.
+abstract interface class MiniProgramManagerAccess {
+  MiniProgramFileTransferManager? get fileTransferManager;
+  MiniProgramDisplayBrightnessManager? get displayBrightnessManager;
+  MiniProgramMediaManager? get mediaManager;
+  MiniProgramGalleryManager? get galleryManager;
+  MiniProgramMicrophoneManager? get microphoneManager;
+  MiniProgramMediaPlaybackManager? get mediaPlaybackManager;
+  MiniProgramCameraManager? get cameraManager;
+  MiniProgramFlashlightManager? get flashlightManager;
+  MiniProgramQrManager? get qrManager;
+  MiniProgramBluetoothManager? get bluetoothManager;
+  MiniProgramNfcManager? get nfcManager;
+  MiniProgramShareManager? get shareManager;
+}
+
 /// Inherited runtime context used by SDK actions while a mini-program is active.
-class MiniProgramSdkScope extends InheritedWidget {
+class MiniProgramSdkScope extends InheritedWidget
+    implements MiniProgramManagerAccess {
+  final MiniProgramManagerAccess? managerAccess;
+  final MiniProgramResources? resources;
+  final Object? workOwner;
   const MiniProgramSdkScope({
     super.key,
     required super.child,
@@ -72,27 +93,30 @@ class MiniProgramSdkScope extends InheritedWidget {
     required this.capabilityRegistry,
     this.latexRenderer,
     this.imagePolicy,
+    this.managerAccess,
+    this.resources,
+    this.workOwner,
     this.allowImageCache = true,
     this.backendConnector,
     this.locationProvider,
     this.locationPolicy = const MiniProgramLocationPolicy(),
-    this.fileTransferManager,
-    this.displayBrightnessManager,
+    MiniProgramFileTransferManager? fileTransferManager,
+    MiniProgramDisplayBrightnessManager? displayBrightnessManager,
     this.displayBrightnessPolicy = const MiniProgramDisplayBrightnessPolicy(),
     this.filePolicy = const MiniProgramFilePolicy(),
-    this.cameraManager,
-    this.galleryManager,
-    this.microphoneManager,
+    MiniProgramCameraManager? cameraManager,
+    MiniProgramGalleryManager? galleryManager,
+    MiniProgramMicrophoneManager? microphoneManager,
     this.galleryPolicy = const MiniProgramGalleryPolicy(),
     this.microphonePolicy = const MiniProgramMicrophonePolicy(),
-    this.mediaManager,
-    this.mediaPlaybackManager,
+    MiniProgramMediaManager? mediaManager,
+    MiniProgramMediaPlaybackManager? mediaPlaybackManager,
     this.mediaPlaybackPolicy = const MiniProgramMediaPlaybackPolicy(),
     this.mediaAssetSource,
     this.cameraPolicy = const MiniProgramCameraPolicy(),
-    this.flashlightManager,
+    MiniProgramFlashlightManager? flashlightManager,
     this.flashlightPolicy = const MiniProgramFlashlightPolicy(),
-    this.qrManager,
+    MiniProgramQrManager? qrManager,
     this.qrPolicy = const MiniProgramQrPolicy(),
     this.clipboardProvider,
     this.clipboardPolicy = const MiniProgramClipboardPolicy(),
@@ -100,14 +124,14 @@ class MiniProgramSdkScope extends InheritedWidget {
     this.vibrationPolicy = const MiniProgramVibrationPolicy(),
     this.phoneProvider,
     this.mapsProvider,
-    this.bluetoothManager,
-    this.nfcManager,
+    MiniProgramBluetoothManager? bluetoothManager,
+    MiniProgramNfcManager? nfcManager,
     this.bluetoothPolicy = const MiniProgramBluetoothPolicy(),
     this.nfcPolicy = const MiniProgramNfcPolicy(),
     this.phonePolicy = const MiniProgramPhonePolicy(),
     this.mapsPolicy = const MiniProgramMapsPolicy(),
     this.isForeground = true,
-    this.shareManager,
+    MiniProgramShareManager? shareManager,
     this.sharePolicy = const MiniProgramSharePolicy(),
     this.authController,
     required this.cacheManager,
@@ -127,7 +151,18 @@ class MiniProgramSdkScope extends InheritedWidget {
     required this.popMiniProgramScreen,
     required this.popToMiniProgramRoot,
     required this.popToMiniProgramScreen,
-  });
+  }) : _fileTransferManager = fileTransferManager,
+       _displayBrightnessManager = displayBrightnessManager,
+       _mediaManager = mediaManager,
+       _galleryManager = galleryManager,
+       _microphoneManager = microphoneManager,
+       _mediaPlaybackManager = mediaPlaybackManager,
+       _cameraManager = cameraManager,
+       _flashlightManager = flashlightManager,
+       _qrManager = qrManager,
+       _bluetoothManager = bluetoothManager,
+       _nfcManager = nfcManager,
+       _shareManager = shareManager;
 
   final String miniProgramId;
   final HostBridge hostBridge;
@@ -138,23 +173,49 @@ class MiniProgramSdkScope extends InheritedWidget {
   final MiniProgramBackendConnector? backendConnector;
   final MiniProgramLocationProvider? locationProvider;
   final MiniProgramLocationPolicy locationPolicy;
-  final MiniProgramFileTransferManager? fileTransferManager;
-  final MiniProgramDisplayBrightnessManager? displayBrightnessManager;
+  final MiniProgramFileTransferManager? _fileTransferManager;
+  @override
+  MiniProgramFileTransferManager? get fileTransferManager =>
+      _fileTransferManager ?? managerAccess?.fileTransferManager;
+  final MiniProgramDisplayBrightnessManager? _displayBrightnessManager;
+  @override
+  MiniProgramDisplayBrightnessManager? get displayBrightnessManager =>
+      _displayBrightnessManager ?? managerAccess?.displayBrightnessManager;
   final MiniProgramDisplayBrightnessPolicy displayBrightnessPolicy;
   final MiniProgramFilePolicy filePolicy;
-  final MiniProgramCameraManager? cameraManager;
-  final MiniProgramGalleryManager? galleryManager;
-  final MiniProgramMicrophoneManager? microphoneManager;
+  final MiniProgramCameraManager? _cameraManager;
+  @override
+  MiniProgramCameraManager? get cameraManager =>
+      _cameraManager ?? managerAccess?.cameraManager;
+  final MiniProgramGalleryManager? _galleryManager;
+  @override
+  MiniProgramGalleryManager? get galleryManager =>
+      _galleryManager ?? managerAccess?.galleryManager;
+  final MiniProgramMicrophoneManager? _microphoneManager;
+  @override
+  MiniProgramMicrophoneManager? get microphoneManager =>
+      _microphoneManager ?? managerAccess?.microphoneManager;
   final MiniProgramGalleryPolicy galleryPolicy;
   final MiniProgramMicrophonePolicy microphonePolicy;
-  final MiniProgramMediaManager? mediaManager;
-  final MiniProgramMediaPlaybackManager? mediaPlaybackManager;
+  final MiniProgramMediaManager? _mediaManager;
+  @override
+  MiniProgramMediaManager? get mediaManager =>
+      _mediaManager ?? managerAccess?.mediaManager;
+  final MiniProgramMediaPlaybackManager? _mediaPlaybackManager;
+  @override
+  MiniProgramMediaPlaybackManager? get mediaPlaybackManager =>
+      _mediaPlaybackManager ?? managerAccess?.mediaPlaybackManager;
   final MiniProgramMediaPlaybackPolicy mediaPlaybackPolicy;
   final MiniProgramMediaAssetSource? mediaAssetSource;
   final MiniProgramCameraPolicy cameraPolicy;
-  final MiniProgramFlashlightManager? flashlightManager;
+  final MiniProgramFlashlightManager? _flashlightManager;
+  @override
+  MiniProgramFlashlightManager? get flashlightManager =>
+      _flashlightManager ?? managerAccess?.flashlightManager;
   final MiniProgramFlashlightPolicy flashlightPolicy;
-  final MiniProgramQrManager? qrManager;
+  final MiniProgramQrManager? _qrManager;
+  @override
+  MiniProgramQrManager? get qrManager => _qrManager ?? managerAccess?.qrManager;
   final MiniProgramQrPolicy qrPolicy;
   final MiniProgramClipboardProvider? clipboardProvider;
   final MiniProgramClipboardPolicy clipboardPolicy;
@@ -162,14 +223,23 @@ class MiniProgramSdkScope extends InheritedWidget {
   final MiniProgramVibrationPolicy vibrationPolicy;
   final MiniProgramPhoneProvider? phoneProvider;
   final MiniProgramMapsProvider? mapsProvider;
-  final MiniProgramBluetoothManager? bluetoothManager;
-  final MiniProgramNfcManager? nfcManager;
+  final MiniProgramBluetoothManager? _bluetoothManager;
+  @override
+  MiniProgramBluetoothManager? get bluetoothManager =>
+      _bluetoothManager ?? managerAccess?.bluetoothManager;
+  final MiniProgramNfcManager? _nfcManager;
+  @override
+  MiniProgramNfcManager? get nfcManager =>
+      _nfcManager ?? managerAccess?.nfcManager;
   final MiniProgramBluetoothPolicy bluetoothPolicy;
   final MiniProgramNfcPolicy nfcPolicy;
   final MiniProgramPhonePolicy phonePolicy;
   final MiniProgramMapsPolicy mapsPolicy;
   final bool isForeground;
-  final MiniProgramShareManager? shareManager;
+  final MiniProgramShareManager? _shareManager;
+  @override
+  MiniProgramShareManager? get shareManager =>
+      _shareManager ?? managerAccess?.shareManager;
   final MiniProgramSharePolicy sharePolicy;
   final MiniProgramAuthController? authController;
   final MiniProgramCacheManager cacheManager;
@@ -202,7 +272,10 @@ class MiniProgramSdkScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(MiniProgramSdkScope oldWidget) {
-    return miniProgramId != oldWidget.miniProgramId ||
+    return managerAccess != oldWidget.managerAccess ||
+        resources != oldWidget.resources ||
+        workOwner != oldWidget.workOwner ||
+        miniProgramId != oldWidget.miniProgramId ||
         hostBridge != oldWidget.hostBridge ||
         capabilityRegistry != oldWidget.capabilityRegistry ||
         latexRenderer != oldWidget.latexRenderer ||
@@ -211,23 +284,23 @@ class MiniProgramSdkScope extends InheritedWidget {
         backendConnector != oldWidget.backendConnector ||
         locationProvider != oldWidget.locationProvider ||
         locationPolicy != oldWidget.locationPolicy ||
-        fileTransferManager != oldWidget.fileTransferManager ||
-        displayBrightnessManager != oldWidget.displayBrightnessManager ||
+        _fileTransferManager != oldWidget._fileTransferManager ||
+        _displayBrightnessManager != oldWidget._displayBrightnessManager ||
         displayBrightnessPolicy != oldWidget.displayBrightnessPolicy ||
         filePolicy != oldWidget.filePolicy ||
-        cameraManager != oldWidget.cameraManager ||
-        galleryManager != oldWidget.galleryManager ||
-        microphoneManager != oldWidget.microphoneManager ||
+        _cameraManager != oldWidget._cameraManager ||
+        _galleryManager != oldWidget._galleryManager ||
+        _microphoneManager != oldWidget._microphoneManager ||
         galleryPolicy != oldWidget.galleryPolicy ||
         microphonePolicy != oldWidget.microphonePolicy ||
-        mediaManager != oldWidget.mediaManager ||
-        mediaPlaybackManager != oldWidget.mediaPlaybackManager ||
+        _mediaManager != oldWidget._mediaManager ||
+        _mediaPlaybackManager != oldWidget._mediaPlaybackManager ||
         mediaPlaybackPolicy != oldWidget.mediaPlaybackPolicy ||
         mediaAssetSource != oldWidget.mediaAssetSource ||
         cameraPolicy != oldWidget.cameraPolicy ||
-        flashlightManager != oldWidget.flashlightManager ||
+        _flashlightManager != oldWidget._flashlightManager ||
         flashlightPolicy != oldWidget.flashlightPolicy ||
-        qrManager != oldWidget.qrManager ||
+        _qrManager != oldWidget._qrManager ||
         qrPolicy != oldWidget.qrPolicy ||
         clipboardProvider != oldWidget.clipboardProvider ||
         clipboardPolicy != oldWidget.clipboardPolicy ||
@@ -235,14 +308,14 @@ class MiniProgramSdkScope extends InheritedWidget {
         vibrationPolicy != oldWidget.vibrationPolicy ||
         phoneProvider != oldWidget.phoneProvider ||
         mapsProvider != oldWidget.mapsProvider ||
-        bluetoothManager != oldWidget.bluetoothManager ||
-        nfcManager != oldWidget.nfcManager ||
+        _bluetoothManager != oldWidget._bluetoothManager ||
+        _nfcManager != oldWidget._nfcManager ||
         bluetoothPolicy != oldWidget.bluetoothPolicy ||
         nfcPolicy != oldWidget.nfcPolicy ||
         phonePolicy != oldWidget.phonePolicy ||
         mapsPolicy != oldWidget.mapsPolicy ||
         isForeground != oldWidget.isForeground ||
-        shareManager != oldWidget.shareManager ||
+        _shareManager != oldWidget._shareManager ||
         sharePolicy != oldWidget.sharePolicy ||
         authController != oldWidget.authController ||
         cacheManager != oldWidget.cacheManager ||

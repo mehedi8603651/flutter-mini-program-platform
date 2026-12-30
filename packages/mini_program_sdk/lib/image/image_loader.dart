@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import 'package:mini_program_contracts/mini_program_contracts.dart';
 
 import 'mini_program_image_policy.dart';
+import '../performance/resources.dart';
 
 /// Never follow a redirect outside the host's approved origin. All failures
 /// returned to the widget are inert and contain no URL, headers or body.
@@ -113,6 +114,8 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
     this.bytes,
     this.bundle,
     this.scale = 1,
+    this.resources,
+    this.workOwner,
   });
   final String source, src;
   final MiniProgramImagePolicy policy;
@@ -125,6 +128,10 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
   final Uint8List? bytes;
   final AssetBundle? bundle;
   final double scale;
+
+  /// Optional host-owned resource accounting and scheduling.
+  final MiniProgramResources? resources;
+  final Object? workOwner;
 
   bool get reusable => cache && policy.allowCache && bytes == null;
   Record get _identity => (
@@ -167,6 +174,8 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
             cacheKey: cacheKey,
             bundle: asset.bundle,
             scale: asset.scale,
+            resources: resources,
+            workOwner: workOwner,
           ),
         );
   }
@@ -203,7 +212,16 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
       final Uint8List data;
       switch (source) {
         case 'network':
-          final result = await downloadImage(src, headers, policy);
+          final result = resources == null
+              ? await downloadImage(src, headers, policy)
+              : await resources!.schedule(
+                  owner.$1,
+                  () => downloadImage(src, headers, policy),
+                  priority: MiniProgramPriority.image,
+                  owner: workOwner,
+                  key: reusable ? _identity : null,
+                  timeout: const Duration(seconds: 20),
+                );
           if (reusable && !result.reusable) {
             PaintingBinding.instance.imageCache.evict(this);
           }
@@ -222,11 +240,29 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
         default:
           throw const FormatException();
       }
-      return await decode(
+      final codec = await decode(
         await ui.ImmutableBuffer.fromUint8List(data),
         getTargetSize: (w, h) =>
             imageTarget(w, h, width, height, fit, policy.maxDecodePixels),
       );
+      if (reusable && resources != null) {
+        final estimatedPixels = (width ?? 256) * (height ?? 256);
+        final bytes = (estimatedPixels * 4).clamp(
+          1,
+          policy.maxDecodePixels * 4,
+        );
+        resources!.retain(
+          owner.$1,
+          _identity,
+          const Object(),
+          bytes,
+          onEvict: () => PaintingBinding.instance.imageCache.evict(
+            this,
+            includeLive: false,
+          ),
+        );
+      }
+      return codec;
     } catch (_) {
       if (reusable) {
         scheduleMicrotask(
