@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 0.8.1
+
 - Add host-owned runtime resource scheduling with global and per-app byte LRU
   budgets, fair priority lanes, owner cancellation, coalescing and memory
   pressure handling.
