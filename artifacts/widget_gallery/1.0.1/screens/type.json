@@ -1,0 +1,236 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {},
+                    "type": "router.pop"
+                  },
+                  "label": "Back",
+                  "tone": "neutral"
+                },
+                "type": "chip"
+              },
+              {
+                "children": [],
+                "props": {
+                  "color": "#27245B",
+                  "data": "Typography & layout",
+                  "size": 25
+                },
+                "type": "heading"
+              },
+              {
+                "children": [],
+                "props": {
+                  "data": "স্বাগতম · Welcome · 欢迎",
+                  "size": 20,
+                  "weight": "bold"
+                },
+                "type": "text"
+              },
+              {
+                "children": [],
+                "props": {
+                  "data": "Long lines wrap automatically. Adjust system text size and rotate your phone to compare."
+                },
+                "type": "text"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "#E3F2FF"
+                            },
+                            "type": "text"
+                          }
+                        ],
+                        "props": {},
+                        "type": "center"
+                      }
+                    ],
+                    "props": {
+                      "backgroundColor": "#E3F2FF",
+                      "borderRadius": 16
+                    },
+                    "type": "container"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "#FFEDD5"
+                            },
+                            "type": "text"
+                          }
+                        ],
+                        "props": {},
+                        "type": "center"
+                      }
+                    ],
+                    "props": {
+                      "backgroundColor": "#FFEDD5",
+                      "borderRadius": 16
+                    },
+                    "type": "container"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "#DCFCE7"
+                            },
+                            "type": "text"
+                          }
+                        ],
+                        "props": {},
+                        "type": "center"
+                      }
+                    ],
+                    "props": {
+                      "backgroundColor": "#DCFCE7",
+                      "borderRadius": 16
+                    },
+                    "type": "container"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "#F1E7FF"
+                            },
+                            "type": "text"
+                          }
+                        ],
+                        "props": {},
+                        "type": "center"
+                      }
+                    ],
+                    "props": {
+                      "backgroundColor": "#F1E7FF",
+                      "borderRadius": 16
+                    },
+                    "type": "container"
+                  }
+                ],
+                "props": {
+                  "childAspectRatio": 1.5,
+                  "columns": 2,
+                  "spacing": 8
+                },
+                "type": "grid"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "props": {
+                          "color": "#FFFFFF",
+                          "data": "Night palette"
+                        },
+                        "type": "text"
+                      }
+                    ],
+                    "props": {
+                      "backgroundColor": "#27245B",
+                      "borderRadius": 18,
+                      "padding": {
+                        "bottom": 16,
+                        "left": 16,
+                        "right": 16,
+                        "top": 16
+                      }
+                    },
+                    "type": "container"
+                  }
+                ],
+                "props": {
+                  "colors": {
+                    "primary": "#27245B"
+                  }
+                },
+                "type": "theme"
+              },
+              {
+                "children": [],
+                "props": {
+                  "cache": true,
+                  "error": {
+                    "children": [],
+                    "props": {
+                      "data": "Image unavailable"
+                    },
+                    "type": "text"
+                  },
+                  "fadeInDurationMs": 200,
+                  "fit": "contain",
+                  "height": 150.0,
+                  "placeholder": {
+                    "children": [],
+                    "props": {
+                      "data": "Loading image…"
+                    },
+                    "type": "text"
+                  },
+                  "semanticLabel": "Trail pack",
+                  "source": "network",
+                  "src": "https://mehedi8603651.github.io/flutter-mini-program-platform/images/pack.png"
+                },
+                "type": "image"
+              },
+              {
+                "children": [],
+                "props": {
+                  "align": "center",
+                  "data": "\\frac{x^2+3x+2}{x+1}"
+                },
+                "type": "formula"
+              }
+            ],
+            "props": {
+              "spacing": 16
+            },
+            "type": "column"
+          }
+        ],
+        "props": {
+          "padding": {
+            "bottom": 18,
+            "left": 18,
+            "right": 18,
+            "top": 18
+          }
+        },
+        "type": "scrollView"
+      }
+    ],
+    "props": {
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "type"
+}

@@ -1,0 +1,283 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {},
+                    "type": "router.pop"
+                  },
+                  "label": "Back",
+                  "tone": "neutral"
+                },
+                "type": "chip"
+              },
+              {
+                "children": [],
+                "props": {
+                  "color": "#27245B",
+                  "data": "Buttons & feedback",
+                  "size": 25
+                },
+                "type": "heading"
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "data": "Compact layout"
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "data": "Medium layout"
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "data": "Expanded layout"
+                    },
+                    "type": "text"
+                  }
+                ],
+                "props": {
+                  "hasExpanded": true,
+                  "hasMedium": true
+                },
+                "type": "responsive"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "Stack & position"
+                            },
+                            "type": "text"
+                          }
+                        ],
+                        "props": {},
+                        "type": "center"
+                      }
+                    ],
+                    "props": {
+                      "backgroundColor": "#D9D7FA",
+                      "borderRadius": 20,
+                      "height": 100
+                    },
+                    "type": "container"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "props": {
+                          "label": "New",
+                          "tone": "neutral"
+                        },
+                        "type": "chip"
+                      }
+                    ],
+                    "props": {
+                      "right": 10,
+                      "top": 8
+                    },
+                    "type": "positioned"
+                  }
+                ],
+                "props": {
+                  "alignment": "topLeft",
+                  "clip": true,
+                  "fit": "loose"
+                },
+                "type": "stack"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "durationMs": 2400,
+                      "message": "Disabled"
+                    },
+                    "type": "ui.toast"
+                  },
+                  "enabled": false,
+                  "height": 56,
+                  "label": "Disabled"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "durationMs": 2400,
+                      "message": "Saving"
+                    },
+                    "type": "ui.toast"
+                  },
+                  "height": 56,
+                  "label": "Pending",
+                  "loading": true,
+                  "slots": {
+                    "loadingChild": {
+                      "children": [],
+                      "props": {
+                        "data": "Saving…"
+                      },
+                      "type": "text"
+                    }
+                  }
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "confirmLabel": "OK",
+                      "message": "This is a local dialog.",
+                      "title": "Pocket Store"
+                    },
+                    "type": "ui.dialog"
+                  },
+                  "height": 56,
+                  "semanticLabel": "Show dialog",
+                  "slots": {
+                    "child": {
+                      "children": [],
+                      "props": {
+                        "data": "Open dialog",
+                        "weight": "bold"
+                      },
+                      "type": "text"
+                    }
+                  }
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "label": "65%",
+                  "max": 1,
+                  "tone": "info",
+                  "value": 0.65
+                },
+                "type": "progress"
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "initialValue": "m",
+                      "label": "Choose size",
+                      "name": "size",
+                      "options": [
+                        {
+                          "label": "Small",
+                          "value": "s"
+                        },
+                        {
+                          "label": "Medium",
+                          "value": "m"
+                        }
+                      ],
+                      "required": true
+                    },
+                    "type": "dropdown"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "label": "Sample preference",
+                      "name": "theme",
+                      "options": [
+                        {
+                          "label": "Light",
+                          "value": "light"
+                        },
+                        {
+                          "label": "Dark",
+                          "value": "dark"
+                        }
+                      ]
+                    },
+                    "type": "radioGroup"
+                  }
+                ],
+                "props": {
+                  "id": "preferences"
+                },
+                "type": "form"
+              },
+              {
+                "children": [],
+                "props": {
+                  "data": "Required input · enter at least three letters"
+                },
+                "type": "text"
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "keyboardType": "text",
+                      "label": "Sample",
+                      "minLength": 3,
+                      "name": "sample",
+                      "required": true
+                    },
+                    "type": "textInput"
+                  }
+                ],
+                "props": {
+                  "id": "validation"
+                },
+                "type": "form"
+              }
+            ],
+            "props": {
+              "spacing": 16
+            },
+            "type": "column"
+          }
+        ],
+        "props": {
+          "padding": {
+            "bottom": 18,
+            "left": 18,
+            "right": 18,
+            "top": 18
+          }
+        },
+        "type": "scrollView"
+      }
+    ],
+    "props": {
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "controls"
+}

@@ -1,0 +1,162 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {},
+                    "type": "router.pop"
+                  },
+                  "label": "Back",
+                  "tone": "neutral"
+                },
+                "type": "chip"
+              },
+              {
+                "children": [],
+                "props": {
+                  "color": "#27245B",
+                  "data": "Gestures & animation",
+                  "size": 25
+                },
+                "type": "heading"
+              },
+              {
+                "children": [],
+                "props": {
+                  "data": "Tap to enlarge the circles. Double tap to reset."
+                },
+                "type": "text"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "props": {
+                                      "commands": [
+                                        {
+                                          "fill": "#6C5CE7",
+                                          "radius": 25,
+                                          "type": "circle",
+                                          "x": 35,
+                                          "y": 42
+                                        },
+                                        {
+                                          "fill": "#FF935D",
+                                          "radius": 25,
+                                          "type": "circle",
+                                          "x": 65,
+                                          "y": 58
+                                        }
+                                      ],
+                                      "viewHeight": 100,
+                                      "viewWidth": 100,
+                                      "width": 180
+                                    },
+                                    "type": "canvas"
+                                  }
+                                ],
+                                "props": {
+                                  "alignment": "center",
+                                  "rotationDegrees": 15,
+                                  "scale": 1,
+                                  "translateX": 0,
+                                  "translateY": 0
+                                },
+                                "type": "transform"
+                              }
+                            ],
+                            "props": {
+                              "curve": "easeInOut",
+                              "delayMs": 0,
+                              "durationMs": 200,
+                              "scale": "{{state.zoom}}"
+                            },
+                            "type": "animatedScale"
+                          }
+                        ],
+                        "props": {
+                          "padding": {
+                            "bottom": 32,
+                            "left": 32,
+                            "right": 32,
+                            "top": 32
+                          }
+                        },
+                        "type": "container"
+                      }
+                    ],
+                    "props": {
+                      "dragAxis": "horizontal",
+                      "onDoubleTap": {
+                        "props": {
+                          "key": "zoom",
+                          "value": 1
+                        },
+                        "type": "state.set"
+                      },
+                      "onTap": {
+                        "props": {
+                          "key": "zoom",
+                          "value": 1.3
+                        },
+                        "type": "state.set"
+                      },
+                      "semanticLabel": "Interactive circles",
+                      "swipeThreshold": 64
+                    },
+                    "type": "gesture"
+                  }
+                ],
+                "props": {
+                  "actions": [
+                    {
+                      "props": {
+                        "key": "zoom",
+                        "value": 1
+                      },
+                      "type": "state.setDefault"
+                    }
+                  ]
+                },
+                "type": "initialize"
+              }
+            ],
+            "props": {
+              "spacing": 16
+            },
+            "type": "column"
+          }
+        ],
+        "props": {
+          "padding": {
+            "bottom": 18,
+            "left": 18,
+            "right": 18,
+            "top": 18
+          }
+        },
+        "type": "scrollView"
+      }
+    ],
+    "props": {
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "motion"
+}

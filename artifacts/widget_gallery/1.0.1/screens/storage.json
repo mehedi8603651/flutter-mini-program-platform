@@ -1,0 +1,152 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {},
+                    "type": "router.pop"
+                  },
+                  "label": "Back",
+                  "tone": "neutral"
+                },
+                "type": "chip"
+              },
+              {
+                "children": [],
+                "props": {
+                  "color": "#27245B",
+                  "data": "Cache & storage",
+                  "size": 25
+                },
+                "type": "heading"
+              },
+              {
+                "children": [],
+                "props": {
+                  "data": "Save a sample value, close the app, then return and read it."
+                },
+                "type": "text"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "steps": [
+                        {
+                          "props": {
+                            "bucket": "data",
+                            "key": "sample",
+                            "priority": "normal",
+                            "value": "Saved on this device"
+                          },
+                          "type": "cache.set"
+                        },
+                        {
+                          "props": {
+                            "durationMs": 2400,
+                            "message": "Saved"
+                          },
+                          "type": "ui.toast"
+                        }
+                      ]
+                    },
+                    "type": "sequence"
+                  },
+                  "height": 56,
+                  "label": "Save sample"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "bucket": "data",
+                      "key": "sample",
+                      "targetState": "saved"
+                    },
+                    "type": "cache.get"
+                  },
+                  "height": 56,
+                  "label": "Read sample"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "child": {
+                    "children": [],
+                    "props": {
+                      "data": "{{state.saved}}"
+                    },
+                    "type": "text"
+                  },
+                  "keys": [
+                    "saved"
+                  ]
+                },
+                "type": "stateBuilder"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "steps": [
+                        {
+                          "props": {
+                            "bucket": "data",
+                            "key": "sample"
+                          },
+                          "type": "cache.remove"
+                        },
+                        {
+                          "props": {
+                            "key": "saved",
+                            "value": "Removed"
+                          },
+                          "type": "state.set"
+                        }
+                      ]
+                    },
+                    "type": "sequence"
+                  },
+                  "label": "Remove sample"
+                },
+                "type": "secondaryButton"
+              }
+            ],
+            "props": {
+              "spacing": 16
+            },
+            "type": "column"
+          }
+        ],
+        "props": {
+          "padding": {
+            "bottom": 18,
+            "left": 18,
+            "right": 18,
+            "top": 18
+          }
+        },
+        "type": "scrollView"
+      }
+    ],
+    "props": {
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "storage"
+}
