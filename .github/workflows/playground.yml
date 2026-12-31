@@ -31,6 +31,12 @@ jobs:
           if git ls-remote --exit-code origin refs/heads/pocket-artifacts; then
             git fetch --depth=1 origin refs/heads/pocket-artifacts
             git worktree add --detach site FETCH_HEAD
+            # Git omits empty directories. Restore the required layout without
+            # adding placeholder files that would alter release checksums.
+            for manifest in site/artifacts/*/*/manifest.json; do
+              test -f "$manifest"
+              mkdir -p "$(dirname "$manifest")/assets"
+            done
           else
             git worktree add --detach --no-checkout site HEAD
             git -C site switch --orphan pocket-artifacts
