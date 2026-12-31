@@ -7,18 +7,18 @@ void main() {
   test(
     'appBar serializes custom slots, styling and actions deterministically',
     () {
-      MpNode build() => Mp.appBar(
-        leading: Mp.iconButton(
+      MpNode build() => MpAppBar(
+        leading: MpIconButton(
           'menu',
           semanticLabel: 'Menu',
-          action: Mp.toast(message: 'Menu'),
+          onPressed: MpAction.toast(message: 'Menu'),
         ),
-        title: Mp.row(children: [Mp.icon('home'), Mp.text('My shop')]),
+        title: MpRow(children: [MpIcon('home'), MpText('My shop')]),
         actions: [
-          Mp.iconButton(
+          MpIconButton(
             'search',
             semanticLabel: 'Search',
-            action: Mp.navigation.openScreen('search'),
+            onPressed: MpNavigation.openScreen('search'),
           ),
         ],
         backgroundColor: '#123456',
@@ -54,14 +54,14 @@ void main() {
       ]);
       expect(
         ((children.last as Map)['props'] as Map)['action'],
-        Mp.navigation.openScreen('search').toJson(),
+        MpNavigation.openScreen('search').toJson(),
       );
       expect(jsonEncode(json), jsonEncode(build().toJson()));
     },
   );
 
   test('appBar defaults contain only its supplied title', () {
-    final json = Mp.appBar(title: Mp.text('Shop')).toJson();
+    final json = MpAppBar(title: MpText('Shop')).toJson();
     expect(json['props'], {
       'hasLeading': false,
       'actionCount': 0,
@@ -72,19 +72,18 @@ void main() {
       'spacing': 8,
       'elevation': 0,
     });
-    expect(json['children'], [Mp.text('Shop').toJson()]);
+    expect(json['children'], [MpText('Shop').toJson()]);
   });
 
   test('appBar bounds styling numbers and requires literal hex colors', () {
     final numbers = <String, MpNode Function(num)>{
-      'height': (value) => Mp.appBar(title: Mp.text('Shop'), height: value),
+      'height': (value) => MpAppBar(title: MpText('Shop'), height: value),
       'leadingWidth': (value) =>
-          Mp.appBar(title: Mp.text('Shop'), leadingWidth: value),
+          MpAppBar(title: MpText('Shop'), leadingWidth: value),
       'paddingHorizontal': (value) =>
-          Mp.appBar(title: Mp.text('Shop'), paddingHorizontal: value),
-      'spacing': (value) => Mp.appBar(title: Mp.text('Shop'), spacing: value),
-      'elevation': (value) =>
-          Mp.appBar(title: Mp.text('Shop'), elevation: value),
+          MpAppBar(title: MpText('Shop'), paddingHorizontal: value),
+      'spacing': (value) => MpAppBar(title: MpText('Shop'), spacing: value),
+      'elevation': (value) => MpAppBar(title: MpText('Shop'), elevation: value),
     };
     for (final builder in numbers.values) {
       for (final invalid in [-1, 1000, double.infinity, double.nan]) {
@@ -94,28 +93,28 @@ void main() {
     expect(() => numbers['height']!(47), throwsArgumentError);
     for (final color in ['', 'white', '{{state.color}}', '#12345G']) {
       expect(
-        () => Mp.appBar(title: Mp.text('Shop'), backgroundColor: color),
+        () => MpAppBar(title: MpText('Shop'), backgroundColor: color),
         throwsArgumentError,
       );
       expect(
-        () => Mp.appBar(title: Mp.text('Shop'), foregroundColor: color),
+        () => MpAppBar(title: MpText('Shop'), foregroundColor: color),
         throwsArgumentError,
       );
       expect(
-        () => Mp.appBar(title: Mp.text('Shop'), shadowColor: color),
+        () => MpAppBar(title: MpText('Shop'), shadowColor: color),
         throwsArgumentError,
       );
     }
     expect(
-      () => Mp.appBar(
-        title: Mp.text('Shop'),
-        actions: List.filled(5, Mp.icon('home')),
+      () => MpAppBar(
+        title: MpText('Shop'),
+        actions: List.filled(5, MpIcon('home')),
       ),
       throwsArgumentError,
     );
     expect(
-      () => Mp.appBar(
-        title: Mp.text('Shop'),
+      () => MpAppBar(
+        title: MpText('Shop'),
         height: 48,
         leadingWidth: 0,
         paddingHorizontal: 0,
@@ -125,8 +124,8 @@ void main() {
       returnsNormally,
     );
     expect(
-      () => Mp.appBar(
-        title: Mp.text('Shop'),
+      () => MpAppBar(
+        title: MpText('Shop'),
         height: 160,
         leadingWidth: 256,
         paddingHorizontal: 48,
@@ -137,16 +136,16 @@ void main() {
   });
 
   test('icon button color can inherit toolbar styling or be explicit', () {
-    final inherited = Mp.iconButton(
+    final inherited = MpIconButton(
       'search',
       semanticLabel: 'Search',
-      action: Mp.toast(message: 'Search'),
+      onPressed: MpAction.toast(message: 'Search'),
     ).toJson();
     expect(inherited['props'] as Map, isNot(contains('color')));
-    final explicit = Mp.iconButton(
+    final explicit = MpIconButton(
       'search',
       semanticLabel: 'Search',
-      action: Mp.toast(message: 'Search'),
+      onPressed: MpAction.toast(message: 'Search'),
       color: '#ABCDEF',
     ).toJson();
     expect((explicit['props'] as Map)['color'], '#ABCDEF');

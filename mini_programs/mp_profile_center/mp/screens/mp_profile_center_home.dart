@@ -1,35 +1,35 @@
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 MpNode buildMpProfileCenterHome() {
-  return Mp.column(
+  return MpColumn(
     children: <MpNode>[
-      Mp.heading('Mp Profile Center'),
-      Mp.text('A lightweight Mp JSON fixture rendered by mini_program_sdk.'),
-      Mp.sizedBox(height: 16),
-      Mp.image(
+      MpHeading('Mp Profile Center'),
+      MpText('A lightweight Mp JSON fixture rendered by mini_program_sdk.'),
+      MpSizedBox(height: 16),
+      MpImage(
         src: 'https://picsum.photos/seed/mp_profile_center/640/320',
         alt: 'Profile workspace image',
       ),
-      Mp.sizedBox(height: 16),
-      Mp.card(
-        child: Mp.column(
+      MpSizedBox(height: 16),
+      MpCard(
+        child: MpColumn(
           children: <MpNode>[
-            Mp.heading('Portable Mp profile'),
-            Mp.text(
+            MpHeading('Portable Mp profile'),
+            MpText(
               'This screen is authored with Mp.* and bundled as versioned Mp JSON.',
             ),
-            Mp.text('Fixture id: mp_profile_center'),
-            Mp.condition(
+            MpText('Fixture id: mp_profile_center'),
+            MpCondition(
               condition: '{{route.result.updated}}',
-              whenTrue: Mp.text('Saved display name: {{state.profile.name}}'),
+              whenTrue: MpText('Saved display name: {{state.profile.name}}'),
             ),
           ],
         ),
       ),
-      Mp.sizedBox(height: 16),
-      Mp.primaryButton(
+      MpSizedBox(height: 16),
+      MpPrimaryButton(
         label: 'Open Mp profile details',
-        action: Mp.router.pushNamed('details'),
+        onPressed: MpRouter.pushNamed('details'),
       ),
     ],
   );

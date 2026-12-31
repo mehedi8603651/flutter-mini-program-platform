@@ -18,7 +18,7 @@ Cloudflare Workers, a VPS, or any other HTTPS server.
 
 ```text
 Mini-program screen
-  -> Mp.backendBuilder / Mp.lazy.chunk
+  -> MpBackendBuilder / MpLazy.chunk
   -> Host SDK runtime connector
   -> middleServerApiUrl
   -> AWS Lambda Function URL
@@ -31,7 +31,7 @@ Demo routes:
 | --- | --- | --- | --- |
 | `/health` | `GET` | none | CLI smoke and uptime check. |
 | `/profile` | `GET` | none | Read profile data from DynamoDB. |
-| `/notes` | `GET` | optional JWT | Return paginated notes for `Mp.lazy.chunk`. |
+| `/notes` | `GET` | optional JWT | Return paginated notes for `MpLazy.chunk`. |
 | `/auth/demo-login` | `POST` | demo only | Return a short-lived JWT for local/manual testing. |
 | `/notes` | `POST` | JWT | Create a note for the signed-in user. |
 
@@ -683,19 +683,19 @@ Use relative endpoints. Do not write the full Lambda URL in screen code.
 Example profile screen section:
 
 ```dart
-Mp.backendBuilder(
+MpBackendBuilder(
   requestId: 'profile',
   endpoint: 'profile',
-  loading: Mp.text('Loading profile...'),
-  error: Mp.text('{{backend.profile.message}}'),
-  empty: Mp.text('No profile found.'),
-  child: Mp.card(
-    child: Mp.column(
+  loading: MpText('Loading profile...'),
+  error: MpText('{{backend.profile.message}}'),
+  empty: MpText('No profile found.'),
+  child: MpCard(
+    child: MpColumn(
       children: <MpNode>[
-        Mp.heading('{{backend.profile.data.name}}'),
-        Mp.text('{{backend.profile.data.role}}'),
-        Mp.text('{{backend.profile.data.location}}'),
-        Mp.text('{{backend.profile.data.bio}}'),
+        MpHeading('{{backend.profile.data.name}}'),
+        MpText('{{backend.profile.data.role}}'),
+        MpText('{{backend.profile.data.location}}'),
+        MpText('{{backend.profile.data.bio}}'),
       ],
     ),
   ),
@@ -705,42 +705,42 @@ Mp.backendBuilder(
 Example dynamic note list:
 
 ```dart
-Mp.lazy.chunk(
+MpLazy.chunk(
   id: 'notes_chunk',
   itemsState: 'notes.items',
   cursorState: 'notes.next_cursor',
   hasMoreState: 'notes.has_more',
   statusState: 'notes.status',
-  placeholder: Mp.text('Loading notes...'),
-  loadingMore: Mp.text('Loading more notes...'),
-  empty: Mp.text('No notes yet.'),
-  error: Mp.text('Notes failed to load.'),
-  end: Mp.text('No more notes.'),
-  itemTemplate: Mp.card(
-    child: Mp.column(
+  placeholder: MpText('Loading notes...'),
+  loadingMore: MpText('Loading more notes...'),
+  empty: MpText('No notes yet.'),
+  error: MpText('Notes failed to load.'),
+  end: MpText('No more notes.'),
+  itemTemplate: MpCard(
+    child: MpColumn(
       children: <MpNode>[
-        Mp.text('{{item.text}}'),
-        Mp.text('{{item.createdAt}}'),
+        MpText('{{item.text}}'),
+        MpText('{{item.createdAt}}'),
       ],
     ),
   ),
   initialActions: <MpAction>[
-    Mp.backend.loadMore(
+    MpBackend.loadMore(
       requestId: 'notes',
       endpoint: 'notes',
       limit: 10,
     ),
   ],
   loadMoreActions: <MpAction>[
-    Mp.backend.loadMore(
+    MpBackend.loadMore(
       requestId: 'notes',
       endpoint: 'notes',
       limit: 10,
     ),
   ],
-  loadMore: Mp.secondaryButton(
+  loadMore: MpSecondaryButton(
     label: 'Load more',
-    action: Mp.lazy.loadMore(id: 'notes_chunk'),
+    onPressed: MpLazy.loadMore(id: 'notes_chunk'),
   ),
 );
 ```

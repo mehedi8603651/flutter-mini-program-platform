@@ -4,14 +4,12 @@ import 'package:test/test.dart';
 void main() {
   test('brightness scope serializes deterministic lifecycle ownership', () {
     expect(
-      Mp.display
-          .brightnessScope(
-            level: 0.85,
-            statusState: 'invite.brightness_status',
-            errorState: 'invite.brightness_error',
-            child: Mp.text('QR'),
-          )
-          .toJson(),
+      MpDisplay.brightnessScope(
+        level: 0.85,
+        statusState: 'invite.brightness_status',
+        errorState: 'invite.brightness_error',
+        child: MpText('QR'),
+      ).toJson(),
       <String, Object?>{
         'type': 'brightnessScope',
         'props': <String, Object?>{
@@ -32,16 +30,16 @@ void main() {
 
   test('brightness scope rejects unsafe levels and state keys', () {
     expect(
-      () => Mp.display.brightnessScope(level: 0, child: Mp.text('QR')),
+      () => MpDisplay.brightnessScope(level: 0, child: MpText('QR')),
       throwsArgumentError,
     );
     expect(
-      () => Mp.display.brightnessScope(level: 1.01, child: Mp.text('QR')),
+      () => MpDisplay.brightnessScope(level: 1.01, child: MpText('QR')),
       throwsArgumentError,
     );
     expect(
-      () => Mp.display.brightnessScope(
-        child: Mp.text('QR'),
+      () => MpDisplay.brightnessScope(
+        child: MpText('QR'),
         statusState: 'invite..brightness',
       ),
       throwsArgumentError,

@@ -5,7 +5,7 @@ void _mpMicrophoneTests() {
     tester,
   ) async {
     final state = MpStateManager()..set('voice', {'previous': true});
-    final action = Mp.microphone.record(targetState: 'voice').toJson();
+    final action = MpMicrophone.record(targetState: 'voice').toJson();
     for (final gesture in [false, true]) {
       final result =
           await _runMpAction(
@@ -47,14 +47,12 @@ void _mpMicrophoneTests() {
         provider,
         mediaManager: media,
       );
-      final action = Mp.microphone
-          .record(
-            targetState: 'voice',
-            statusState: 'status',
-            errorState: 'error',
-            requestId: 'record-1',
-          )
-          .toJson();
+      final action = MpMicrophone.record(
+        targetState: 'voice',
+        statusState: 'status',
+        errorState: 'error',
+        requestId: 'record-1',
+      ).toJson();
       Future<HostActionResult> run() async =>
           await _runMpAction(
                 tester,
@@ -102,9 +100,10 @@ void _mpMicrophoneTests() {
       final result =
           await _runMpAction(
                 tester,
-                Mp.microphone
-                    .record(targetState: 'voice', statusState: 'status')
-                    .toJson(),
+                MpMicrophone.record(
+                  targetState: 'voice',
+                  statusState: 'status',
+                ).toJson(),
                 stateManager: state,
                 microphoneManager: manager,
                 mediaManager: media,
@@ -129,12 +128,10 @@ void _mpMicrophoneTests() {
       final manager = MiniProgramMediaPlaybackManager(provider);
       final media = MiniProgramMediaManager(_ResultMicrophoneProvider());
       final state = MpStateManager()..set('voice.ref', 'voice_test');
-      final action = Mp.audio
-          .play(
-            audioId: 'voice',
-            source: MpAudioSource.hostMedia('{{state.voice.ref}}'),
-          )
-          .toJson();
+      final action = MpAudio.play(
+        audioId: 'voice',
+        source: MpAudioSource.hostMedia('{{state.voice.ref}}'),
+      ).toJson();
       media.register(miniProgramId: 'coupon', mediaRef: 'voice_test');
       Future<HostActionResult> run({
         bool allow = true,
@@ -211,9 +208,10 @@ void _mpMicrophoneTests() {
           throwsA(isA<MiniProgramRenderException>()),
         );
       }
-      final valid = Mp.audio
-          .play(audioId: 'voice', source: MpAudioSource.hostMedia('voice_1'))
-          .toJson();
+      final valid = MpAudio.play(
+        audioId: 'voice',
+        source: MpAudioSource.hostMedia('voice_1'),
+      ).toJson();
       for (final source in [
         {'kind': 'hostMedia', 'mediaRef': 'content://private/audio'},
         {'kind': 'hostMedia', 'mediaRef': 'voice_1', 'uri': 'file:///audio'},

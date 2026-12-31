@@ -3,8 +3,8 @@ import 'package:test/test.dart';
 
 void main() {
   test('typography preserves minimal output and serializes overrides', () {
-    expect(Mp.text('title').props, {'data': 'title'});
-    final node = Mp.text(
+    expect(MpText('title').props, {'data': 'title'});
+    final node = MpText(
       'title',
       medium: const MpTextStyle(size: 20),
       autoSize: true,
@@ -28,16 +28,16 @@ void main() {
   });
   test('rejects invalid layout, style and aggregate rich text', () {
     for (final build in [
-      () => Mp.text(
+      () => MpText(
         'x',
         style: const MpTextStyle(fontFamilyFallback: ['https://bad']),
       ),
-      () => Mp.text('x', style: const MpTextStyle(fontFeatures: {'bad': 1})),
-      () => Mp.text('x', style: const MpTextStyle(strokeWidth: 90)),
-      () => Mp.text('x', minFontSize: 0, autoSize: true),
-      () => Mp.text('x', expandable: true),
-      () => Mp.text('x' * 65537),
-      () => Mp.richText(
+      () => MpText('x', style: const MpTextStyle(fontFeatures: {'bad': 1})),
+      () => MpText('x', style: const MpTextStyle(strokeWidth: 90)),
+      () => MpText('x', minFontSize: 0, autoSize: true),
+      () => MpText('x', expandable: true),
+      () => MpText('x' * 65537),
+      () => MpRichText(
         spans: [
           MpTextSpan(
             text: 'x',

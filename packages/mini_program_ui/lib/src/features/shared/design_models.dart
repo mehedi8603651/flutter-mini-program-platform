@@ -4,6 +4,12 @@ import '../../core/mp_node.dart';
 import '../../core/mp_action.dart';
 import '../layout/decoration_models.dart';
 
+enum MpTextDirection { auto, ltr, rtl }
+
+enum MpTextAlign { left, center, right, start, end, justify }
+
+enum MpTextOverflow { clip, ellipsis, fade, visible }
+
 enum MpMainAxisAlignment {
   start,
   end,
@@ -183,7 +189,7 @@ final class MpDecoration implements MpJsonEncodable {
   final MpBorderRadius? borderRadius;
   final MpBorder? border;
   final MpJsonEncodable? gradient;
-  final MpNode? image;
+  final MpWidget? image;
   final String shape;
   final List<MpBoxShadow> shadows;
   @override
@@ -192,7 +198,7 @@ final class MpDecoration implements MpJsonEncodable {
     if (borderRadius != null) 'borderRadius': borderRadius!.toJson(),
     if (border != null) 'border': border!.toJson(),
     if (gradient != null) 'gradient': gradient!.toJson(),
-    if (image != null) 'image': image!.toJson(),
+    if (image != null) 'image': MpContext.resolve(image!).toJson(),
     'shape': shape,
     if (shadowToken != null)
       'shadows': '@$shadowToken'
@@ -312,10 +318,10 @@ final class MpWidgetSpan extends MpInlineSpan {
   });
   final MpPlaceholderAlignment alignment;
   final MpTextBaseline? baseline;
-  final MpNode child;
+  final MpWidget child;
   @override
   Map<String, Object?> toJson() => {
-    'child': child.toJson(),
+    'child': MpContext.resolve(child).toJson(),
     if (alignment != MpPlaceholderAlignment.middle) 'alignment': alignment.name,
     if (baseline != null) 'baseline': baseline!.name,
   };

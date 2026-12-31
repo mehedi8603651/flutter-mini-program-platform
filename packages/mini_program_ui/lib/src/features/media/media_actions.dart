@@ -3,11 +3,9 @@ import '../../core/binding_validation.dart';
 import '../../core/mp_action.dart';
 
 /// Actions for app-owned opaque temporary media references.
-final class MpMediaActions {
-  const MpMediaActions();
-
+abstract final class MpMedia {
   /// Releases temporary host media owned by the active mini-program.
-  MpAction release({
+  static MpAction release({
     required String mediaRef,
     String? targetState,
     String? statusState,

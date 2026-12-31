@@ -1,5 +1,7 @@
 # Flutter Mini Program Platform
 
+[Milestone 16 migration](docs/milestone-16.md) · [Authoring examples](docs/ai/README.md) · [Widget reference](docs/api/widgets.json)
+
 [Milestone 15 authoring guide](docs/milestone-15.md) • Typed widgets, reusable components, editor diagnostics and an AI coding workflow for the local checkout.
 
 The platform uses static frontend artifact delivery for mini-program UI bundles, and a separate provider-neutral Publisher API backend for business logic and dynamic data.
@@ -17,7 +19,7 @@ Mini-program frontend artifacts are public static files. A host opens a mini-pro
 
 The host fetches the current manifest and screen/static artifacts from `artifactBaseUrl`. Version selection, if any, belongs to the artifact host or publisher process, not host backend config.
 
-Runtime business behavior is optional. When a mini-program needs dynamic data or user actions, it calls a publisher-owned HTTPS middle-server through runtime APIs such as `Mp.backend.call`, `Mp.backend.query`, `Mp.lazy.chunk`, search/load-more, and form submit. That middle-server owns auth, database access, payments, files, secrets, external APIs, admin logic, and business rules.
+Runtime business behavior is optional. When a mini-program needs dynamic data or user actions, it calls a publisher-owned HTTPS middle-server through runtime APIs such as `MpBackend.call`, `MpBackend.query`, `MpLazy.chunk`, search/load-more, and form submit. That middle-server owns auth, database access, payments, files, secrets, external APIs, admin logic, and business rules.
 
 ## Packages
 
@@ -155,7 +157,7 @@ once and review each app's accepted `permissions.displayBrightness` policy:
 miniprogram host capability init display-brightness --platform android --project-root .\coupon_host
 ```
 
-`Mp.display.brightnessScope` applies only while its child remains mounted. The
+`MpDisplay.brightnessScope` applies only while its child remains mounted. The
 host clamps the requested level and restores system-controlled brightness on
 unmount, backgrounding, app changes, and host disposal. No Android permission
 or global brightness setting is used.
@@ -250,7 +252,7 @@ For optional shop pins and external directions, see the [Android maps guide](doc
 Available with UI `0.3.3`, SDK `0.7.3`, contracts `0.3.20`, and tooling `0.7.21`.
 
 Foreground BLE scanning, connection, GATT read/write, and latest-value notifications
-use pure-Dart `Mp.bluetooth` actions and a host-installed native Android adapter.
+use pure-Dart `MpBluetooth` actions and a host-installed native Android adapter.
 The adapter needs no dedicated Bluetooth library. Hosts independently accept
 service access, writes, and scan/value limits. See the [BLE setup and lifecycle guide](docs/android_bluetooth_ble.md).
 
@@ -258,7 +260,7 @@ service access, writes, and scan/value limits. See the [BLE setup and lifecycle 
 
 Available with UI `0.3.3`, SDK `0.7.3`, contracts `0.3.20`, and tooling `0.7.21`.
 
-Pure-Dart `Mp.nfc` actions read bounded standard NDEF Text and HTTPS URI records
+Pure-Dart `MpNfc` actions read bounded standard NDEF Text and HTTPS URI records
 through an optional native Android adapter. Hosts accept access and limits per
 mini-program; task switches cancel reading while retaining UI state. Install with
 `miniprogram host capability init nfc --platform android`. See the [NFC guide](docs/android_nfc_ndef.md).

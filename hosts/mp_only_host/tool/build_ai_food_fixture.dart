@@ -11,13 +11,13 @@ Future<void> main() async {
       MpRoute(
         name: 'home',
         path: '/home',
-        screen: () => Mp.column(
+        screen: () => MpColumn(
           children: [
-            Mp.heading('Green Kitchen'),
-            Mp.text('Fresh food prepared to order'),
-            Mp.primaryButton(
+            MpHeading('Green Kitchen'),
+            MpText('Fresh food prepared to order'),
+            MpPrimaryButton(
               label: 'Browse menu',
-              action: Mp.router.pushNamed('menu'),
+              onPressed: MpRouter.pushNamed('menu'),
             ),
           ],
         ),
@@ -25,21 +25,21 @@ Future<void> main() async {
       MpRoute(
         name: 'menu',
         path: '/menu',
-        screen: () => Mp.column(
+        screen: () => MpColumn(
           children: [
-            Mp.heading('Menu'),
-            Mp.text('Vegetarian noodles — 180 BDT per portion'),
-            Mp.primaryButton(
+            MpHeading('Menu'),
+            MpText('Vegetarian noodles — 180 BDT per portion'),
+            MpPrimaryButton(
               label: 'Add noodles',
-              action: Mp.state.increment('cart.quantity'),
+              onPressed: MpState.increment('cart.quantity'),
             ),
-            Mp.stateBuilder(
+            MpStateBuilder(
               keys: ['cart.quantity'],
-              child: Mp.text('Cart quantity: {{state.cart.quantity}}'),
+              child: MpText('Cart quantity: {{state.cart.quantity}}'),
             ),
-            Mp.primaryButton(
+            MpPrimaryButton(
               label: 'View cart',
-              action: Mp.router.pushNamed('cart'),
+              onPressed: MpRouter.pushNamed('cart'),
             ),
           ],
         ),
@@ -47,38 +47,38 @@ Future<void> main() async {
       MpRoute(
         name: 'cart',
         path: '/cart',
-        screen: () => Mp.column(
+        screen: () => MpColumn(
           children: [
-            Mp.heading('Your cart'),
-            Mp.stateBuilder(
+            MpHeading('Your cart'),
+            MpStateBuilder(
               keys: ['cart.quantity'],
-              child: Mp.text(
+              child: MpText(
                 'Vegetarian noodles: {{state.cart.quantity}} portions',
               ),
             ),
-            Mp.stateTextField(
+            MpStateTextField(
               stateKey: 'delivery.note',
               label: 'Delivery note',
               maxLength: 200,
             ),
-            Mp.primaryButton(
+            MpPrimaryButton(
               label: 'Review order',
-              action: Mp.dialog.custom(
-                child: Mp.column(
+              onPressed: MpDialog.custom(
+                child: MpColumn(
                   children: [
-                    Mp.heading('Order review'),
-                    Mp.stateBuilder(
+                    MpHeading('Order review'),
+                    MpStateBuilder(
                       keys: ['cart.quantity', 'delivery.note'],
-                      child: Mp.text(
+                      child: MpText(
                         'Vegetarian noodles: {{state.cart.quantity}} portions. Note: {{state.delivery.note}}',
                       ),
                     ),
-                    Mp.text(
+                    MpText(
                       'Demo only. No order or payment has been submitted.',
                     ),
-                    Mp.primaryButton(
+                    MpPrimaryButton(
                       label: 'Close review',
-                      action: Mp.dialog.close(),
+                      onPressed: MpDialog.close(),
                     ),
                   ],
                 ),

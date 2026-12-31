@@ -4,10 +4,8 @@ import '../../core/authoring_validation.dart';
 import '../../core/mp_action.dart';
 
 /// Optional host-approved foreground NDEF reading. Tag contents remain data.
-final class MpNfcActions {
-  const MpNfcActions();
-
-  MpAction getState({
+abstract final class MpNfc {
+  static MpAction getState({
     String? targetState,
     String? statusState,
     String? errorState,
@@ -15,7 +13,7 @@ final class MpNfcActions {
 
   /// Reads one NDEF message containing supported text and HTTPS URI records.
   /// Requires an explicit user action. Hiding the mini-program cancels reading.
-  MpAction read({
+  static MpAction read({
     int timeoutMs = 15000,
     required String targetState,
     String? statusState,
@@ -28,9 +26,9 @@ final class MpNfcActions {
     errorState,
   );
 
-  MpAction cancel() => _action('nfc.cancel', {}, null, null, null);
+  static MpAction cancel() => _action('nfc.cancel', {}, null, null, null);
 
-  MpAction _action(
+  static MpAction _action(
     String type,
     Map<String, dynamic> args,
     String? target,

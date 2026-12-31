@@ -8,31 +8,31 @@ Map<String, dynamic> _floatingButtonScreen(MpNode root) => _jsonMap(
 
 void _mpFloatingActionButtonTests() {
   group('floating action buttons', () {
-    final increment = Mp.state.increment('booking.count');
+    final increment = MpState.increment('booking.count');
     final variants = <String, MpNode>{
-      'standard': Mp.floatingActionButton(
+      'standard': MpFloatingActionButton(
         icon: 'add',
         semanticLabel: 'Add booking',
-        action: increment,
+        onPressed: increment,
       ),
-      'small': Mp.floatingActionButton.small(
+      'small': MpFloatingActionButton.small(
         icon: 'edit',
         semanticLabel: 'Edit booking',
-        action: increment,
+        onPressed: increment,
       ),
-      'large': Mp.floatingActionButton.large(
+      'large': MpFloatingActionButton.large(
         icon: 'add',
         semanticLabel: 'Create booking',
-        action: increment,
+        onPressed: increment,
       ),
-      'extended': Mp.floatingActionButton.extended(
+      'extended': MpFloatingActionButton.extended(
         label: 'Book now',
         icon: 'add',
-        action: increment,
+        onPressed: increment,
       ),
-      'textOnly': Mp.floatingActionButton.extended(
+      'textOnly': MpFloatingActionButton.extended(
         label: 'Continue',
-        action: increment,
+        onPressed: increment,
       ),
     };
 
@@ -106,7 +106,7 @@ void _mpFloatingActionButtonTests() {
           );
         }
         final withChild = _floatingButtonScreen(variants['small']!);
-        withChild['root']['children'] = [Mp.text('Unexpected').toJson()];
+        withChild['root']['children'] = [MpText('Unexpected').toJson()];
         expect(
           () => const MpScreenValidator().validate(
             withChild,
@@ -172,10 +172,10 @@ void _mpFloatingActionButtonTests() {
           backendStore: backend,
           stateManager: state,
           screenJson: _floatingButtonScreen(
-            Mp.floatingActionButton(
+            MpFloatingActionButton(
               icon: 'add',
               semanticLabel: 'Disabled booking',
-              action: increment,
+              onPressed: increment,
               enabled: false,
             ),
           ),
@@ -202,9 +202,9 @@ void _mpFloatingActionButtonTests() {
         _scopedApp(
           backendStore: backend,
           screenJson: _floatingButtonScreen(
-            Mp.floatingActionButton.extended(
+            MpFloatingActionButton.extended(
               label: 'Book',
-              action: increment,
+              onPressed: increment,
               backgroundColor: '#123456',
               foregroundColor: '#FFAABBCC',
             ),
@@ -252,10 +252,10 @@ void _mpFloatingActionButtonTests() {
             backendStore: backend,
             stateManager: state,
             screenJson: _floatingButtonScreen(
-              Mp.floatingActionButton(
+              MpFloatingActionButton(
                 icon: 'bolt',
                 semanticLabel: 'Request haptic',
-                action: Mp.vibration.trigger(errorState: 'haptic.error'),
+                onPressed: MpVibration.trigger(errorState: 'haptic.error'),
               ),
             ),
           ),
@@ -281,11 +281,11 @@ void _mpFloatingActionButtonTests() {
             backendStore: backend,
             stateManager: state,
             screenJson: _floatingButtonScreen(
-              Mp.stateBuilder(
+              MpStateBuilder(
                 keys: ['choice'],
-                child: Mp.floatingActionButton.extended(
+                child: MpFloatingActionButton.extended(
                   label: 'Book {{state.choice}}',
-                  action: Mp.state.set('selected', '{{state.choice}}'),
+                  onPressed: MpState.set('selected', '{{state.choice}}'),
                 ),
               ),
             ),
@@ -310,11 +310,11 @@ void _mpFloatingActionButtonTests() {
       await tester.binding.setSurfaceSize(const Size(240, 480));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final json = _floatingButtonScreen(
-        Mp.floatingActionButton.extended(
+        MpFloatingActionButton.extended(
           label:
               'A very long booking description that must stay inside the button',
           icon: 'add',
-          action: increment,
+          onPressed: increment,
         ),
       );
       await tester.pumpWidget(
@@ -358,21 +358,21 @@ void _mpFloatingActionButtonTests() {
         _scopedApp(
           backendStore: backend,
           screenJson: _floatingButtonScreen(
-            Mp.page(
-              child: Mp.stack(
+            MpPage(
+              child: MpStack(
                 children: [
-                  Mp.scrollView(
-                    child: Mp.column(
+                  MpScrollView(
+                    child: MpColumn(
                       children: List.generate(
                         40,
-                        (index) => Mp.container(
+                        (index) => MpContainer(
                           height: 50,
-                          child: Mp.text('Booking $index'),
+                          child: MpText('Booking $index'),
                         ),
                       ),
                     ),
                   ),
-                  Mp.positioned(
+                  MpPositioned(
                     right: 16,
                     bottom: 16,
                     child: variants['standard']!,
@@ -406,7 +406,7 @@ void _mpFloatingActionButtonTests() {
         _scopedApp(
           backendStore: backend,
           screenJson: _floatingButtonScreen(
-            Mp.wrap(children: variants.values.toList()),
+            MpWrap(children: variants.values.toList()),
           ),
         ),
       );
@@ -442,10 +442,10 @@ void _mpFloatingActionButtonTests() {
               return pending.future;
             },
             screenJson: _floatingButtonScreen(
-              Mp.floatingActionButton(
+              MpFloatingActionButton(
                 icon: 'add',
                 semanticLabel: 'Open booking',
-                action: Mp.navigation.openScreen('booking'),
+                onPressed: MpNavigation.openScreen('booking'),
               ),
             ),
           ),
@@ -489,10 +489,10 @@ void _mpFloatingActionButtonTests() {
           backendStore: backend,
           openMiniProgramScreen: (_, _) => pending.future,
           screenJson: _floatingButtonScreen(
-            Mp.floatingActionButton(
+            MpFloatingActionButton(
               icon: 'add',
               semanticLabel: 'Open booking',
-              action: Mp.navigation.openScreen('booking'),
+              onPressed: MpNavigation.openScreen('booking'),
             ),
           ),
         ),

@@ -5,30 +5,30 @@ void main() {
   test(
     'rich typography, responsive spacing and decoration are deterministic',
     () {
-      final n = Mp.theme(
+      final n = MpTheme(
         data: const MpThemeData(
           colors: {'accent': '#112233'},
           spacing: {'gap': 12},
           typography: {'caption': MpTextStyle(italic: true, color: '@accent')},
         ),
-        child: Mp.row(
+        child: MpRow(
           mainAxisAlignment: MpMainAxisAlignment.spaceBetween,
           spacing: '@gap',
           children: [
-            Mp.container(
+            MpContainer(
               padding: const MpInsets.all(4),
               margin: const MpInsets.symmetric(horizontal: 8),
               decoration: const MpDecoration(
                 borderRadius: MpBorderRadius.only(topLeft: 8),
                 border: MpBorder(bottom: MpBorderSide(width: 1)),
               ),
-              child: Mp.richText(
+              child: MpRichText(
                 spans: [
                   const MpTextSpan(
                     text: 'Hello',
                     style: MpTextStyle(weight: MpFontWeight.bold),
                   ),
-                  MpWidgetSpan(child: Mp.text('বাংলা')),
+                  MpWidgetSpan(child: MpText('বাংলা')),
                 ],
               ),
             ),
@@ -42,26 +42,26 @@ void main() {
   );
   test('invalid geometry and typography are rejected', () {
     expect(
-      () => Mp.column(
+      () => MpColumn(
         children: [],
         crossAxisAlignment: MpCrossAxisAlignment.baseline,
       ),
       throwsArgumentError,
     );
-    expect(() => Mp.row(children: [], spacing: -1), throwsArgumentError);
+    expect(() => MpRow(children: [], spacing: -1), throwsArgumentError);
     expect(
-      () => Mp.constrainedBox(
-        child: Mp.text('x'),
+      () => MpConstrainedBox(
+        child: MpText('x'),
         constraints: const MpConstraints(minWidth: 5, maxWidth: 1),
       ),
       throwsArgumentError,
     );
     expect(
-      () => Mp.text('x', style: const MpTextStyle(size: double.infinity)),
+      () => MpText('x', style: const MpTextStyle(size: double.infinity)),
       throwsArgumentError,
     );
     expect(
-      () => Mp.fractionallySizedBox(child: Mp.text('x'), widthFactor: -1),
+      () => MpFractionallySizedBox(child: MpText('x'), widthFactor: -1),
       throwsArgumentError,
     );
   });

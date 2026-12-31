@@ -3,17 +3,14 @@ import '../../core/mp_node.dart';
 import 'lazy_node_builders.dart';
 
 /// Authoring helpers for lazy-loading Mp sections.
-final class MpLazy {
-  /// Creates lazy authoring helpers.
-  const MpLazy();
-
+abstract final class MpLazy {
   /// Loads a section on first mount, with optional cache hydration.
-  MpNode section({
+  static MpNode section({
     required String id,
-    required MpNode child,
+    required MpWidget child,
     List<MpAction> actions = const <MpAction>[],
-    MpNode? placeholder,
-    MpNode? error,
+    MpWidget? placeholder,
+    MpWidget? error,
     bool once = true,
     String? statusState,
     String? cacheKey,
@@ -25,10 +22,10 @@ final class MpLazy {
     Duration retryDelay = const Duration(milliseconds: 300),
   }) => buildLazySectionNode(
     id: id,
-    child: child,
+    child: child.toNode(MpContext.current),
     actions: actions,
-    placeholder: placeholder,
-    error: error,
+    placeholder: placeholder?.toNode(MpContext.current),
+    error: error?.toNode(MpContext.current),
     once: once,
     statusState: statusState,
     cacheKey: cacheKey,
@@ -41,9 +38,9 @@ final class MpLazy {
   );
 
   /// Loads repeated backend data in chunks, with manual load-more support.
-  MpNode chunk({
+  static MpNode chunk({
     required String id,
-    required MpNode itemTemplate,
+    required MpWidget itemTemplate,
     String? itemKeyPath,
     required List<MpAction> initialActions,
     required List<MpAction> loadMoreActions,
@@ -53,12 +50,12 @@ final class MpLazy {
     String? statusState,
     String? cacheKeyPrefix,
     String bucket = 'data',
-    MpNode? placeholder,
-    MpNode? empty,
-    MpNode? error,
-    MpNode? loadingMore,
-    MpNode? loadMore,
-    MpNode? end,
+    MpWidget? placeholder,
+    MpWidget? empty,
+    MpWidget? error,
+    MpWidget? loadingMore,
+    MpWidget? loadMore,
+    MpWidget? end,
     bool once = true,
     bool refreshIfCached = false,
     Duration? ttl,
@@ -66,7 +63,7 @@ final class MpLazy {
     Duration retryDelay = const Duration(milliseconds: 300),
   }) => buildLazyChunkNode(
     id: id,
-    itemTemplate: itemTemplate,
+    itemTemplate: itemTemplate.toNode(MpContext.current),
     itemKeyPath: itemKeyPath,
     initialActions: initialActions,
     loadMoreActions: loadMoreActions,
@@ -76,12 +73,12 @@ final class MpLazy {
     statusState: statusState,
     cacheKeyPrefix: cacheKeyPrefix,
     bucket: bucket,
-    placeholder: placeholder,
-    empty: empty,
-    error: error,
-    loadingMore: loadingMore,
-    loadMore: loadMore,
-    end: end,
+    placeholder: placeholder?.toNode(MpContext.current),
+    empty: empty?.toNode(MpContext.current),
+    error: error?.toNode(MpContext.current),
+    loadingMore: loadingMore?.toNode(MpContext.current),
+    loadMore: loadMore?.toNode(MpContext.current),
+    end: end?.toNode(MpContext.current),
     once: once,
     refreshIfCached: refreshIfCached,
     ttl: ttl,
@@ -90,6 +87,6 @@ final class MpLazy {
   );
 
   /// Triggers a rendered lazy chunk to load the next chunk.
-  MpAction loadMore({required String id}) =>
+  static MpAction loadMore({required String id}) =>
       buildLazyChunkLoadMoreAction(id: id);
 }

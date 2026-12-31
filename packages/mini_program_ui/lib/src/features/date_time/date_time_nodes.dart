@@ -9,13 +9,11 @@ import '../../core/mp_node.dart';
 ///
 /// Selection uses Flutter's built-in dialogs. Values are civil dates and clock
 /// times, without timezone conversion. Bounds and initial values are literals;
-/// update the bound state to change a selection at runtime. Within `Mp.form`,
+/// update the bound state to change a selection at runtime. Within `MpForm`,
 /// `name` defaults to the last segment of `stateKey` and must be unique.
-final class MpDateTime {
-  const MpDateTime();
-
+abstract final class MpDateTime {
   /// Selects one Gregorian `YYYY-MM-DD` date, including both date bounds.
-  MpNode dateField({
+  static MpNode dateField({
     required String stateKey,
     required String label,
     String? name,
@@ -26,22 +24,32 @@ final class MpDateTime {
     bool required = false,
     bool enabled = true,
     MpAction? onChanged,
-  MpInputDecoration? decoration,Object readOnly=false,}) => withPresentation(_field(
-    'dateField',
-    stateKey,
-    label,
-    name,
-    hint,
-    initialValue,
-    minDate,
-    maxDate,
-    required,
-    enabled,
-    onChanged,
-  ),style:decoration,slots:decoration?.slots??const {},options:{if(enabled!=true)'fieldEnabled':enabled,if(readOnly!=false)'readOnly':readOnly});
+    MpInputDecoration? decoration,
+    Object readOnly = false,
+  }) => withPresentation(
+    _field(
+      'dateField',
+      stateKey,
+      label,
+      name,
+      hint,
+      initialValue,
+      minDate,
+      maxDate,
+      required,
+      enabled,
+      onChanged,
+    ),
+    style: decoration,
+    slots: decoration?.slots ?? const {},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+    },
+  );
 
   /// Selects one clock time, stored as 24-hour `HH:mm` regardless of display.
-  MpNode timeField({
+  static MpNode timeField({
     required String stateKey,
     required String label,
     String? name,
@@ -50,23 +58,33 @@ final class MpDateTime {
     bool required = false,
     bool enabled = true,
     MpAction? onChanged,
-  MpInputDecoration? decoration,Object readOnly=false,}) => withPresentation(_field(
-    'timeField',
-    stateKey,
-    label,
-    name,
-    hint,
-    initialValue,
-    null,
-    null,
-    required,
-    enabled,
-    onChanged,
-  ),style:decoration,slots:decoration?.slots??const {},options:{if(enabled!=true)'fieldEnabled':enabled,if(readOnly!=false)'readOnly':readOnly});
+    MpInputDecoration? decoration,
+    Object readOnly = false,
+  }) => withPresentation(
+    _field(
+      'timeField',
+      stateKey,
+      label,
+      name,
+      hint,
+      initialValue,
+      null,
+      null,
+      required,
+      enabled,
+      onChanged,
+    ),
+    style: decoration,
+    slots: decoration?.slots ?? const {},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+    },
+  );
 
   /// Selects an inclusive range stored as `{"start": date, "end": date}`.
   /// A same-day range is valid. Cancellation keeps the existing state.
-  MpNode dateRangeField({
+  static MpNode dateRangeField({
     required String stateKey,
     required String label,
     String? name,
@@ -77,21 +95,31 @@ final class MpDateTime {
     bool required = false,
     bool enabled = true,
     MpAction? onChanged,
-  MpInputDecoration? decoration,Object readOnly=false,}) => withPresentation(_field(
-    'dateRangeField',
-    stateKey,
-    label,
-    name,
-    hint,
-    initialValue,
-    minDate,
-    maxDate,
-    required,
-    enabled,
-    onChanged,
-  ),style:decoration,slots:decoration?.slots??const {},options:{if(enabled!=true)'fieldEnabled':enabled,if(readOnly!=false)'readOnly':readOnly});
+    MpInputDecoration? decoration,
+    Object readOnly = false,
+  }) => withPresentation(
+    _field(
+      'dateRangeField',
+      stateKey,
+      label,
+      name,
+      hint,
+      initialValue,
+      minDate,
+      maxDate,
+      required,
+      enabled,
+      onChanged,
+    ),
+    style: decoration,
+    slots: decoration?.slots ?? const {},
+    options: {
+      if (enabled != true) 'fieldEnabled': enabled,
+      if (readOnly != false) 'readOnly': readOnly,
+    },
+  );
 
-  MpNode _field(
+  static MpNode _field(
     String type,
     String stateKey,
     String label,
@@ -151,7 +179,7 @@ final class MpDateTime {
     );
   }
 
-  String _text(String value, String name) {
+  static String _text(String value, String name) {
     final result = requiredAuthoringString(value, name);
     if (result.length > 512) {
       throw ArgumentError.value(value, name, 'Cannot exceed 512 characters.');

@@ -18,15 +18,15 @@ void _mpGestureTransformTests() {
           backendStore: backend,
           stateManager: state,
           screenJson: screen(
-            Mp.column(
+            MpColumn(
               children: [
-                Mp.gesture(
-                  onLongPress: Mp.state.set('held', true),
-                  onSwipeLeft: Mp.state.set('swipe', '{{gesture.direction}}'),
+                MpGesture(
+                  onLongPress: MpState.set('held', true),
+                  onSwipeLeft: MpState.set('swipe', '{{gesture.direction}}'),
                   swipeLeftLabel: 'Remove dish',
-                  child: Mp.container(height: 120, child: Mp.text('Cart item')),
+                  child: MpContainer(height: 120, child: MpText('Cart item')),
                 ),
-                Mp.sizedBox(height: 1400),
+                MpSizedBox(height: 1400),
               ],
             ),
           ),
@@ -77,13 +77,13 @@ void _mpGestureTransformTests() {
           backendStore: backend,
           stateManager: state,
           screenJson: screen(
-            Mp.gesture(
-              onSwipeLeft: Mp.state.set('swipe', '{{gesture.delta}}'),
-              onSwipeRight: Mp.state.set('right', true),
-              onDragEnd: Mp.state.set('drag', '{{gesture.delta}}'),
-              child: Mp.transform(
+            MpGesture(
+              onSwipeLeft: MpState.set('swipe', '{{gesture.delta}}'),
+              onSwipeRight: MpState.set('right', true),
+              onDragEnd: MpState.set('drag', '{{gesture.delta}}'),
+              child: MpTransform(
                 translateX: '{{gesture.delta}}',
-                child: Mp.container(height: 130, child: Mp.text('Drag tile')),
+                child: MpContainer(height: 130, child: MpText('Drag tile')),
               ),
             ),
           ),
@@ -132,20 +132,20 @@ void _mpGestureTransformTests() {
           backendStore: backend,
           stateManager: state,
           screenJson: screen(
-            Mp.container(
+            MpContainer(
               height: 160,
-              child: Mp.center(
-                child: Mp.transform(
+              child: MpCenter(
+                child: MpTransform(
                   translateX: '{{state.x}}',
                   scale: 1.5,
                   rotationDegrees: 45,
-                  child: Mp.tap(
+                  child: MpTap(
                     semanticLabel: 'Transformed control',
-                    action: Mp.state.set('tapped', true),
-                    child: Mp.container(
+                    action: MpState.set('tapped', true),
+                    child: MpContainer(
                       width: 120,
                       height: 60,
-                      child: Mp.text('Tile'),
+                      child: MpText('Tile'),
                     ),
                   ),
                 ),
@@ -170,12 +170,12 @@ void _mpGestureTransformTests() {
   );
 
   test('validator rejects malformed gesture actions and transforms', () {
-    final child = Mp.text('Child');
+    final child = MpText('Child');
     for (final invalid in [
       MpNode('gesture', children: [child]),
       MpNode(
         'gesture',
-        props: {'dragAxis': 'vertical', 'onSwipeLeft': Mp.state.set('x', 1)},
+        props: {'dragAxis': 'vertical', 'onSwipeLeft': MpState.set('x', 1)},
         children: [child],
       ),
       MpNode(

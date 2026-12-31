@@ -5,7 +5,7 @@ void main() {
   test('serializes responsive image sizing and validates bounds', () {
     const url = 'https://example.org/food.png';
     final props =
-        Mp.image(
+        MpImage(
               src: url,
               medium: const MpImageSize(width: 320),
               expanded: const MpImageSize(height: 240),
@@ -17,22 +17,22 @@ void main() {
     expect(props['expanded'], {'height': 240});
     expect(props['thumbnailSrc'], url);
     expect(props['aspectRatio'], 1.5);
-    expect(() => Mp.image(src: url, aspectRatio: 0), throwsArgumentError);
+    expect(() => MpImage(src: url, aspectRatio: 0), throwsArgumentError);
     expect(
-      () => Mp.image(src: url, medium: const MpImageSize()),
+      () => MpImage(src: url, medium: const MpImageSize()),
       throwsArgumentError,
     );
     expect(
-      () => Mp.image(src: url, thumbnailSrc: 'http://bad.org'),
+      () => MpImage(src: url, thumbnailSrc: 'http://bad.org'),
       throwsArgumentError,
     );
-    expect(() => Mp.image(src: url, borderRadius: 513), throwsArgumentError);
+    expect(() => MpImage(src: url, borderRadius: 513), throwsArgumentError);
   });
 
   test('images reject sensitive headers and unsafe sources', () {
     for (final name in ['Authorization', 'cookie', 'Host', 'X-Api-Key']) {
       expect(
-        () => Mp.image(src: 'https://example.org/a', headers: {name: 'value'}),
+        () => MpImage(src: 'https://example.org/a', headers: {name: 'value'}),
         throwsArgumentError,
       );
     }
@@ -42,12 +42,12 @@ void main() {
       '../secret.png',
       'https://u:p@example.org/x',
     ]) {
-      expect(() => Mp.image(src: src), throwsArgumentError);
+      expect(() => MpImage(src: src), throwsArgumentError);
     }
   });
 
   test('image styling serializes only non-default presentation values', () {
-    final node = Mp.image(
+    final node = MpImage(
       src: 'https://example.com/food.png',
       alignment: MpImageAlignment.bottomRight,
       borderRadius: 16,
@@ -58,14 +58,14 @@ void main() {
     expect(node.toJson()['props'], containsPair('borderRadius', 16));
     expect(node.toJson()['props'], containsPair('opacity', 0.75));
     expect(
-      Mp.image(src: 'https://example.com/a.png').toJson()['props'],
+      MpImage(src: 'https://example.com/a.png').toJson()['props'],
       isNot(contains('alignment')),
     );
   });
 
   test('image opacity is bounded', () {
     expect(
-      () => Mp.image(src: 'https://example.com/a.png', opacity: 1.1),
+      () => MpImage(src: 'https://example.com/a.png', opacity: 1.1),
       throwsArgumentError,
     );
   });

@@ -163,14 +163,14 @@ MpNode buildCanvasNode({
     );
   }
   if (semanticValue != null && semanticLabel == null) {
-    throw ArgumentError('Mp.canvas semanticValue requires semanticLabel.');
+    throw ArgumentError('MpCanvas semanticValue requires semanticLabel.');
   }
   var pointCount = 0;
   for (final command in commands) {
     pointCount += (command._json['points'] as List?)?.length ?? 0;
   }
   if (pointCount > 512) {
-    throw ArgumentError('Mp.canvas supports up to 512 path points in total.');
+    throw ArgumentError('MpCanvas supports up to 512 path points in total.');
   }
   return MpNode(
     'canvas',

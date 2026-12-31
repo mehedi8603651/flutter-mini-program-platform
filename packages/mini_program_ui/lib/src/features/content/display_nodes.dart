@@ -52,7 +52,7 @@ MpNode buildAvatarNode({
   ].where((value) => value != null).length;
   if (sourceCount != 1) {
     throw ArgumentError(
-      'Provide exactly one of imageUrl, initials, or icon for Mp.avatar.',
+      'Provide exactly one of imageUrl, initials, or icon for MpAvatar.',
     );
   }
   return MpNode(

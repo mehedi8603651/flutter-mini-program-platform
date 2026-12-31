@@ -15,9 +15,9 @@ void main() {
       final stateManager = MpStateManager()..set('view.tick', 0);
       final cacheManager = MiniProgramCacheManager.inMemory();
       final screenJson = _screen(
-        Mp.stateBuilder(
+        MpStateBuilder(
           keys: const <String>['view.tick'],
-          child: Mp.searchField(stateKey: 'search.query', hint: 'Search'),
+          child: MpSearchField(stateKey: 'search.query', hint: 'Search'),
         ),
       );
 
@@ -54,13 +54,13 @@ void main() {
       final stateManager = MpStateManager()..set('view.tick', 0);
       final cacheManager = MiniProgramCacheManager.inMemory();
       final screenJson = _screen(
-        Mp.stateBuilder(
+        MpStateBuilder(
           keys: const <String>['view.tick'],
-          child: Mp.timer.countdown(
+          child: MpTimer.countdown(
             duration: const Duration(seconds: 2),
             remainingState: 'timer.remaining',
-            onComplete: Mp.state.increment('timer.completions'),
-            child: Mp.text('Remaining: {{state.timer.remaining}}'),
+            onComplete: MpState.increment('timer.completions'),
+            child: MpText('Remaining: {{state.timer.remaining}}'),
           ),
         ),
       );
@@ -153,13 +153,13 @@ void main() {
     final stateManager = MpStateManager()..set('view.tick', 0);
     final cacheManager = MiniProgramCacheManager.inMemory();
     final screenJson = _screen(
-      Mp.stateBuilder(
+      MpStateBuilder(
         keys: const <String>['view.tick'],
-        child: Mp.backendBuilder(
+        child: MpBackendBuilder(
           requestId: 'phase3_backend',
           endpoint: '/phase3/backend',
-          loading: Mp.text('Loading backend'),
-          child: Mp.text('{{backend.phase3_backend.data.title}}'),
+          loading: MpText('Loading backend'),
+          child: MpText('{{backend.phase3_backend.data.title}}'),
         ),
       ),
     );
@@ -198,7 +198,7 @@ void main() {
         cacheManager: MiniProgramCacheManager.inMemory(),
         stateManager: state,
         screenJson: _screen(
-          Mp.text('{{state.title}} / {{state.other}} / {{state.other}}'),
+          MpText('{{state.title}} / {{state.other}} / {{state.other}}'),
         ),
       ),
     );
@@ -216,11 +216,11 @@ void main() {
       ),
     );
     final screen = _screen(
-      Mp.lazy.section(
+      MpLazy.section(
         id: 'reopen',
         targetState: 'lazy.result',
-        actions: [Mp.backend.call(endpoint: '/lazy')],
-        child: Mp.text('{{state.lazy.result.title}}'),
+        actions: [MpBackend.call(endpoint: '/lazy')],
+        child: MpText('{{state.lazy.result.title}}'),
       ),
     );
     for (var i = 0; i < 2; i++) {
@@ -260,14 +260,14 @@ void main() {
     final stateManager = MpStateManager()..set('view.tick', 0);
     final cacheManager = MiniProgramCacheManager.inMemory();
     final screenJson = _screen(
-      Mp.stateBuilder(
+      MpStateBuilder(
         keys: const <String>['view.tick'],
-        child: Mp.lazy.section(
+        child: MpLazy.section(
           id: 'phase3_lazy_identity',
           once: false,
           targetState: 'lazy.result',
-          actions: <MpAction>[Mp.backend.call(endpoint: '/phase3/lazy')],
-          child: Mp.text('{{state.lazy.result.title}}'),
+          actions: <MpAction>[MpBackend.call(endpoint: '/phase3/lazy')],
+          child: MpText('{{state.lazy.result.title}}'),
         ),
       ),
     );
@@ -314,11 +314,11 @@ Map<String, dynamic> _screen(MpNode root) {
 
 Map<String, dynamic> _formScreen(String id) {
   return _screen(
-    Mp.form(
+    MpForm(
       id: id,
       children: <MpNode>[
-        Mp.textInput(name: 'name', label: 'Name', required: true),
-        Mp.formSubmit(label: 'Submit', endpoint: '/phase3/form'),
+        MpTextInput(name: 'name', label: 'Name', required: true),
+        MpFormSubmit(label: 'Submit', endpoint: '/phase3/form'),
       ],
     ),
   );

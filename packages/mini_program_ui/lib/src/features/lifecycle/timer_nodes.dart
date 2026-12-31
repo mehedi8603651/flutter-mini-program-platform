@@ -4,10 +4,7 @@ import '../../core/mp_action.dart';
 import '../../core/mp_node.dart';
 
 /// Lifecycle-owned timer node builders.
-final class MpTimer {
-  /// Creates timer node helpers.
-  const MpTimer();
-
+abstract final class MpTimer {
   /// Maximum supported countdown duration.
   static const Duration maxDuration = Duration(days: 7);
 
@@ -15,9 +12,9 @@ final class MpTimer {
   ///
   /// [remainingState] receives the remaining whole seconds, rounded up.
   /// Changing [restartToken] resets the countdown to [duration].
-  MpNode countdown({
+  static MpNode countdown({
     required Duration duration,
-    required MpNode child,
+    required MpWidget child,
     Object running = true,
     Object? restartToken,
     String? remainingState,
@@ -33,7 +30,7 @@ final class MpTimer {
     }
     if (remainingState == null && onComplete == null) {
       throw ArgumentError(
-        'Mp.timer.countdown requires remainingState or onComplete.',
+        'MpTimer.countdown requires remainingState or onComplete.',
       );
     }
     final normalizedRunning = _booleanOrBinding(running, 'running');
@@ -48,7 +45,7 @@ final class MpTimer {
           'remainingState': requiredStateKey(remainingState, 'remainingState'),
         if (onComplete != null) 'onComplete': onComplete,
       },
-      children: <MpNode>[child],
+      children: <MpNode>[MpContext.resolve(child)],
     );
   }
 }

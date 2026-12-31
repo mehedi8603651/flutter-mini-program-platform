@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Generate constructor-based projects, check native declarations and diagnose renamed button and text parameters.
+
+## Unreleased
+
 - Add miniprogram analyze with JSON and editor modes, generate widget, and refresh preview for shared lib Dart files.
 
 ## 0.8.0

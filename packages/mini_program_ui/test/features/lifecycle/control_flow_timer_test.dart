@@ -5,10 +5,10 @@ void main() {
   group('Mp control flow and timers', () {
     test('serializes condition deterministically', () {
       expect(
-        Mp.condition(
+        MpCondition(
           condition: '{{state.form.valid}}',
-          whenTrue: Mp.text('Valid'),
-          whenFalse: Mp.text('Invalid'),
+          whenTrue: MpText('Valid'),
+          whenFalse: MpText('Invalid'),
         ).toJson(),
         <String, Object?>{
           'type': 'condition',
@@ -32,13 +32,11 @@ void main() {
 
     test('serializes ifElse with nested actions deterministically', () {
       expect(
-        Mp.action
-            .ifElse(
-              condition: '{{state.form.valid}}',
-              thenAction: Mp.state.set('form.status', 'accepted'),
-              elseAction: Mp.state.set('form.status', 'rejected'),
-            )
-            .toJson(),
+        MpAction.ifElse(
+          condition: '{{state.form.valid}}',
+          thenAction: MpState.set('form.status', 'accepted'),
+          elseAction: MpState.set('form.status', 'rejected'),
+        ).toJson(),
         <String, Object?>{
           'type': 'action.ifElse',
           'props': <String, Object?>{
@@ -64,14 +62,14 @@ void main() {
 
     test('serializes scoped actions and calls deterministically', () {
       expect(
-        Mp.actionScope(
+        MpActionScope(
           actions: <String, MpAction>{
-            'resetValue': Mp.state.set('flow.value', 0),
-            'incrementValue': Mp.state.increment('flow.value'),
+            'resetValue': MpState.set('flow.value', 0),
+            'incrementValue': MpState.increment('flow.value'),
           },
-          child: Mp.button(
+          child: MpButton(
             label: 'Next',
-            action: Mp.action.call('incrementValue'),
+            onPressed: MpAction.call('incrementValue'),
           ),
         ).toJson(),
         <String, Object?>{
@@ -108,16 +106,14 @@ void main() {
 
     test('serializes countdown options deterministically', () {
       expect(
-        Mp.timer
-            .countdown(
-              duration: const Duration(seconds: 10),
-              running: '{{state.screen.running}}',
-              restartToken: '{{state.screen.content_id}}',
-              remainingState: 'screen.remaining_seconds',
-              onComplete: Mp.state.set('screen.expired', true),
-              child: Mp.text('{{state.screen.remaining_seconds}}'),
-            )
-            .toJson(),
+        MpTimer.countdown(
+          duration: const Duration(seconds: 10),
+          running: '{{state.screen.running}}',
+          restartToken: '{{state.screen.content_id}}',
+          remainingState: 'screen.remaining_seconds',
+          onComplete: MpState.set('screen.expired', true),
+          child: MpText('{{state.screen.remaining_seconds}}'),
+        ).toJson(),
         <String, Object?>{
           'type': 'countdown',
           'props': <String, Object?>{
@@ -148,88 +144,85 @@ void main() {
 
     test('rejects invalid conditions and countdown options', () {
       expect(
-        () => Mp.condition(condition: 1, whenTrue: Mp.text('True')),
+        () => MpCondition(condition: 1, whenTrue: MpText('True')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.action.ifElse(
+        () => MpAction.ifElse(
           condition: 'prefix {{state.valid}}',
-          thenAction: Mp.state.set('status', 'yes'),
-          elseAction: Mp.state.set('status', 'no'),
+          thenAction: MpState.set('status', 'yes'),
+          elseAction: MpState.set('status', 'no'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.timer.countdown(
+        () => MpTimer.countdown(
           duration: Duration.zero,
           remainingState: 'timer.remaining',
-          child: Mp.text('Timer'),
+          child: MpText('Timer'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.timer.countdown(
+        () => MpTimer.countdown(
           duration: const Duration(days: 8),
           remainingState: 'timer.remaining',
-          child: Mp.text('Timer'),
+          child: MpText('Timer'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.timer.countdown(
+        () => MpTimer.countdown(
           duration: const Duration(seconds: 1),
-          child: Mp.text('Timer'),
+          child: MpText('Timer'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.timer.countdown(
+        () => MpTimer.countdown(
           duration: const Duration(seconds: 1),
           running: 'yes',
           remainingState: 'timer.remaining',
-          child: Mp.text('Timer'),
+          child: MpText('Timer'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.timer.countdown(
+        () => MpTimer.countdown(
           duration: const Duration(seconds: 1),
           restartToken: const <String, Object?>{'id': 1},
           remainingState: 'timer.remaining',
-          child: Mp.text('Timer'),
+          child: MpText('Timer'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.actionScope(
+        () => MpActionScope(
           actions: const <String, MpAction>{},
-          child: Mp.text('Empty'),
+          child: MpText('Empty'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.actionScope(
+        () => MpActionScope(
           actions: <String, MpAction>{
-            'invalid-name': Mp.state.set('flow.ready', true),
+            'invalid-name': MpState.set('flow.ready', true),
           },
-          child: Mp.text('Invalid'),
+          child: MpText('Invalid'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.actionScope(
+        () => MpActionScope(
           actions: <String, MpAction>{
             for (var index = 0; index < 65; index += 1)
-              'action$index': Mp.state.set('flow.value', index),
+              'action$index': MpState.set('flow.value', index),
           },
-          child: Mp.text('Too many'),
+          child: MpText('Too many'),
         ),
         throwsArgumentError,
       );
-      expect(
-        () => Mp.action.call('{{state.flow.action}}'),
-        throwsArgumentError,
-      );
+      expect(() => MpAction.call('{{state.flow.action}}'), throwsArgumentError);
     });
   });
 }

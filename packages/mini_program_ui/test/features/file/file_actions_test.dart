@@ -2,24 +2,22 @@ import 'package:mini_program_ui/mini_program_ui.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('Mp.file', () {
+  group('MpFile', () {
     test('serializes upload, download, and cancel deterministically', () {
       expect(
-        Mp.file
-            .upload(
-              endpoint: 'files/upload',
-              mimeTypes: const <String>['image/*', 'application/pdf'],
-              mediaRefs: const <String>['{{state.files.captured.mediaRef}}'],
-              multiple: true,
-              fieldName: 'documents',
-              metadata: const <String, Object?>{'folderId': 'inbox'},
-              progressState: 'files.progress',
-              targetState: 'files.upload',
-              statusState: 'files.status',
-              errorState: 'files.error',
-              requestId: 'upload-files',
-            )
-            .toJson(),
+        MpFile.upload(
+          endpoint: 'files/upload',
+          mimeTypes: const <String>['image/*', 'application/pdf'],
+          mediaRefs: const <String>['{{state.files.captured.mediaRef}}'],
+          multiple: true,
+          fieldName: 'documents',
+          metadata: const <String, Object?>{'folderId': 'inbox'},
+          progressState: 'files.progress',
+          targetState: 'files.upload',
+          statusState: 'files.status',
+          errorState: 'files.error',
+          requestId: 'upload-files',
+        ).toJson(),
         <String, Object?>{
           'type': 'file.upload',
           'props': <String, Object?>{
@@ -39,18 +37,16 @@ void main() {
       );
 
       expect(
-        Mp.file
-            .download(
-              endpoint: '/files/download',
-              method: 'post',
-              request: const <String, Object?>{'fileId': 'file-1'},
-              destination: 'choose',
-              suggestedName: '{{state.files.name}}',
-              expectedMimeType: 'application/pdf',
-              progressState: 'files.progress',
-              targetState: 'files.download',
-            )
-            .toJson(),
+        MpFile.download(
+          endpoint: '/files/download',
+          method: 'post',
+          request: const <String, Object?>{'fileId': 'file-1'},
+          destination: 'choose',
+          suggestedName: '{{state.files.name}}',
+          expectedMimeType: 'application/pdf',
+          progressState: 'files.progress',
+          targetState: 'files.download',
+        ).toJson(),
         <String, Object?>{
           'type': 'file.download',
           'props': <String, Object?>{
@@ -67,12 +63,10 @@ void main() {
       );
 
       expect(
-        Mp.file
-            .cancel(
-              transferId: '{{state.files.progress.transferId}}',
-              statusState: 'files.status',
-            )
-            .toJson(),
+        MpFile.cancel(
+          transferId: '{{state.files.progress.transferId}}',
+          statusState: 'files.status',
+        ).toJson(),
         <String, Object?>{
           'type': 'file.cancel',
           'props': <String, Object?>{
@@ -85,7 +79,7 @@ void main() {
 
     test('rejects unsafe endpoints, MIME types, and invalid state', () {
       expect(
-        () => Mp.file.upload(
+        () => MpFile.upload(
           endpoint: 'https://evil.example/upload',
           progressState: 'files.progress',
           targetState: 'files.result',
@@ -93,7 +87,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.file.upload(
+        () => MpFile.upload(
           endpoint: 'upload',
           mediaRefs: const <String>['prefix-{{state.files.mediaRef}}'],
           progressState: 'files.progress',
@@ -102,7 +96,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.file.upload(
+        () => MpFile.upload(
           endpoint: '../upload',
           progressState: 'files.progress',
           targetState: 'files.result',
@@ -110,7 +104,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.file.upload(
+        () => MpFile.upload(
           endpoint: 'upload',
           mimeTypes: const <String>['not-a-mime'],
           progressState: 'files.progress',
@@ -119,7 +113,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.file.download(
+        () => MpFile.download(
           endpoint: 'download',
           destination: 'private-path',
           progressState: 'files..progress',

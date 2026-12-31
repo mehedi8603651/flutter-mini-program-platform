@@ -1,3 +1,4 @@
+import 'package:mini_program_ui/src/features/shared/presentation_validation.dart';
 import 'package:mini_program_ui/mini_program_ui.dart';
 import 'package:test/test.dart';
 
@@ -13,15 +14,13 @@ void main() {
     test('rejects invalid screen IDs', () {
       expect(
         () => MpProgram(
-          screens: <String, MpScreenBuilder>{'CouponHome': () => Mp.text('Hi')},
+          screens: <String, MpScreenBuilder>{'CouponHome': () => MpText('Hi')},
         ),
         throwsArgumentError,
       );
       expect(
         () => MpProgram(
-          screens: <String, MpScreenBuilder>{
-            'coupon-home': () => Mp.text('Hi'),
-          },
+          screens: <String, MpScreenBuilder>{'coupon-home': () => MpText('Hi')},
         ),
         throwsArgumentError,
       );
@@ -33,237 +32,236 @@ void main() {
     });
 
     test('requires sizedBox to define at least one dimension', () {
-      expect(() => Mp.sizedBox(), throwsArgumentError);
+      expect(() => MpSizedBox(), throwsArgumentError);
     });
 
     test('text style helpers reject invalid configuration', () {
-      expect(() => Mp.text(''), throwsArgumentError);
-      expect(() => Mp.heading(''), throwsArgumentError);
-      expect(() => Mp.text('Hi', size: 0), throwsArgumentError);
-      expect(() => Mp.text('Hi', color: '#FFF'), throwsArgumentError);
-      expect(() => Mp.text('Hi', weight: 'heavy'), throwsArgumentError);
-      expect(() => Mp.text('Hi', align: 'middle'), throwsArgumentError);
-      expect(() => Mp.text('Hi', overflow: 'truncate'), throwsArgumentError);
-      expect(() => Mp.text('Hi', maxLines: 0), throwsArgumentError);
-      expect(() => Mp.text('Hi', lineHeight: 0), throwsArgumentError);
-      expect(() => Mp.text('Hi', textDirection: 'both'), throwsArgumentError);
-      expect(() => Mp.text('Hi', locale: 'en_us'), throwsArgumentError);
-      expect(() => Mp.text('Hi', variant: ''), throwsArgumentError);
-      expect(() => Mp.heading('Hi', level: 0), throwsArgumentError);
-      expect(() => Mp.heading('Hi', level: 7), throwsArgumentError);
+      expect(() => MpText(''), throwsArgumentError);
+      expect(() => MpHeading(''), throwsArgumentError);
+      expect(() => MpText('Hi', fontSize: 0), throwsArgumentError);
+      expect(() => MpText('Hi', color: '#FFF'), throwsArgumentError);
+      expect(() => widgetTextWeight('heavy'), throwsArgumentError);
+      expect(() => widgetTextAlign('middle'), throwsArgumentError);
+      expect(() => widgetTextOverflow('truncate'), throwsArgumentError);
+      expect(() => MpText('Hi', maxLines: 0), throwsArgumentError);
+      expect(() => MpText('Hi', lineHeight: 0), throwsArgumentError);
+      expect(() => widgetTextDirection('both'), throwsArgumentError);
+      expect(() => MpText('Hi', locale: 'en_us'), throwsArgumentError);
+      expect(() => MpText('Hi', variant: ''), throwsArgumentError);
+      expect(() => MpHeading('Hi', level: 0), throwsArgumentError);
+      expect(() => MpHeading('Hi', level: 7), throwsArgumentError);
     });
 
     test('lightweight theme helpers reject invalid configuration', () {
       expect(
-        () => Mp.theme(
+        () => MpTheme(
           colors: const <String, String>{'primary': '#FFF'},
-          child: Mp.text('Hi'),
+          child: MpText('Hi'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.theme(
+        () => MpTheme(
           colors: const <String, String>{'bad-token': '#FFFFFF'},
-          child: Mp.text('Hi'),
+          child: MpText('Hi'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.theme(
+        () => MpTheme(
           typography: const <String, Map<String, Object?>>{
             '': <String, Object?>{'size': 16},
           },
-          child: Mp.text('Hi'),
+          child: MpText('Hi'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.theme(
+        () => MpTheme(
           typography: const <String, Map<String, Object?>>{
             'title': <String, Object?>{'size': 0},
           },
-          child: Mp.text('Hi'),
+          child: MpText('Hi'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.theme(
+        () => MpTheme(
           typography: const <String, Map<String, Object?>>{
             'title': <String, Object?>{'weight': 'heavy'},
           },
-          child: Mp.text('Hi'),
+          child: MpText('Hi'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.theme(
+        () => MpTheme(
           typography: const <String, Map<String, Object?>>{
             'title': <String, Object?>{'lineHeight': 0},
           },
-          child: Mp.text('Hi'),
+          child: MpText('Hi'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.theme(
+        () => MpTheme(
           typography: const <String, Map<String, Object?>>{
             'title': <String, Object?>{'color': 'bad-token'},
           },
-          child: Mp.text('Hi'),
+          child: MpText('Hi'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.theme(
+        () => MpTheme(
           typography: const <String, Map<String, Object?>>{
             'title': <String, Object?>{'fontFamily': 'file:///Inter'},
           },
-          child: Mp.text('Hi'),
+          child: MpText('Hi'),
         ),
         throwsArgumentError,
       );
     });
 
     test('async image helpers reject invalid configuration', () {
-      expect(() => Mp.image(src: ''), throwsArgumentError);
+      expect(() => MpImage(src: ''), throwsArgumentError);
       expect(
-        () => Mp.image(src: 'assets/logo.png', width: 0),
+        () => MpImage(src: 'assets/logo.png', width: 0),
         throwsArgumentError,
       );
       expect(
-        () => Mp.image(src: 'assets/logo.png', height: -1),
+        () => MpImage(src: 'assets/logo.png', height: -1),
         throwsArgumentError,
       );
       expect(
-        () => Mp.image(
+        () => MpImage(
           src: 'assets/logo.png',
           headers: const <String, String>{'': 'ok'},
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.image(
+        () => MpImage(
           src: 'assets/logo.png',
           headers: const <String, String>{'x-test': ''},
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.image(src: 'assets/logo.png', cacheKey: ''),
+        () => MpImage(src: 'assets/logo.png', cacheKey: ''),
         throwsArgumentError,
       );
       expect(
-        () => Mp.image(src: 'assets/logo.png', semanticLabel: ''),
+        () => MpImage(src: 'assets/logo.png', semanticLabel: ''),
         throwsArgumentError,
       );
       expect(
-        () => Mp.image(src: 'assets/logo.png', alt: ''),
+        () => MpImage(src: 'assets/logo.png', alt: ''),
         throwsArgumentError,
       );
       expect(
-        () => Mp.image(src: 'not base64!', source: MpImageSource.base64),
+        () => MpImage(src: 'not base64!', source: MpImageSource.base64),
         throwsArgumentError,
       );
 
-      final autoImage = Mp.image(src: 'not base64!');
+      final autoImage = MpImage(src: 'not base64!');
       expect(autoImage.props['source'], 'auto');
       expect(autoImage.props['src'], 'not base64!');
     });
 
     test('skeleton helpers reject invalid configuration', () {
-      expect(() => Mp.skeleton.box(), returnsNormally);
-      expect(() => Mp.skeleton.box(width: 0), throwsArgumentError);
-      expect(() => Mp.skeleton.box(height: -1), throwsArgumentError);
-      expect(() => Mp.skeleton.box(radius: -1), throwsArgumentError);
+      expect(() => MpSkeleton.box(), returnsNormally);
+      expect(() => MpSkeleton.box(width: 0), throwsArgumentError);
+      expect(() => MpSkeleton.box(height: -1), throwsArgumentError);
+      expect(() => MpSkeleton.box(radius: -1), throwsArgumentError);
       expect(
-        () => Mp.skeleton.box(colorToken: 'bad-token'),
+        () => MpSkeleton.box(colorToken: 'bad-token'),
         throwsArgumentError,
       );
-      expect(() => Mp.skeleton.text(height: 0), throwsArgumentError);
-      expect(() => Mp.skeleton.text(radius: -1), throwsArgumentError);
-      expect(() => Mp.skeleton.circle(size: 0), throwsArgumentError);
-      expect(() => Mp.skeleton.card(height: 0), throwsArgumentError);
-      expect(() => Mp.skeleton.card(radius: -1), throwsArgumentError);
-      expect(() => Mp.skeleton.list(count: 0), throwsArgumentError);
-      expect(() => Mp.skeleton.list(itemHeight: 0), throwsArgumentError);
-      expect(() => Mp.skeleton.list(spacing: -1), throwsArgumentError);
+      expect(() => MpSkeleton.text(height: 0), throwsArgumentError);
+      expect(() => MpSkeleton.text(radius: -1), throwsArgumentError);
+      expect(() => MpSkeleton.circle(size: 0), throwsArgumentError);
+      expect(() => MpSkeleton.card(height: 0), throwsArgumentError);
+      expect(() => MpSkeleton.card(radius: -1), throwsArgumentError);
+      expect(() => MpSkeleton.list(count: 0), throwsArgumentError);
+      expect(() => MpSkeleton.list(itemHeight: 0), throwsArgumentError);
+      expect(() => MpSkeleton.list(spacing: -1), throwsArgumentError);
     });
 
     test('lazy helpers reject invalid configuration', () {
       expect(
-        () => Mp.lazy.section(id: '', child: Mp.text('Body')),
+        () => MpLazy.section(id: '', child: MpText('Body')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.section(
+        () => MpLazy.section(
           id: 'products',
-          child: Mp.text('Body'),
+          child: MpText('Body'),
           cacheKey: '../products',
           targetState: 'products',
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.section(
+        () => MpLazy.section(
           id: 'products',
-          child: Mp.text('Body'),
+          child: MpText('Body'),
           cacheKey: 'products',
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.section(
+        () => MpLazy.section(
           id: 'products',
-          child: Mp.text('Body'),
+          child: MpText('Body'),
           cacheKey: 'products',
           targetState: 'Products',
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.section(
+        () => MpLazy.section(
           id: 'products',
-          child: Mp.text('Body'),
+          child: MpText('Body'),
           statusState: 'auth.token',
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.section(
+        () => MpLazy.section(
           id: 'products',
-          child: Mp.text('Body'),
+          child: MpText('Body'),
           bucket: 'session',
         ),
         throwsArgumentError,
       );
       expect(
-        () =>
-            Mp.lazy.section(id: 'products', child: Mp.text('Body'), retry: -1),
+        () => MpLazy.section(id: 'products', child: MpText('Body'), retry: -1),
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.section(
+        () => MpLazy.section(
           id: 'products',
-          child: Mp.text('Body'),
+          child: MpText('Body'),
           retryDelay: const Duration(milliseconds: -1),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.section(
+        () => MpLazy.section(
           id: 'products',
-          child: Mp.text('Body'),
+          child: MpText('Body'),
           ttl: Duration.zero,
         ),
         throwsArgumentError,
       );
       final loadActions = <MpAction>[
-        Mp.backend.loadMore(requestId: 'products', endpoint: 'products/page'),
+        MpBackend.loadMore(requestId: 'products', endpoint: 'products/page'),
       ];
       expect(
-        () => Mp.lazy.chunk(
+        () => MpLazy.chunk(
           id: '',
-          itemTemplate: Mp.text('{{item.title}}'),
+          itemTemplate: MpText('{{item.title}}'),
           initialActions: loadActions,
           loadMoreActions: loadActions,
           itemsState: 'products.items',
@@ -271,9 +269,9 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.chunk(
+        () => MpLazy.chunk(
           id: 'products',
-          itemTemplate: Mp.text('{{item.title}}'),
+          itemTemplate: MpText('{{item.title}}'),
           initialActions: const <MpAction>[],
           loadMoreActions: loadActions,
           itemsState: 'products.items',
@@ -281,9 +279,9 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.chunk(
+        () => MpLazy.chunk(
           id: 'products',
-          itemTemplate: Mp.text('{{item.title}}'),
+          itemTemplate: MpText('{{item.title}}'),
           initialActions: loadActions,
           loadMoreActions: const <MpAction>[],
           itemsState: 'products.items',
@@ -291,9 +289,9 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.chunk(
+        () => MpLazy.chunk(
           id: 'products',
-          itemTemplate: Mp.text('{{item.title}}'),
+          itemTemplate: MpText('{{item.title}}'),
           initialActions: loadActions,
           loadMoreActions: loadActions,
           itemsState: 'Products.items',
@@ -301,9 +299,9 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.chunk(
+        () => MpLazy.chunk(
           id: 'products',
-          itemTemplate: Mp.text('{{item.title}}'),
+          itemTemplate: MpText('{{item.title}}'),
           initialActions: loadActions,
           loadMoreActions: loadActions,
           itemsState: 'products.items',
@@ -312,9 +310,9 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.chunk(
+        () => MpLazy.chunk(
           id: 'products',
-          itemTemplate: Mp.text('{{item.title}}'),
+          itemTemplate: MpText('{{item.title}}'),
           initialActions: loadActions,
           loadMoreActions: loadActions,
           itemsState: 'products.items',
@@ -323,9 +321,9 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.chunk(
+        () => MpLazy.chunk(
           id: 'products',
-          itemTemplate: Mp.text('{{item.title}}'),
+          itemTemplate: MpText('{{item.title}}'),
           initialActions: loadActions,
           loadMoreActions: loadActions,
           itemsState: 'products.items',
@@ -334,9 +332,9 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.lazy.chunk(
+        () => MpLazy.chunk(
           id: 'products',
-          itemTemplate: Mp.text('{{item.title}}'),
+          itemTemplate: MpText('{{item.title}}'),
           initialActions: loadActions,
           loadMoreActions: loadActions,
           itemsState: 'products.items',
@@ -344,58 +342,58 @@ void main() {
         ),
         throwsArgumentError,
       );
-      expect(() => Mp.lazy.loadMore(id: ''), throwsArgumentError);
+      expect(() => MpLazy.loadMore(id: ''), throwsArgumentError);
     });
 
     test('repeat helpers reject invalid configuration', () {
       expect(
-        () => Mp.repeat(source: '', itemTemplate: Mp.text('Area')),
+        () => MpRepeat(source: '', itemTemplate: MpText('Area')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.repeat(source: 'state.items', itemTemplate: Mp.text('Area')),
+        () => MpRepeat(source: 'state.items', itemTemplate: MpText('Area')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.repeat(
+        () => MpRepeat(
           source: 'Areas: {{state.items}}',
-          itemTemplate: Mp.text('Area'),
+          itemTemplate: MpText('Area'),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.repeat(
+        () => MpRepeat(
           source: '{{state.items}}',
-          itemTemplate: Mp.text('Area'),
+          itemTemplate: MpText('Area'),
           spacing: -1,
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.repeat(
+        () => MpRepeat(
           source: '{{state.items}}',
-          itemTemplate: Mp.text('Area'),
+          itemTemplate: MpText('Area'),
           limit: 0,
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.repeat(
+        () => MpRepeat(
           source: '{{state.items}}',
-          itemTemplate: Mp.text('Area'),
+          itemTemplate: MpText('Area'),
           limit: 501,
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.forEach(source: 'bad', itemTemplate: Mp.text('Area')),
+        () => MpForEach(source: 'bad', itemTemplate: MpText('Area')),
         throwsArgumentError,
       );
     });
 
     test('search input helper rejects invalid configuration', () {
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'Area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -403,7 +401,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'area.query',
           targetState: 'auth.token',
           endpoint: '/areas/search',
@@ -411,7 +409,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'area.query',
           targetState: 'area.results',
           endpoint: '',
@@ -419,7 +417,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'area.query',
           targetState: 'area.results',
           endpoint: '{{state.endpoint}}',
@@ -427,7 +425,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -436,7 +434,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -445,7 +443,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -454,7 +452,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -463,7 +461,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -472,7 +470,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.searchInput(
+        () => MpSearchInput(
           stateKey: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -484,21 +482,19 @@ void main() {
 
     test('search namespace helpers reject invalid configuration', () {
       expect(
-        () => Mp.search.clear(
+        () => MpSearch.clear(
           queryState: 'Area.query',
           targetState: 'area.results',
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.clear(
-          queryState: 'area.query',
-          targetState: 'auth.token',
-        ),
+        () =>
+            MpSearch.clear(queryState: 'area.query', targetState: 'auth.token'),
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'Area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -506,7 +502,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'auth.token',
           endpoint: '/areas/search',
@@ -514,7 +510,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '',
@@ -522,7 +518,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -531,7 +527,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '{{state.endpoint}}',
@@ -539,7 +535,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -548,7 +544,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -557,7 +553,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -566,7 +562,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -575,7 +571,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -584,7 +580,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -593,7 +589,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'Area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -601,7 +597,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'area.query',
           targetState: 'auth.token',
           endpoint: '/areas/search',
@@ -609,7 +605,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '',
@@ -617,7 +613,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '{{state.endpoint}}',
@@ -625,7 +621,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -634,7 +630,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -643,7 +639,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -652,7 +648,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -661,7 +657,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -670,7 +666,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.loadMore(
+        () => MpSearch.loadMore(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -679,7 +675,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.search.input(
+        () => MpSearch.input(
           stateKey: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -687,14 +683,14 @@ void main() {
         returnsNormally,
       );
       expect(
-        () => Mp.search.clear(
+        () => MpSearch.clear(
           queryState: 'area.query',
           targetState: 'area.results',
         ),
         returnsNormally,
       );
       expect(
-        () => Mp.search.refresh(
+        () => MpSearch.refresh(
           queryState: 'area.query',
           targetState: 'area.results',
           endpoint: '/areas/search',
@@ -705,75 +701,75 @@ void main() {
 
     test('core design widget helpers reject invalid configuration', () {
       expect(
-        () => Mp.padding(all: -1, child: Mp.text('Hi')),
+        () => MpPadding(all: -1, child: MpText('Hi')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.container(width: -1, child: Mp.text('Hi')),
+        () => MpContainer(width: -1, child: MpText('Hi')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.container(backgroundColor: '#FFF', child: Mp.text('Hi')),
+        () => MpContainer(backgroundColor: '#FFF', child: MpText('Hi')),
         throwsArgumentError,
       );
-      expect(() => Mp.divider(thickness: -1), throwsArgumentError);
-      expect(() => Mp.divider(color: '#FFF'), throwsArgumentError);
-      expect(() => Mp.icon(''), throwsArgumentError);
-      expect(() => Mp.icon('video'), throwsArgumentError);
-      expect(() => Mp.listTile(title: ''), throwsArgumentError);
+      expect(() => MpDivider(thickness: -1), throwsArgumentError);
+      expect(() => MpDivider(color: '#FFF'), throwsArgumentError);
+      expect(() => MpIcon(''), throwsArgumentError);
+      expect(() => MpIcon('video'), throwsArgumentError);
+      expect(() => MpListTile(title: ''), throwsArgumentError);
       expect(
-        () => Mp.listTile(title: 'Profile', leadingIcon: 'video'),
+        () => MpListTile(title: 'Profile', leadingIcon: 'video'),
         throwsArgumentError,
       );
-      expect(() => Mp.chip(label: ''), throwsArgumentError);
-      expect(() => Mp.chip(label: 'New', tone: 'brand'), throwsArgumentError);
-      expect(() => Mp.badge(label: ''), throwsArgumentError);
-      expect(() => Mp.badge(label: 'New', tone: 'brand'), throwsArgumentError);
+      expect(() => MpChip(label: ''), throwsArgumentError);
+      expect(() => MpChip(label: 'New', tone: 'brand'), throwsArgumentError);
+      expect(() => MpBadge(label: ''), throwsArgumentError);
+      expect(() => MpBadge(label: 'New', tone: 'brand'), throwsArgumentError);
     });
 
     test('future display and layout helpers reject invalid configuration', () {
-      expect(() => Mp.alert(title: '', tone: 'info'), throwsArgumentError);
-      expect(() => Mp.alert(title: 'Hi', tone: 'brand'), throwsArgumentError);
-      expect(() => Mp.alert(title: 'Hi', icon: 'video'), throwsArgumentError);
-      expect(() => Mp.avatar(), throwsArgumentError);
+      expect(() => MpAlert(title: '', tone: 'info'), throwsArgumentError);
+      expect(() => MpAlert(title: 'Hi', tone: 'brand'), throwsArgumentError);
+      expect(() => MpAlert(title: 'Hi', icon: 'video'), throwsArgumentError);
+      expect(() => MpAvatar(), throwsArgumentError);
       expect(
-        () => Mp.avatar(initials: 'MH', icon: 'person'),
+        () => MpAvatar(initials: 'MH', icon: 'person'),
         throwsArgumentError,
       );
-      expect(() => Mp.avatar(icon: 'person', size: 0), throwsArgumentError);
+      expect(() => MpAvatar(icon: 'person', size: 0), throwsArgumentError);
       expect(
-        () => Mp.grid(children: const <MpNode>[], columns: 2),
-        throwsArgumentError,
-      );
-      expect(
-        () => Mp.grid(children: <MpNode>[Mp.text('Hi')], columns: 7),
+        () => MpGrid(children: const <MpNode>[], columns: 2),
         throwsArgumentError,
       );
       expect(
-        () => Mp.wrap(children: const <MpNode>[], spacing: 8),
+        () => MpGrid(children: <MpNode>[MpText('Hi')], columns: 7),
         throwsArgumentError,
       );
-      expect(() => Mp.progress(value: -1), throwsArgumentError);
-      expect(() => Mp.progress(value: 2, max: 1), throwsArgumentError);
       expect(
-        () => Mp.emptyState(
+        () => MpWrap(children: const <MpNode>[], spacing: 8),
+        throwsArgumentError,
+      );
+      expect(() => MpProgress(value: -1), throwsArgumentError);
+      expect(() => MpProgress(value: 2, max: 1), throwsArgumentError);
+      expect(
+        () => MpEmptyState(
           title: 'Empty',
-          action: Mp.state.set('empty.retry', true),
+          action: MpState.set('empty.retry', true),
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.emptyState(title: 'Empty', actionLabel: 'Retry'),
+        () => MpEmptyState(title: 'Empty', actionLabel: 'Retry'),
         throwsArgumentError,
       );
       expect(
-        () => Mp.section(title: '', child: Mp.text('Body')),
+        () => MpSection(title: '', child: MpText('Body')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.section(
+        () => MpSection(
           title: 'Featured',
-          child: Mp.text('Body'),
+          child: MpText('Body'),
           actionLabel: 'View all',
         ),
         throwsArgumentError,
@@ -782,123 +778,119 @@ void main() {
 
     test('safe layout primitives reject invalid configuration', () {
       expect(
-        () => Mp.align(alignment: 'middle', child: Mp.text('Hi')),
+        () => MpAlign(alignment: 'middle', child: MpText('Hi')),
         throwsArgumentError,
       );
-      expect(() => Mp.spacer(flex: 0), throwsArgumentError);
+      expect(() => MpSpacer(flex: 0), throwsArgumentError);
+      expect(() => MpListView(children: const <MpNode>[]), throwsArgumentError);
       expect(
-        () => Mp.listView(children: const <MpNode>[]),
-        throwsArgumentError,
-      );
-      expect(
-        () => Mp.listView(children: <MpNode>[Mp.text('Hi')], spacing: -1),
+        () => MpListView(children: <MpNode>[MpText('Hi')], spacing: -1),
         throwsArgumentError,
       );
       expect(
-        () => Mp.listView(children: <MpNode>[Mp.text('Hi')], paddingLeft: -1),
+        () => MpListView(children: <MpNode>[MpText('Hi')], paddingLeft: -1),
         throwsArgumentError,
       );
     });
 
     test('visual layout primitives reject invalid configuration', () {
       expect(
-        () => Mp.opacity(opacity: -0.1, child: Mp.text('Hi')),
+        () => MpOpacity(opacity: -0.1, child: MpText('Hi')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.opacity(opacity: 1.1, child: Mp.text('Hi')),
+        () => MpOpacity(opacity: 1.1, child: MpText('Hi')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.aspectRatio(aspectRatio: 0, child: Mp.text('Hi')),
+        () => MpAspectRatio(aspectRatio: 0, child: MpText('Hi')),
         throwsArgumentError,
       );
-      expect(() => Mp.stack(children: const <MpNode>[]), throwsArgumentError);
+      expect(() => MpStack(children: const <MpNode>[]), throwsArgumentError);
       expect(
-        () => Mp.stack(alignment: 'middle', children: <MpNode>[Mp.text('Hi')]),
+        () => MpStack(alignment: 'middle', children: <MpNode>[MpText('Hi')]),
         throwsArgumentError,
       );
-      expect(() => Mp.positioned(child: Mp.text('Hi')), throwsArgumentError);
+      expect(() => MpPositioned(child: MpText('Hi')), throwsArgumentError);
       expect(
-        () => Mp.positioned(top: -1, child: Mp.text('Hi')),
-        throwsArgumentError,
-      );
-      expect(
-        () => Mp.positioned(left: 1, right: 1, width: 10, child: Mp.text('Hi')),
+        () => MpPositioned(top: -1, child: MpText('Hi')),
         throwsArgumentError,
       );
       expect(
-        () =>
-            Mp.positioned(top: 1, bottom: 1, height: 10, child: Mp.text('Hi')),
+        () => MpPositioned(left: 1, right: 1, width: 10, child: MpText('Hi')),
+        throwsArgumentError,
+      );
+      expect(
+        () => MpPositioned(top: 1, bottom: 1, height: 10, child: MpText('Hi')),
         throwsArgumentError,
       );
     });
 
     test('flex sizing primitives reject invalid configuration', () {
       expect(
-        () => Mp.expanded(flex: 0, child: Mp.text('Hi')),
+        () => MpExpanded(flex: 0, child: MpText('Hi')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.flexible(flex: -1, child: Mp.text('Hi')),
+        () => MpFlexible(flex: -1, child: MpText('Hi')),
         throwsArgumentError,
       );
       expect(
-        () => Mp.flexible(fit: 'fill', child: Mp.text('Hi')),
+        () => MpFlexible(fit: 'fill', child: MpText('Hi')),
         throwsArgumentError,
       );
 
-      final expanded = Mp.expanded(child: Mp.text('Hi'));
-      final flexible = Mp.flexible(child: Mp.text('Hi'));
+      final expanded = MpExpanded(child: MpText('Hi'));
+      final flexible = MpFlexible(child: MpText('Hi'));
       expect(expanded.props, <String, Object?>{'flex': 1});
       expect(flexible.props, <String, Object?>{'fit': 'loose', 'flex': 1});
     });
 
     test('runtime parity helpers reject invalid required fields', () {
       expect(
-        () => Mp.backendBuilder(requestId: '', endpoint: 'home/bootstrap'),
+        () => MpBackendBuilder(requestId: '', endpoint: 'home/bootstrap'),
         throwsArgumentError,
       );
-      expect(() => Mp.backend.call(endpoint: ''), throwsArgumentError);
+      expect(() => MpBackend.call(endpoint: ''), throwsArgumentError);
       expect(
-        () => Mp.pagedBackendBuilder(
+        () => MpPagedBackendBuilder(
           requestId: 'coupons',
           endpoint: 'coupons/page',
-          itemTemplate: Mp.text('{{item.title}}'),
+          itemTemplate: MpText('{{item.title}}'),
           limit: 0,
         ),
         throwsArgumentError,
       );
-      expect(() => Mp.navigation.openScreen(''), throwsArgumentError);
+      expect(() => MpNavigation.openScreen(''), throwsArgumentError);
     });
 
     test('state and router helpers reject invalid configuration', () {
       expect(
-        () => Mp.stateBuilder(keys: const <String>[], child: Mp.text('Count')),
+        () => MpStateBuilder(keys: const <String>[], child: MpText('Count')),
         throwsArgumentError,
       );
-      expect(() => Mp.state.set('auth.token', 'secret'), throwsArgumentError);
-      expect(() => Mp.state.increment('Count'), throwsArgumentError);
-      expect(() => Mp.action.sequence(const <MpAction>[]), throwsArgumentError);
-      expect(() => Mp.router.push(''), throwsArgumentError);
+      expect(() => MpState.set('auth.token', 'secret'), throwsArgumentError);
+      expect(() => MpState.increment('Count'), throwsArgumentError);
+      expect(() => MpAction.sequence(const <MpAction>[]), throwsArgumentError);
+      expect(() => MpRouter.push(''), throwsArgumentError);
     });
 
     test('cache helpers reject invalid configuration', () {
-      expect(() => Mp.cache.state.set('../history', true), throwsArgumentError);
+      expect(() => MpCache.state.set('../history', true), throwsArgumentError);
       expect(
-        () => Mp.cache.set('history', true, bucket: 'session'),
+        () => MpCache.set('history', true, bucket: 'session'),
         throwsArgumentError,
       );
       expect(
-        () => Mp.cache.state.set('history', true, priority: 'hostPinned'),
+        () => MpCache.state.set('history', true, priority: 'hostPinned'),
         throwsArgumentError,
       );
       expect(
-        () => Mp.cache.state.set('history', true, ttl: Duration.zero),
+        () => MpCache.state.set('history', true, ttl: Duration.zero),
         throwsArgumentError,
       );
       expect(
-        () => Mp.cache.state.get('history', targetState: 'auth.token'),
+        () => MpCache.state.get('history', targetState: 'auth.token'),
         throwsArgumentError,
       );
     });
@@ -909,22 +901,18 @@ void main() {
         MpOption(value: 'arts', label: 'Arts'),
       ];
 
-      expect(() => Mp.form(children: const <MpNode>[]), throwsArgumentError);
+      expect(() => MpForm(children: const <MpNode>[]), throwsArgumentError);
       expect(
-        () => Mp.textInput(name: 'email', label: 'Email', minLength: -1),
+        () => MpTextInput(name: 'email', label: 'Email', minLength: -1),
         throwsArgumentError,
       );
       expect(
-        () => Mp.textArea(
-          name: 'essay',
-          label: 'Essay',
-          minLines: 6,
-          maxLines: 4,
-        ),
+        () =>
+            MpTextArea(name: 'essay', label: 'Essay', minLines: 6, maxLines: 4),
         throwsArgumentError,
       );
       expect(
-        () => Mp.dropdown(
+        () => MpDropdown(
           name: 'program',
           label: 'Program',
           options: const <MpOption>[],
@@ -932,7 +920,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.radioGroup(
+        () => MpRadioGroup(
           name: 'level',
           label: 'Level',
           options: options,
@@ -941,7 +929,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.dropdown(
+        () => MpDropdown(
           name: 'program',
           label: 'Program',
           options: const <MpOption>[
@@ -952,14 +940,14 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.formSubmit(label: 'Submit', endpoint: ''),
+        () => MpFormSubmit(label: 'Submit', endpoint: ''),
         throwsArgumentError,
       );
       expect(
-        () => Mp.toast(message: 'Saved', durationMs: 0),
+        () => MpAction.toast(message: 'Saved', durationMs: 0),
         throwsArgumentError,
       );
-      expect(() => Mp.dialog(message: ''), throwsArgumentError);
+      expect(() => MpDialog.show(message: ''), throwsArgumentError);
     });
   });
 }

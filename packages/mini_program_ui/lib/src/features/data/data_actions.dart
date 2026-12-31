@@ -11,12 +11,9 @@ final RegExp _jsonAssetPathPattern = RegExp(
   r'^[A-Za-z0-9_-]+(?:/[A-Za-z0-9_.-]+)*\.json$',
 );
 
-final class MpDataActions {
-  /// Creates artifact-local data helpers.
-  const MpDataActions();
-
+abstract final class MpData {
   /// Loads and indexes a JSON resource from the immutable artifact assets.
-  MpAction loadJsonAsset({
+  static MpAction loadJsonAsset({
     required String id,
     required String asset,
     Duration ttl = const Duration(days: 30),
@@ -51,7 +48,7 @@ final class MpDataActions {
   }
 
   /// Searches an already loaded artifact-local JSON resource.
-  MpAction search({
+  static MpAction search({
     required String resourceId,
     required String query,
     required List<String> fields,

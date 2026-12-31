@@ -2,14 +2,12 @@ import '../../core/authoring_validation.dart';
 import '../../core/mp_action.dart';
 
 /// Foreground voice recording controlled by an optional trusted host provider.
-final class MpMicrophoneActions {
-  const MpMicrophoneActions();
-
+abstract final class MpMicrophone {
   /// Records until [stop], cancellation, backgrounding, or a host limit.
   ///
   /// Must be invoked by a user gesture. This action completes when recording
   /// finishes; use a separate button for [stop]. The host may reduce the limit.
-  MpAction record({
+  static MpAction record({
     int maxDurationSeconds = 60,
     required String targetState,
     String? statusState,
@@ -39,8 +37,8 @@ final class MpMicrophoneActions {
   }
 
   /// Finalizes this mini-program's active recording into the original target.
-  MpAction stop() => MpAction('microphone.stop');
+  static MpAction stop() => MpAction('microphone.stop');
 
   /// Discards this mini-program's active recording, preserving previous data.
-  MpAction cancel() => MpAction('microphone.cancel');
+  static MpAction cancel() => MpAction('microphone.cancel');
 }

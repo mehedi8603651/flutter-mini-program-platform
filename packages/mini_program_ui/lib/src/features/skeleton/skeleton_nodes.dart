@@ -13,10 +13,8 @@ enum MpSkeletonVariant {
   final String wireName;
 }
 
-final class MpSkeleton {
-  const MpSkeleton();
-
-  MpNode box({
+abstract final class MpSkeleton {
+  static MpNode box({
     double? width,
     double? height,
     double radius = 8,
@@ -29,7 +27,7 @@ final class MpSkeleton {
     colorToken: colorToken,
   );
 
-  MpNode text({
+  static MpNode text({
     double? width,
     double height = 14,
     double radius = 4,
@@ -42,14 +40,14 @@ final class MpSkeleton {
     colorToken: colorToken,
   );
 
-  MpNode circle({required double size, String? colorToken}) =>
+  static MpNode circle({required double size, String? colorToken}) =>
       buildSkeletonNode(
         variant: MpSkeletonVariant.circle.wireName,
         size: size,
         colorToken: colorToken,
       );
 
-  MpNode card({
+  static MpNode card({
     double? width,
     double height = 160,
     double radius = 12,
@@ -62,7 +60,7 @@ final class MpSkeleton {
     colorToken: colorToken,
   );
 
-  MpNode list({
+  static MpNode list({
     int count = 3,
     double? width,
     double itemHeight = 72,

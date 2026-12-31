@@ -5,16 +5,14 @@ void main() {
   group('artifact data actions', () {
     test('serialize load and search actions', () {
       expect(
-        Mp.data
-            .loadJsonAsset(
-              id: 'bd_locations',
-              asset: 'data/bd_locations.json',
-              ttl: const Duration(days: 30),
-              statusState: 'location.resource_status',
-              errorState: 'location.resource_error',
-              requestId: 'load-locations',
-            )
-            .toJson(),
+        MpData.loadJsonAsset(
+          id: 'bd_locations',
+          asset: 'data/bd_locations.json',
+          ttl: const Duration(days: 30),
+          statusState: 'location.resource_status',
+          errorState: 'location.resource_error',
+          requestId: 'load-locations',
+        ).toJson(),
         <String, Object?>{
           'type': 'data.loadJsonAsset',
           'props': <String, Object?>{
@@ -30,15 +28,13 @@ void main() {
       );
 
       expect(
-        Mp.data
-            .search(
-              resourceId: 'bd_locations',
-              query: '{{state.location.query}}',
-              fields: const <String>['name', 'district.name'],
-              itemsPath: 'locations',
-              targetState: 'location.results',
-            )
-            .toJson(),
+        MpData.search(
+          resourceId: 'bd_locations',
+          query: '{{state.location.query}}',
+          fields: const <String>['name', 'district.name'],
+          itemsPath: 'locations',
+          targetState: 'location.results',
+        ).toJson(),
         <String, Object?>{
           'type': 'data.search',
           'props': <String, Object?>{
@@ -56,18 +52,18 @@ void main() {
 
     test('rejects unsafe resources and invalid search options', () {
       expect(
-        () => Mp.data.loadJsonAsset(id: 'places', asset: '../places.json'),
+        () => MpData.loadJsonAsset(id: 'places', asset: '../places.json'),
         throwsArgumentError,
       );
       expect(
-        () => Mp.data.loadJsonAsset(
+        () => MpData.loadJsonAsset(
           id: 'places',
           asset: 'https://example.com/places.json',
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.data.search(
+        () => MpData.search(
           resourceId: 'places',
           query: 'dhaka',
           fields: const <String>[],
@@ -80,13 +76,13 @@ void main() {
 
   group('data presentation widgets', () {
     test('serialize controlled search and horizontal collections', () {
-      final action = Mp.data.search(
+      final action = MpData.search(
         resourceId: 'places',
         query: '{{state.location.query}}',
         fields: const <String>['name'],
         targetState: 'location.results',
       );
-      final search = Mp.searchField(
+      final search = MpSearchField(
         stateKey: 'location.query',
         hint: 'Dhaka',
         onChanged: action,
@@ -97,39 +93,39 @@ void main() {
       expect(search.props['debounceMs'], 300);
       expect(search.props['onChanged'], isA<Map<String, Object?>>());
 
-      final list = Mp.listView(
+      final list = MpListView(
         direction: 'horizontal',
         height: 150,
         spacing: 12,
-        children: <MpNode>[Mp.text('One'), Mp.text('Two')],
+        children: <MpNode>[MpText('One'), MpText('Two')],
       );
       expect(list.props, containsPair('direction', 'horizontal'));
       expect(list.props, containsPair('height', 150));
 
-      final repeat = Mp.repeat(
+      final repeat = MpRepeat(
         source: '{{state.items}}',
         direction: 'horizontal',
         height: 120,
-        itemTemplate: Mp.text('{{item.name}}'),
+        itemTemplate: MpText('{{item.name}}'),
       );
       expect(repeat.props, containsPair('direction', 'horizontal'));
       expect(repeat.props, containsPair('height', 120));
     });
 
     test('serializes line chart and refresh root', () {
-      final chart = Mp.lineChart(
+      final chart = MpLineChart(
         source: '{{state.forecast.hourly}}',
         valueField: 'temperature',
         labelField: 'time.label',
         unit: 'C',
-        empty: Mp.text('No data'),
+        empty: MpText('No data'),
       );
       expect(chart.type, 'lineChart');
       expect(chart.props, containsPair('maxPoints', 200));
       expect(chart.props['empty'], isA<Map<String, Object?>>());
 
-      final refresh = Mp.refreshIndicator(
-        action: Mp.action.call('refreshForecast'),
+      final refresh = MpRefreshIndicator(
+        action: MpAction.call('refreshForecast'),
         child: chart,
         semanticsLabel: 'Refresh forecast',
       );
@@ -140,14 +136,14 @@ void main() {
 
     test('rejects invalid collection and chart bounds', () {
       expect(
-        () => Mp.listView(
+        () => MpListView(
           direction: 'horizontal',
-          children: <MpNode>[Mp.text('One')],
+          children: <MpNode>[MpText('One')],
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.lineChart(
+        () => MpLineChart(
           source: '{{state.values}}',
           valueField: 'value',
           height: 20,
@@ -155,7 +151,7 @@ void main() {
         throwsArgumentError,
       );
       expect(
-        () => Mp.lineChart(
+        () => MpLineChart(
           source: '{{state.values}}',
           valueField: 'value',
           minY: 10,

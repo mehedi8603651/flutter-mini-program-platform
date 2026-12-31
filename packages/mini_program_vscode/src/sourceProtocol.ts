@@ -40,7 +40,7 @@ export function sourceKey(root: string, file: string): string | undefined {
 
 export function completionKind(prefix: string): string | undefined {
   if (/\{\{state\.[\w.]*$/.test(prefix)) return 'state';
-  const match = /Mp\.router\.(pushNamed|goNamed|replaceNamed|push|replace|reset)\(\s*['"][\w.-]*$/.exec(prefix);
+  const match = /MpRouter\.(pushNamed|goNamed|replaceNamed|push|replace|reset|popToScreen)\(\s*['"][\w.-]*$/.exec(prefix);
   if (match) return match[1].endsWith('Named') ? 'route' : 'screen';
   return undefined;
 }

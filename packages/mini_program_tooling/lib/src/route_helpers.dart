@@ -128,7 +128,7 @@ Future<void> generateRouteHelpers(File output, MpRouteRegistry registry) async {
     while (!methods.add(method)) {
       method = '${method}_';
     }
-    src.writeln('  static MpAction $method($params) => Mp.router.pushNamed(');
+    src.writeln('  static MpAction $method($params) => MpRouter.pushNamed(');
     src.writeln("    '$route',");
     if (pathPairs.isNotEmpty) {
       src.writeln("    pathParameters: {${pathPairs.join(', ')}},");

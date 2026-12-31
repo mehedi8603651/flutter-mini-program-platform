@@ -4,17 +4,15 @@ import 'package:test/test.dart';
 void main() {
   test('QR generator serializes deterministic presentation options', () {
     expect(
-      Mp.qr
-          .generate(
-            value: 'https://example.com',
-            size: 240,
-            padding: 16,
-            foregroundColor: '#101820',
-            backgroundColor: '#FFFFFF',
-            errorCorrection: 'high',
-            semanticLabel: 'Example QR code',
-          )
-          .toJson(),
+      MpQr.generate(
+        value: 'https://example.com',
+        size: 240,
+        padding: 16,
+        foregroundColor: '#101820',
+        backgroundColor: '#FFFFFF',
+        errorCorrection: 'high',
+        semanticLabel: 'Example QR code',
+      ).toJson(),
       <String, Object?>{
         'type': 'qrCode',
         'props': <String, Object?>{
@@ -33,16 +31,14 @@ void main() {
 
   test('QR scan serializes accepted runtime options', () {
     expect(
-      Mp.qr
-          .scan(
-            allowTorch: false,
-            timeout: const Duration(seconds: 20),
-            targetState: 'qr.result',
-            statusState: 'qr.status',
-            errorState: 'qr.error',
-            requestId: 'scan-one',
-          )
-          .toJson(),
+      MpQr.scan(
+        allowTorch: false,
+        timeout: const Duration(seconds: 20),
+        targetState: 'qr.result',
+        statusState: 'qr.status',
+        errorState: 'qr.error',
+        requestId: 'scan-one',
+      ).toJson(),
       <String, Object?>{
         'type': 'qr.scan',
         'props': <String, Object?>{
@@ -58,22 +54,22 @@ void main() {
   });
 
   test('QR APIs reject unsafe bounds and state keys', () {
-    expect(() => Mp.qr.generate(value: 'value', size: 95), throwsArgumentError);
+    expect(() => MpQr.generate(value: 'value', size: 95), throwsArgumentError);
     expect(
-      () => Mp.qr.generate(value: 'value', size: 100, padding: 50),
+      () => MpQr.generate(value: 'value', size: 100, padding: 50),
       throwsArgumentError,
     );
     expect(
-      () => Mp.qr.generate(value: 'value', errorCorrection: 'maximum'),
+      () => MpQr.generate(value: 'value', errorCorrection: 'maximum'),
       throwsArgumentError,
     );
     expect(
-      () => Mp.qr.scan(
+      () => MpQr.scan(
         timeout: const Duration(milliseconds: 999),
         targetState: 'qr.result',
       ),
       throwsArgumentError,
     );
-    expect(() => Mp.qr.scan(targetState: 'qr..result'), throwsArgumentError);
+    expect(() => MpQr.scan(targetState: 'qr..result'), throwsArgumentError);
   });
 }

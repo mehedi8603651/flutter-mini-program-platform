@@ -142,7 +142,7 @@ export function registerSourceTools(context: vscode.ExtensionContext, output: vs
           const affected = range(doc, issue);
           if (!affected.intersection(selection)) continue;
           const action = new vscode.CodeAction(issue.code === 'mp.https' ? 'Use HTTPS' :
-            'Use positive value', vscode.CodeActionKind.QuickFix);
+            issue.code === 'mp.parameter' ? 'Rename to ' + issue.replacement : 'Use positive value', vscode.CodeActionKind.QuickFix);
           action.edit = new vscode.WorkspaceEdit();
           action.edit.replace(doc.uri, affected, issue.replacement);
           actions.push(action);

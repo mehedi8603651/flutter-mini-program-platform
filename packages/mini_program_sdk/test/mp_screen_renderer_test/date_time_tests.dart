@@ -37,17 +37,17 @@ void _mpDateTimeTests() {
   group('date/time fields', () {
     test('date/time validator accepts all three pure-Dart builders', () {
       for (final field in [
-        Mp.dateTime.dateField(
+        MpDateTime.dateField(
           stateKey: 'booking.date',
           label: 'Date',
           initialValue: '2026-10-25',
         ),
-        Mp.dateTime.timeField(
+        MpDateTime.timeField(
           stateKey: 'booking.time',
           label: 'Time',
           initialValue: '14:30',
         ),
-        Mp.dateTime.dateRangeField(
+        MpDateTime.dateRangeField(
           stateKey: 'booking.stay',
           label: 'Stay',
           initialValue: {'start': '2026-10-25', 'end': '2026-10-28'},
@@ -85,7 +85,7 @@ void _mpDateTimeTests() {
         ];
         for (final changes in invalidProps) {
           final screen = _dateTimeScreen(
-            Mp.dateTime.dateField(stateKey: 'booking.date', label: 'Date'),
+            MpDateTime.dateField(stateKey: 'booking.date', label: 'Date'),
           );
           (screen['root']['props'] as Map).addAll(changes);
           expect(
@@ -98,8 +98,8 @@ void _mpDateTimeTests() {
           );
         }
         for (final field in [
-          Mp.dateTime.timeField(stateKey: 'booking.time', label: 'Time'),
-          Mp.dateTime.dateRangeField(stateKey: 'booking.stay', label: 'Stay'),
+          MpDateTime.timeField(stateKey: 'booking.time', label: 'Time'),
+          MpDateTime.dateRangeField(stateKey: 'booking.stay', label: 'Stay'),
         ]) {
           final screen = _dateTimeScreen(field);
           screen['root']['props']['initialValue'] = field.type == 'timeField'
@@ -114,9 +114,9 @@ void _mpDateTimeTests() {
           );
         }
         final children = _dateTimeScreen(
-          Mp.dateTime.timeField(stateKey: 'booking.time', label: 'Time'),
+          MpDateTime.timeField(stateKey: 'booking.time', label: 'Time'),
         );
-        children['root']['children'] = [Mp.text('Invalid child').toJson()];
+        children['root']['children'] = [MpText('Invalid child').toJson()];
         expect(
           () => const MpScreenValidator().validate(
             children,
@@ -137,13 +137,13 @@ void _mpDateTimeTests() {
             backendStore: backend,
             stateManager: state,
             screenJson: _dateTimeScreen(
-              Mp.dateTime.dateField(
+              MpDateTime.dateField(
                 stateKey: 'booking.date',
                 label: 'Delivery date',
                 initialValue: '2026-10-25',
                 minDate: '2026-10-01',
                 maxDate: '2026-10-31',
-                onChanged: Mp.state.set(
+                onChanged: MpState.set(
                   'booking.confirmed',
                   '{{state.booking.date}}',
                 ),
@@ -179,7 +179,7 @@ void _mpDateTimeTests() {
           stateManager: state,
           alwaysUse24HourFormat: true,
           screenJson: _dateTimeScreen(
-            Mp.dateTime.timeField(
+            MpDateTime.timeField(
               stateKey: 'booking.time',
               label: 'Time',
               initialValue: '09:15',
@@ -218,7 +218,7 @@ void _mpDateTimeTests() {
         final state = MpStateManager();
         final backend = MiniProgramBackendStore();
         final screen = _dateTimeScreen(
-          Mp.dateTime.dateRangeField(
+          MpDateTime.dateRangeField(
             stateKey: 'booking.stay',
             label: 'Stay',
             minDate: '2026-10-01',
@@ -270,23 +270,23 @@ void _mpDateTimeTests() {
           final state = MpStateManager();
           final backend = MiniProgramBackendStore();
           final field = switch (kind) {
-            'date' => Mp.dateTime.dateField(
+            'date' => MpDateTime.dateField(
               stateKey: 'booking.value',
               label: 'Date',
               initialValue: '2026-10-25',
-              onChanged: Mp.state.set('changed', true),
+              onChanged: MpState.set('changed', true),
             ),
-            'time' => Mp.dateTime.timeField(
+            'time' => MpDateTime.timeField(
               stateKey: 'booking.value',
               label: 'Time',
               initialValue: '14:30',
-              onChanged: Mp.state.set('changed', true),
+              onChanged: MpState.set('changed', true),
             ),
-            _ => Mp.dateTime.dateRangeField(
+            _ => MpDateTime.dateRangeField(
               stateKey: 'booking.value',
               label: 'Range',
               initialValue: {'start': '2026-10-25', 'end': '2026-10-28'},
-              onChanged: Mp.state.set('changed', true),
+              onChanged: MpState.set('changed', true),
             ),
           };
           await tester.pumpWidget(
@@ -324,7 +324,7 @@ void _mpDateTimeTests() {
           backendStore: backend,
           stateManager: state,
           screenJson: _dateTimeScreen(
-            Mp.dateTime.dateField(stateKey: 'booking.date', label: 'Date'),
+            MpDateTime.dateField(stateKey: 'booking.date', label: 'Date'),
           ),
         ),
       );
@@ -348,7 +348,7 @@ void _mpDateTimeTests() {
             backendStore: backend,
             stateManager: state,
             screenJson: _dateTimeScreen(
-              Mp.dateTime.dateField(
+              MpDateTime.dateField(
                 stateKey: 'booking.date',
                 label: 'Date',
                 initialValue: '2026-10-25',
@@ -400,24 +400,24 @@ void _mpDateTimeTests() {
           ],
         );
         final screen = _dateTimeScreen(
-          Mp.form(
+          MpForm(
             children: [
-              Mp.dateTime.dateField(
+              MpDateTime.dateField(
                 stateKey: 'booking.date',
                 label: 'Date',
                 required: true,
               ),
-              Mp.dateTime.timeField(
+              MpDateTime.timeField(
                 stateKey: 'booking.time',
                 label: 'Time',
                 initialValue: '14:30',
               ),
-              Mp.dateTime.dateRangeField(
+              MpDateTime.dateRangeField(
                 stateKey: 'booking.stay',
                 label: 'Stay',
                 initialValue: {'start': '2026-10-25', 'end': '2026-10-28'},
               ),
-              Mp.formSubmit(label: 'Book', endpoint: '/book'),
+              MpFormSubmit(label: 'Book', endpoint: '/book'),
             ],
           ),
         );
@@ -460,7 +460,7 @@ void _mpDateTimeTests() {
             stateManager: state,
             isForeground: !hidden,
             screenJson: _dateTimeScreen(
-              Mp.dateTime.dateField(
+              MpDateTime.dateField(
                 stateKey: 'booking.date',
                 label: 'Date',
                 enabled: hidden,
@@ -500,7 +500,7 @@ void _mpDateTimeTests() {
             miniProgramId: changed && change == 'app' ? 'other' : 'coupon',
             isForeground: !(changed && change == 'hidden'),
             screenJson: _dateTimeScreen(
-              Mp.dateTime.dateField(
+              MpDateTime.dateField(
                 stateKey: changed && change == 'key'
                     ? 'booking.other'
                     : 'booking.date',
@@ -509,7 +509,7 @@ void _mpDateTimeTests() {
                     ? '2026-10-26'
                     : '2100-12-31',
                 enabled: !(changed && change == 'disabled'),
-                onChanged: Mp.state.set('changed', true),
+                onChanged: MpState.set('changed', true),
               ),
             ),
           );
@@ -540,7 +540,7 @@ void _mpDateTimeTests() {
             backendStore: backend,
             stateManager: state,
             screenJson: _dateTimeScreen(
-              Mp.dateTime.dateField(stateKey: 'booking.date', label: 'Date'),
+              MpDateTime.dateField(stateKey: 'booking.date', label: 'Date'),
             ),
           ),
         );
@@ -588,14 +588,14 @@ void _mpDateTimeTests() {
             backendStore: backend,
             stateManager: state,
             screenJson: _dateTimeScreen(
-              Mp.form(
+              MpForm(
                 children: [
-                  Mp.dateTime.dateField(
+                  MpDateTime.dateField(
                     stateKey: 'booking.date',
                     label: 'Date',
-                    onChanged: Mp.state.set('changed', true),
+                    onChanged: MpState.set('changed', true),
                   ),
-                  Mp.text('Value: {{form.date}}'),
+                  MpText('Value: {{form.date}}'),
                 ],
               ),
             ),
@@ -623,7 +623,7 @@ void _mpDateTimeTests() {
             backendStore: backend,
             stateManager: state,
             screenJson: _dateTimeScreen(
-              Mp.dateTime.dateField(stateKey: 'booking.date', label: 'Date'),
+              MpDateTime.dateField(stateKey: 'booking.date', label: 'Date'),
             ),
           ),
         );
@@ -657,7 +657,7 @@ void _mpDateTimeTests() {
             backendStore: backend,
             stateManager: state,
             screenJson: _dateTimeScreen(
-              Mp.dateTime.dateField(stateKey: 'booking.date', label: 'Date'),
+              MpDateTime.dateField(stateKey: 'booking.date', label: 'Date'),
             ),
           ),
         );

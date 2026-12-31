@@ -58,7 +58,7 @@ final class MpProgram {
         ? null
         : MpRouteRegistry.fromJson(metadata);
     MpNode buildRoot(MapEntry<String, MpScreenBuilder> entry) {
-      final node = entry.value().toNode(MpContext(screenId: entry.key));
+      final node = MpContext(screenId: entry.key).build(entry.value);
       return theme == null ? node : buildThemeNode(child: node, data: theme);
     }
 

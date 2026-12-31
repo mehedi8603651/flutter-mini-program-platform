@@ -10,8 +10,9 @@ test('only current editor revision can publish diagnostics', () => {
   assert.equal(currentReport('CLI starting...', 4), undefined);
 });
 test('route and state completions use the expected symbol kind', () => {
-  assert.equal(completionKind("Mp.router.pushNamed('ord"), 'route');
-  assert.equal(completionKind("Mp.router.push('p"), 'screen');
+  assert.equal(completionKind("MpRouter.pushNamed('ord"), 'route');
+  assert.equal(completionKind("MpRouter.popToScreen('p"), 'screen');
+  assert.equal(completionKind("MpRouter.push('p"), 'screen');
   assert.equal(completionKind("MpText('{{state.cart."), 'state');
   assert.equal(completionKind("MpText('ord"), undefined);
   assert.equal(sourceKey('/root','/root/mp/ui.dart'),'mp/ui.dart');

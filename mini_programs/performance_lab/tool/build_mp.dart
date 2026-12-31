@@ -18,70 +18,70 @@ Future<void> main(List<String> arguments) => writeMpBuildOutput(
 
 MpNode _screen(int page) {
   final next = page == 39 ? 0 : page + 1;
-  return Mp.initialize(
+  return MpInitialize(
     actions: [
-      Mp.state.setDefault('catalog', _catalog(page)),
-      Mp.state.setDefault('opens', 0),
+      MpState.setDefault('catalog', _catalog(page)),
+      MpState.setDefault('opens', 0),
     ],
-    child: Mp.scrollSections(
+    child: MpScrollSections(
       scrollKey: 'performance_$page',
       sections: [
-        Mp.pinnedHeader(
-          child: Mp.container(
+        MpPinnedHeader(
+          child: MpContainer(
             backgroundColor: '#FFFFFF',
-            child: Mp.row(
+            child: MpRow(
               children: [
-                Mp.heading('Performance lab', level: 2),
-                Mp.text(' page ${page + 1}/40', color: '#64748B'),
+                MpHeading('Performance lab', level: 2),
+                MpText(' page ${page + 1}/40', color: '#64748B'),
               ],
             ),
           ),
         ),
-        Mp.column(
+        MpColumn(
           children: [
-            Mp.text('Items stay in state and rows are built lazily.'),
-            Mp.repeat(
+            MpText('Items stay in state and rows are built lazily.'),
+            MpRepeat(
               source: '{{state.catalog}}',
               limit: 250,
               height: 560,
               itemKeyPath: 'id',
               spacing: 8,
-              itemTemplate: Mp.card(
+              itemTemplate: MpCard(
                 paddingAll: 8,
-                child: Mp.row(
+                child: MpRow(
                   children: [
-                    Mp.image(
+                    MpImage(
                       src: 'https://images.example.org/performance-thumb.png',
                       width: 48,
                       height: 48,
                       semanticLabel: 'Placeholder thumbnail',
                     ),
-                    Mp.column(
+                    MpColumn(
                       children: [
-                        Mp.text('{{item.title}}', weight: 'bold'),
-                        Mp.text('{{item.detail}}', color: '#64748B'),
+                        MpText('{{item.title}}', weight: MpFontWeight.bold),
+                        MpText('{{item.detail}}', color: '#64748B'),
                       ],
                     ),
                   ],
                 ),
               ),
             ),
-            Mp.row(
+            MpRow(
               children: [
-                Mp.button(
+                MpButton(
                   label: 'Open next page',
-                  action: Mp.navigation.replaceScreen('performance_$next'),
+                  onPressed: MpNavigation.replaceScreen('performance_$next'),
                 ),
-                Mp.button(
+                MpButton(
                   label: 'Count open',
-                  action: Mp.state.increment('opens'),
+                  onPressed: MpState.increment('opens'),
                 ),
               ],
             ),
-            Mp.animatedOpacity(
+            MpAnimatedOpacity(
               opacity: 0.85,
               durationMs: 180,
-              child: Mp.text('Animation and rebuild regression marker.'),
+              child: MpText('Animation and rebuild regression marker.'),
             ),
           ],
         ),

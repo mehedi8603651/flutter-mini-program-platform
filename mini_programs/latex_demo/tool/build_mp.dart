@@ -12,10 +12,10 @@ Future<void> main(List<String> arguments) => writeMpBuildOutput(
         name: 'home',
         path: '/home',
         screenId: 'latex_home',
-        screen: () => Mp.column(
+        screen: () => MpColumn(
           children: [
-            Mp.heading('LaTeX layout demo'),
-            Mp.richText(
+            MpHeading('LaTeX layout demo'),
+            MpRichText(
               spans: const [
                 MpTextSpan(
                   text: 'উদাহরণ ',
@@ -31,10 +31,10 @@ Future<void> main(List<String> arguments) => writeMpBuildOutput(
             _sample('Following text on a new line', 410),
             _sample('Equation on its own line', 235),
             _sample('Swipe the equation', 164),
-            Mp.heading('Display equation', level: 2),
-            Mp.formula(
+            MpHeading('Display equation', level: 2),
+            MpFormula(
               r'\sum_{n=1}^{\infty}\frac{1}{n^2}=\frac{\pi^2}{6}',
-              size: 24,
+              fontSize: 24,
             ),
           ],
         ),
@@ -44,17 +44,17 @@ Future<void> main(List<String> arguments) => writeMpBuildOutput(
   arguments: arguments,
 );
 
-MpNode _sample(String label, num width) => Mp.padding(
+MpNode _sample(String label, num width) => MpPadding(
   bottom: 16,
-  child: Mp.column(
+  child: MpColumn(
     children: [
-      Mp.text(label, weight: 'bold'),
-      Mp.align(
+      MpText(label, weight: MpFontWeight.bold),
+      MpAlign(
         alignment: 'topLeft',
-        child: Mp.container(
+        child: MpContainer(
           width: width,
           backgroundColor: '#EFF6F3',
-          child: Mp.mathText(_paragraph, size: 18, color: '#155E54'),
+          child: MpMathText(_paragraph, fontSize: 18, color: '#155E54'),
         ),
       ),
     ],

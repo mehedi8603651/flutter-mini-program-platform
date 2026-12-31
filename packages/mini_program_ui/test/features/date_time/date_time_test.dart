@@ -3,8 +3,7 @@ import 'package:test/test.dart';
 
 void main() {
   test('date namespace is public and emits deterministic date-field JSON', () {
-    const MpDateTime fields = Mp.dateTime;
-    final field = fields.dateField(
+    final field = MpDateTime.dateField(
       stateKey: 'booking.date',
       label: 'Booking date',
       name: 'delivery_date',
@@ -13,7 +12,7 @@ void main() {
       minDate: '2026-10-01',
       maxDate: '2026-10-31',
       required: true,
-      onChanged: Mp.state.set('booking.changed', true),
+      onChanged: MpState.set('booking.changed', true),
     );
     expect(field.toJson(), {
       'type': 'dateField',
@@ -27,14 +26,14 @@ void main() {
         'maxDate': '2026-10-31',
         'required': true,
         'enabled': true,
-        'onChanged': Mp.state.set('booking.changed', true).toJson(),
+        'onChanged': MpState.set('booking.changed', true).toJson(),
       },
       'children': <Object?>[],
     });
   });
 
   test('time field uses canonical time and has no calendar bounds', () {
-    final field = Mp.dateTime.timeField(
+    final field = MpDateTime.timeField(
       stateKey: 'booking.time',
       label: 'Time',
       initialValue: '14:30',
@@ -50,7 +49,7 @@ void main() {
 
   test('date range is copied, ordered and allows equal endpoints', () {
     final range = {'start': '2026-10-25', 'end': '2026-10-25'};
-    final field = Mp.dateTime.dateRangeField(
+    final field = MpDateTime.dateRangeField(
       stateKey: 'booking.stay',
       label: 'Stay',
       initialValue: range,
@@ -69,11 +68,11 @@ void main() {
     () {
       final program = MpProgram(
         screens: {
-          'booking': () => Mp.column(
+          'booking': () => MpColumn(
             children: [
-              Mp.dateTime.dateField(stateKey: 'booking.date', label: 'Date'),
-              Mp.dateTime.timeField(stateKey: 'booking.time', label: 'Time'),
-              Mp.dateTime.dateRangeField(
+              MpDateTime.dateField(stateKey: 'booking.date', label: 'Date'),
+              MpDateTime.timeField(stateKey: 'booking.time', label: 'Time'),
+              MpDateTime.dateRangeField(
                 stateKey: 'booking.range',
                 label: 'Range',
               ),
@@ -83,10 +82,10 @@ void main() {
       );
       expect(program.buildScreensJson(), program.buildScreensJson());
       expect(
-        Mp.dateTime
-            .dateField(stateKey: 'booking.date', label: 'Date')
-            .props
-            .containsKey('initialValue'),
+        MpDateTime.dateField(
+          stateKey: 'booking.date',
+          label: 'Date',
+        ).props.containsKey('initialValue'),
         isFalse,
       );
     },
@@ -94,54 +93,54 @@ void main() {
 
   test('authoring rejects invalid values, bounds, names and state keys', () {
     final invalid = <void Function()>[
-      () => Mp.dateTime.dateField(
+      () => MpDateTime.dateField(
         stateKey: 'booking.date',
         label: 'Date',
         initialValue: '2026-02-30',
       ),
-      () => Mp.dateTime.dateField(
+      () => MpDateTime.dateField(
         stateKey: 'booking.date',
         label: 'Date',
         initialValue: '{{state.date}}',
       ),
-      () => Mp.dateTime.dateField(
+      () => MpDateTime.dateField(
         stateKey: 'booking.date',
         label: 'Date',
         minDate: '2027-01-01',
         maxDate: '2026-01-01',
       ),
-      () => Mp.dateTime.dateField(
+      () => MpDateTime.dateField(
         stateKey: 'booking.date',
         label: 'Date',
         initialValue: '2026-10-25',
         maxDate: '2026-10-24',
       ),
-      () => Mp.dateTime.dateField(
+      () => MpDateTime.dateField(
         stateKey: 'booking.date',
         label: 'Date',
         minDate: '2026-13-01',
       ),
-      () => Mp.dateTime.timeField(
+      () => MpDateTime.timeField(
         stateKey: 'booking.time',
         label: 'Time',
         initialValue: '24:00',
       ),
-      () => Mp.dateTime.dateRangeField(
+      () => MpDateTime.dateRangeField(
         stateKey: 'booking.stay',
         label: 'Stay',
         initialValue: {'start': '2026-10-28', 'end': '2026-10-25'},
       ),
-      () => Mp.dateTime.dateRangeField(
+      () => MpDateTime.dateRangeField(
         stateKey: 'booking.stay',
         label: 'Stay',
         minDate: '2026-10-26',
         initialValue: {'start': '2026-10-25', 'end': '2026-10-28'},
       ),
-      () => Mp.dateTime.dateField(stateKey: 'booking.token', label: 'Date'),
-      () => Mp.dateTime.dateField(stateKey: 'Booking.date', label: 'Date'),
-      () => Mp.dateTime.dateField(stateKey: 'booking.date', label: ' '),
-      () => Mp.dateTime.dateField(stateKey: 'booking.date', label: 'x' * 513),
-      () => Mp.dateTime.dateField(
+      () => MpDateTime.dateField(stateKey: 'booking.token', label: 'Date'),
+      () => MpDateTime.dateField(stateKey: 'Booking.date', label: 'Date'),
+      () => MpDateTime.dateField(stateKey: 'booking.date', label: ' '),
+      () => MpDateTime.dateField(stateKey: 'booking.date', label: 'x' * 513),
+      () => MpDateTime.dateField(
         stateKey: 'booking.date',
         label: 'Date',
         name: 'bad.name',

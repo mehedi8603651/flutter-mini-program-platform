@@ -16,30 +16,32 @@ const Set<String> _allowedCacheBuckets = <String>{
 const Set<String> _allowedCachePriorities = <String>{'low', 'normal', 'high'};
 
 /// Mini-program cache action builders.
-final class MpCacheActions {
-  /// Creates cache action helpers.
-  const MpCacheActions();
-
+abstract final class MpCache {
   /// Runtime-only cache. Hosts usually clear this when the mini-program exits.
-  MpCacheBucketActions get memory => const MpCacheBucketActions._('memory');
+  static MpCacheBucketActions get memory =>
+      const MpCacheBucketActions._('memory');
 
   /// General persistent data cache.
-  MpCacheBucketActions get data => const MpCacheBucketActions._('data');
+  static MpCacheBucketActions get data => const MpCacheBucketActions._('data');
 
   /// Image metadata or image-related cache controlled by host policy.
-  MpCacheBucketActions get image => const MpCacheBucketActions._('image');
+  static MpCacheBucketActions get image =>
+      const MpCacheBucketActions._('image');
 
   /// Mini-program UI state cache, such as calculator history or selected tabs.
-  MpCacheBucketActions get state => const MpCacheBucketActions._('state');
+  static MpCacheBucketActions get state =>
+      const MpCacheBucketActions._('state');
 
   /// Audio metadata or audio-related cache controlled by host policy.
-  MpCacheBucketActions get audio => const MpCacheBucketActions._('audio');
+  static MpCacheBucketActions get audio =>
+      const MpCacheBucketActions._('audio');
 
   /// Video metadata or video-related cache controlled by host policy.
-  MpCacheBucketActions get video => const MpCacheBucketActions._('video');
+  static MpCacheBucketActions get video =>
+      const MpCacheBucketActions._('video');
 
   /// Writes [value] to the selected cache [bucket].
-  MpAction set(
+  static MpAction set(
     String key,
     Object? value, {
     String bucket = 'data',
@@ -51,7 +53,7 @@ final class MpCacheActions {
   ).set(key, value, requestId: requestId, ttl: ttl, priority: priority);
 
   /// Reads [key] from the selected cache [bucket].
-  MpAction get(
+  static MpAction get(
     String key, {
     String bucket = 'data',
     String? targetState,
@@ -65,7 +67,7 @@ final class MpCacheActions {
   );
 
   /// Checks whether [key] exists in the selected cache [bucket].
-  MpAction has(
+  static MpAction has(
     String key, {
     String bucket = 'data',
     String? targetState,
@@ -75,13 +77,16 @@ final class MpCacheActions {
   ).has(key, targetState: targetState, requestId: requestId);
 
   /// Removes [key] from the selected cache [bucket].
-  MpAction remove(String key, {String bucket = 'data', String? requestId}) =>
-      MpCacheBucketActions._(
-        _cacheBucket(bucket),
-      ).remove(key, requestId: requestId);
+  static MpAction remove(
+    String key, {
+    String bucket = 'data',
+    String? requestId,
+  }) => MpCacheBucketActions._(
+    _cacheBucket(bucket),
+  ).remove(key, requestId: requestId);
 
   /// Clears one selected cache [bucket], or all allowed buckets when omitted.
-  MpAction clear({String? bucket, String? requestId}) {
+  static MpAction clear({String? bucket, String? requestId}) {
     if (bucket == null) {
       return MpAction(
         'cache.clear',
@@ -97,14 +102,15 @@ final class MpCacheActions {
   }
 
   /// Reads app-scoped cache usage and accepted limits into state.
-  MpAction info({required String targetState, String? requestId}) => MpAction(
-    'cache.info',
-    props: <String, Object?>{
-      'targetState': requiredStateKey(targetState, 'targetState'),
-      if (requestId != null)
-        'requestId': requiredAuthoringString(requestId, 'requestId'),
-    },
-  );
+  static MpAction info({required String targetState, String? requestId}) =>
+      MpAction(
+        'cache.info',
+        props: <String, Object?>{
+          'targetState': requiredStateKey(targetState, 'targetState'),
+          if (requestId != null)
+            'requestId': requiredAuthoringString(requestId, 'requestId'),
+        },
+      );
 }
 
 /// Mini-program cache action builders for a fixed bucket.

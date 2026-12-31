@@ -7,16 +7,16 @@ MpNode buildFoodOrderCart() => page('Your cart', [
   request(
     'cart',
     'cart',
-    Mp.condition(
+    MpCondition(
       condition: cartRepository.resource.field<bool>('hasItems').bind(),
       whenTrue: stack([
         orderLines('cart', editable: true),
-        button('Checkout', Mp.router.pushNamed('checkout')),
+        button('Checkout', MpRouter.pushNamed('checkout')),
       ]),
-      whenFalse: Mp.text('Your cart is empty.'),
+      whenFalse: MpText('Your cart is empty.'),
     ),
   ),
-  button('Menu', Mp.router.go('/home'), light: true),
+  button('Menu', MpRouter.go('/home'), light: true),
 ]);
 
 MpNode checkout() => page('Review order', [
@@ -25,22 +25,22 @@ MpNode checkout() => page('Review order', [
     'orders/draft',
     stack([
       orderLines('draft'),
-      Mp.text('Delivery demo • no payment'),
-      Mp.form(
+      MpText('Delivery demo • no payment'),
+      MpForm(
         id: 'delivery',
         children: [
-          Mp.textInput(
+          MpTextInput(
             name: 'address',
             label: 'Delivery address',
             hint: 'Demo address only',
             required: true,
             maxLength: 120,
             decoration: MpInputDecoration(
-              prefix: Mp.icon('location'),
+              prefix: MpIcon('location'),
               focusedBorderColor: '#176145',
             ),
           ),
-          Mp.formSubmit(
+          MpFormSubmit(
             label: 'Save address',
             endpoint: 'delivery',
             requestId: 'saveAddress',
@@ -48,12 +48,12 @@ MpNode checkout() => page('Review order', [
           ),
         ],
       ),
-      Mp.condition(
+      MpCondition(
         condition: checkoutCubit.ready.bind(),
-        whenFalse: Mp.text('Save a demo address to continue.'),
+        whenFalse: MpText('Save a demo address to continue.'),
         whenTrue: button(
           'Place order',
-          Mp.router.replaceNamed(
+          MpRouter.replaceNamed(
             'receipt',
             extra: {'draftId': '{{backend.draft.data.draftId}}'},
           ),

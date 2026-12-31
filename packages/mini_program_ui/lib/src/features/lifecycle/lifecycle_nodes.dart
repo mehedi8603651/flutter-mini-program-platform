@@ -55,7 +55,7 @@ MpNode buildInitializeNode({
     throw ArgumentError.value(
       actions,
       'actions',
-      'Mp.initialize requires at least one action.',
+      'MpInitialize requires at least one action.',
     );
   }
   final retryDelayMs = retryDelay.inMilliseconds;
@@ -113,7 +113,7 @@ Map<String, MpAction> _actionDefinitions(Map<String, MpAction> actions) {
     throw ArgumentError.value(
       actions,
       'actions',
-      'Mp.actionScope requires from 1 to 64 actions.',
+      'MpActionScope requires from 1 to 64 actions.',
     );
   }
   return <String, MpAction>{

@@ -21,7 +21,7 @@ void _mpNfcTests() {
     final rejected =
         await _runMpAction(
               tester,
-              Mp.nfc.read(targetState: 'tag', statusState: 'status').toJson(),
+              MpNfc.read(targetState: 'tag', statusState: 'status').toJson(),
               stateManager: state,
               nfcManager: manager,
               nfcPolicy: const MiniProgramNfcPolicy(enabled: true),
@@ -46,7 +46,7 @@ void _mpNfcTests() {
       final state = MpStateManager()..set('nfc.result', {'keep': true});
       addTearDown(manager.dispose);
       addTearDown(state.dispose);
-      final action = Mp.nfc.read(
+      final action = MpNfc.read(
         targetState: 'nfc.result',
         errorState: 'nfc.error',
       );
@@ -103,13 +103,11 @@ void _mpNfcTests() {
       final result =
           await _runMpAction(
                 tester,
-                Mp.nfc
-                    .read(
-                      targetState: 'nfc.result',
-                      statusState: 'nfc.status',
-                      errorState: 'nfc.error',
-                    )
-                    .toJson(),
+                MpNfc.read(
+                  targetState: 'nfc.result',
+                  statusState: 'nfc.status',
+                  errorState: 'nfc.error',
+                ).toJson(),
                 stateManager: state,
                 nfcManager: manager,
                 nfcPolicy: const MiniProgramNfcPolicy(enabled: true),
@@ -126,7 +124,7 @@ void _mpNfcTests() {
       expect(state.get('nfc.error'), isNull);
       await _runMpAction(
         tester,
-        Mp.nfc.getState(targetState: 'availability').toJson(),
+        MpNfc.getState(targetState: 'availability').toJson(),
         stateManager: state,
         nfcManager: manager,
         nfcPolicy: const MiniProgramNfcPolicy(enabled: true),
@@ -173,9 +171,10 @@ void _mpNfcTests() {
         final result =
             await _runMpAction(
                   tester,
-                  Mp.nfc
-                      .read(targetState: 'nfc.result', errorState: 'nfc.error')
-                      .toJson(),
+                  MpNfc.read(
+                    targetState: 'nfc.result',
+                    errorState: 'nfc.error',
+                  ).toJson(),
                   stateManager: state,
                   nfcManager: manager,
                   nfcPolicy: const MiniProgramNfcPolicy(enabled: true),
@@ -199,9 +198,9 @@ void _mpNfcTests() {
     ]) {
       final document = MpProgram(
         screens: {
-          'home': () => Mp.button(
+          'home': () => MpButton(
             label: 'Read',
-            action: MpAction('nfc.read', props: props),
+            onPressed: MpAction('nfc.read', props: props),
           ),
         },
       ).buildScreensJson()['home'];

@@ -2,10 +2,8 @@ import '../../core/authoring_validation.dart';
 import '../../core/mp_action.dart';
 
 /// Host-controlled foreground flashlight actions.
-final class MpFlashlightActions {
-  const MpFlashlightActions();
-
-  MpAction turnOn({
+abstract final class MpFlashlight {
+  static MpAction turnOn({
     String? targetState,
     String? statusState,
     String? errorState,
@@ -18,7 +16,7 @@ final class MpFlashlightActions {
     requestId: requestId,
   );
 
-  MpAction turnOff({
+  static MpAction turnOff({
     String? targetState,
     String? statusState,
     String? errorState,
@@ -31,7 +29,7 @@ final class MpFlashlightActions {
     requestId: requestId,
   );
 
-  MpAction toggle({
+  static MpAction toggle({
     String? targetState,
     String? statusState,
     String? errorState,
@@ -44,7 +42,7 @@ final class MpFlashlightActions {
     requestId: requestId,
   );
 
-  MpAction getStatus({
+  static MpAction getStatus({
     required String targetState,
     String? statusState,
     String? errorState,

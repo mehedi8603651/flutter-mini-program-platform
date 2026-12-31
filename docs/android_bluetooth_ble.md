@@ -77,9 +77,9 @@ after reviewing accepted policy. A manually composed host may instead provide
 Use `package:mini_program_ui/mini_program_ui.dart`:
 
 ```dart
-Mp.bluetooth.getState(targetState: 'ble.availability');
+MpBluetooth.getState(targetState: 'ble.availability');
 
-Mp.bluetooth.scan(
+MpBluetooth.scan(
   serviceUuids: ['180d'],
   timeoutMs: 5000,
   maxDevices: 10,
@@ -89,34 +89,34 @@ Mp.bluetooth.scan(
 );
 
 // Pick a returned device in your UI; retain its opaque deviceId in state.
-Mp.bluetooth.connect(
+MpBluetooth.connect(
   deviceId: '{{state.selected_device.deviceId}}',
   targetState: 'ble.connection',
 );
 
-Mp.bluetooth.discoverServices(targetState: 'ble.services');
+MpBluetooth.discoverServices(targetState: 'ble.services');
 
-Mp.bluetooth.read(
+MpBluetooth.read(
   serviceUuid: '180d',
   characteristicUuid: '2a37',
   targetState: 'ble.value',
 );
 
-Mp.bluetooth.subscribe(
+MpBluetooth.subscribe(
   serviceUuid: '180d',
   characteristicUuid: '2a37',
   targetState: 'ble.latest_value',
 );
 
-Mp.bluetooth.write(
+MpBluetooth.write(
   serviceUuid: '{{state.selected_service}}',
   characteristicUuid: '{{state.selected_characteristic}}',
   valueHex: '0102',
 );
 
-Mp.bluetooth.unsubscribe(serviceUuid: '180d', characteristicUuid: '2a37');
-Mp.bluetooth.stopScan();
-Mp.bluetooth.disconnect();
+MpBluetooth.unsubscribe(serviceUuid: '180d', characteristicUuid: '2a37');
+MpBluetooth.stopScan();
+MpBluetooth.disconnect();
 ```
 
 Run scan, connect, discovery, read, write, and subscribe from existing explicit

@@ -3,23 +3,23 @@ import '../../../shared/components.dart';
 import '../application/cart.dart';
 
 MpNode orderLines(String key, {bool editable = false}) => stack([
-  Mp.repeat(
+  MpRepeat(
     source: '{{backend.$key.data.items}}',
     itemKeyPath: 'id',
-    itemTemplate: Mp.card(
+    itemTemplate: MpCard(
       paddingAll: 12,
       child: stack([
-        Mp.heading('{{item.name}}', size: 19),
-        Mp.text('{{item.bn}}'),
-        Mp.text('{{item.quantity}} × {{item.price}} = {{item.line}}'),
+        MpHeading('{{item.name}}', fontSize: 19),
+        MpText('{{item.bn}}'),
+        MpText('{{item.quantity}} × {{item.price}} = {{item.line}}'),
         if (editable) ...[
-          Mp.row(
+          MpRow(
             children: [
-              Mp.expanded(
+              MpExpanded(
                 child: button('−', subtractItem('{{item.id}}'), light: true),
               ),
-              Mp.sizedBox(width: 12),
-              Mp.expanded(child: button('+', addItem('{{item.id}}'))),
+              MpSizedBox(width: 12),
+              MpExpanded(child: button('+', addItem('{{item.id}}'))),
             ],
           ),
           button('Remove', removeItem('{{item.id}}'), light: true),
@@ -27,5 +27,5 @@ MpNode orderLines(String key, {bool editable = false}) => stack([
       ]),
     ),
   ),
-  Mp.heading('Total {{backend.$key.data.total}}', size: 22),
+  MpHeading('Total {{backend.$key.data.total}}', fontSize: 22),
 ]);

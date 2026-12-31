@@ -24,11 +24,11 @@ void _mpCanvasTests() {
           backendStore: backend,
           stateManager: state,
           screenJson: screen(
-            Mp.page(
-              child: Mp.theme(
+            MpPage(
+              child: MpTheme(
                 colors: {'ink': '#145E46'},
-                child: Mp.center(
-                  child: Mp.canvas(
+                child: MpCenter(
+                  child: MpCanvas(
                     viewWidth: 200,
                     viewHeight: 100,
                     semanticLabel: 'Delivery progress',

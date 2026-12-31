@@ -6,17 +6,15 @@ import '../content/image_models.dart';
 import 'media_sources.dart';
 import 'media_validation.dart';
 
-/// Controls an inline video player declared with [Mp.videoView].
-final class MpVideoActions {
-  const MpVideoActions();
-
-  MpAction play({required String playerId, String? requestId}) =>
+/// Controls an inline video player declared with [MpVideoView].
+abstract final class MpVideo {
+  static MpAction play({required String playerId, String? requestId}) =>
       buildMediaControlAction('video.play', playerId, requestId: requestId);
 
-  MpAction pause({required String playerId, String? requestId}) =>
+  static MpAction pause({required String playerId, String? requestId}) =>
       buildMediaControlAction('video.pause', playerId, requestId: requestId);
 
-  MpAction seek({
+  static MpAction seek({
     required String playerId,
     required Duration position,
     String? requestId,
@@ -29,10 +27,10 @@ final class MpVideoActions {
     },
   );
 
-  MpAction stop({required String playerId, String? requestId}) =>
+  static MpAction stop({required String playerId, String? requestId}) =>
       buildMediaControlAction('video.stop', playerId, requestId: requestId);
 
-  MpAction setMuted({
+  static MpAction setMuted({
     required String playerId,
     required bool muted,
     String? requestId,
@@ -43,7 +41,7 @@ final class MpVideoActions {
     extra: <String, Object?>{'muted': muted},
   );
 
-  MpAction setVolume({
+  static MpAction setVolume({
     required String playerId,
     required double volume,
     String? requestId,
@@ -64,7 +62,7 @@ final class MpVideoActions {
     );
   }
 
-  MpAction setSpeed({
+  static MpAction setSpeed({
     required String playerId,
     required double speed,
     String? requestId,
@@ -85,21 +83,25 @@ final class MpVideoActions {
     );
   }
 
-  MpAction enterFullscreen({required String playerId, String? requestId}) =>
-      buildMediaControlAction(
-        'video.enterFullscreen',
-        playerId,
-        requestId: requestId,
-      );
+  static MpAction enterFullscreen({
+    required String playerId,
+    String? requestId,
+  }) => buildMediaControlAction(
+    'video.enterFullscreen',
+    playerId,
+    requestId: requestId,
+  );
 
-  MpAction exitFullscreen({required String playerId, String? requestId}) =>
-      buildMediaControlAction(
-        'video.exitFullscreen',
-        playerId,
-        requestId: requestId,
-      );
+  static MpAction exitFullscreen({
+    required String playerId,
+    String? requestId,
+  }) => buildMediaControlAction(
+    'video.exitFullscreen',
+    playerId,
+    requestId: requestId,
+  );
 
-  MpAction getStatus({
+  static MpAction getStatus({
     required String playerId,
     required String targetState,
     String? requestId,
@@ -112,7 +114,7 @@ final class MpVideoActions {
     },
   );
 
-  MpAction release({required String playerId, String? requestId}) =>
+  static MpAction release({required String playerId, String? requestId}) =>
       buildMediaControlAction('video.release', playerId, requestId: requestId);
 }
 

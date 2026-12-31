@@ -217,15 +217,13 @@ Map<String, Object?> positionedConstraints({
       bottom == null &&
       width == null &&
       height == null) {
-    throw ArgumentError('Provide at least one constraint for Mp.positioned.');
+    throw ArgumentError('Provide at least one constraint for MpPositioned.');
   }
   if (left != null && right != null && width != null) {
-    throw ArgumentError('Mp.positioned cannot combine left, right, and width.');
+    throw ArgumentError('MpPositioned cannot combine left, right, and width.');
   }
   if (top != null && bottom != null && height != null) {
-    throw ArgumentError(
-      'Mp.positioned cannot combine top, bottom, and height.',
-    );
+    throw ArgumentError('MpPositioned cannot combine top, bottom, and height.');
   }
   return <String, Object?>{
     if (bottom != null) 'bottom': nonNegativeWidgetNumber(bottom, 'bottom'),

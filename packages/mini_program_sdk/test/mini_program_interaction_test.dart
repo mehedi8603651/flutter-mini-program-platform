@@ -16,15 +16,15 @@ void main() {
       await _mount(
         tester,
         controller,
-        Mp.column(
+        MpColumn(
           children: [
-            Mp.stateBuilder(
+            MpStateBuilder(
               keys: ['count'],
-              child: Mp.text('Cart: {{state.count}}'),
+              child: MpText('Cart: {{state.count}}'),
             ),
-            Mp.primaryButton(
+            MpPrimaryButton(
               label: 'Add noodles',
-              action: Mp.state.set('count', 2),
+              onPressed: MpState.set('count', 2),
             ),
           ],
         ),
@@ -51,7 +51,7 @@ void main() {
       await _mount(
         tester,
         controller,
-        Mp.primaryButton(label: 'Add', action: Mp.state.increment('count')),
+        MpPrimaryButton(label: 'Add', onPressed: MpState.increment('count')),
       );
       final before = await _drive(tester, controller.observe());
       final target = _button(before, 'Add');
@@ -80,10 +80,10 @@ void main() {
       await _mount(
         tester,
         controller,
-        Mp.form(
+        MpForm(
           children: [
-            Mp.textInput(name: 'note', label: 'Delivery note', required: true),
-            Mp.formSubmit(label: 'Submit order', endpoint: '/orders'),
+            MpTextInput(name: 'note', label: 'Delivery note', required: true),
+            MpFormSubmit(label: 'Submit order', endpoint: '/orders'),
           ],
         ),
         backend: backend,
@@ -125,9 +125,9 @@ void main() {
     await _mount(
       tester,
       controller,
-      Mp.form(
+      MpForm(
         children: [
-          Mp.dropdown(
+          MpDropdown(
             name: 'delivery',
             label: 'Delivery',
             options: [
@@ -135,9 +135,9 @@ void main() {
               MpOption(value: 'deliver', label: 'Home delivery'),
             ],
           ),
-          Mp.primaryButton(
+          MpPrimaryButton(
             label: 'Underlying button',
-            action: Mp.state.set('x', 1),
+            onPressed: MpState.set('x', 1),
           ),
         ],
       ),
@@ -162,15 +162,15 @@ void main() {
       await _mount(
         tester,
         controller,
-        Mp.primaryButton(
+        MpPrimaryButton(
           label: 'Open details',
-          action: Mp.dialog.custom(
-            child: Mp.column(
+          onPressed: MpDialog.custom(
+            child: MpColumn(
               children: [
-                Mp.text('Booking details'),
-                Mp.primaryButton(
+                MpText('Booking details'),
+                MpPrimaryButton(
                   label: 'Close details',
-                  action: Mp.dialog.close(),
+                  onPressed: MpDialog.close(),
                 ),
               ],
             ),
@@ -204,7 +204,7 @@ void main() {
       await _mount(
         tester,
         controller,
-        Mp.stateTextField(stateKey: 'note', label: 'Note'),
+        MpStateTextField(stateKey: 'note', label: 'Note'),
       );
       var snapshot = await _drive(tester, controller.observe());
       final field = snapshot.nodes.firstWhere((n) => n.role == 'textField');
@@ -314,10 +314,10 @@ void main() {
       await _mount(
         tester,
         controller,
-        Mp.form(
+        MpForm(
           children: [
-            Mp.textInput(name: 'note', label: 'Note', initialValue: 'Draft'),
-            Mp.formSubmit(label: 'Save', endpoint: '/orders'),
+            MpTextInput(name: 'note', label: 'Note', initialValue: 'Draft'),
+            MpFormSubmit(label: 'Save', endpoint: '/orders'),
           ],
         ),
         backend: backend,
@@ -400,7 +400,7 @@ void main() {
     await _mount(
       tester,
       controller,
-      Mp.primaryButton(label: 'Haptic', action: Mp.vibration.trigger()),
+      MpPrimaryButton(label: 'Haptic', onPressed: MpVibration.trigger()),
       vibration: vibration,
     );
     final before = await _drive(tester, controller.observe());
@@ -424,18 +424,18 @@ void main() {
         final backend = _Backend()
           ..gate = Completer<MiniProgramBackendResult>();
         final source = _Source(
-          Mp.column(
+          MpColumn(
             children: [
-              Mp.primaryButton(
+              MpPrimaryButton(
                 label: 'Continue',
-                action: Mp.action.sequence([
-                  Mp.backend.call(endpoint: '/wait'),
-                  Mp.state.set('note', 'Old owner continued'),
+                onPressed: MpAction.sequence([
+                  MpBackend.call(endpoint: '/wait'),
+                  MpState.set('note', 'Old owner continued'),
                 ]),
               ),
-              Mp.stateBuilder(
+              MpStateBuilder(
                 keys: ['note'],
-                child: Mp.text('Note: {{state.note}}'),
+                child: MpText('Note: {{state.note}}'),
               ),
             ],
           ),
@@ -501,14 +501,14 @@ void main() {
     await _mount(
       tester,
       controller,
-      Mp.column(
+      MpColumn(
         children: [
-          Mp.stateTextField(stateKey: 'note', label: 'Note'),
-          Mp.primaryButton(
+          MpStateTextField(stateKey: 'note', label: 'Note'),
+          MpPrimaryButton(
             label: 'Continue',
-            action: Mp.action.sequence([
-              Mp.backend.call(endpoint: '/wait'),
-              Mp.state.set('note', 'Overwritten'),
+            onPressed: MpAction.sequence([
+              MpBackend.call(endpoint: '/wait'),
+              MpState.set('note', 'Overwritten'),
             ]),
           ),
         ],
@@ -537,17 +537,17 @@ void main() {
     await _mount(
       tester,
       controller,
-      Mp.column(
+      MpColumn(
         children: [
-          Mp.stateTextField(
+          MpStateTextField(
             stateKey: 'query',
             label: 'Search',
             debounce: const Duration(milliseconds: 600),
-            onChanged: Mp.state.set('result', 'Loaded'),
+            onChanged: MpState.set('result', 'Loaded'),
           ),
-          Mp.stateBuilder(
+          MpStateBuilder(
             keys: ['result'],
-            child: Mp.text('Result: {{state.result}}'),
+            child: MpText('Result: {{state.result}}'),
           ),
         ],
       ),
@@ -600,16 +600,16 @@ void main() {
     await _mount(
       tester,
       controller,
-      Mp.form(
+      MpForm(
         children: [
-          Mp.dateTime.dateField(
+          MpDateTime.dateField(
             stateKey: 'date',
             label: 'Visit date',
             initialValue: '2026-10-25',
             minDate: '2026-10-01',
             maxDate: '2026-10-31',
           ),
-          Mp.checkbox(name: 'agree', label: 'Agree'),
+          MpCheckbox(name: 'agree', label: 'Agree'),
         ],
       ),
     );
@@ -746,7 +746,7 @@ void main() {
       await _mount(
         tester,
         controller,
-        Mp.primaryButton(label: 'Shop', action: Mp.state.set('n', 1)),
+        MpPrimaryButton(label: 'Shop', onPressed: MpState.set('n', 1)),
       );
       for (final request in [
         {'method': 'run', 'action': 'state.clear'},

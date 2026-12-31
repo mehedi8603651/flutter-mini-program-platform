@@ -7,85 +7,91 @@ import '../shared/presentation_validation.dart';
 /// The default, [small], and [large] variants require an icon and accessible
 /// description. [extended] displays a label and optionally an icon. These
 /// helpers serialize JSON only; they do not import a rendering framework.
-class MpFloatingActionButton {
-  const MpFloatingActionButton();
-
+final class MpFloatingActionButton extends MpNode {
   /// Creates a standard icon button.
-  MpNode call({
+  MpFloatingActionButton({
     required String icon,
     required String semanticLabel,
-    required MpAction action,
+    required MpAction onPressed,
     bool enabled = true,
     String? backgroundColor,
     String? foregroundColor,
-  }) => _build(
-    variant: 'standard',
-    icon: icon,
-    semanticLabel: semanticLabel,
-    action: action,
-    enabled: enabled,
-    backgroundColor: backgroundColor,
-    foregroundColor: foregroundColor,
-  );
+  }) : super.from(
+         _build(
+           variant: 'standard',
+           icon: icon,
+           semanticLabel: semanticLabel,
+           action: onPressed,
+           enabled: enabled,
+           backgroundColor: backgroundColor,
+           foregroundColor: foregroundColor,
+         ),
+       );
 
   /// Creates a small icon button.
-  MpNode small({
+  MpFloatingActionButton.small({
     required String icon,
     required String semanticLabel,
-    required MpAction action,
+    required MpAction onPressed,
     bool enabled = true,
     String? backgroundColor,
     String? foregroundColor,
-  }) => _build(
-    variant: 'small',
-    icon: icon,
-    semanticLabel: semanticLabel,
-    action: action,
-    enabled: enabled,
-    backgroundColor: backgroundColor,
-    foregroundColor: foregroundColor,
-  );
+  }) : super.from(
+         _build(
+           variant: 'small',
+           icon: icon,
+           semanticLabel: semanticLabel,
+           action: onPressed,
+           enabled: enabled,
+           backgroundColor: backgroundColor,
+           foregroundColor: foregroundColor,
+         ),
+       );
 
   /// Creates a large icon button.
-  MpNode large({
+  MpFloatingActionButton.large({
     required String icon,
     required String semanticLabel,
-    required MpAction action,
+    required MpAction onPressed,
     bool enabled = true,
     String? backgroundColor,
     String? foregroundColor,
-  }) => _build(
-    variant: 'large',
-    icon: icon,
-    semanticLabel: semanticLabel,
-    action: action,
-    enabled: enabled,
-    backgroundColor: backgroundColor,
-    foregroundColor: foregroundColor,
-  );
+  }) : super.from(
+         _build(
+           variant: 'large',
+           icon: icon,
+           semanticLabel: semanticLabel,
+           action: onPressed,
+           enabled: enabled,
+           backgroundColor: backgroundColor,
+           foregroundColor: foregroundColor,
+         ),
+       );
 
   /// Creates a text button with an optional icon.
   ///
   /// [semanticLabel] defaults to [label]. Text may use existing runtime
   /// bindings; wrap the button in a state builder for reactive state labels.
-  MpNode extended({
+  MpFloatingActionButton.extended({
     required String label,
-    required MpAction action,
+    required MpAction onPressed,
     String? icon,
     String? semanticLabel,
     bool enabled = true,
     String? backgroundColor,
     String? foregroundColor,
-  }) => _build(
-    variant: 'extended',
-    icon: icon,
-    label: label,
-    semanticLabel: semanticLabel ?? label,
-    action: action,
-    enabled: enabled,
-    backgroundColor: backgroundColor,
-    foregroundColor: foregroundColor,
-  );
+  }) : super.from(
+         _build(
+           variant: 'extended',
+           icon: icon,
+           label: label,
+           semanticLabel: semanticLabel ?? label,
+           action: onPressed,
+           enabled: enabled,
+           backgroundColor: backgroundColor,
+           foregroundColor: foregroundColor,
+         ),
+       );
 
   static MpNode _build({
     required String variant,

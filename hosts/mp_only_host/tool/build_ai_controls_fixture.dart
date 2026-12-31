@@ -12,17 +12,17 @@ Future<void> main() async {
       MpRoute(
         name: 'home',
         path: '/home',
-        screen: () => Mp.scrollView(
-          child: Mp.form(
+        screen: () => MpScrollView(
+          child: MpForm(
             id: 'preferences',
             children: [
-              Mp.heading('Tea preferences'),
-              Mp.searchField(
+              MpHeading('Tea preferences'),
+              MpSearchField(
                 stateKey: 'search.query',
                 label: 'Search products',
                 maxLength: 80,
               ),
-              Mp.dropdown(
+              MpDropdown(
                 name: 'service',
                 label: 'Service',
                 initialValue: 'delivery',
@@ -31,40 +31,40 @@ Future<void> main() async {
                   MpOption(value: 'pickup', label: 'Pickup'),
                 ],
               ),
-              Mp.checkbox(name: 'reusable', label: 'Use a reusable cup'),
-              Mp.dateTime.dateField(
+              MpCheckbox(name: 'reusable', label: 'Use a reusable cup'),
+              MpDateTime.dateField(
                 stateKey: 'pickup.date',
                 label: 'Pickup date',
                 initialValue: '2026-10-26',
                 minDate: '2026-10-01',
                 maxDate: '2026-10-31',
               ),
-              Mp.primaryButton(
+              MpPrimaryButton(
                 label: 'Review preferences',
-                action: Mp.dialog.custom(
-                  child: Mp.column(
+                onPressed: MpDialog.custom(
+                  child: MpColumn(
                     children: [
-                      Mp.heading('Preference review'),
-                      Mp.stateBuilder(
+                      MpHeading('Preference review'),
+                      MpStateBuilder(
                         keys: ['search.query', 'pickup.date'],
-                        child: Mp.text(
+                        child: MpText(
                           'Search: {{state.search.query}}. Date: {{state.pickup.date}}.',
                         ),
                       ),
-                      Mp.text(
+                      MpText(
                         'Service: {{form.service}}. Reusable cup: {{form.reusable}}.',
                       ),
-                      Mp.primaryButton(
+                      MpPrimaryButton(
                         label: 'Close review',
-                        action: Mp.dialog.close(),
+                        onPressed: MpDialog.close(),
                       ),
                     ],
                   ),
                 ),
               ),
-              Mp.secondaryButton(
+              MpSecondaryButton(
                 label: 'Browse catalog',
-                action: Mp.router.pushNamed('catalog'),
+                onPressed: MpRouter.pushNamed('catalog'),
               ),
             ],
           ),
@@ -73,37 +73,37 @@ Future<void> main() async {
       MpRoute(
         name: 'catalog',
         path: '/catalog',
-        screen: () => Mp.page(
-          child: Mp.padding(
+        screen: () => MpPage(
+          child: MpPadding(
             all: 18,
-            child: Mp.column(
+            child: MpColumn(
               children: [
-                Mp.heading('Tea catalog'),
-                Mp.secondaryButton(
+                MpHeading('Tea catalog'),
+                MpSecondaryButton(
                   label: 'Back to preferences',
-                  action: Mp.router.pop(),
+                  onPressed: MpRouter.pop(),
                 ),
-                Mp.expanded(
-                  child: Mp.scrollView(
-                    child: Mp.column(
+                MpExpanded(
+                  child: MpScrollView(
+                    child: MpColumn(
                       children: [
                         for (var i = 1; i <= 24; i++)
-                          Mp.card(
-                            child: Mp.column(
+                          MpCard(
+                            child: MpColumn(
                               children: [
-                                Mp.text('Catalog item $i'),
-                                Mp.secondaryButton(
+                                MpText('Catalog item $i'),
+                                MpSecondaryButton(
                                   label: 'Open item $i',
-                                  action: Mp.dialog.custom(
-                                    child: Mp.column(
+                                  onPressed: MpDialog.custom(
+                                    child: MpColumn(
                                       children: [
-                                        Mp.heading('Catalog item $i details'),
-                                        Mp.text(
+                                        MpHeading('Catalog item $i details'),
+                                        MpText(
                                           'This item is available for pickup.',
                                         ),
-                                        Mp.primaryButton(
+                                        MpPrimaryButton(
                                           label: 'Close details',
-                                          action: Mp.dialog.close(),
+                                          onPressed: MpDialog.close(),
                                         ),
                                       ],
                                     ),

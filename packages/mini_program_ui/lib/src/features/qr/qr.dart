@@ -5,14 +5,12 @@ import '../../core/value_normalization.dart';
 import '../shared/presentation_validation.dart';
 
 /// QR code generation and host-controlled scanning helpers.
-final class MpQr {
-  const MpQr();
-
+abstract final class MpQr {
   /// Renders [value] as a QR code without using a host capability.
   ///
   /// The value may contain state bindings. Runtime validation prevents an
   /// oversized or otherwise unencodable value from crashing the screen.
-  MpNode generate({
+  static MpNode generate({
     required String value,
     num size = 240,
     num padding = 12,
@@ -63,7 +61,7 @@ final class MpQr {
   ///
   /// Scanned values are returned as inert data and are never opened or
   /// executed automatically.
-  MpAction scan({
+  static MpAction scan({
     bool allowTorch = true,
     Duration timeout = const Duration(seconds: 60),
     required String targetState,

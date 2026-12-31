@@ -4,17 +4,15 @@ import '../../core/authoring_validation.dart';
 import '../../core/mp_action.dart';
 
 /// Optional foreground BLE central operations provided by the host.
-final class MpBluetoothActions {
-  const MpBluetoothActions();
-
-  MpAction getState({
+abstract final class MpBluetooth {
+  static MpAction getState({
     String? targetState,
     String? statusState,
     String? errorState,
   }) => _action('bluetooth.getState', {}, targetState, statusState, errorState);
 
   /// Completes with a bounded device list after [timeoutMs] or [stopScan].
-  MpAction scan({
+  static MpAction scan({
     List<String> serviceUuids = const [],
     int timeoutMs = 5000,
     int maxDevices = 20,
@@ -33,10 +31,11 @@ final class MpBluetoothActions {
     errorState,
   );
 
-  MpAction stopScan() => _action('bluetooth.stopScan', {}, null, null, null);
+  static MpAction stopScan() =>
+      _action('bluetooth.stopScan', {}, null, null, null);
 
   /// [deviceId] must come from this mini-program's current scan result.
-  MpAction connect({
+  static MpAction connect({
     required String deviceId,
     int timeoutMs = 10000,
     String? targetState,
@@ -50,10 +49,10 @@ final class MpBluetoothActions {
     errorState,
   );
 
-  MpAction disconnect() =>
+  static MpAction disconnect() =>
       _action('bluetooth.disconnect', {}, null, null, null);
 
-  MpAction discoverServices({
+  static MpAction discoverServices({
     required String targetState,
     String? statusState,
     String? errorState,
@@ -65,7 +64,7 @@ final class MpBluetoothActions {
     errorState,
   );
 
-  MpAction read({
+  static MpAction read({
     required String serviceUuid,
     required String characteristicUuid,
     required String targetState,
@@ -81,7 +80,7 @@ final class MpBluetoothActions {
 
   /// Writes up to 20 bytes as even-length hexadecimal. Larger application
   /// messages require device-specific framing; this API never splits them.
-  MpAction write({
+  static MpAction write({
     required String serviceUuid,
     required String characteristicUuid,
     required String valueHex,
@@ -104,7 +103,7 @@ final class MpBluetoothActions {
 
   /// Overwrites [targetState] with the latest bounded notification; no history
   /// is buffered. Ends on disconnect, hiding, disposal, or unsubscribe.
-  MpAction subscribe({
+  static MpAction subscribe({
     required String serviceUuid,
     required String characteristicUuid,
     required String targetState,
@@ -118,7 +117,7 @@ final class MpBluetoothActions {
     errorState,
   );
 
-  MpAction unsubscribe({
+  static MpAction unsubscribe({
     required String serviceUuid,
     required String characteristicUuid,
   }) => _action(
@@ -129,7 +128,7 @@ final class MpBluetoothActions {
     null,
   );
 
-  MpAction _action(
+  static MpAction _action(
     String type,
     Map<String, dynamic> args,
     String? target,

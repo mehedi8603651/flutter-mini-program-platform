@@ -6,7 +6,7 @@ void main() {
   test(
     'shop pin and directions authoring emits deterministic explicit JSON',
     () {
-      final location = Mp.maps.openLocation(
+      final location = MpMaps.openLocation(
         latitude: 23.8103,
         longitude: 90.4125,
         name: 'Food shop',
@@ -24,7 +24,7 @@ void main() {
           'targetState': 'map.result',
         },
       });
-      final directions = Mp.maps.openDirections(
+      final directions = MpMaps.openDirections(
         latitude: '{{state.shop.lat}}',
         longitude: '{{state.shop.lon}}',
         name: '{{state.shop.name}}',
@@ -57,24 +57,21 @@ void main() {
         true,
       ]) {
         expect(
-          () => Mp.maps.openLocation(
-            latitude: value,
-            longitude: 90,
-            name: 'Shop',
-          ),
+          () =>
+              MpMaps.openLocation(latitude: value, longitude: 90, name: 'Shop'),
           throwsA(anything),
         );
       }
       expect(
-        () => Mp.maps.openDirections(latitude: 0, longitude: 181, name: 'Shop'),
+        () => MpMaps.openDirections(latitude: 0, longitude: 181, name: 'Shop'),
         throwsA(anything),
       );
       expect(
-        () => Mp.maps.openLocation(latitude: 0, longitude: 0, name: 'Shop\n'),
+        () => MpMaps.openLocation(latitude: 0, longitude: 0, name: 'Shop\n'),
         throwsA(anything),
       );
       expect(
-        () => Mp.maps.openLocation(
+        () => MpMaps.openLocation(
           latitude: 0,
           longitude: 0,
           name: 'Shop',

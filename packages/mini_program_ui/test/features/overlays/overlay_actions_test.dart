@@ -5,17 +5,17 @@ import 'package:test/test.dart';
 
 void main() {
   group('panel authoring', () {
-    final content = Mp.column(
+    final content = MpColumn(
       children: [
-        Mp.text('Shop menu'),
-        Mp.primaryButton(label: 'Orders', action: Mp.state.set('shop.tab', 1)),
+        MpText('Shop menu'),
+        MpPrimaryButton(label: 'Orders', onPressed: MpState.set('shop.tab', 1)),
       ],
     );
 
     test('drawers serialize explicit sides and nested nodes/actions', () {
       for (final entry in {
-        'left': Mp.drawer.left,
-        'right': Mp.drawer.right,
+        'left': MpDrawer.left,
+        'right': MpDrawer.right,
       }.entries) {
         final action = entry.value(child: content);
         expect(action.type, 'ui.drawer.open');
@@ -30,8 +30,8 @@ void main() {
 
     test('sheets serialize directions, sizing and drag options', () {
       for (final entry in {
-        'top': Mp.sheet.top,
-        'bottom': Mp.sheet.bottom,
+        'top': MpSheet.top,
+        'bottom': MpSheet.bottom,
       }.entries) {
         final action = entry.value(
           child: content,
@@ -58,7 +58,7 @@ void main() {
     });
 
     test('simple dialog keeps its existing JSON contract', () {
-      expect(Mp.dialog(title: 'Saved', message: 'Order saved').toJson(), {
+      expect(MpDialog.show(title: 'Saved', message: 'Order saved').toJson(), {
         'type': 'ui.dialog',
         'props': {
           'title': 'Saved',
@@ -69,9 +69,9 @@ void main() {
     });
 
     test('confirmation callbacks remain serialized actions', () {
-      final confirm = Mp.state.set('order.confirmed', true);
-      final cancel = Mp.state.set('order.confirmed', false);
-      final action = Mp.dialog(
+      final confirm = MpState.set('order.confirmed', true);
+      final cancel = MpState.set('order.confirmed', false);
+      final action = MpDialog.show(
         message: 'Confirm order?',
         onConfirm: confirm,
         onCancel: cancel,
@@ -82,7 +82,7 @@ void main() {
     });
 
     test('custom dialog content owns its action buttons', () {
-      final action = Mp.dialog.custom(child: content, width: 500);
+      final action = MpDialog.custom(child: content, width: 500);
       expect(action.type, 'ui.dialog');
       expect(action.props['child'], content.toJson());
       expect(action.props['width'], 500);
@@ -91,22 +91,19 @@ void main() {
     });
 
     test('close actions are explicit and contain no navigation payload', () {
-      expect(Mp.drawer.close().toJson(), {
+      expect(MpDrawer.close().toJson(), {
         'type': 'ui.drawer.close',
         'props': {},
       });
-      expect(Mp.sheet.close().toJson(), {
-        'type': 'ui.sheet.close',
-        'props': {},
-      });
-      expect(Mp.dialog.close().toJson(), {
+      expect(MpSheet.close().toJson(), {'type': 'ui.sheet.close', 'props': {}});
+      expect(MpDialog.close().toJson(), {
         'type': 'ui.dialog.close',
         'props': {},
       });
     });
 
     test('state bindings are preserved for runtime evaluation', () {
-      final action = Mp.drawer.right(child: Mp.text('{{state.shop.name}}'));
+      final action = MpDrawer.right(child: MpText('{{state.shop.name}}'));
       expect(
         (action.props['child'] as Map)['props'],
         containsPair('data', '{{state.shop.name}}'),
@@ -116,39 +113,39 @@ void main() {
     test('invalid sizes, colors and empty labels fail at authoring time', () {
       for (final width in [0, 79, 1201, double.nan, double.infinity]) {
         expect(
-          () => Mp.drawer.left(child: content, width: width),
+          () => MpDrawer.left(child: content, width: width),
           throwsArgumentError,
         );
         expect(
-          () => Mp.dialog.custom(child: content, width: width),
+          () => MpDialog.custom(child: content, width: width),
           throwsArgumentError,
         );
       }
       for (final factor in [0, 0.09, 1.1, double.nan, double.infinity]) {
         expect(
-          () => Mp.sheet.bottom(child: content, heightFactor: factor),
+          () => MpSheet.bottom(child: content, heightFactor: factor),
           throwsArgumentError,
         );
       }
       expect(
-        () => Mp.drawer.right(child: content, padding: -1),
+        () => MpDrawer.right(child: content, padding: -1),
         throwsArgumentError,
       );
       expect(
-        () => Mp.sheet.top(child: content, borderRadius: 65),
+        () => MpSheet.top(child: content, borderRadius: 65),
         throwsArgumentError,
       );
       expect(
-        () => Mp.dialog.custom(child: content, backgroundColor: 'blue'),
+        () => MpDialog.custom(child: content, backgroundColor: 'blue'),
         throwsArgumentError,
       );
       expect(
-        () => Mp.drawer.left(child: content, semanticLabel: ' '),
+        () => MpDrawer.left(child: content, semanticLabel: ' '),
         throwsArgumentError,
       );
-      expect(() => Mp.dialog(message: ''), throwsArgumentError);
+      expect(() => MpDialog.show(message: ''), throwsArgumentError);
       expect(
-        () => Mp.dialog(message: 'OK', cancelLabel: ''),
+        () => MpDialog.show(message: 'OK', cancelLabel: ''),
         throwsArgumentError,
       );
     });

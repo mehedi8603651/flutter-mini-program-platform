@@ -107,10 +107,10 @@ Map<String, String> _sources(String kind, String name) {
   return {
     if (all || kind == 'page' || kind == 'route')
       page:
-          '''${ui}class ${c}Page extends MpComponent {
+          '''${ui}class ${c}Page extends MpStatelessWidget {
   const ${c}Page();
   @override
-  MpNode build() => Mp.page(child: Mp.heading('$c'));
+  MpWidget build(MpContext context) => MpPage(child: MpHeading('$c'));
 }
 ''',
     if (all || kind == 'route')
@@ -119,7 +119,7 @@ Map<String, String> _sources(String kind, String name) {
 
 abstract final class ${c}Routes {
   static final feature = MpFeature('$name', [
-    MpRoute(name: '$name', path: '/$name', screen: const ${c}Page().build),
+    MpRoute(name: '$name', path: '/$name', screen: () => const ${c}Page()),
   ]);
 }
 """,
@@ -160,10 +160,10 @@ class $c extends MpStatelessWidget {
 """,
     if (kind == 'component')
       'components/$name.dart':
-          """${ui}class $c extends MpComponent {
+          """${ui}class $c extends MpStatelessWidget {
   const $c();
   @override
-  MpNode build() => Mp.text('$c');
+  MpWidget build(MpContext context) => MpText('$c');
 }
 """,
     if (kind == 'cubit')

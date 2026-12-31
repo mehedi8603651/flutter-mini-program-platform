@@ -42,34 +42,37 @@ class _Source implements MiniProgramSource {
         name: 'home',
         branch: 'home',
         path: '/home',
-        screen: () => Mp.column(
+        screen: () => MpColumn(
           children: [
-            Mp.text('Home {{route.branchIndex}} / {{route.result.saved}}'),
-            Mp.text('Entered {{state.entered}}'),
-            Mp.text('Branch {{state.branch.home.filter}}'),
-            Mp.button(
+            MpText('Home {{route.branchIndex}} / {{route.result.saved}}'),
+            MpText('Entered {{state.entered}}'),
+            MpText('Branch {{state.branch.home.filter}}'),
+            MpButton(
               label: 'Details',
-              action: Mp.router.pushNamed('detail', pathParameters: {'id': 12}),
+              onPressed: MpRouter.pushNamed(
+                'detail',
+                pathParameters: {'id': 12},
+              ),
             ),
-            Mp.button(
+            MpButton(
               label: 'Checkout',
-              action: Mp.router.pushNamed('checkout'),
+              onPressed: MpRouter.pushNamed('checkout'),
             ),
-            Mp.button(label: 'Edit', action: Mp.router.pushNamed('edit')),
-            Mp.button(label: 'Browse', action: Mp.router.goBranch('orders')),
+            MpButton(label: 'Edit', onPressed: MpRouter.pushNamed('edit')),
+            MpButton(label: 'Browse', onPressed: MpRouter.goBranch('orders')),
           ],
         ),
-        onEnter: Mp.state.set('entered', true),
+        onEnter: MpState.set('entered', true),
       ),
       MpRoute(
         name: 'orders',
         branch: 'orders',
         path: '/orders',
         restorable: true,
-        screen: () => Mp.column(
+        screen: () => MpColumn(
           children: [
-            Mp.text('Orders {{route.branchIndex}}'),
-            Mp.button(label: 'Home tab', action: Mp.router.goBranch('home')),
+            MpText('Orders {{route.branchIndex}}'),
+            MpButton(label: 'Home tab', onPressed: MpRouter.goBranch('home')),
           ],
         ),
       ),
@@ -82,27 +85,30 @@ class _Source implements MiniProgramSource {
         },
         results: const {'saved': MpRouteParam.boolean()},
         transition: const MpRouteTransition.slideLeft(),
-        screen: () => Mp.column(
+        screen: () => MpColumn(
           children: [
-            Mp.text('Item {{route.path.id}}, count={{state.local.qty}}'),
-            Mp.button(
+            MpText('Item {{route.path.id}}, count={{state.local.qty}}'),
+            MpButton(
               label: 'Change',
-              action: Mp.action.sequence([
-                Mp.state.set('local.qty', 2),
+              onPressed: MpAction.sequence([
+                MpState.set('local.qty', 2),
                 MpNamespace.branch(
                   'home',
                 ).field<String>('filter', initialValue: '').set('active'),
               ]),
             ),
-            Mp.button(label: 'Reselect', action: Mp.router.goBranch('home')),
-            Mp.button(
+            MpButton(label: 'Reselect', onPressed: MpRouter.goBranch('home')),
+            MpButton(
               label: 'Again',
-              action: Mp.router.pushNamed('detail', pathParameters: {'id': 13}),
+              onPressed: MpRouter.pushNamed(
+                'detail',
+                pathParameters: {'id': 13},
+              ),
             ),
-            Mp.button(label: 'Browse', action: Mp.router.goBranch('orders')),
-            Mp.button(
+            MpButton(label: 'Browse', onPressed: MpRouter.goBranch('orders')),
+            MpButton(
               label: 'Done',
-              action: Mp.router.pop(result: {'saved': true}),
+              onPressed: MpRouter.pop(result: {'saved': true}),
             ),
           ],
         ),
@@ -115,13 +121,13 @@ class _Source implements MiniProgramSource {
           title: 'Exit?',
           message: 'Discard edits?',
         ),
-        screen: () => Mp.column(
+        screen: () => MpColumn(
           children: [
-            Mp.button(
+            MpButton(
               label: 'Dirty',
-              action: Mp.state.set('local.dirty', true),
+              onPressed: MpState.set('local.dirty', true),
             ),
-            Mp.button(label: 'Close', action: Mp.router.pop()),
+            MpButton(label: 'Close', onPressed: MpRouter.pop()),
           ],
         ),
       ),
@@ -132,9 +138,9 @@ class _Source implements MiniProgramSource {
           redirect: '/login',
           resumeAfterLogin: true,
         ),
-        screen: () => Mp.text('Protected'),
+        screen: () => MpText('Protected'),
       ),
-      MpRoute(name: 'login', path: '/login', screen: () => Mp.text('Sign in')),
+      MpRoute(name: 'login', path: '/login', screen: () => MpText('Sign in')),
     ],
   ).buildScreensJson();
 

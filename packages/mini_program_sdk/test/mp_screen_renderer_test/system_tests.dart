@@ -6,9 +6,9 @@ void _mpSystemTests() {
   ) async {
     final state = MpStateManager();
     for (final action in [
-      Mp.clipboard.writeText(text: 'note'),
-      Mp.vibration.trigger(),
-      Mp.phone.openDialer(number: '5550101234'),
+      MpClipboard.writeText(text: 'note'),
+      MpVibration.trigger(),
+      MpPhone.openDialer(number: '5550101234'),
     ]) {
       final result =
           await _runMpAction(
@@ -40,7 +40,7 @@ void _mpSystemTests() {
       final state = MpStateManager()..set('number', '*123#');
       await _runMpAction(
         tester,
-        Mp.state.set('ready', true).toJson(),
+        MpState.set('ready', true).toJson(),
         stateManager: state,
         clipboardProvider: provider,
         clipboardPolicy: const MiniProgramClipboardPolicy(enabled: true),
@@ -55,7 +55,7 @@ void _mpSystemTests() {
       final inactive =
           await const MpActionRunner().run(
                 actionContext,
-                Mp.clipboard.writeText(text: 'no background copy').toJson(),
+                MpClipboard.writeText(text: 'no background copy').toJson(),
                 userGesture: true,
               )
               as HostActionResult;
@@ -66,9 +66,9 @@ void _mpSystemTests() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await _runMpAction(
         tester,
-        Mp.action.sequence([
-          Mp.phone.openDialer(number: '{{state.number}}'),
-          Mp.state.set('after', true),
+        MpAction.sequence([
+          MpPhone.openDialer(number: '{{state.number}}'),
+          MpState.set('after', true),
         ]).toJson(),
         stateManager: state,
         phoneProvider: provider,
@@ -86,10 +86,10 @@ void _mpSystemTests() {
     (tester) async {
       final provider = _SystemProvider();
       for (final action in [
-        Mp.clipboard.readText(targetState: 'result'),
-        Mp.clipboard.writeText(text: 'note'),
-        Mp.vibration.trigger(),
-        Mp.phone.openDialer(number: '5550101234'),
+        MpClipboard.readText(targetState: 'result'),
+        MpClipboard.writeText(text: 'note'),
+        MpVibration.trigger(),
+        MpPhone.openDialer(number: '5550101234'),
       ]) {
         final feature = action.toJson()['type'].toString().split('.').first;
         final state = MpStateManager()..set('result', {'previous': true});
@@ -143,7 +143,7 @@ void _mpSystemTests() {
     (tester) async {
       final state = MpStateManager();
       final provider = _SystemProvider()..text = '  booking\n';
-      final read = Mp.clipboard.readText(
+      final read = MpClipboard.readText(
         targetState: 'result',
         statusState: 'status',
         errorState: 'error',
@@ -205,8 +205,8 @@ void _mpSystemTests() {
         ..set('result', {'kept': true});
       final provider = _SystemProvider()..text = '12345';
       for (final action in [
-        Mp.clipboard.writeText(text: '{{state.value}}', targetState: 'result'),
-        Mp.clipboard.readText(targetState: 'result'),
+        MpClipboard.writeText(text: '{{state.value}}', targetState: 'result'),
+        MpClipboard.readText(targetState: 'result'),
       ]) {
         final result =
             await _runMpAction(
@@ -230,7 +230,7 @@ void _mpSystemTests() {
       final written =
           await _runMpAction(
                 tester,
-                Mp.clipboard.writeText(text: '{{state.value}}').toJson(),
+                MpClipboard.writeText(text: '{{state.value}}').toJson(),
                 stateManager: state,
                 clipboardProvider: provider,
                 clipboardPolicy: const MiniProgramClipboardPolicy(
@@ -254,9 +254,7 @@ void _mpSystemTests() {
       final vibration =
           await _runMpAction(
                 tester,
-                Mp.vibration
-                    .trigger(effect: MpVibrationEffect.success)
-                    .toJson(),
+                MpVibration.trigger(effect: MpVibrationEffect.success).toJson(),
                 stateManager: state,
                 vibrationProvider: provider,
                 vibrationPolicy: const MiniProgramVibrationPolicy(
@@ -266,7 +264,7 @@ void _mpSystemTests() {
               )
               as HostActionResult;
       expect(vibration.data, {'performed': false, 'effect': 'success'});
-      final dial = Mp.phone.openDialer(
+      final dial = MpPhone.openDialer(
         number: '{{state.phone}}',
         targetState: 'result',
       );
@@ -317,7 +315,7 @@ void _mpSystemTests() {
       // Mount through the shared fixture, then begin a deliberately pending read.
       await _runMpAction(
         tester,
-        Mp.state.set('mounted', true).toJson(),
+        MpState.set('mounted', true).toJson(),
         stateManager: state,
         clipboardProvider: provider,
         clipboardPolicy: const MiniProgramClipboardPolicy(
@@ -328,7 +326,7 @@ void _mpSystemTests() {
       final context = tester.element(find.byType(SizedBox).last);
       final pending = const MpActionRunner().run(
         context,
-        Mp.clipboard.readText(targetState: 'result').toJson(),
+        MpClipboard.readText(targetState: 'result').toJson(),
         userGesture: true,
       );
       await tester.pumpWidget(const SizedBox());
@@ -378,9 +376,9 @@ void _mpSystemTests() {
         final screen = _jsonMap(
           MpProgram(
             screens: {
-              'home': () => Mp.primaryButton(
+              'home': () => MpPrimaryButton(
                 label: 'Run',
-                action: MpAction(
+                onPressed: MpAction(
                   action['type'] as String,
                   props: Map<String, Object?>.from(action['props'] as Map),
                 ),

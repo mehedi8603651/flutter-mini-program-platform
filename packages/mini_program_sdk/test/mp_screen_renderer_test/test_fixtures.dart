@@ -14,11 +14,11 @@ const MiniProgramManifest _mpManifest = MiniProgramManifest(
 Map<String, dynamic> _uiGeneratedScreen() {
   final miniProgram = MpProgram(
     screens: <String, MpScreenBuilder>{
-      'coupon_home': () => Mp.column(
+      'coupon_home': () => MpColumn(
         children: <MpNode>[
-          Mp.heading('Publisher account'),
-          Mp.text('Sign in to continue'),
-          Mp.primaryButton(label: 'Sign in', action: Mp.auth.showEmailAuth()),
+          MpHeading('Publisher account'),
+          MpText('Sign in to continue'),
+          MpPrimaryButton(label: 'Sign in', onPressed: MpAuth.showEmailAuth()),
         ],
       ),
     },
@@ -141,9 +141,9 @@ Map<String, dynamic> _searchScreenJson({
 }) {
   final miniProgram = MpProgram(
     screens: <String, MpScreenBuilder>{
-      'coupon_home': () => Mp.column(
+      'coupon_home': () => MpColumn(
         children: <MpNode>[
-          Mp.searchInput(
+          MpSearchInput(
             stateKey: 'area.query',
             targetState: 'area.results',
             statusState: 'area.search_status',
@@ -152,20 +152,20 @@ Map<String, dynamic> _searchScreenJson({
             debounce: debounce,
             minLength: 1,
           ),
-          Mp.stateBuilder(
+          MpStateBuilder(
             keys: <String>[
               'area.results',
               'area.search_status',
               if (includeError) 'area.search_error',
             ],
-            child: Mp.column(
+            child: MpColumn(
               children: <MpNode>[
-                Mp.text('Status: {{state.area.search_status}}'),
+                MpText('Status: {{state.area.search_status}}'),
                 if (includeError)
-                  Mp.text('Error: {{state.area.search_error.message}}'),
-                Mp.repeat(
+                  MpText('Error: {{state.area.search_error.message}}'),
+                MpRepeat(
                   source: '{{state.area.results.items}}',
-                  itemTemplate: Mp.text('{{item.name}}'),
+                  itemTemplate: MpText('{{item.name}}'),
                 ),
               ],
             ),
@@ -180,28 +180,28 @@ Map<String, dynamic> _searchScreenJson({
 Map<String, dynamic> _searchLoadMoreScreenJson() {
   final miniProgram = MpProgram(
     screens: <String, MpScreenBuilder>{
-      'coupon_home': () => Mp.column(
+      'coupon_home': () => MpColumn(
         children: <MpNode>[
-          Mp.stateBuilder(
+          MpStateBuilder(
             keys: const <String>[
               'area.results',
               'area.search_status',
               'area.search_error',
             ],
-            child: Mp.column(
+            child: MpColumn(
               children: <MpNode>[
-                Mp.text('Status: {{state.area.search_status}}'),
-                Mp.text('Error: {{state.area.search_error.message}}'),
-                Mp.repeat(
+                MpText('Status: {{state.area.search_status}}'),
+                MpText('Error: {{state.area.search_error.message}}'),
+                MpRepeat(
                   source: '{{state.area.results.items}}',
-                  itemTemplate: Mp.text('{{item.name}}'),
+                  itemTemplate: MpText('{{item.name}}'),
                 ),
               ],
             ),
           ),
-          Mp.secondaryButton(
+          MpSecondaryButton(
             label: 'Load more',
-            action: Mp.search.loadMore(
+            onPressed: MpSearch.loadMore(
               queryState: 'area.query',
               targetState: 'area.results',
               statusState: 'area.search_status',
@@ -235,9 +235,9 @@ Map<String, dynamic> _lazySectionScreen({
 }) {
   final miniProgram = MpProgram(
     screens: <String, MpScreenBuilder>{
-      'coupon_home': () => Mp.lazy.section(
+      'coupon_home': () => MpLazy.section(
         id: id,
-        child: child ?? Mp.text('{{state.products.title}}'),
+        child: child ?? MpText('{{state.products.title}}'),
         actions: actions,
         placeholder: placeholder,
         error: error,
@@ -275,13 +275,13 @@ Map<String, dynamic> _lazyChunkScreen({
 }) {
   final miniProgram = MpProgram(
     screens: <String, MpScreenBuilder>{
-      'coupon_home': () => Mp.lazy.chunk(
+      'coupon_home': () => MpLazy.chunk(
         id: id,
-        itemTemplate: itemTemplate ?? Mp.text('{{item.title}}'),
+        itemTemplate: itemTemplate ?? MpText('{{item.title}}'),
         initialActions:
             initialActions ??
             <MpAction>[
-              Mp.backend.loadMore(
+              MpBackend.loadMore(
                 requestId: 'rewards',
                 endpoint: '/rewards',
                 limit: 1,
@@ -290,7 +290,7 @@ Map<String, dynamic> _lazyChunkScreen({
         loadMoreActions:
             loadMoreActions ??
             <MpAction>[
-              Mp.backend.loadMore(
+              MpBackend.loadMore(
                 requestId: 'rewards',
                 endpoint: '/rewards',
                 limit: 1,
@@ -301,17 +301,17 @@ Map<String, dynamic> _lazyChunkScreen({
         hasMoreState: hasMoreState,
         statusState: statusState,
         cacheKeyPrefix: cacheKeyPrefix,
-        placeholder: placeholder ?? Mp.text('Loading rewards'),
-        empty: empty ?? Mp.text('No rewards'),
-        error: error ?? Mp.text('Rewards failed'),
-        loadingMore: loadingMore ?? Mp.text('Loading more rewards'),
+        placeholder: placeholder ?? MpText('Loading rewards'),
+        empty: empty ?? MpText('No rewards'),
+        error: error ?? MpText('Rewards failed'),
+        loadingMore: loadingMore ?? MpText('Loading more rewards'),
         loadMore:
             loadMore ??
-            Mp.secondaryButton(
+            MpSecondaryButton(
               label: 'Load more rewards',
-              action: Mp.lazy.loadMore(id: id),
+              onPressed: MpLazy.loadMore(id: id),
             ),
-        end: end ?? Mp.text('No more rewards'),
+        end: end ?? MpText('No more rewards'),
       ),
     },
   );
@@ -950,7 +950,7 @@ Widget _scopedApp({
   MiniProgramCachePolicy cachePolicy = const MiniProgramCachePolicy(),
   MiniProgramOpenScreenHandler? openMiniProgramScreen,
   MpStateManager? stateManager,
-  MpRouter? router,
+  MpRuntimeRouter? router,
   MiniProgramMediaManager? mediaManager,
   MiniProgramMediaPlaybackManager? mediaPlaybackManager,
   MiniProgramMediaPlaybackPolicy mediaPlaybackPolicy =

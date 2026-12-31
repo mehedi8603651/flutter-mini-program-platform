@@ -9,7 +9,7 @@ void _mpBluetoothTests() {
       final state = MpStateManager()..set('ble.result', {'keep': true});
       addTearDown(manager.dispose);
       addTearDown(state.dispose);
-      final action = Mp.bluetooth.scan(
+      final action = MpBluetooth.scan(
         targetState: 'ble.result',
         statusState: 'ble.status',
         errorState: 'ble.error',
@@ -73,9 +73,10 @@ void _mpBluetoothTests() {
       addTearDown(state.dispose);
       await _runMpAction(
         tester,
-        Mp.bluetooth
-            .scan(targetState: 'ble.result', statusState: 'ble.status')
-            .toJson(),
+        MpBluetooth.scan(
+          targetState: 'ble.result',
+          statusState: 'ble.status',
+        ).toJson(),
         stateManager: state,
         bluetoothManager: manager,
         bluetoothPolicy: const MiniProgramBluetoothPolicy(enabled: true),
@@ -87,13 +88,13 @@ void _mpBluetoothTests() {
       state.set('device', 'AA:BB:CC:DD:EE:FF');
       await _runMpAction(
         tester,
-        Mp.action.sequence([
-          Mp.bluetooth.connect(
+        MpAction.sequence([
+          MpBluetooth.connect(
             deviceId: '{{state.device}}',
             targetState: 'ble.result',
             errorState: 'ble.error',
           ),
-          Mp.state.set('after', true),
+          MpState.set('after', true),
         ]).toJson(),
         stateManager: state,
         bluetoothManager: manager,
@@ -118,9 +119,9 @@ void _mpBluetoothTests() {
       ]) {
         final document = MpProgram(
           screens: {
-            'home': () => Mp.button(
+            'home': () => MpButton(
               label: 'Scan',
-              action: MpAction('bluetooth.scan', props: props),
+              onPressed: MpAction('bluetooth.scan', props: props),
             ),
           },
         ).buildScreensJson()['home'];
@@ -143,13 +144,11 @@ void _mpBluetoothTests() {
     final result =
         await _runMpAction(
               tester,
-              Mp.bluetooth
-                  .scan(
-                    targetState: 'ble.result',
-                    statusState: 'ble.status',
-                    errorState: 'ble.error',
-                  )
-                  .toJson(),
+              MpBluetooth.scan(
+                targetState: 'ble.result',
+                statusState: 'ble.status',
+                errorState: 'ble.error',
+              ).toJson(),
               stateManager: state,
               bluetoothManager: manager,
               bluetoothPolicy: const MiniProgramBluetoothPolicy(enabled: true),
@@ -172,13 +171,11 @@ void _mpBluetoothTests() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await _runMpAction(
         tester,
-        Mp.bluetooth
-            .subscribe(
-              serviceUuid: '180d',
-              characteristicUuid: '2a37',
-              targetState: 'ble.value',
-            )
-            .toJson(),
+        MpBluetooth.subscribe(
+          serviceUuid: '180d',
+          characteristicUuid: '2a37',
+          targetState: 'ble.value',
+        ).toJson(),
         stateManager: state,
         bluetoothManager: manager,
         bluetoothPolicy: const MiniProgramBluetoothPolicy(enabled: true),
@@ -213,13 +210,11 @@ void _mpBluetoothTests() {
       addTearDown(state.dispose);
       await _runMpAction(
         tester,
-        Mp.bluetooth
-            .subscribe(
-              serviceUuid: '180d',
-              characteristicUuid: '2a37',
-              targetState: 'ble.value',
-            )
-            .toJson(),
+        MpBluetooth.subscribe(
+          serviceUuid: '180d',
+          characteristicUuid: '2a37',
+          targetState: 'ble.value',
+        ).toJson(),
         stateManager: state,
         bluetoothManager: manager,
         bluetoothPolicy: const MiniProgramBluetoothPolicy(enabled: true),

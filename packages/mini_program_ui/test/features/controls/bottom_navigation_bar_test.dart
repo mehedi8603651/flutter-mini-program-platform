@@ -8,12 +8,12 @@ void main() {
       MpBottomNavigationItem(
         icon: 'home',
         label: label,
-        action: Mp.state.set('shop.tab', index),
+        action: MpState.set('shop.tab', index),
       );
   final items = [item('Home', 0), item('Orders', 1)];
 
   test('bottom navigation serializes explicit defaults deterministically', () {
-    final node = Mp.bottomNavigationBar(items: items);
+    final node = MpBottomNavigationBar(items: items);
     expect(node.toJson(), {
       'type': 'bottomNavigationBar',
       'props': {
@@ -38,25 +38,25 @@ void main() {
     });
     expect(
       jsonEncode(node.toJson()),
-      jsonEncode(Mp.bottomNavigationBar(items: items).toJson()),
+      jsonEncode(MpBottomNavigationBar(items: items).toJson()),
     );
   });
 
   test('bottom navigation accepts bindings, selected icons and styling', () {
-    final node = Mp.bottomNavigationBar(
+    final node = MpBottomNavigationBar(
       selectedIndex: '{{state.shop.tab}}',
       items: [
         MpBottomNavigationItem(
           icon: 'home',
           selectedIcon: 'star',
           label: 'Home',
-          action: Mp.state.set('shop.tab', 0),
+          action: MpState.set('shop.tab', 0),
         ),
         MpBottomNavigationItem(
           icon: 'history',
           label: 'Orders {{state.orders.count}}',
           enabled: false,
-          action: Mp.state.set('shop.tab', 1),
+          action: MpState.set('shop.tab', 1),
         ),
       ],
       labelBehavior: 'onlyShowSelected',
@@ -73,14 +73,14 @@ void main() {
     expect((node.props['items'] as List).last['enabled'], false);
     expect(node.props['selectedItemColor'], '#FFFFFF');
     expect(
-      Mp.bottomNavigationBar(
+      MpBottomNavigationBar(
         items: List.generate(5, (i) => item('Tab $i', i)),
         selectedIndex: 4,
       ).props['selectedIndex'],
       4,
     );
     expect(
-      Mp.bottomNavigationBar(
+      MpBottomNavigationBar(
         items: items,
         labelBehavior: 'alwaysHide',
       ).props['labelBehavior'],
@@ -91,7 +91,7 @@ void main() {
   test('bottom navigation rejects invalid counts and selection values', () {
     for (final count in [0, 1, 6]) {
       expect(
-        () => Mp.bottomNavigationBar(
+        () => MpBottomNavigationBar(
           items: List.generate(count, (i) => item('Tab $i', i)),
         ),
         throwsArgumentError,
@@ -108,7 +108,7 @@ void main() {
       '{{state.${'x' * 512}}}',
     ]) {
       expect(
-        () => Mp.bottomNavigationBar(items: items, selectedIndex: selected),
+        () => MpBottomNavigationBar(items: items, selectedIndex: selected),
         throwsArgumentError,
         reason: '$selected',
       );
@@ -120,69 +120,69 @@ void main() {
     () {
       for (final height in [63, 129, double.nan, double.infinity]) {
         expect(
-          () => Mp.bottomNavigationBar(items: items, height: height),
+          () => MpBottomNavigationBar(items: items, height: height),
           throwsArgumentError,
         );
       }
       for (final elevation in [-1, 25, double.nan, double.infinity]) {
         expect(
-          () => Mp.bottomNavigationBar(items: items, elevation: elevation),
+          () => MpBottomNavigationBar(items: items, elevation: elevation),
           throwsArgumentError,
         );
       }
       expect(
-        () => Mp.bottomNavigationBar(items: items, labelBehavior: 'unknown'),
+        () => MpBottomNavigationBar(items: items, labelBehavior: 'unknown'),
         throwsArgumentError,
       );
       expect(
-        () => Mp.bottomNavigationBar(items: items, backgroundColor: '#FFF'),
+        () => MpBottomNavigationBar(items: items, backgroundColor: '#FFF'),
         throwsArgumentError,
       );
       expect(
-        () => Mp.bottomNavigationBar(
+        () => MpBottomNavigationBar(
           items: items,
           indicatorColor: '{{state.color}}',
         ),
         throwsArgumentError,
       );
       expect(
-        () => Mp.bottomNavigationBar(items: items, selectedItemColor: '#12'),
+        () => MpBottomNavigationBar(items: items, selectedItemColor: '#12'),
         throwsArgumentError,
       );
       expect(
-        () => Mp.bottomNavigationBar(items: items, unselectedItemColor: ''),
+        () => MpBottomNavigationBar(items: items, unselectedItemColor: ''),
         throwsArgumentError,
       );
       for (final invalid in [
         MpBottomNavigationItem(
           icon: 'unknown',
           label: 'Home',
-          action: Mp.state.clear(),
+          action: MpState.clear(),
         ),
         MpBottomNavigationItem(
           icon: '{{state.icon}}',
           label: 'Home',
-          action: Mp.state.clear(),
+          action: MpState.clear(),
         ),
         MpBottomNavigationItem(
           icon: 'home',
           selectedIcon: 'unknown',
           label: 'Home',
-          action: Mp.state.clear(),
+          action: MpState.clear(),
         ),
         MpBottomNavigationItem(
           icon: 'home',
           label: ' ',
-          action: Mp.state.clear(),
+          action: MpState.clear(),
         ),
         MpBottomNavigationItem(
           icon: 'home',
           label: 'x' * 513,
-          action: Mp.state.clear(),
+          action: MpState.clear(),
         ),
       ]) {
         expect(
-          () => Mp.bottomNavigationBar(items: [items.first, invalid]),
+          () => MpBottomNavigationBar(items: [items.first, invalid]),
           throwsArgumentError,
         );
       }
@@ -191,7 +191,7 @@ void main() {
 
   test('node snapshots its destination list', () {
     final mutable = [...items];
-    final node = Mp.bottomNavigationBar(items: mutable);
+    final node = MpBottomNavigationBar(items: mutable);
     mutable.clear();
     expect(node.props['items'], hasLength(2));
   });

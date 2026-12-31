@@ -74,14 +74,14 @@ interfaces. Without a policy provider these operations remain denied.
 ## Authoring
 
 ```dart
-Mp.primaryButton(
+MpPrimaryButton(
   label: 'Copy booking code',
-  action: Mp.clipboard.writeText(text: '{{state.booking.code}}'),
+  onPressed: MpClipboard.writeText(text: '{{state.booking.code}}'),
 );
 
-Mp.primaryButton(
+MpPrimaryButton(
   label: 'Paste booking information',
-  action: Mp.clipboard.readText(
+  onPressed: MpClipboard.readText(
     targetState: 'booking.paste',
     statusState: 'clipboard.status',
     errorState: 'clipboard.error',
@@ -89,14 +89,14 @@ Mp.primaryButton(
 );
 // Success: {hasText: true, text: "..."}, or {hasText: false, text: null}.
 
-Mp.primaryButton(
+MpPrimaryButton(
   label: 'Confirm selection',
-  action: Mp.vibration.trigger(effect: MpVibrationEffect.success),
+  onPressed: MpVibration.trigger(effect: MpVibrationEffect.success),
 );
 
-Mp.primaryButton(
+MpPrimaryButton(
   label: 'Phone ticket office',
-  action: Mp.phone.openDialer(number: '+880 (171) 234-5678'),
+  onPressed: MpPhone.openDialer(number: '+880 (171) 234-5678'),
 );
 ```
 

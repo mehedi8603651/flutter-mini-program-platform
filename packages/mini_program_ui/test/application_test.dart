@@ -55,10 +55,9 @@ void main() {
       final title = scope.field<String>('title', initialValue: '');
       expect(title.key, '${scope.prefix}.title');
       expect(scope.release().toJson()['props'], {'key': scope.prefix});
-      expect(
-        scope.own(Mp.text('demo')).toJson()['props'],
-        {'prefix': scope.prefix},
-      );
+      expect(scope.own(MpText('demo')).toJson()['props'], {
+        'prefix': scope.prefix,
+      });
     }
   });
   test('typed operations reject invalid authoring before serialization', () {

@@ -5,7 +5,7 @@ Use the matching contracts, UI and SDK revisions together. Older strict renderer
 ## Authoring
 
 ```dart
-Mp.image(
+MpImage(
   src: 'https://cdn.example.org/menu/rice.webp',
   thumbnailSrc: 'https://cdn.example.org/menu/rice-small.webp',
   width: 280,
@@ -15,7 +15,7 @@ Mp.image(
   fit: MpImageFit.cover,
   borderRadius: 12,
   semanticLabel: 'Vegetable rice',
-  error: Mp.text('Photo unavailable'),
+  error: MpText('Photo unavailable'),
 )
 ```
 

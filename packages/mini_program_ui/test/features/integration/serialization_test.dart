@@ -6,13 +6,13 @@ void main() {
     test('serializes an Mp sample to deterministic JSON', () {
       final miniProgram = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'coupon_home': () => Mp.column(
+          'coupon_home': () => MpColumn(
             children: <MpNode>[
-              Mp.heading('Publisher account'),
-              Mp.text('Sign in to continue'),
-              Mp.primaryButton(
+              MpHeading('Publisher account'),
+              MpText('Sign in to continue'),
+              MpPrimaryButton(
                 label: 'Sign in',
-                action: Mp.auth.showEmailAuth(),
+                onPressed: MpAuth.showEmailAuth(),
               ),
             ],
           ),
@@ -57,34 +57,34 @@ void main() {
     test('serializes lightweight text styles deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'text_home': () => Mp.column(
+          'text_home': () => MpColumn(
             children: <MpNode>[
-              Mp.text('Plain body'),
-              Mp.text(
+              MpText('Plain body'),
+              MpText(
                 'বাংলা লেখা এখানে',
-                size: 16,
+                fontSize: 16,
                 color: '#111827',
-                weight: 'semibold',
-                align: 'center',
+                weight: MpFontWeight.semibold,
+                align: MpTextAlign.center,
                 maxLines: 2,
-                overflow: 'ellipsis',
+                overflow: MpTextOverflow.ellipsis,
                 softWrap: false,
                 lineHeight: 1.4,
                 locale: 'bn',
                 variant: 'title',
               ),
-              Mp.heading('Plain heading'),
-              Mp.heading(
+              MpHeading('Plain heading'),
+              MpHeading(
                 'Styled heading',
                 level: 3,
-                size: 20,
+                fontSize: 20,
                 color: '#FF111827',
-                weight: 'medium',
-                align: 'right',
+                weight: MpFontWeight.medium,
+                align: MpTextAlign.right,
                 maxLines: 1,
-                overflow: 'fade',
+                overflow: MpTextOverflow.fade,
                 lineHeight: 1.1,
-                textDirection: 'rtl',
+                textDirection: MpTextDirection.rtl,
                 variant: 'section_title',
               ),
             ],
@@ -147,10 +147,10 @@ void main() {
     test('serializes lightweight themes deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'theme_home': () => Mp.column(
+          'theme_home': () => MpColumn(
             children: <MpNode>[
-              Mp.theme(child: Mp.text('Plain themed')),
-              Mp.theme(
+              MpTheme(child: MpText('Plain themed')),
+              MpTheme(
                 colors: const <String, String>{
                   'text': '#111827',
                   'brandAccent': '#FF00AA',
@@ -169,10 +169,10 @@ void main() {
                     'color': '#6B7280',
                   },
                 },
-                child: Mp.column(
+                child: MpColumn(
                   children: <MpNode>[
-                    Mp.text('Product title', variant: 'title'),
-                    Mp.heading('Caption heading', level: 4, variant: 'caption'),
+                    MpText('Product title', variant: 'title'),
+                    MpHeading('Caption heading', level: 4, variant: 'caption'),
                   ],
                 ),
               ),
@@ -253,9 +253,9 @@ void main() {
           'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=';
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'image_home': () => Mp.column(
+          'image_home': () => MpColumn(
             children: <MpNode>[
-              Mp.image(
+              MpImage(
                 src: 'https://example.com/a.png',
                 width: 120,
                 height: 120,
@@ -264,18 +264,18 @@ void main() {
                 headers: const <String, String>{'x-image': 'product'},
                 cacheKey: 'product_1',
               ),
-              Mp.image(
+              MpImage(
                 src: 'assets/logo.png',
                 source: MpImageSource.asset,
                 fit: MpImageFit.contain,
                 alt: 'Logo asset',
               ),
-              Mp.image(
+              MpImage(
                 src: base64Image,
                 source: MpImageSource.base64,
                 fit: MpImageFit.none,
-                placeholder: Mp.text('Loading image...'),
-                error: Mp.text('Image failed'),
+                placeholder: MpText('Loading image...'),
+                error: MpText('Image failed'),
                 fadeInDuration: const Duration(milliseconds: 80),
               ),
             ],
@@ -344,19 +344,19 @@ void main() {
     test('serializes skeleton nodes deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'skeleton_home': () => Mp.column(
+          'skeleton_home': () => MpColumn(
             children: <MpNode>[
-              Mp.skeleton.box(),
-              Mp.skeleton.box(
+              MpSkeleton.box(),
+              MpSkeleton.box(
                 width: 120,
                 height: 120,
                 radius: 10,
                 colorToken: 'skeletonAccent',
               ),
-              Mp.skeleton.text(width: 220),
-              Mp.skeleton.circle(size: 48),
-              Mp.skeleton.card(width: 320),
-              Mp.skeleton.list(count: 5, width: 300),
+              MpSkeleton.text(width: 220),
+              MpSkeleton.circle(size: 48),
+              MpSkeleton.card(width: 320),
+              MpSkeleton.list(count: 5, width: 300),
             ],
           ),
         },
@@ -426,7 +426,7 @@ void main() {
     test('serializes lazy section nodes deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'lazy_home': () => Mp.lazy.section(
+          'lazy_home': () => MpLazy.section(
             id: 'home_products',
             cacheKey: 'products_page_1',
             bucket: 'data',
@@ -435,15 +435,15 @@ void main() {
             statusState: 'products_lazy_status',
             retry: 1,
             retryDelay: const Duration(milliseconds: 300),
-            placeholder: Mp.skeleton.list(count: 4),
-            error: Mp.text('Failed to load products'),
+            placeholder: MpSkeleton.list(count: 4),
+            error: MpText('Failed to load products'),
             actions: <MpAction>[
-              Mp.backend.query(
+              MpBackend.query(
                 requestId: 'products_query',
                 endpoint: '/products',
               ),
             ],
-            child: Mp.text('{{state.products}}'),
+            child: MpText('{{state.products}}'),
           ),
         },
       ).buildScreensJson()['lazy_home']!;
@@ -501,7 +501,7 @@ void main() {
     test('serializes lazy chunk nodes deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'lazy_chunk_home': () => Mp.lazy.chunk(
+          'lazy_chunk_home': () => MpLazy.chunk(
             id: 'home_rewards',
             cacheKeyPrefix: 'rewards_chunk',
             itemsState: 'rewards.items',
@@ -511,25 +511,25 @@ void main() {
             ttl: const Duration(minutes: 5),
             retry: 1,
             retryDelay: const Duration(milliseconds: 250),
-            placeholder: Mp.text('Loading rewards'),
-            empty: Mp.text('No rewards'),
-            error: Mp.text('Rewards failed'),
-            loadingMore: Mp.text('Loading more rewards'),
-            loadMore: Mp.secondaryButton(
+            placeholder: MpText('Loading rewards'),
+            empty: MpText('No rewards'),
+            error: MpText('Rewards failed'),
+            loadingMore: MpText('Loading more rewards'),
+            loadMore: MpSecondaryButton(
               label: 'Load more rewards',
-              action: Mp.lazy.loadMore(id: 'home_rewards'),
+              onPressed: MpLazy.loadMore(id: 'home_rewards'),
             ),
-            end: Mp.text('No more rewards'),
-            itemTemplate: Mp.text('{{item.title}}'),
+            end: MpText('No more rewards'),
+            itemTemplate: MpText('{{item.title}}'),
             initialActions: <MpAction>[
-              Mp.backend.loadMore(
+              MpBackend.loadMore(
                 requestId: 'rewards',
                 endpoint: '/rewards',
                 limit: 10,
               ),
             ],
             loadMoreActions: <MpAction>[
-              Mp.backend.loadMore(
+              MpBackend.loadMore(
                 requestId: 'rewards',
                 endpoint: '/rewards',
                 limit: 10,
@@ -633,22 +633,22 @@ void main() {
     test('serializes repeat and forEach nodes deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'area_home': () => Mp.column(
+          'area_home': () => MpColumn(
             children: <MpNode>[
-              Mp.repeat(
+              MpRepeat(
                 source: '{{state.area.results.items}}',
-                itemTemplate: Mp.listTile(
+                itemTemplate: MpListTile(
                   title: '{{index}}. {{item.name}}',
                   subtitle: '{{item.lat}}, {{item.lon}}',
                 ),
-                empty: Mp.emptyState(title: 'No area found'),
-                separator: Mp.divider(spacing: 0),
+                empty: MpEmptyState(title: 'No area found'),
+                separator: MpDivider(spacing: 0),
                 spacing: 4,
                 limit: 20,
               ),
-              Mp.forEach(
+              MpForEach(
                 source: '{{backend.area_search.data.items}}',
-                itemTemplate: Mp.text('{{item.name}}'),
+                itemTemplate: MpText('{{item.name}}'),
               ),
             ],
           ),
@@ -714,22 +714,22 @@ void main() {
     test('serializes backend search input nodes deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'area_home': () => Mp.column(
+          'area_home': () => MpColumn(
             children: <MpNode>[
-              Mp.searchInput(
+              MpSearchInput(
                 stateKey: 'area.query',
                 targetState: 'area.results',
                 statusState: 'area.search_status',
                 endpoint: '/areas/search',
                 hint: 'Search area',
               ),
-              Mp.search.input(
+              MpSearch.input(
                 stateKey: 'district.query',
                 targetState: 'district.results',
                 endpoint: '/districts/search',
                 hint: 'Search district',
               ),
-              Mp.searchInput(
+              MpSearchInput(
                 stateKey: 'product.query',
                 targetState: 'product.results',
                 errorState: 'product.search_error',
@@ -820,20 +820,20 @@ void main() {
     });
 
     test('serializes backend search namespace actions deterministically', () {
-      final clear = Mp.search.clear(
+      final clear = MpSearch.clear(
         queryState: 'area.query',
         targetState: 'area.results',
         statusState: 'area.search_status',
         errorState: 'area.search_error',
       );
-      final refresh = Mp.search.refresh(
+      final refresh = MpSearch.refresh(
         queryState: 'area.query',
         targetState: 'area.results',
         statusState: 'area.search_status',
         errorState: 'area.search_error',
         endpoint: '/areas/search',
       );
-      final customRefresh = Mp.search.refresh(
+      final customRefresh = MpSearch.refresh(
         queryState: 'product.query',
         targetState: 'product.results',
         endpoint: '/products/search',
@@ -849,14 +849,14 @@ void main() {
         cacheTtlSeconds: 30,
         skipWhenNoQuery: false,
       );
-      final action = Mp.search.loadMore(
+      final action = MpSearch.loadMore(
         queryState: 'area.query',
         targetState: 'area.results',
         statusState: 'area.search_status',
         errorState: 'area.search_error',
         endpoint: '/areas/search',
       );
-      final custom = Mp.search.loadMore(
+      final custom = MpSearch.loadMore(
         queryState: 'product.query',
         targetState: 'product.results',
         endpoint: '/products/search',
@@ -964,36 +964,36 @@ void main() {
     test('serializes runtime parity nodes and actions deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'coupon_home': () => Mp.column(
+          'coupon_home': () => MpColumn(
             children: <MpNode>[
-              Mp.authBuilder(
-                signedOut: Mp.primaryButton(
+              MpAuthBuilder(
+                signedOut: MpPrimaryButton(
                   label: 'Sign in',
-                  action: Mp.auth.showEmailAuth(),
+                  onPressed: MpAuth.showEmailAuth(),
                 ),
-                signedIn: Mp.secondaryButton(
+                signedIn: MpSecondaryButton(
                   label: 'Sign out',
-                  action: Mp.auth.signOut(),
+                  onPressed: MpAuth.signOut(),
                 ),
               ),
-              Mp.backendBuilder(
+              MpBackendBuilder(
                 requestId: 'home',
                 endpoint: 'home/bootstrap',
-                child: Mp.text('{{backend.home.data.title}}'),
+                child: MpText('{{backend.home.data.title}}'),
               ),
-              Mp.pagedBackendBuilder(
+              MpPagedBackendBuilder(
                 requestId: 'coupons',
                 endpoint: 'coupons/page',
                 limit: 10,
-                itemTemplate: Mp.card(child: Mp.text('{{item.title}}')),
-                loadMore: Mp.secondaryButton(
+                itemTemplate: MpCard(child: MpText('{{item.title}}')),
+                loadMore: MpSecondaryButton(
                   label: 'Load more',
-                  action: Mp.backend.loadMore(requestId: 'coupons'),
+                  onPressed: MpBackend.loadMore(requestId: 'coupons'),
                 ),
               ),
-              Mp.primaryButton(
+              MpPrimaryButton(
                 label: 'Details',
-                action: Mp.navigation.openScreen('coupon_details'),
+                onPressed: MpNavigation.openScreen('coupon_details'),
               ),
             ],
           ),
@@ -1110,15 +1110,15 @@ void main() {
     test('serializes core design widgets deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'design_home': () => Mp.column(
+          'design_home': () => MpColumn(
             children: <MpNode>[
-              Mp.padding(
+              MpPadding(
                 all: 16,
                 horizontal: 20,
                 left: 8,
-                child: Mp.text('Padded'),
+                child: MpText('Padded'),
               ),
-              Mp.container(
+              MpContainer(
                 width: 120,
                 height: 44,
                 paddingAll: 8,
@@ -1128,34 +1128,34 @@ void main() {
                 borderColor: '#E5E7EB',
                 borderWidth: 1,
                 borderRadius: 6,
-                child: Mp.text('Box'),
+                child: MpText('Box'),
               ),
-              Mp.scrollView(
+              MpScrollView(
                 paddingVertical: 4,
-                child: Mp.column(children: <MpNode>[Mp.text('Scrollable')]),
+                child: MpColumn(children: <MpNode>[MpText('Scrollable')]),
               ),
-              Mp.divider(thickness: 2, spacing: 10, color: '#D1D5DB'),
-              Mp.icon(
+              MpDivider(thickness: 2, spacing: 10, color: '#D1D5DB'),
+              MpIcon(
                 'settings',
                 size: 24,
                 color: '#FF0000',
                 semanticLabel: 'Settings',
               ),
-              Mp.listTile(
+              MpListTile(
                 title: 'Profile',
                 subtitle: 'Manage account',
                 leadingIcon: 'person',
                 trailingIcon: 'chevronRight',
                 badge: 'New',
-                action: Mp.navigation.openScreen('profile'),
+                action: MpNavigation.openScreen('profile'),
               ),
-              Mp.chip(
+              MpChip(
                 label: 'Featured',
                 tone: 'success',
                 leadingIcon: 'star',
-                action: Mp.state.set('filter.featured', true),
+                action: MpState.set('filter.featured', true),
               ),
-              Mp.badge(label: 'Beta', tone: 'warning'),
+              MpBadge(label: 'Beta', tone: 'warning'),
             ],
           ),
         },
@@ -1288,50 +1288,45 @@ void main() {
     test('serializes future display and layout widgets deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'future_home': () => Mp.column(
+          'future_home': () => MpColumn(
             children: <MpNode>[
-              Mp.alert(
+              MpAlert(
                 title: 'Heads up',
                 message: 'Review settings',
                 tone: 'warning',
               ),
-              Mp.avatar(initials: 'MH', size: 48, semanticLabel: 'Mehedi'),
-              Mp.grid(
+              MpAvatar(initials: 'MH', size: 48, semanticLabel: 'Mehedi'),
+              MpGrid(
                 columns: 3,
                 spacing: 6,
                 children: <MpNode>[
-                  Mp.text('One'),
-                  Mp.text('Two'),
-                  Mp.text('Three'),
+                  MpText('One'),
+                  MpText('Two'),
+                  MpText('Three'),
                 ],
               ),
-              Mp.wrap(
+              MpWrap(
                 spacing: 4,
                 runSpacing: 6,
                 children: <MpNode>[
-                  Mp.chip(label: 'Fast'),
-                  Mp.badge(label: 'New'),
+                  MpChip(label: 'Fast'),
+                  MpBadge(label: 'New'),
                 ],
               ),
-              Mp.progress(
-                value: 2,
-                max: 5,
-                label: 'Uploading',
-                tone: 'success',
-              ),
-              Mp.emptyState(
+              MpProgress(value: 2, max: 5, label: 'Uploading', tone: 'success'),
+              MpEmptyState(
                 title: 'No coupons',
                 message: 'Try again later',
                 icon: 'search',
                 actionLabel: 'Retry',
-                action: Mp.state.set('empty.retry', true),
+                action: MpState.set('empty.retry', true),
               ),
-              Mp.section(
+              MpSection(
                 title: 'Featured',
                 subtitle: 'Curated for you',
                 actionLabel: 'View all',
-                action: Mp.state.set('section.more', true),
-                child: Mp.text('Section body'),
+                action: MpState.set('section.more', true),
+                child: MpText('Section body'),
               ),
             ],
           ),
@@ -1458,24 +1453,24 @@ void main() {
     test('serializes safe layout primitives deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'layout_home': () => Mp.column(
+          'layout_home': () => MpColumn(
             children: <MpNode>[
-              Mp.align(alignment: 'topRight', child: Mp.text('Aligned')),
-              Mp.center(child: Mp.text('Centered')),
-              Mp.row(
+              MpAlign(alignment: 'topRight', child: MpText('Aligned')),
+              MpCenter(child: MpText('Centered')),
+              MpRow(
                 children: <MpNode>[
-                  Mp.text('Left'),
-                  Mp.spacer(flex: 2),
-                  Mp.text('Right'),
+                  MpText('Left'),
+                  MpSpacer(flex: 2),
+                  MpText('Right'),
                 ],
               ),
-              Mp.listView(
+              MpListView(
                 spacing: 6,
                 paddingHorizontal: 4,
                 paddingVertical: 2,
-                children: <MpNode>[Mp.text('One'), Mp.text('Two')],
+                children: <MpNode>[MpText('One'), MpText('Two')],
               ),
-              Mp.safeArea(left: false, bottom: false, child: Mp.text('Safe')),
+              MpSafeArea(left: false, bottom: false, child: MpText('Safe')),
             ],
           ),
         },
@@ -1575,34 +1570,34 @@ void main() {
     test('serializes visual layout primitives deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'visual_home': () => Mp.column(
+          'visual_home': () => MpColumn(
             children: <MpNode>[
-              Mp.visibility(
+              MpVisibility(
                 visible: false,
                 maintainSize: true,
-                child: Mp.text('Hidden'),
+                child: MpText('Hidden'),
               ),
-              Mp.opacity(
+              MpOpacity(
                 opacity: 0.5,
                 alwaysIncludeSemantics: true,
-                child: Mp.text('Faded'),
+                child: MpText('Faded'),
               ),
-              Mp.aspectRatio(aspectRatio: 2, child: Mp.text('Ratio')),
-              Mp.stack(
+              MpAspectRatio(aspectRatio: 2, child: MpText('Ratio')),
+              MpStack(
                 alignment: 'bottomRight',
                 clip: false,
                 children: <MpNode>[
-                  Mp.text('Base'),
-                  Mp.positioned(
+                  MpText('Base'),
+                  MpPositioned(
                     top: 8,
                     right: 12,
                     width: 50,
                     height: 20,
-                    child: Mp.badge(label: 'New'),
+                    child: MpBadge(label: 'New'),
                   ),
                 ],
               ),
-              Mp.positioned(top: 4, child: Mp.text('Fallback')),
+              MpPositioned(top: 4, child: MpText('Fallback')),
             ],
           ),
         },
@@ -1701,19 +1696,15 @@ void main() {
     test('serializes flex sizing primitives deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'flex_home': () => Mp.column(
+          'flex_home': () => MpColumn(
             children: <MpNode>[
-              Mp.row(
+              MpRow(
                 children: <MpNode>[
-                  Mp.expanded(flex: 2, child: Mp.text('Expanded')),
-                  Mp.flexible(
-                    flex: 3,
-                    fit: 'tight',
-                    child: Mp.text('Flexible'),
-                  ),
+                  MpExpanded(flex: 2, child: MpText('Expanded')),
+                  MpFlexible(flex: 3, fit: 'tight', child: MpText('Flexible')),
                 ],
               ),
-              Mp.flexible(child: Mp.text('Default flexible')),
+              MpFlexible(child: MpText('Default flexible')),
             ],
           ),
         },
@@ -1769,10 +1760,10 @@ void main() {
     test('serializes form nodes and feedback actions deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'application_home': () => Mp.form(
+          'application_home': () => MpForm(
             id: 'application',
             children: <MpNode>[
-              Mp.textInput(
+              MpTextInput(
                 name: 'full_name',
                 label: 'Full name',
                 hint: 'Use your legal name',
@@ -1780,14 +1771,14 @@ void main() {
                 minLength: 2,
                 maxLength: 80,
               ),
-              Mp.textArea(
+              MpTextArea(
                 name: 'essay',
                 label: 'Essay',
                 minLines: 4,
                 maxLines: 8,
                 maxLength: 500,
               ),
-              Mp.dropdown(
+              MpDropdown(
                 name: 'program',
                 label: 'Program',
                 hint: 'Choose a program',
@@ -1797,7 +1788,7 @@ void main() {
                 ],
                 initialValue: 'stem',
               ),
-              Mp.radioGroup(
+              MpRadioGroup(
                 name: 'level',
                 label: 'Level',
                 options: const <MpOption>[
@@ -1806,17 +1797,20 @@ void main() {
                 ],
                 required: true,
               ),
-              Mp.checkbox(
+              MpCheckbox(
                 name: 'terms',
                 label: 'I confirm this application is accurate',
                 requiredTrue: true,
               ),
-              Mp.formSubmit(
+              MpFormSubmit(
                 label: 'Submit application',
                 endpoint: 'applications/submit',
                 requestId: 'application_submit',
-                onSuccess: Mp.toast(message: 'Submitted', durationMs: 1200),
-                onError: Mp.dialog(
+                onSuccess: MpAction.toast(
+                  message: 'Submitted',
+                  durationMs: 1200,
+                ),
+                onError: MpDialog.show(
                   title: 'Submission failed',
                   message: '{{backend.application_submit.message}}',
                 ),
@@ -1927,28 +1921,28 @@ void main() {
       () {
         final screen = MpProgram(
           screens: <String, MpScreenBuilder>{
-            'counter_home': () => Mp.column(
+            'counter_home': () => MpColumn(
               children: <MpNode>[
-                Mp.stateBuilder(
+                MpStateBuilder(
                   keys: const <String>['count', 'product.selected'],
-                  child: Mp.text('{{state.count}}'),
+                  child: MpText('{{state.count}}'),
                 ),
-                Mp.primaryButton(
+                MpPrimaryButton(
                   label: 'Add',
-                  action: Mp.action.sequence(<MpAction>[
-                    Mp.state.put('product.selected', <String, Object?>{
+                  onPressed: MpAction.sequence(<MpAction>[
+                    MpState.put('product.selected', <String, Object?>{
                       'id': '{{item.id}}',
                     }),
-                    Mp.state.increment('count', by: 2),
-                    Mp.router.push(
+                    MpState.increment('count', by: 2),
+                    MpRouter.push(
                       'product_detail',
                       params: <String, Object?>{'productId': '{{item.id}}'},
                     ),
                   ]),
                 ),
-                Mp.secondaryButton(
+                MpSecondaryButton(
                   label: 'Back',
-                  action: Mp.router.pop(
+                  onPressed: MpRouter.pop(
                     result: const <String, Object?>{'saved': true},
                   ),
                 ),
@@ -2028,28 +2022,25 @@ void main() {
     test('serializes cache helpers deterministically', () {
       final screen = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'cache_home': () => Mp.column(
+          'cache_home': () => MpColumn(
             children: <MpNode>[
-              Mp.primaryButton(
+              MpPrimaryButton(
                 label: 'Save history',
-                action: Mp.action.sequence(<MpAction>[
-                  Mp.cache.state.set(
+                onPressed: MpAction.sequence(<MpAction>[
+                  MpCache.state.set(
                     'calculator_history',
                     const <Object?>['1 + 1 = 2'],
                     requestId: 'save-history',
                     ttl: const Duration(days: 1),
                     priority: 'high',
                   ),
-                  Mp.cache.state.get(
+                  MpCache.state.get(
                     'calculator_history',
                     targetState: 'calculator.history',
                     skipMissing: true,
                   ),
-                  Mp.cache.video.has(
-                    'intro_video',
-                    targetState: 'video.cached',
-                  ),
-                  Mp.cache.clear(bucket: 'image', requestId: 'clear-images'),
+                  MpCache.video.has('intro_video', targetState: 'video.cached'),
+                  MpCache.clear(bucket: 'image', requestId: 'clear-images'),
                 ]),
               ),
             ],

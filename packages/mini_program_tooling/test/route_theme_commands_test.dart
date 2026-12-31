@@ -115,7 +115,7 @@ void main() {
       final source = await file.readAsString();
       expect(source, contains('required int id'));
       expect(source, contains('String? filter'));
-      expect(source, contains('Mp.router.pushNamed'));
+      expect(source, contains('MpRouter.pushNamed'));
       expect(await run('routes generate'), 0);
       expect(await file.readAsString(), source);
       await file.writeAsString('// user code');

@@ -14,13 +14,13 @@ The `0.7.x` line adds mini-program-owned Material app bars and removes the old
 `topBar` node. Rebuild those test artifacts with UI `0.3.0`. Historical public
 SDK import paths remain supported.
 
-New screens can use a root `Mp.page` plus `Mp.appBar` to opt into explicit
+New screens can use a root `MpPage` plus `MpAppBar` to opt into explicit
 safe-area ownership and stable fixed headers. Existing artifacts retain the
 legacy outer padding and scrolling behavior.
 
-`Mp.page` may also provide logical-pixel responsive breakpoints inherited by
-`Mp.responsive` descendants. Selection uses each node's available layout
-width, while `Mp.constrainedContent` and adaptive `Mp.grid` keep tablet,
+`MpPage` may also provide logical-pixel responsive breakpoints inherited by
+`MpResponsive` descendants. Selection uses each node's available layout
+width, while `MpConstrainedContent` and adaptive `MpGrid` keep tablet,
 foldable, landscape, and resizable-window layouts bounded without exposing
 viewport dimensions through live state.
 
@@ -51,7 +51,7 @@ compatible versions.
 
 ## Bottom navigation
 
-The SDK validates and renders standalone `Mp.bottomNavigationBar` nodes using
+The SDK validates and renders standalone `MpBottomNavigationBar` nodes using
 Flutter's `NavigationBar` interaction behavior and mini-program theme defaults
 for its colors, typography, indicator shape, and feedback. Only referenced
 live-state paths rebuild the bar.
@@ -62,14 +62,14 @@ labels; very narrow layouts scroll horizontally to keep destinations usable.
 Use UI `0.3.1` and SDK `0.7.1`. See the
 [bottom navigation guide](https://github.com/mehedi8603651/flutter-mini-program-platform/blob/main/docs/bottom_navigation_bars.md).
 
-`Mp.tabBar` uses the same selection actions and theme tokens for a scrollable
+`MpTabBar` uses the same selection actions and theme tokens for a scrollable
 row of label-first tabs. Theme spacing and radii also style buttons, text
-inputs, and cards. `Mp.container` supports bounded gradients and shadows plus
+inputs, and cards. `MpContainer` supports bounded gradients and shadows plus
 rounded clipping of its contents.
 
 ## App bars
 
-The SDK validates and renders `Mp.appBar` content using Flutter's Material
+The SDK validates and renders `MpAppBar` content using Flutter's Material
 `AppBar`. Mini-programs choose their own title, leading control, action widgets,
 and styling. The standalone node fits existing layouts, inherits host toolbar
 defaults, and bounds long action groups with horizontal scrolling. Back and
@@ -82,7 +82,7 @@ See the [app bar guide](https://github.com/mehedi8603651/flutter-mini-program-pl
 
 ## Floating action buttons
 
-The SDK renders the four standalone `Mp.floatingActionButton` variants with
+The SDK renders the four standalone `MpFloatingActionButton` variants with
 Material buttons, accessible names, disabled state, and existing action
 dispatch. Positioning uses existing stack/positioned nodes. Extended labels
 fit narrow bounds, pending actions ignore duplicate presses, and multiple
@@ -93,7 +93,7 @@ Requires UI `0.2.15` and SDK `0.6.17` or newer compatible versions.
 
 ## Date and time fields
 
-The SDK renders `Mp.dateTime.dateField`, `timeField`, and `dateRangeField`
+The SDK renders `MpDateTime.dateField`, `timeField`, and `dateRangeField`
 with Flutter's built-in Material dialogs, without new packages or native
 permissions. Selections use canonical civil date/time values in app-owned state
 and integrate with existing form validation/submission. Owned dialogs reject
@@ -152,8 +152,8 @@ Artifact tooling validates and packages this file. The generated endpoint sets
 reads the contract, checks that policy, and creates an app-scoped connector.
 Denied calls fail with `publisher_api_disabled`.
 
-Runtime APIs are used only by actions such as `Mp.backend.call`,
-`Mp.backend.query`, `Mp.lazy.chunk`, search/load-more, and form submit.
+Runtime APIs are used only by actions such as `MpBackend.call`,
+`MpBackend.query`, `MpLazy.chunk`, search/load-more, and form submit.
 
 ## Host Rule
 
@@ -338,7 +338,7 @@ See the [Android shop location guide](https://github.com/mehedi8603651/flutter-m
 Available with UI `0.3.3`, SDK `0.7.3`, contracts `0.3.20`, and tooling `0.7.21`.
 
 Foreground BLE scanning, connection, GATT read/write, and latest-value notifications
-use pure-Dart `Mp.bluetooth` actions and a host-installed native Android adapter.
+use pure-Dart `MpBluetooth` actions and a host-installed native Android adapter.
 The adapter needs no dedicated Bluetooth library. Hosts independently accept
 service access, writes, and scan/value limits. See the [BLE setup and lifecycle guide](https://github.com/mehedi8603651/flutter-mini-program-platform/blob/main/docs/android_bluetooth_ble.md).
 
@@ -346,7 +346,7 @@ service access, writes, and scan/value limits. See the [BLE setup and lifecycle 
 
 Available with UI `0.3.3`, SDK `0.7.3`, contracts `0.3.20`, and tooling `0.7.21`.
 
-Pure-Dart `Mp.nfc` actions read bounded standard NDEF Text and HTTPS URI records
+Pure-Dart `MpNfc` actions read bounded standard NDEF Text and HTTPS URI records
 through an optional native Android adapter. Hosts accept access and limits per
 mini-program; task switches cancel reading while retaining UI state. Install with
 `miniprogram host capability init nfc --platform android`. See the [NFC guide](https://github.com/mehedi8603651/flutter-mini-program-platform/blob/main/docs/android_nfc_ndef.md).
@@ -364,7 +364,7 @@ See the [foreground interaction guide](https://github.com/mehedi8603651/flutter-
 
 ### Scroll sections and motion
 
-`Mp.scrollSections` renders ordinary content, pinned headers, and lazy lists
+`MpScrollSections` renders ordinary content, pinned headers, and lazy lists
 or grids in one vertical viewport. Each SDK navigation entry owns its scroll
-offset storage. State-bound `Mp.animatedOpacity` and `Mp.animatedSize` use
+offset storage. State-bound `MpAnimatedOpacity` and `MpAnimatedSize` use
 the host's Flutter accessibility settings for reduced motion.

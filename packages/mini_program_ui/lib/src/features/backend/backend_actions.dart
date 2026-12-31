@@ -3,12 +3,9 @@ import '../../core/mp_action.dart';
 import '../../core/value_normalization.dart';
 
 /// Publisher API action builders.
-final class MpBackendActions {
-  /// Creates Publisher API action helpers.
-  const MpBackendActions();
-
+abstract final class MpBackend {
   /// Calls a Publisher API endpoint without storing state.
-  MpAction call({
+  static MpAction call({
     required String endpoint,
     String? requestId,
     String method = 'GET',
@@ -28,7 +25,7 @@ final class MpBackendActions {
   );
 
   /// Queries a Publisher API endpoint into SDK backend state.
-  MpAction query({
+  static MpAction query({
     required String requestId,
     required String endpoint,
     String method = 'GET',
@@ -49,7 +46,7 @@ final class MpBackendActions {
   );
 
   /// Loads the next page for a paged Publisher API query.
-  MpAction loadMore({
+  static MpAction loadMore({
     required String requestId,
     String? endpoint,
     int limit = 20,

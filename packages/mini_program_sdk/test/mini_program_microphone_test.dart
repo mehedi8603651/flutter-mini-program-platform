@@ -355,14 +355,14 @@ class _Source
     required String screenId,
   }) async => MpProgram(
     screens: {
-      'home': () => Mp.stateBuilder(
+      'home': () => MpStateBuilder(
         keys: ['status'],
-        child: Mp.column(
+        child: MpColumn(
           children: [
-            Mp.text('Status: {{state.status}}'),
-            Mp.primaryButton(
+            MpText('Status: {{state.status}}'),
+            MpPrimaryButton(
               label: 'Record',
-              action: Mp.microphone.record(
+              onPressed: MpMicrophone.record(
                 targetState: 'voice',
                 statusState: 'status',
               ),

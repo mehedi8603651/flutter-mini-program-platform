@@ -4,12 +4,9 @@ import '../../core/mp_node.dart';
 import '../../core/value_normalization.dart';
 
 /// Backend search and typeahead helper builders.
-final class MpSearch {
-  /// Creates backend search helper builders.
-  const MpSearch();
-
+abstract final class MpSearch {
   /// Creates a state-driven backend search input for typeahead results.
-  MpNode input({
+  static MpNode input({
     required String stateKey,
     required String targetState,
     required String endpoint,
@@ -50,7 +47,7 @@ final class MpSearch {
   );
 
   /// Clears the current backend search query, results, status, and error state.
-  MpAction clear({
+  static MpAction clear({
     required String queryState,
     required String targetState,
     String? statusState,
@@ -70,7 +67,7 @@ final class MpSearch {
   }
 
   /// Refreshes the first backend search page for the current query.
-  MpAction refresh({
+  static MpAction refresh({
     required String queryState,
     required String targetState,
     required String endpoint,
@@ -121,7 +118,7 @@ final class MpSearch {
   }
 
   /// Loads the next backend search page into an existing search result state.
-  MpAction loadMore({
+  static MpAction loadMore({
     required String queryState,
     required String targetState,
     required String endpoint,

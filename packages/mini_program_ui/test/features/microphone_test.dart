@@ -4,14 +4,12 @@ import 'package:test/test.dart';
 void main() {
   test('microphone actions emit deterministic bounded JSON', () {
     expect(
-      Mp.microphone
-          .record(
-            targetState: 'voice.note',
-            statusState: 'voice.status',
-            errorState: 'voice.error',
-            requestId: 'rec-1',
-          )
-          .toJson(),
+      MpMicrophone.record(
+        targetState: 'voice.note',
+        statusState: 'voice.status',
+        errorState: 'voice.error',
+        requestId: 'rec-1',
+      ).toJson(),
       {
         'type': 'microphone.record',
         'props': {
@@ -23,25 +21,25 @@ void main() {
         },
       },
     );
-    for (final action in [Mp.microphone.stop(), Mp.microphone.cancel()]) {
+    for (final action in [MpMicrophone.stop(), MpMicrophone.cancel()]) {
       expect(action.toJson()['props'], isEmpty);
     }
-    expect(Mp.microphone.stop().type, 'microphone.stop');
-    expect(Mp.microphone.cancel().type, 'microphone.cancel');
+    expect(MpMicrophone.stop().type, 'microphone.stop');
+    expect(MpMicrophone.cancel().type, 'microphone.cancel');
   });
   test('microphone authoring rejects invalid duration and state', () {
     for (final seconds in [0, 601]) {
       expect(
-        () => Mp.microphone.record(
+        () => MpMicrophone.record(
           targetState: 'voice',
           maxDurationSeconds: seconds,
         ),
         throwsArgumentError,
       );
     }
-    expect(() => Mp.microphone.record(targetState: ''), throwsArgumentError);
+    expect(() => MpMicrophone.record(targetState: ''), throwsArgumentError);
     expect(
-      () => Mp.microphone.record(targetState: 'voice', statusState: ''),
+      () => MpMicrophone.record(targetState: 'voice', statusState: ''),
       throwsArgumentError,
     );
   });

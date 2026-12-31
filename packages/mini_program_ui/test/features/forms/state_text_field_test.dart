@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 
 void main() {
   test('serializes a styled state-bound multiline text field', () {
-    final node = Mp.stateTextField(
+    final node = MpStateTextField(
       stateKey: 'editor.body',
       hint: 'Write your note',
       maxLength: 32768,
@@ -20,7 +20,7 @@ void main() {
       focusedBorderColor: '#FF8EAD7C',
       borderRadius: 6,
       fontSize: 18,
-      onSubmitted: Mp.state.set('editor.submitted', true),
+      onSubmitted: MpState.set('editor.submitted', true),
     );
 
     expect(node.type, 'stateTextField');
@@ -36,17 +36,15 @@ void main() {
 
   test('rejects invalid state text field options', () {
     expect(
-      () =>
-          Mp.stateTextField(stateKey: 'editor.body', minLines: 4, maxLines: 2),
+      () => MpStateTextField(stateKey: 'editor.body', minLines: 4, maxLines: 2),
       throwsArgumentError,
     );
     expect(
-      () =>
-          Mp.stateTextField(stateKey: 'editor.body', keyboardType: 'markdown'),
+      () => MpStateTextField(stateKey: 'editor.body', keyboardType: 'markdown'),
       throwsArgumentError,
     );
     expect(
-      () => Mp.stateTextField(
+      () => MpStateTextField(
         stateKey: 'editor.body',
         initialValue: 'too long',
         maxLength: 3,
@@ -56,10 +54,10 @@ void main() {
   });
 
   test('serializes a semantic tap wrapper', () {
-    final node = Mp.tap(
+    final node = MpTap(
       semanticLabel: 'Open note',
-      action: Mp.state.set('note.opened', true),
-      child: Mp.text('Note title'),
+      action: MpState.set('note.opened', true),
+      child: MpText('Note title'),
     );
 
     expect(node.type, 'tap');

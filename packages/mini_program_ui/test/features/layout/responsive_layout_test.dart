@@ -4,18 +4,18 @@ import 'package:test/test.dart';
 void main() {
   test('responsive screen layout serializes deterministically', () {
     expect(
-      Mp.page(
+      MpPage(
         breakpoints: const MpResponsiveBreakpoints(
           mediumMinWidth: 720,
           expandedMinWidth: 1100,
         ),
-        child: Mp.constrainedContent(
+        child: MpConstrainedContent(
           maxWidth: 960,
           paddingHorizontal: 20,
-          child: Mp.responsive(
-            compact: Mp.text('Compact'),
-            medium: Mp.text('Medium'),
-            expanded: Mp.text('Expanded'),
+          child: MpResponsive(
+            compact: MpText('Compact'),
+            medium: MpText('Medium'),
+            expanded: MpText('Expanded'),
           ),
         ),
       ).toJson(),
@@ -57,18 +57,18 @@ void main() {
 
   test('responsive variants and adaptive grids keep bounded metadata', () {
     expect(
-      Mp.responsive(
-        compact: Mp.text('Compact'),
-        expanded: Mp.text('Expanded'),
+      MpResponsive(
+        compact: MpText('Compact'),
+        expanded: MpText('Expanded'),
       ).toJson()['props'],
       <String, Object?>{'hasExpanded': true, 'hasMedium': false},
     );
     expect(
-      Mp.grid(
+      MpGrid(
         minItemWidth: 180,
         maxColumns: 4,
         spacing: 12,
-        children: <MpNode>[Mp.text('One'), Mp.text('Two')],
+        children: <MpNode>[MpText('One'), MpText('Two')],
       ).toJson()['props'],
       <String, Object?>{'maxColumns': 4, 'minItemWidth': 180, 'spacing': 12},
     );
@@ -76,29 +76,29 @@ void main() {
 
   test('responsive authoring rejects invalid dimensions and grid modes', () {
     expect(
-      () => Mp.page(
+      () => MpPage(
         breakpoints: const MpResponsiveBreakpoints(
           mediumMinWidth: 840,
           expandedMinWidth: 600,
         ),
-        child: Mp.text('Invalid'),
+        child: MpText('Invalid'),
       ),
       throwsArgumentError,
     );
     expect(
-      () => Mp.constrainedContent(child: Mp.text('Invalid'), maxWidth: 0),
+      () => MpConstrainedContent(child: MpText('Invalid'), maxWidth: 0),
       throwsArgumentError,
     );
     expect(
-      () => Mp.grid(
+      () => MpGrid(
         columns: 2,
         minItemWidth: 180,
-        children: <MpNode>[Mp.text('Invalid')],
+        children: <MpNode>[MpText('Invalid')],
       ),
       throwsArgumentError,
     );
     expect(
-      () => Mp.grid(maxColumns: 4, children: <MpNode>[Mp.text('Invalid')]),
+      () => MpGrid(maxColumns: 4, children: <MpNode>[MpText('Invalid')]),
       throwsArgumentError,
     );
   });

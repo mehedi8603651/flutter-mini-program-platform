@@ -124,7 +124,7 @@ Camera capture opens the system camera through Activity Result and stores the
 temporary result under a private FileProvider cache. Flashlight control uses
 CameraManager and TorchCallback. No CameraX or Flutter camera plugin is added.
 The camera and file adapters share app-owned opaque media references for
-preview and Publisher API upload. `Mp.media.release` removes media after
+preview and Publisher API upload. `MpMedia.release` removes media after
 upload or discard, while host lifecycle cleanup is the fallback.
 
 ## Optional Android QR Scanner
@@ -141,7 +141,7 @@ miniprogram host capability init qr `
 
 The generated Android adapter uses CameraX preview and analysis with bundled
 ML Kit configured for QR codes only. Scanner torch state belongs to that
-scanner session and is independent of `Mp.flashlight`. Results are inert data;
+scanner session and is independent of `MpFlashlight`. Results are inert data;
 the host and SDK never automatically open scanned URLs or execute content.
 
 ## 4. Launch From UI

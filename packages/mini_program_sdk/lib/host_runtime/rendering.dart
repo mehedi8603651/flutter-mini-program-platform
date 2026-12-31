@@ -101,7 +101,7 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
         }
 
         final currentScreen = _screenStack.last;
-        final router = MpRouter(
+        final router = MpRuntimeRouter(
           push: _mpRouterPush,
           replace: _mpRouterReplace,
           reset: _mpRouterReset,

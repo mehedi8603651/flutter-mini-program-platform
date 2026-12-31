@@ -44,7 +44,7 @@ $description
 ## Edit the mini-program
 
 - `mp/program.dart` registers screens explicitly.
-- `mp/screens/` contains author-written `Mp.*` Dart source.
+- `mp/screens/` contains author-written Dart widget constructors.
 - `tool/build_mp.dart` writes deterministic JSON under `mp/.build/screens/`.
 - `assets/` contains local static assets for preview and publish.
 ${withMockBackend ? '- `backend/mock/` contains a local mock Publisher API starter.' : ''}

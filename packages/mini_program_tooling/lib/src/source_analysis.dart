@@ -80,6 +80,62 @@ Map<String, Object?> inspectSources(
   return {'issues': issues, 'symbols': symbols, 'references': references};
 }
 
+const authoringCapabilities = <String, CapabilityId>{
+  'MpFormula': CapabilityIds.renderLatex,
+  'MpMathText': CapabilityIds.renderLatex,
+  'MpCamera.capturePhoto': CapabilityIds.cameraCapturePhoto,
+  'MpLocation.getCurrent': CapabilityIds.locationCurrent,
+  'MpQr.scan': CapabilityIds.qrScanner,
+  'MpClipboard.readText': CapabilityIds.clipboardRead,
+  'MpClipboard.writeText': CapabilityIds.clipboardWrite,
+  'MpPhone.openDialer': CapabilityIds.phoneDialer,
+  'MpVibration.trigger': CapabilityIds.vibration,
+  'MpMaps.openLocation': CapabilityIds.mapsOpenLocation,
+  'MpMaps.openDirections': CapabilityIds.mapsOpenDirections,
+  'MpGallery.pickImages': CapabilityIds.galleryImages,
+  'MpMicrophone.record': CapabilityIds.microphoneRecord,
+  'MpFile.upload': CapabilityIds.fileUpload,
+  'MpFile.download': CapabilityIds.fileDownload,
+  'MpShare.open': CapabilityIds.systemShare,
+  'MpDisplay.brightnessScope': CapabilityIds.displayBrightness,
+  'MpNfc.read': CapabilityIds.nfcRead,
+  'MpVideoView': CapabilityIds.mediaVideo,
+  'MpBluetooth.getState': CapabilityIds.bluetoothBle,
+  'MpBluetooth.scan': CapabilityIds.bluetoothBle,
+  'MpBluetooth.stopScan': CapabilityIds.bluetoothBle,
+  'MpBluetooth.connect': CapabilityIds.bluetoothBle,
+  'MpBluetooth.disconnect': CapabilityIds.bluetoothBle,
+  'MpBluetooth.discoverServices': CapabilityIds.bluetoothBle,
+  'MpBluetooth.read': CapabilityIds.bluetoothBle,
+  'MpBluetooth.write': CapabilityIds.bluetoothBle,
+  'MpBluetooth.subscribe': CapabilityIds.bluetoothBle,
+  'MpBluetooth.unsubscribe': CapabilityIds.bluetoothBle,
+  'MpFlashlight.turnOn': CapabilityIds.flashlightControl,
+  'MpFlashlight.turnOff': CapabilityIds.flashlightControl,
+  'MpFlashlight.toggle': CapabilityIds.flashlightControl,
+  'MpFlashlight.getStatus': CapabilityIds.flashlightControl,
+  'MpAudio.play': CapabilityIds.mediaAudio,
+  'MpAudio.preload': CapabilityIds.mediaAudio,
+  'MpAudio.pause': CapabilityIds.mediaAudio,
+  'MpAudio.seek': CapabilityIds.mediaAudio,
+  'MpAudio.stop': CapabilityIds.mediaAudio,
+  'MpAudio.setVolume': CapabilityIds.mediaAudio,
+  'MpAudio.setSpeed': CapabilityIds.mediaAudio,
+  'MpAudio.getStatus': CapabilityIds.mediaAudio,
+  'MpAudio.release': CapabilityIds.mediaAudio,
+  'MpVideo.play': CapabilityIds.mediaVideo,
+  'MpVideo.pause': CapabilityIds.mediaVideo,
+  'MpVideo.seek': CapabilityIds.mediaVideo,
+  'MpVideo.stop': CapabilityIds.mediaVideo,
+  'MpVideo.setMuted': CapabilityIds.mediaVideo,
+  'MpVideo.setVolume': CapabilityIds.mediaVideo,
+  'MpVideo.setSpeed': CapabilityIds.mediaVideo,
+  'MpVideo.enterFullscreen': CapabilityIds.mediaVideo,
+  'MpVideo.exitFullscreen': CapabilityIds.mediaVideo,
+  'MpVideo.getStatus': CapabilityIds.mediaVideo,
+  'MpVideo.release': CapabilityIds.mediaVideo,
+};
+
 class _Visitor extends RecursiveAstVisitor<void> {
   _Visitor(this.path, this.src);
   final String path, src;
@@ -142,7 +198,27 @@ class _Visitor extends RecursiveAstVisitor<void> {
         arg.name.label.name: arg.expression,
     };
     final first = args.arguments.firstOrNull;
-    final page = call == 'MpPage' || call == 'Mp.page';
+    for (final arg in args.arguments.whereType<NamedExpression>()) {
+      final label = arg.name.label;
+      final fix = switch ((call, label.name)) {
+        ('MpText' || 'MpHeading' || 'MpFormula' || 'MpMathText', 'size') =>
+          'fontSize',
+        (
+          'MpButton' ||
+              'MpPrimaryButton' ||
+              'MpSecondaryButton' ||
+              'MpIconButton' ||
+              'MpFloatingActionButton',
+          'action',
+        ) =>
+          'onPressed',
+        _ => null,
+      };
+      if (fix != null && !named.containsKey(fix)) {
+        error(label, 'parameter', 'Use $fix for $call.', fix);
+      }
+    }
+    final page = call == 'MpPage';
     if (page && pageDepth > 0) {
       error(
         args,
@@ -155,11 +231,7 @@ class _Visitor extends RecursiveAstVisitor<void> {
       record(symbols, 'screen', named['screenId'] ?? named['name']);
       record(symbols, 'path', named['path']);
     }
-    if ({
-      'MpStateField',
-      'Mp.state.set',
-      'Mp.state.setDefault',
-    }.contains(call)) {
+    if ({'MpStateField', 'MpState.set', 'MpState.setDefault'}.contains(call)) {
       if (first is SimpleStringLiteral &&
           !RegExp(
             r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$',
@@ -173,25 +245,26 @@ class _Visitor extends RecursiveAstVisitor<void> {
       record(symbols, 'state', first);
     }
     if ({
-      'Mp.router.pushNamed',
-      'Mp.router.goNamed',
-      'Mp.router.replaceNamed',
+      'MpRouter.pushNamed',
+      'MpRouter.goNamed',
+      'MpRouter.replaceNamed',
     }.contains(call)) {
       record(refs, 'route', first);
     }
     if ({
-      'Mp.router.push',
-      'Mp.router.replace',
-      'Mp.router.reset',
+      'MpRouter.push',
+      'MpRouter.replace',
+      'MpRouter.reset',
+      'MpRouter.popToScreen',
     }.contains(call)) {
       record(refs, 'screen', first);
     }
-    if (call == 'Mp.router.go' &&
+    if (call == 'MpRouter.go' &&
         first is SimpleStringLiteral &&
         !first.value.contains('?')) {
       record(refs, 'path', first);
     }
-    if (call == 'Mp.action.sequence' &&
+    if (call == 'MpAction.sequence' &&
         first is ListLiteral &&
         first.elements.isEmpty &&
         !first.rightBracket.isSynthetic) {
@@ -201,23 +274,17 @@ class _Visitor extends RecursiveAstVisitor<void> {
         'Add at least one action to this sequence.',
       );
     }
-    final capability = switch (call) {
-      'Mp.formula' || 'Mp.mathText' => CapabilityIds.renderLatex,
-      'Mp.camera.capturePhoto' => CapabilityIds.cameraCapturePhoto,
-      'Mp.location.getCurrent' => CapabilityIds.locationCurrent,
-      'Mp.qr.scan' => CapabilityIds.qrScanner,
-      _ => null,
-    };
+    final capability = authoringCapabilities[call];
     if (capability != null) record(refs, 'capability', args, capability);
     if ({
       'MpText',
-      'Mp.text',
-      'Mp.heading',
+      'MpHeading',
+      'MpFormula',
+      'MpMathText',
       'MpTextStyle',
-      'Mp.button',
       'MpButton',
       'MpTextField',
-      'Mp.stateTextField',
+      'MpStateTextField',
     }.contains(call)) {
       for (final key in [
         'fontSize',
@@ -239,8 +306,10 @@ class _Visitor extends RecursiveAstVisitor<void> {
         }
       }
     }
-    if (call == 'MpImage.network' || call == 'Mp.image') {
-      final url = call == 'Mp.image' ? named['src'] : first;
+    if (call == 'MpImage.network' ||
+        call == 'MpImage.asset' ||
+        call == 'MpImage') {
+      final url = call == 'MpImage' ? named['src'] : first;
       if (url is SimpleStringLiteral &&
           url.value.startsWith('http://') &&
           !{
@@ -263,13 +332,7 @@ class _Visitor extends RecursiveAstVisitor<void> {
         }
       }
     }
-    if ({
-      'MpText',
-      'Mp.text',
-      'Mp.heading',
-      'MpButton',
-      'Mp.button',
-    }.contains(call)) {
+    if ({'MpText', 'MpHeading', 'MpButton'}.contains(call)) {
       final label = named['label'] ?? first;
       if (label is SimpleStringLiteral) {
         for (final m in RegExp(

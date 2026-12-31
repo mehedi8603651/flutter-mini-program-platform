@@ -89,7 +89,7 @@ void main() {
       'typedef MpRouterScreenHandler': 'router/router.dart',
       'typedef MpRouterResultHandler': 'router/router.dart',
       'typedef MpRouterPopToScreenHandler': 'router/router.dart',
-      'class MpRouter': 'router/router.dart',
+      'class MpRuntimeRouter': 'router/router.dart',
       'String validateStateKey': 'live_state/paths.dart',
     };
     final files = Directory('lib/state')

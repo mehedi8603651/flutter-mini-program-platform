@@ -1,6 +1,6 @@
 # Floating action buttons
 
-`Mp.floatingActionButton` creates standalone action buttons using pure Dart.
+`MpFloatingActionButton` creates standalone action buttons using pure Dart.
 The authoring package serializes JSON; the existing Flutter host SDK renders
 the corresponding Material button. No new package, Android permission, native
 bridge, or page API is required.
@@ -14,30 +14,30 @@ delivering artifacts containing this new node to them.
 ```dart
 import 'package:mini_program_ui/mini_program_ui.dart';
 
-final addBooking = Mp.state.increment('booking.count');
+final addBooking = MpState.increment('booking.count');
 
-final standard = Mp.floatingActionButton(
+final standard = MpFloatingActionButton(
   icon: 'add',
   semanticLabel: 'Add booking',
-  action: addBooking,
+  onPressed: addBooking,
 );
 
-final small = Mp.floatingActionButton.small(
+final small = MpFloatingActionButton.small(
   icon: 'edit',
   semanticLabel: 'Edit booking',
-  action: Mp.navigation.openScreen('booking_edit'),
+  onPressed: MpNavigation.openScreen('booking_edit'),
 );
 
-final large = Mp.floatingActionButton.large(
+final large = MpFloatingActionButton.large(
   icon: 'add',
   semanticLabel: 'Create booking',
-  action: Mp.navigation.openScreen('booking_create'),
+  onPressed: MpNavigation.openScreen('booking_create'),
 );
 
-final extended = Mp.floatingActionButton.extended(
+final extended = MpFloatingActionButton.extended(
   label: 'Book now',
   icon: 'add', // Optional for the extended variant.
-  action: Mp.navigation.openScreen('booking_create'),
+  onPressed: MpNavigation.openScreen('booking_create'),
 );
 ```
 
@@ -55,26 +55,26 @@ targets may be larger. Extended buttons size to their text and available width.
 
 Labels and accessible descriptions must be non-empty and at most 512 characters.
 They can use existing runtime bindings. Wrap a state-dependent label in
-`Mp.stateBuilder` with the relevant keys for reactive updates. `enabled` is a
+`MpStateBuilder` with the relevant keys for reactive updates. `enabled` is a
 literal boolean; use existing conditional nodes to select a disabled variant
 from state. Disabled buttons retain their name and do not dispatch actions.
 
 ## Positioning
 
-Place the button inside the current layout using `Mp.stack` and
-`Mp.positioned`; these builders do not require a new page or scaffold slot:
+Place the button inside the current layout using `MpStack` and
+`MpPositioned`; these builders do not require a new page or scaffold slot:
 
 ```dart
-MpNode withBookingButton(MpNode scrollableContent) => Mp.stack(
+MpNode withBookingButton(MpNode scrollableContent) => MpStack(
   children: [
     scrollableContent,
-    Mp.positioned(
+    MpPositioned(
       right: 16,
       bottom: 16,
-      child: Mp.floatingActionButton.extended(
+      child: MpFloatingActionButton.extended(
         label: 'Book now',
         icon: 'add',
-        action: Mp.navigation.openScreen('booking_create'),
+        onPressed: MpNavigation.openScreen('booking_create'),
       ),
     ),
   ],

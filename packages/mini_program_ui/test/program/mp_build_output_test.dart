@@ -8,8 +8,8 @@ void main() {
   test('applies the direct child budget to every authored screen', () {
     Map<String, Map<String, Object?>> build(int count) => MpProgram(
       screens: {
-        'home': () => Mp.text('OK'),
-        'other': () => Mp.column(children: List.filled(count, Mp.text('x'))),
+        'home': () => MpText('OK'),
+        'other': () => MpColumn(children: List.filled(count, MpText('x'))),
       },
     ).buildScreensJson();
     expect(build(500), contains('other'));
@@ -51,8 +51,8 @@ void main() {
 
       final program = MpProgram(
         screens: <String, MpScreenBuilder>{
-          'coupon_home': () => Mp.heading('Coupons'),
-          'coupon_details': () => Mp.text('Details'),
+          'coupon_home': () => MpHeading('Coupons'),
+          'coupon_details': () => MpText('Details'),
         },
       );
 

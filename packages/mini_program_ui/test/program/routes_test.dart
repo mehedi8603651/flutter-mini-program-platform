@@ -9,9 +9,9 @@ void main() {
         MpRoute(
           name: 'home',
           path: '/home',
-          screen: () => Mp.button(
+          screen: () => MpButton(
             label: 'Details',
-            action: Mp.router.pushNamed(
+            onPressed: MpRouter.pushNamed(
               'item',
               pathParameters: {'id': '{{item.id}}'},
             ),
@@ -20,7 +20,7 @@ void main() {
         MpRoute(
           name: 'item',
           path: '/item/:id',
-          screen: () => Mp.text('{{route.path.id}}'),
+          screen: () => MpText('{{route.path.id}}'),
           parameters: const {'id': MpRouteParam.integer(required: true)},
           transition: const MpRouteTransition.slideLeft(),
         ),
@@ -38,7 +38,7 @@ void main() {
             name: 'a',
             path: '/',
             screen: () =>
-                Mp.button(label: 'Next', action: Mp.router.goNamed('b')),
+                MpButton(label: 'Next', onPressed: MpRouter.goNamed('b')),
           ),
         ],
       ).buildScreensJson(),

@@ -1,38 +1,38 @@
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 MpNode buildRechargeHome() {
-  return Mp.column(
+  return MpColumn(
     children: <MpNode>[
-      Mp.heading('Recharge'),
-      Mp.text('Choose a simple prepaid bundle from an Mp-only screen.'),
-      Mp.sizedBox(height: 16),
-      Mp.card(
-        child: Mp.column(
+      MpHeading('Recharge'),
+      MpText('Choose a simple prepaid bundle from an Mp-only screen.'),
+      MpSizedBox(height: 16),
+      MpCard(
+        child: MpColumn(
           children: <MpNode>[
-            Mp.heading('Saved number'),
-            Mp.text('+880 17XX XXXXXX'),
-            Mp.text('Operator: Demo Mobile'),
+            MpHeading('Saved number'),
+            MpText('+880 17XX XXXXXX'),
+            MpText('Operator: Demo Mobile'),
           ],
         ),
       ),
-      Mp.sizedBox(height: 16),
-      Mp.card(
-        child: Mp.column(
+      MpSizedBox(height: 16),
+      MpCard(
+        child: MpColumn(
           children: <MpNode>[
-            Mp.heading('Recommended bundles'),
-            Mp.listTile(
+            MpHeading('Recommended bundles'),
+            MpListTile(
               title: 'Talktime BDT 100',
               subtitle: 'Instant balance recharge',
               leadingIcon: 'star',
               badge: 'Popular',
             ),
-            Mp.listTile(
+            MpListTile(
               title: 'Data 5 GB',
               subtitle: '7 days internet pack',
               leadingIcon: 'gift',
               badge: 'BDT 129',
             ),
-            Mp.listTile(
+            MpListTile(
               title: 'Combo saver',
               subtitle: 'Talktime, SMS, and data bundle',
               leadingIcon: 'check',
@@ -41,10 +41,10 @@ MpNode buildRechargeHome() {
           ],
         ),
       ),
-      Mp.sizedBox(height: 16),
-      Mp.primaryButton(
+      MpSizedBox(height: 16),
+      MpPrimaryButton(
         label: 'Continue',
-        action: Mp.router.pushNamed('confirm'),
+        onPressed: MpRouter.pushNamed('confirm'),
       ),
     ],
   );

@@ -18,18 +18,18 @@ Declare `"render.latex"` in the mini-program manifest's
 without the capability uses the manifest's unsupported-capability flow.
 
 ```dart
-Mp.mathText(
+MpMathText(
   'এখানে প্রথম ফাংশনটি হলো।\n'
   r'যেমন \(f(x)=\frac{x^2+3x+2}{x+1}+\sqrt{x^2+4}\) যা একটি জটিল ফাংশন।',
-  size: 20,
+  fontSize: 20,
   lineHeight: 1.4,
 )
 
-Mp.formula(r'\frac{x+1}{2}', size: 24)
+MpFormula(r'\frac{x+1}{2}', fontSize: 24)
 ```
 
-Use `\(...\)` to delimit inline TeX in `Mp.mathText` and a bare
-expression in `Mp.formula`. Prose wraps and explicit newlines are
+Use `\(...\)` to delimit inline TeX in `MpMathText` and a bare
+expression in `MpFormula`. Prose wraps and explicit newlines are
 preserved. When an equation needs its own line, it can be swiped
 horizontally if it exceeds the available width. Both widgets support
 `size`, `color`, `weight`, `align`, and typography `variant`.

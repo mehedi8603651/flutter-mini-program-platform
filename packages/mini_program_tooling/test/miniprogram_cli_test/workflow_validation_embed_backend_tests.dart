@@ -71,11 +71,11 @@ void _registerWorkflowValidationEmbedBackendTests() {
       await File(
         p.join(miniProgramRoot, 'mp', 'screens', 'coupon_center_home.dart'),
       ).writeAsString('''
-Mp.backendBuilder(
+MpBackendBuilder(
   requestId: 'home',
   endpoint: 'home/bootstrap',
 );
-Mp.backend.query(
+MpBackend.query(
   requestId: 'home',
   endpoint: 'home/bootstrap',
 );

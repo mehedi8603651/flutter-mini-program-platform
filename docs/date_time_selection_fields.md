@@ -1,6 +1,6 @@
 # Date and time selection fields
 
-`Mp.dateTime` provides three pure-Dart authoring helpers. The SDK renders their
+`MpDateTime` provides three pure-Dart authoring helpers. The SDK renders their
 JSON with Flutter's built-in Material calendar and clock dialogs. There is no
 third-party picker dependency, native bridge, Android permission, or calendar
 application integration. Standard embedding and separate Android tasks use the
@@ -14,10 +14,10 @@ newer compatible releases. Existing artifacts and form controls remain supported
 ```dart
 import 'package:mini_program_ui/mini_program_ui.dart';
 
-MpNode buildBookingForm() => Mp.form(
+MpNode buildBookingForm() => MpForm(
   id: 'booking',
   children: [
-    Mp.dateTime.dateField(
+    MpDateTime.dateField(
       stateKey: 'booking.date',
       label: 'Booking date',
       name: 'date',
@@ -25,22 +25,22 @@ MpNode buildBookingForm() => Mp.form(
       minDate: '2026-10-01',
       maxDate: '2027-12-31',
       required: true,
-      onChanged: Mp.state.set('booking.date_changed', true),
+      onChanged: MpState.set('booking.date_changed', true),
     ),
-    Mp.dateTime.timeField(
+    MpDateTime.timeField(
       stateKey: 'booking.time',
       label: 'Booking time',
       initialValue: '14:30',
       required: true,
     ),
-    Mp.dateTime.dateRangeField(
+    MpDateTime.dateRangeField(
       stateKey: 'booking.stay',
       label: 'Check-in and check-out',
       initialValue: {'start': '2026-10-25', 'end': '2026-10-28'},
       minDate: '2026-10-01',
       maxDate: '2027-12-31',
     ),
-    Mp.formSubmit(label: 'Book', endpoint: '/bookings'),
+    MpFormSubmit(label: 'Book', endpoint: '/bookings'),
   ],
 );
 ```
@@ -57,7 +57,7 @@ hour/minute, without time bounds or a timezone setting.
 Bounds and initial selections are literal canonical strings, not bindings or
 `DateTime` objects. Date limits are explicit artifact configuration; they do not
 automatically move to tomorrow. Update the bound state through existing
-`Mp.state.*` actions to change or clear a selection at runtime.
+`MpState.*` actions to change or clear a selection at runtime.
 
 ## Values and forms
 
@@ -79,7 +79,7 @@ user confirms. Setting state to null or an empty string, or removing the key,
 clears the displayed selection. Invalid external state is shown as a field error
 and cannot be submitted through the form until corrected.
 
-Within `Mp.form`, `name` defaults to the last segment of `stateKey` (`date`,
+Within `MpForm`, `name` defaults to the last segment of `stateKey` (`date`,
 `time`, and `stay` above). Give fields unique names in that form. The form body
 contains those names and the selected values; `{{form.date}}` and
 `{{state.booking.date}}` work with existing bindings. Required-field validation

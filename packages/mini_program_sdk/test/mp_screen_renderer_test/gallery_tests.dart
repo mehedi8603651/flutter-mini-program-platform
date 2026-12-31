@@ -6,7 +6,7 @@ void _mpGalleryTests() {
   ) async {
     final state = MpStateManager()..set('photos', {'previous': true});
     final action = _jsonAction(
-      Mp.gallery.pickImages(targetState: 'photos', statusState: 'status'),
+      MpGallery.pickImages(targetState: 'photos', statusState: 'status'),
     );
     final gestureDenied =
         await _runMpAction(tester, action, stateManager: state)
@@ -35,7 +35,7 @@ void _mpGalleryTests() {
       final media = MiniProgramMediaManager(provider);
       final manager = MiniProgramGalleryManager(provider, mediaManager: media);
       final action = _jsonAction(
-        Mp.gallery.pickImages(
+        MpGallery.pickImages(
           targetState: 'photos',
           statusState: 'status',
           errorState: 'error',
@@ -91,7 +91,7 @@ void _mpGalleryTests() {
           await _runMpAction(
                 tester,
                 _jsonAction(
-                  Mp.gallery.pickImages(
+                  MpGallery.pickImages(
                     targetState: 'photos',
                     statusState: 'status',
                   ),

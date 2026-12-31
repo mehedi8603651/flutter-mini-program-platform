@@ -101,7 +101,7 @@
 
 ### ৮. Build-এর সময় যে screen গ্রহণ করা হয়, SDK সেটি প্রত্যাখ্যান করতে পারে
 
-**পরীক্ষায় দেখা।** `Mp.column`-এ ৫০০ ও ৫০১টি text child দিয়ে JSON বানিয়ে tooling-এর `validateArtifactScreen` এবং SDK-এর `MpScreenValidator` চালিয়েছি। প্রথমটি দুই ক্ষেত্রেই গ্রহণ করেছে। SDK ৫০১টি child প্রত্যাখ্যান করেছে। এই নির্দিষ্ট পরীক্ষায় পুরো publish command চালানো হয়নি।
+**পরীক্ষায় দেখা।** `MpColumn`-এ ৫০০ ও ৫০১টি text child দিয়ে JSON বানিয়ে tooling-এর `validateArtifactScreen` এবং SDK-এর `MpScreenValidator` চালিয়েছি। প্রথমটি দুই ক্ষেত্রেই গ্রহণ করেছে। SDK ৫০১টি child প্রত্যাখ্যান করেছে। এই নির্দিষ্ট পরীক্ষায় পুরো publish command চালানো হয়নি।
 
 **সমাধান।** সর্বোচ্চ child, node, depth ও payload size-এর সীমা pure-Dart contracts-এ একবার সংজ্ঞায়িত করুন। Build ও verify-তে প্রতিটি screen-এর জন্য একই প্রাথমিক নিয়ম প্রয়োগ করুন। SDK runtime-এর পূর্ণ validation রাখুন। Error-এ screen ID, ভুল node-এর path, পাওয়া সংখ্যা ও সীমা দেখান।
 

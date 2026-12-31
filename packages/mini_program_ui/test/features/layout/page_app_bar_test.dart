@@ -4,15 +4,19 @@ import 'package:test/test.dart';
 void main() {
   test('page and appBar serialize explicit responsive screen ownership', () {
     expect(
-      Mp.page(
+      MpPage(
         backgroundColor: '#FF000000',
-        child: Mp.appBar(
-          leading: Mp.icon('arrowBack', semanticLabel: 'Back'),
-          title: Mp.text('Editor', maxLines: 1, overflow: 'ellipsis'),
+        child: MpAppBar(
+          leading: MpIcon('arrowBack', semanticLabel: 'Back'),
+          title: MpText(
+            'Editor',
+            maxLines: 1,
+            overflow: MpTextOverflow.ellipsis,
+          ),
           actions: <MpNode>[
-            Mp.button(
+            MpButton(
               label: 'SAVE',
-              action: Mp.toast(message: 'Saved'),
+              onPressed: MpAction.toast(message: 'Saved'),
             ),
           ],
           backgroundColor: '#FF303030',
@@ -81,13 +85,13 @@ void main() {
 
   test('appBar rejects dimensions and excessive actions', () {
     expect(
-      () => Mp.appBar(title: Mp.text('Title'), height: 47),
+      () => MpAppBar(title: MpText('Title'), height: 47),
       throwsArgumentError,
     );
     expect(
-      () => Mp.appBar(
-        title: Mp.text('Title'),
-        actions: List<MpNode>.filled(5, Mp.text('Action')),
+      () => MpAppBar(
+        title: MpText('Title'),
+        actions: List<MpNode>.filled(5, MpText('Action')),
       ),
       throwsArgumentError,
     );

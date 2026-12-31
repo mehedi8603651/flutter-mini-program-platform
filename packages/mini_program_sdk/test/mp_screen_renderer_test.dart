@@ -48,7 +48,7 @@ void main() {
     await _pumpBottomBar(
       tester,
       counter.mount(
-        Mp.button(label: 'Plus', action: count.assign(count.value + 2)),
+        MpButton(label: 'Plus', onPressed: count.assign(count.value + 2)),
       ),
       state: manager,
     );
@@ -72,15 +72,15 @@ void main() {
       addTearDown(state.dispose);
       await _pumpBottomBar(
         tester,
-        Mp.card(
-          header: Mp.text('Items'),
-          footer: Mp.text('Summary'),
-          child: Mp.button(
-            child: Mp.text('Submit'),
-            loadingChild: Mp.text('Pending'),
+        MpCard(
+          header: MpText('Items'),
+          footer: MpText('Summary'),
+          child: MpButton(
+            child: MpText('Submit'),
+            loadingChild: MpText('Pending'),
             loading: '{{state.busy}}',
             style: const MpButtonStyle(backgroundColor: '{{state.color}}'),
-            action: Mp.state.set('sent', true),
+            onPressed: MpState.set('sent', true),
           ),
         ),
         state: state,
@@ -101,7 +101,7 @@ void main() {
     'V2 rejects unknown slots, invalid styles and continuous backend dispatch',
     () {
       final screen = _bottomScreen(
-        Mp.button(child: Mp.text('Tap'), action: Mp.router.pop()),
+        MpButton(child: MpText('Tap'), onPressed: MpRouter.pop()),
       );
       final props = (screen['root'] as Map)['props'] as Map;
       void validate() => const MpScreenValidator().validate(
@@ -112,12 +112,12 @@ void main() {
       props['componentStyle'] = {'fontSize': -1};
       expect(validate, throwsA(isA<MiniProgramRenderException>()));
       props.remove('componentStyle');
-      (props['slots'] as Map)['typo'] = Mp.text('oops').toJson();
+      (props['slots'] as Map)['typo'] = MpText('oops').toJson();
       expect(validate, throwsA(isA<MiniProgramRenderException>()));
       screen['root'] = {
         'type': 'gesture',
-        'props': {'onPanUpdate': Mp.router.pop().toJson()},
-        'children': [Mp.text('x').toJson()],
+        'props': {'onPanUpdate': MpRouter.pop().toJson()},
+        'children': [MpText('x').toJson()],
       };
       expect(validate, throwsA(isA<MiniProgramRenderException>()));
     },
@@ -129,17 +129,17 @@ void main() {
     addTearDown(state.dispose);
     await _pumpBottomBar(
       tester,
-      Mp.column(
+      MpColumn(
         children: [
-          Mp.stateTextField(
+          MpStateTextField(
             stateKey: 'query',
             readOnly: true,
             decoration: MpInputDecoration(
-              prefix: Mp.text('Prefix'),
-              suffix: Mp.text('Suffix'),
+              prefix: MpText('Prefix'),
+              suffix: MpText('Suffix'),
             ),
           ),
-          Mp.animatedScale(scale: '{{state.zoom}}', child: Mp.text('Zoom')),
+          MpAnimatedScale(scale: '{{state.zoom}}', child: MpText('Zoom')),
         ],
       ),
       state: state,

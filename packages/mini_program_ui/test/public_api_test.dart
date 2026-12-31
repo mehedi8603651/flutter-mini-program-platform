@@ -6,23 +6,23 @@ void main() {
     const paragraph =
         'একটি ফাংশন।\n'
         r'যেমন \(x^2\)';
-    expect(Mp.mathText(paragraph, size: 20, lineHeight: 1.4).toJson(), {
+    expect(MpMathText(paragraph, fontSize: 20, lineHeight: 1.4).toJson(), {
       'type': 'mathText',
       'props': {'data': paragraph, 'size': 20, 'lineHeight': 1.4},
       'children': [],
     });
-    final formula = Mp.formula(r'\frac{x}{2}', color: '#155E54').toJson();
+    final formula = MpFormula(r'\frac{x}{2}', color: '#155E54').toJson();
     expect(formula['type'], 'formula');
     expect(formula['props'], {
       'data': r'\frac{x}{2}',
       'color': '#155E54',
       'align': 'center',
     });
-    expect(() => Mp.formula('x' * 4097), throwsArgumentError);
+    expect(() => MpFormula('x' * 4097), throwsArgumentError);
   });
 
   test('canvas serializes bounded drawing commands and semantic bindings', () {
-    final node = Mp.canvas(
+    final node = MpCanvas(
       semanticLabel: 'Delivery progress',
       semanticValue: '{{state.percent}}%',
       commands: [
@@ -55,7 +55,7 @@ void main() {
         },
       ],
     });
-    expect(() => Mp.canvas(commands: []), throwsArgumentError);
+    expect(() => MpCanvas(commands: []), throwsArgumentError);
     expect(() => MpDraw.circle(x: 0, y: 0, radius: 5), throwsArgumentError);
     expect(
       () => MpDraw.circle(x: 0, y: 0, radius: double.infinity, fill: 'primary'),
@@ -71,13 +71,13 @@ void main() {
   });
 
   test('gestures and transforms serialize actions and bounded bindings', () {
-    final remove = Mp.state.set('cart.removed', true);
-    final node = Mp.gesture(
+    final remove = MpState.set('cart.removed', true);
+    final node = MpGesture(
       onSwipeLeft: remove,
       swipeLeftLabel: 'Remove item',
-      child: Mp.transform(
+      child: MpTransform(
         translateX: '{{gesture.delta}}',
-        child: Mp.text('Item'),
+        child: MpText('Item'),
       ),
     );
     expect(node.toJson()['props'], {
@@ -88,36 +88,36 @@ void main() {
     });
     expect(node.children.single.props['translateX'], '{{gesture.delta}}');
     expect(node.children.single.props['scale'], 1);
-    expect(() => Mp.gesture(child: Mp.text('Empty')), throwsArgumentError);
+    expect(() => MpGesture(child: MpText('Empty')), throwsArgumentError);
     expect(
-      () => Mp.gesture(
-        child: Mp.text('Item'),
+      () => MpGesture(
+        child: MpText('Item'),
         onSwipeLeft: remove,
         dragAxis: 'vertical',
       ),
       throwsArgumentError,
     );
     expect(
-      () => Mp.transform(child: Mp.text('Item'), scale: 0),
+      () => MpTransform(child: MpText('Item'), scale: 0),
       throwsArgumentError,
     );
     expect(
-      () => Mp.transform(child: Mp.text('Item'), rotationDegrees: 'forty'),
+      () => MpTransform(child: MpText('Item'), rotationDegrees: 'forty'),
       throwsArgumentError,
     );
   });
 
   test('scroll sections and motion serialize and check their bounds', () {
-    final item = Mp.text('{{item.name}}');
-    final view = Mp.scrollSections(
+    final item = MpText('{{item.name}}');
+    final view = MpScrollSections(
       scrollKey: 'menu',
       sections: [
-        Mp.pinnedHeader(child: Mp.text('Categories')),
-        Mp.sliverGrid(
+        MpPinnedHeader(child: MpText('Categories')),
+        MpSliverGrid(
           source: '{{state.items}}',
           itemKeyPath: 'id',
           itemExtent: 120,
-          itemTemplate: Mp.animatedOpacity(
+          itemTemplate: MpAnimatedOpacity(
             opacity: '{{item.opacity}}',
             child: item,
           ),
@@ -142,31 +142,31 @@ void main() {
       },
     });
     expect(
-      () => Mp.sliverList(source: 'literal', itemTemplate: item),
+      () => MpSliverList(source: 'literal', itemTemplate: item),
       throwsArgumentError,
     );
     expect(
-      () => Mp.animatedOpacity(opacity: 2, child: item),
+      () => MpAnimatedOpacity(opacity: 2, child: item),
       throwsArgumentError,
     );
     expect(
-      () => Mp.animatedSize(child: item, durationMs: 1001),
+      () => MpAnimatedSize(child: item, durationMs: 1001),
       throwsArgumentError,
     );
   });
 
   test('design theme and container serialize bounded decoration values', () {
-    final theme = Mp.theme(
+    final theme = MpTheme(
       spacing: {'card': 16},
       radii: {'card': 21},
-      child: Mp.container(
+      child: MpContainer(
         clip: true,
         gradient: const MpLinearGradient(
           colors: ['primary', '#112233'],
           direction: MpGradientDirection.diagonal,
         ),
         shadows: const [MpBoxShadow(offsetX: -4)],
-        child: Mp.text('Design'),
+        child: MpText('Design'),
       ),
     );
     expect(theme.props['spacing'], {'card': 16});
@@ -177,52 +177,52 @@ void main() {
     });
     expect(theme.children.single.props['clip'], isTrue);
     expect(
-      () => Mp.theme(
+      () => MpTheme(
         radii: {'control': double.infinity},
-        child: Mp.text('Invalid'),
+        child: MpText('Invalid'),
       ),
       throwsArgumentError,
     );
     expect(
-      () => Mp.container(
+      () => MpContainer(
         gradient: const MpLinearGradient(colors: ['primary']),
-        child: Mp.text('Invalid'),
+        child: MpText('Invalid'),
       ),
       throwsArgumentError,
     );
   });
 
   test('collection builders serialize optional stable item field paths', () {
-    final row = Mp.text('{{item.name}}');
+    final row = MpText('{{item.name}}');
     final nodes = [
-      Mp.repeat(
+      MpRepeat(
         source: '{{state.rows}}',
         itemTemplate: row,
         itemKeyPath: ' meta.id ',
       ),
-      Mp.forEach(
+      MpForEach(
         source: '{{state.rows}}',
         itemTemplate: row,
         itemKeyPath: 'meta.id',
       ),
-      Mp.backendBuilder(
+      MpBackendBuilder(
         requestId: 'records',
         endpoint: 'items',
         itemTemplate: row,
         itemKeyPath: 'meta.id',
       ),
-      Mp.pagedBackendBuilder(
+      MpPagedBackendBuilder(
         requestId: 'paged',
         endpoint: 'items',
         itemTemplate: row,
         itemKeyPath: 'meta.id',
       ),
-      Mp.lazy.chunk(
+      MpLazy.chunk(
         id: 'chunk',
         itemTemplate: row,
         itemKeyPath: 'meta.id',
-        initialActions: [Mp.state.set('rows', [])],
-        loadMoreActions: [Mp.state.set('rows', [])],
+        initialActions: [MpState.set('rows', [])],
+        loadMoreActions: [MpState.set('rows', [])],
         itemsState: 'rows',
       ),
     ];
@@ -230,7 +230,7 @@ void main() {
       expect(node.props['itemKeyPath'], 'meta.id');
     }
     expect(
-      () => Mp.repeat(
+      () => MpRepeat(
         source: '{{state.rows}}',
         itemTemplate: row,
         itemKeyPath: '{{item.id}}',
@@ -240,25 +240,25 @@ void main() {
   });
 
   test('the supported barrel exposes the stable authoring surface', () {
-    const namespaces = <Object>[
-      MpActionActions(),
-      MpAuthActions(),
-      MpBackendActions(),
-      MpCacheActions(),
-      MpDataActions(),
-      MpFileActions(),
-      MpLocationActions(),
-      MpMathActions(),
-      MpNavigationActions(),
-      MpRouterActions(),
-      MpSearch(),
-      MpStateActions(),
-      MpTimer(),
-      MpLazy(),
-      MpSkeleton(),
-      MpDrawerActions(),
-      MpSheetActions(),
-      MpDialogActions(),
+    const namespaces = <Type>[
+      MpAction,
+      MpAuth,
+      MpBackend,
+      MpCache,
+      MpData,
+      MpFile,
+      MpLocation,
+      MpMath,
+      MpNavigation,
+      MpRouter,
+      MpSearch,
+      MpState,
+      MpTimer,
+      MpLazy,
+      MpSkeleton,
+      MpDrawer,
+      MpSheet,
+      MpDialog,
     ];
 
     const option = MpOption(value: 'one', label: 'One');
@@ -275,7 +275,7 @@ void main() {
     expect(option.toJson(), <String, Object?>{'label': 'One', 'value': 'one'});
     expect(breakpoints.mediumMinWidth, 600);
     expect(action.type, 'state.clear');
-    expect(Mp.cache.data, isA<MpCacheBucketActions>());
+    expect(MpCache.data, isA<MpCacheBucketActions>());
     expect(program.buildScreensJson(), contains('home'));
     expect(document.toJson()['schemaVersion'], 2);
     expect(buildWriter, isNotNull);

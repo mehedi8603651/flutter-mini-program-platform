@@ -124,7 +124,7 @@ void main() {
         );
       }
 
-      final router = MpRouter(
+      final router = MpRuntimeRouter(
         push: (screenId, params, requestId) =>
             screenHandler('push', screenId, params, requestId),
         replace: (screenId, params, requestId) =>

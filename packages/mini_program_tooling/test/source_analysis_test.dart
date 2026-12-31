@@ -5,6 +5,23 @@ import 'package:mini_program_tooling/src/source_analysis.dart';
 import 'package:test/test.dart';
 
 void main() {
+  test('parameter fixes target labels and native calls require declaration', () {
+    const source =
+        "void f(){MpButton(action: MpClipboard.readText()); MpText('x', size: 16);}";
+    final report = inspectSources({'mp/a.dart': source}, capabilities: {});
+    final issues = report['issues'] as List;
+    expect(
+      issues.map((e) => e['code']),
+      unorderedEquals(['mp.parameter', 'mp.parameter', 'mp.capability']),
+    );
+    for (final issue in issues.where((i) => i['code'] == 'mp.parameter')) {
+      final start = issue['offset'] as int;
+      expect(
+        source.substring(start, start + (issue['length'] as int)),
+        issue['replacement'] == 'onPressed' ? 'action' : 'size',
+      );
+    }
+  });
   test('widget generation creates a typed reusable component', () async {
     final root = Directory.systemTemp.createTempSync('mp_widget');
     addTearDown(() => root.deleteSync(recursive: true));
@@ -52,7 +69,7 @@ void main() {
     final index = SourceIndex();
     Map<String, Object?> inspect(String page) => inspectSources({
       'mp/main.dart':
-          "void f(){Mp.router.go('/home');Mp.action.sequence([]);MpStateField('Bad key',initialValue:1);}",
+          "void f(){MpRouter.go('/home');MpAction.sequence([]);MpStateField('Bad key',initialValue:1);}",
       'mp/page.dart': "final page=MpRoute(name:'home',path:'/$page');",
     }, index: index);
     expect(
@@ -72,7 +89,7 @@ void build(){
  MpText('🌐',fontSize:-20);
  MpImage.network('http://example.org/x');
  MpText('ok',fontSize:computed);
- Mp.router.pushNamed('missing');
+ MpRouter.pushNamed('missing');
  MpText(""";
       final report = inspectSources({
         'mp/main.dart': text,
@@ -94,7 +111,7 @@ void build(){
       'mp/a.dart':
           "final a=MpRoute(name:'a',path:'/a',screenId:'home'); final b=MpStateField<int>('count',initialValue:0);",
       'mp/b.dart':
-          r"""void f(){ MpRoute(name:'b',path:'/b',screenId:'home'); Mp.router.pushNamed('a'); MpText('{{state.cout}}'); MpPage(child:MpPage(child:MpText('ok'))); Mp.formula('x'); }""",
+          r"""void f(){ MpRoute(name:'b',path:'/b',screenId:'home'); MpRouter.pushNamed('a'); MpText('{{state.cout}}'); MpPage(child:MpPage(child:MpText('ok'))); MpFormula('x'); }""",
     }, capabilities: {});
     expect(
       (report['issues'] as List).map((e) => e['code']),

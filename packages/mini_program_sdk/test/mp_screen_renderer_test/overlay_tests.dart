@@ -2,10 +2,10 @@ part of '../mp_screen_renderer_test.dart';
 
 Map<String, dynamic> _overlayScreen(MpAction action, {MpNode? before}) =>
     _bottomScreen(
-      Mp.column(
+      MpColumn(
         children: [
           if (before != null) before,
-          Mp.primaryButton(label: 'Open panel', action: action),
+          MpPrimaryButton(label: 'Open panel', onPressed: action),
         ],
       ),
     );
@@ -55,8 +55,8 @@ void _mpOverlayTests() {
           backendStore: backend,
           stateManager: state,
           screenJson: _overlayScreen(
-            Mp.drawer.left(child: Mp.text('Menu')),
-            before: Mp.stateTextField(stateKey: 'draft', label: 'Draft'),
+            MpDrawer.left(child: MpText('Menu')),
+            before: MpStateTextField(stateKey: 'draft', label: 'Draft'),
           ),
         ),
       );
@@ -94,10 +94,10 @@ void _mpOverlayTests() {
           mediaManager: media,
           galleryPolicy: const MiniProgramGalleryPolicy(enabled: true),
           screenJson: _overlayScreen(
-            Mp.drawer.left(
-              child: Mp.primaryButton(
+            MpDrawer.left(
+              child: MpPrimaryButton(
                 label: 'Choose photo',
-                action: Mp.gallery.pickImages(
+                onPressed: MpGallery.pickImages(
                   targetState: 'photos',
                   statusState: 'selection.status',
                 ),
@@ -132,10 +132,10 @@ void _mpOverlayTests() {
       addTearDown(backend.dispose);
       addTearDown(state.dispose);
       final json = _overlayScreen(
-        Mp.drawer.left(
-          child: Mp.primaryButton(
+        MpDrawer.left(
+          child: MpPrimaryButton(
             label: 'Copy note',
-            action: Mp.clipboard.writeText(text: 'Booking note'),
+            onPressed: MpClipboard.writeText(text: 'Booking note'),
           ),
         ),
       );
@@ -157,7 +157,7 @@ void _mpOverlayTests() {
       final noGesture =
           await const MpActionRunner().run(
                 panelContext,
-                Mp.clipboard.writeText(text: 'No gesture').toJson(),
+                MpClipboard.writeText(text: 'No gesture').toJson(),
               )
               as HostActionResult;
       expect(
@@ -179,18 +179,18 @@ void _mpOverlayTests() {
         final state = MpStateManager();
         addTearDown(backend.dispose);
         addTearDown(state.dispose);
-        final root = Mp.form(
+        final root = MpForm(
           id: 'booking',
           children: [
-            Mp.primaryButton(
+            MpPrimaryButton(
               label: 'Open panel',
-              action: Mp.drawer.right(
-                child: Mp.column(
+              onPressed: MpDrawer.right(
+                child: MpColumn(
                   children: [
-                    Mp.textInput(name: 'traveler', label: 'Traveler'),
-                    Mp.primaryButton(
+                    MpTextInput(name: 'traveler', label: 'Traveler'),
+                    MpPrimaryButton(
                       label: 'Save traveler',
-                      action: Mp.state.set('saved', '{{form.traveler}}'),
+                      onPressed: MpState.set('saved', '{{form.traveler}}'),
                     ),
                   ],
                 ),
@@ -221,20 +221,20 @@ void _mpOverlayTests() {
       (tester) async {
         final backend = MiniProgramBackendStore();
         addTearDown(backend.dispose);
-        final action = Mp.drawer.left(
-          child: Mp.primaryButton(
+        final action = MpDrawer.left(
+          child: MpPrimaryButton(
             label: 'Next panel',
-            action: Mp.action.call('openNext'),
+            onPressed: MpAction.call('openNext'),
           ),
         );
-        final root = Mp.actionScope(
+        final root = MpActionScope(
           actions: {'openNext': action},
-          child: Mp.column(
+          child: MpColumn(
             children: [
-              Mp.primaryButton(label: 'Close none', action: Mp.drawer.close()),
-              Mp.primaryButton(
+              MpPrimaryButton(label: 'Close none', onPressed: MpDrawer.close()),
+              MpPrimaryButton(
                 label: 'Open panel',
-                action: Mp.action.call('openNext'),
+                onPressed: MpAction.call('openNext'),
               ),
             ],
           ),
@@ -275,9 +275,9 @@ void _mpOverlayTests() {
         backendStore: backend,
         openMiniProgramScreen: (_, _) => completion.future,
         screenJson: _overlayScreen(
-          Mp.dialog(
+          MpDialog.show(
             message: 'Pending confirmation',
-            onConfirm: Mp.navigation.openScreen('details'),
+            onConfirm: MpNavigation.openScreen('details'),
           ),
         ),
       );
@@ -309,7 +309,7 @@ void _mpOverlayTests() {
       final result =
           await _runMpAction(
                 tester,
-                Mp.drawer.left(child: Mp.text('Unowned')).toJson(),
+                MpDrawer.left(child: MpText('Unowned')).toJson(),
               )
               as HostActionResult;
       expect(result.errorCode, MiniProgramErrorCodes.overlayUnavailable);
@@ -317,23 +317,26 @@ void _mpOverlayTests() {
 
     test('validator accepts all authoring variants and nesting', () {
       final actions = [
-        Mp.drawer.left(child: Mp.text('Left')),
-        Mp.drawer.right(child: Mp.text('Right')),
-        Mp.sheet.bottom(child: Mp.text('Bottom')),
-        Mp.sheet.top(child: Mp.text('Top')),
-        Mp.dialog(message: 'Alert', onConfirm: Mp.state.set('confirmed', true)),
-        Mp.dialog.custom(
-          child: Mp.primaryButton(label: 'Close', action: Mp.dialog.close()),
+        MpDrawer.left(child: MpText('Left')),
+        MpDrawer.right(child: MpText('Right')),
+        MpSheet.bottom(child: MpText('Bottom')),
+        MpSheet.top(child: MpText('Top')),
+        MpDialog.show(
+          message: 'Alert',
+          onConfirm: MpState.set('confirmed', true),
         ),
-        Mp.drawer.left(
-          child: Mp.primaryButton(
+        MpDialog.custom(
+          child: MpPrimaryButton(label: 'Close', onPressed: MpDialog.close()),
+        ),
+        MpDrawer.left(
+          child: MpPrimaryButton(
             label: 'Sheet',
-            action: Mp.sheet.bottom(child: Mp.text('Nested')),
+            onPressed: MpSheet.bottom(child: MpText('Nested')),
           ),
         ),
-        Mp.drawer.close(),
-        Mp.sheet.close(),
-        Mp.dialog.close(),
+        MpDrawer.close(),
+        MpSheet.close(),
+        MpDialog.close(),
       ];
       for (final action in actions) {
         const MpScreenValidator().validate(
@@ -364,7 +367,7 @@ void _mpOverlayTests() {
           );
         }
 
-        final drawer = Mp.drawer.left(child: Mp.text('Safe'));
+        final drawer = MpDrawer.left(child: MpText('Safe'));
         for (final entry in <String, Object?>{
           'side': 'top',
           'width': 0,
@@ -384,28 +387,28 @@ void _mpOverlayTests() {
           drawer,
           (props) => props['child']['props']['data'] = '{{auth.token}}',
         );
-        reject(Mp.drawer.close(), (props) => props['screenId'] = 'host');
+        reject(MpDrawer.close(), (props) => props['screenId'] = 'host');
         reject(
-          Mp.sheet.top(child: Mp.text('Top')),
+          MpSheet.top(child: MpText('Top')),
           (props) => props['heightFactor'] = 1.1,
         );
         reject(
-          Mp.sheet.bottom(child: Mp.text('Bottom')),
+          MpSheet.bottom(child: MpText('Bottom')),
           (props) => props['showDragHandle'] = 1,
         );
         reject(
-          Mp.dialog(message: 'Alert'),
+          MpDialog.show(message: 'Alert'),
           (props) => props['onConfirm'] = {'type': 'unknown', 'props': {}},
         );
         reject(
-          Mp.dialog.custom(child: Mp.text('Custom')),
+          MpDialog.custom(child: MpText('Custom')),
           (props) => props['message'] = 'Mixed',
         );
       },
     );
 
     test('nested panel content cannot reset the payload node/depth budget', () {
-      Map<String, dynamic> node = Mp.text(
+      Map<String, dynamic> node = MpText(
         'Deep',
       ).toJson().cast<String, dynamic>();
       for (var i = 0; i < 90; i++) {
@@ -429,14 +432,14 @@ void _mpOverlayTests() {
         }, expectedScreenId: 'coupon_home'),
         throwsA(isA<MiniProgramRenderException>()),
       );
-      final children = List.generate(500, (_) => Mp.text('Item'));
-      final action = Mp.drawer.left(
-        child: Mp.column(
+      final children = List.generate(500, (_) => MpText('Item'));
+      final action = MpDrawer.left(
+        child: MpColumn(
           children: [
             for (var i = 0; i < 5; i++)
-              Mp.primaryButton(
+              MpPrimaryButton(
                 label: 'Next',
-                action: Mp.sheet.bottom(child: Mp.column(children: children)),
+                onPressed: MpSheet.bottom(child: MpColumn(children: children)),
               ),
           ],
         ),
@@ -447,9 +450,9 @@ void _mpOverlayTests() {
           {
             'schemaVersion': 1,
             'screenId': 'coupon_home',
-            'root': Mp.primaryButton(
+            'root': MpPrimaryButton(
               label: 'Open panel',
-              action: action,
+              onPressed: action,
             ).toJson(),
           },
           expectedScreenId: 'coupon_home',
@@ -463,7 +466,7 @@ void _mpOverlayTests() {
         180,
         (_) => <String, dynamic>{'type': 'sizedBox'},
       );
-      final json = _overlayScreen(Mp.drawer.left(child: Mp.text('Menu')));
+      final json = _overlayScreen(MpDrawer.left(child: MpText('Menu')));
       json['root']['children'].last['props']['action']['props']['child'] = {
         'type': 'column',
         'children': [
@@ -497,14 +500,14 @@ void _mpOverlayTests() {
         '$side panel opens at the correct edge and closes explicitly',
         (tester) async {
           final close = side == 'left' || side == 'right'
-              ? Mp.drawer.close()
-              : Mp.sheet.close();
-          final child = Mp.primaryButton(label: 'Close panel', action: close);
+              ? MpDrawer.close()
+              : MpSheet.close();
+          final child = MpPrimaryButton(label: 'Close panel', onPressed: close);
           final action = switch (side) {
-            'left' => Mp.drawer.left(child: child),
-            'right' => Mp.drawer.right(child: child),
-            'top' => Mp.sheet.top(child: child),
-            _ => Mp.sheet.bottom(child: child),
+            'left' => MpDrawer.left(child: child),
+            'right' => MpDrawer.right(child: child),
+            'top' => MpSheet.top(child: child),
+            _ => MpSheet.bottom(child: child),
           };
           await _pumpOverlay(tester, action);
           final kind = side == 'left' || side == 'right' ? 'drawer' : 'sheet';
@@ -530,25 +533,28 @@ void _mpOverlayTests() {
       state.set('shop.count', 2);
       await _pumpOverlay(
         tester,
-        Mp.drawer.left(
-          child: Mp.column(
+        MpDrawer.left(
+          child: MpColumn(
             children: [
-              Mp.stateBuilder(
+              MpStateBuilder(
                 keys: ['shop.count'],
-                child: Mp.text('Count {{state.shop.count}}'),
+                child: MpText('Count {{state.shop.count}}'),
               ),
-              Mp.primaryButton(
+              MpPrimaryButton(
                 label: 'Increment',
-                action: Mp.state.increment('shop.count'),
+                onPressed: MpState.increment('shop.count'),
               ),
-              Mp.primaryButton(label: 'Close panel', action: Mp.drawer.close()),
+              MpPrimaryButton(
+                label: 'Close panel',
+                onPressed: MpDrawer.close(),
+              ),
             ],
           ),
         ),
         state: state,
-        before: Mp.stateBuilder(
+        before: MpStateBuilder(
           keys: ['shop.count'],
-          child: Mp.text('Body {{state.shop.count}}'),
+          child: MpText('Body {{state.shop.count}}'),
         ),
       );
       await tester.tap(find.text('Increment'));
@@ -568,16 +574,16 @@ void _mpOverlayTests() {
         addTearDown(state.dispose);
         final backend = MiniProgramBackendStore();
         addTearDown(backend.dispose);
-        final root = Mp.actionScope(
-          actions: {'choose': Mp.state.set('chosen', '{{item.name}}')},
-          child: Mp.repeat(
+        final root = MpActionScope(
+          actions: {'choose': MpState.set('chosen', '{{item.name}}')},
+          child: MpRepeat(
             source: '{{state.shops}}',
-            itemTemplate: Mp.primaryButton(
+            itemTemplate: MpPrimaryButton(
               label: 'Open panel',
-              action: Mp.drawer.left(
-                child: Mp.primaryButton(
+              onPressed: MpDrawer.left(
+                child: MpPrimaryButton(
                   label: 'Choose {{item.name}}',
-                  action: Mp.action.call('choose'),
+                  onPressed: MpAction.call('choose'),
                 ),
               ),
             ),
@@ -607,10 +613,10 @@ void _mpOverlayTests() {
     ) async {
       await _pumpOverlay(
         tester,
-        Mp.drawer.left(
-          child: Mp.primaryButton(
+        MpDrawer.left(
+          child: MpPrimaryButton(
             label: 'Open sheet',
-            action: Mp.sheet.bottom(child: Mp.text('Nested sheet')),
+            onPressed: MpSheet.bottom(child: MpText('Nested sheet')),
           ),
         ),
       );
@@ -631,14 +637,14 @@ void _mpOverlayTests() {
     ) async {
       await _pumpOverlay(
         tester,
-        Mp.sheet.bottom(
-          child: Mp.column(
+        MpSheet.bottom(
+          child: MpColumn(
             children: [
-              Mp.primaryButton(
+              MpPrimaryButton(
                 label: 'Close drawer',
-                action: Mp.drawer.close(),
+                onPressed: MpDrawer.close(),
               ),
-              Mp.text('Sheet stays'),
+              MpText('Sheet stays'),
             ],
           ),
         ),
@@ -653,7 +659,7 @@ void _mpOverlayTests() {
     ) async {
       await _pumpOverlay(
         tester,
-        Mp.drawer.left(child: Mp.text('Persistent panel'), dismissible: false),
+        MpDrawer.left(child: MpText('Persistent panel'), dismissible: false),
       );
       await tester.tapAt(const Offset(750, 300));
       await tester.pumpAndSettle();
@@ -663,7 +669,7 @@ void _mpOverlayTests() {
       expect(find.text('Persistent panel'), findsNothing);
       await _pumpOverlay(
         tester,
-        Mp.drawer.right(child: Mp.text('Dismissible panel')),
+        MpDrawer.right(child: MpText('Dismissible panel')),
       );
       await tester.tapAt(const Offset(10, 300));
       await tester.pumpAndSettle();
@@ -675,7 +681,7 @@ void _mpOverlayTests() {
       (tester) async {
         await _pumpOverlay(
           tester,
-          Mp.sheet.bottom(child: Mp.text('Swipe sheet')),
+          MpSheet.bottom(child: MpText('Swipe sheet')),
         );
         final sheet = tester.getRect(
           find.byKey(const ValueKey('mp-sheet-bottom')),
@@ -688,7 +694,7 @@ void _mpOverlayTests() {
         expect(find.text('Swipe sheet'), findsNothing);
         await _pumpOverlay(
           tester,
-          Mp.drawer.right(child: Mp.text('Swipe drawer')),
+          MpDrawer.right(child: MpText('Swipe drawer')),
         );
         await tester.drag(find.text('Swipe drawer'), const Offset(150, 0));
         await tester.pumpAndSettle();
@@ -701,13 +707,13 @@ void _mpOverlayTests() {
       (tester) async {
         final state = MpStateManager();
         addTearDown(state.dispose);
-        final action = Mp.dialog(
+        final action = MpDialog.show(
           title: 'Order',
           message: 'Confirm booking?',
           confirmLabel: 'Confirm',
           cancelLabel: 'Cancel',
-          onConfirm: Mp.state.set('confirmed', true),
-          onCancel: Mp.state.set('confirmed', false),
+          onConfirm: MpState.set('confirmed', true),
+          onCancel: MpState.set('confirmed', false),
         );
         await _pumpOverlay(tester, action, state: state);
         await tester.binding.handlePopRoute();
@@ -734,14 +740,11 @@ void _mpOverlayTests() {
       addTearDown(state.dispose);
       await _pumpOverlay(
         tester,
-        Mp.dialog.custom(
-          child: Mp.column(
+        MpDialog.custom(
+          child: MpColumn(
             children: [
-              Mp.stateTextField(
-                stateKey: 'booking.note',
-                label: 'Booking note',
-              ),
-              Mp.primaryButton(label: 'Save note', action: Mp.dialog.close()),
+              MpStateTextField(stateKey: 'booking.note', label: 'Booking note'),
+              MpPrimaryButton(label: 'Save note', onPressed: MpDialog.close()),
             ],
           ),
         ),
@@ -760,10 +763,7 @@ void _mpOverlayTests() {
     testWidgets(
       'OS pauses retain panels while owner disposal removes them safely',
       (tester) async {
-        await _pumpOverlay(
-          tester,
-          Mp.drawer.left(child: Mp.text('Owned panel')),
-        );
+        await _pumpOverlay(tester, MpDrawer.left(child: MpText('Owned panel')));
         tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
         tester.binding.handleAppLifecycleStateChanged(
           AppLifecycleState.resumed,
@@ -785,9 +785,7 @@ void _mpOverlayTests() {
         addTearDown(state.dispose);
         final backend = MiniProgramBackendStore();
         addTearDown(backend.dispose);
-        final json = _overlayScreen(
-          Mp.sheet.top(child: Mp.text('Owned sheet')),
-        );
+        final json = _overlayScreen(MpSheet.top(child: MpText('Owned sheet')));
         Widget app({bool visible = true, String appId = 'coupon'}) =>
             _scopedApp(
               backendStore: backend,
@@ -827,14 +825,14 @@ void _mpOverlayTests() {
         addTearDown(tester.view.resetViewInsets);
         await _pumpOverlay(
           tester,
-          Mp.sheet.bottom(
+          MpSheet.bottom(
             heightFactor: 1,
-            child: Mp.column(
+            child: MpColumn(
               children: [
-                for (var i = 0; i < 30; i++) Mp.text('Filter $i'),
-                Mp.primaryButton(
+                for (var i = 0; i < 30; i++) MpText('Filter $i'),
+                MpPrimaryButton(
                   label: 'Apply filters',
-                  action: Mp.sheet.close(),
+                  onPressed: MpSheet.close(),
                 ),
               ],
             ),
@@ -866,7 +864,7 @@ void _mpOverlayTests() {
       addTearDown(tester.view.resetDevicePixelRatio);
       await _pumpOverlay(
         tester,
-        Mp.sheet.top(heightFactor: 0.1, child: Mp.text('Small sheet')),
+        MpSheet.top(heightFactor: 0.1, child: MpText('Small sheet')),
       );
       expect(
         tester.getRect(find.byKey(const ValueKey('mp-sheet-top'))).height,

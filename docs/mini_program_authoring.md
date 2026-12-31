@@ -1,7 +1,7 @@
 # Mini-Program Authoring
 
 New mini-programs should use the platform-owned Mp JSON engine. Authors write
-pure Dart with `Mp.*` helpers, build deterministic JSON, validate it, then
+pure Dart with [widget constructors](milestone-16.md), build deterministic JSON, validate it, then
 preview or publish through the same provider-neutral delivery layout used by
 all delivery targets.
 
@@ -67,16 +67,16 @@ Author UI with platform components:
 
 ```dart
 MpNode buildCouponHome() {
-  return Mp.column(
+  return MpColumn(
     children: <MpNode>[
-      Mp.heading('Coupon Center'),
-      Mp.text('Portable rewards for every host app.'),
-      Mp.card(
-        child: Mp.text('Rendered by the SDK Mp renderer.'),
+      MpHeading('Coupon Center'),
+      MpText('Portable rewards for every host app.'),
+      MpCard(
+        child: MpText('Rendered by the SDK Mp renderer.'),
       ),
-      Mp.primaryButton(
+      MpPrimaryButton(
         label: 'Open details',
-        action: Mp.navigation.openScreen('coupon_details'),
+        onPressed: MpNavigation.openScreen('coupon_details'),
       ),
     ],
   );
@@ -91,28 +91,28 @@ or host app widgets inside mini-program source.
 Use publisher-owned email auth through the SDK auth controller:
 
 ```dart
-Mp.authBuilder(
-  loading: Mp.text('Checking session...'),
-  signedOut: Mp.card(
-    child: Mp.column(
+MpAuthBuilder(
+  loading: MpText('Checking session...'),
+  signedOut: MpCard(
+    child: MpColumn(
       children: <MpNode>[
-        Mp.text('Sign in to continue.'),
-        Mp.primaryButton(
+        MpText('Sign in to continue.'),
+        MpPrimaryButton(
           label: 'Sign in with email',
-          action: Mp.auth.showEmailAuth(),
+          onPressed: MpAuth.showEmailAuth(),
         ),
       ],
     ),
   ),
-  signedIn: Mp.card(
-    child: Mp.column(
+  signedIn: MpCard(
+    child: MpColumn(
       children: <MpNode>[
-        Mp.text('Signed in as {{auth.user.email}}'),
-        Mp.secondaryButton(label: 'Sign out', action: Mp.auth.signOut()),
+        MpText('Signed in as {{auth.user.email}}'),
+        MpSecondaryButton(label: 'Sign out', onPressed: MpAuth.signOut()),
       ],
     ),
   ),
-  error: Mp.text('{{auth.message}}'),
+  error: MpText('{{auth.message}}'),
 );
 ```
 
@@ -121,66 +121,66 @@ Tokens are never available through bindings. Use safe bindings such as
 
 ## Backend Data
 
-Use `Mp.backendBuilder` for one backend response:
+Use `MpBackendBuilder` for one backend response:
 
 ```dart
-Mp.backendBuilder(
+MpBackendBuilder(
   requestId: 'home',
   endpoint: 'home/bootstrap',
-  loading: Mp.text('Loading...'),
-  error: Mp.text('{{backend.home.message}}'),
-  child: Mp.card(
-    child: Mp.column(
+  loading: MpText('Loading...'),
+  error: MpText('{{backend.home.message}}'),
+  child: MpCard(
+    child: MpColumn(
       children: <MpNode>[
-        Mp.heading('{{backend.home.data.title}}'),
-        Mp.text('{{backend.home.data.message}}'),
+        MpHeading('{{backend.home.data.title}}'),
+        MpText('{{backend.home.data.message}}'),
       ],
     ),
   ),
 );
 ```
 
-Use `Mp.lazy.chunk` for repeated, large, dynamic data that comes from a
+Use `MpLazy.chunk` for repeated, large, dynamic data that comes from a
 Publisher API or database and needs pagination or manual Load more:
 
 ```dart
-Mp.lazy.chunk(
+MpLazy.chunk(
   id: 'rewards_chunk',
   itemsState: 'rewards.items',
   cursorState: 'rewards.next_cursor',
   hasMoreState: 'rewards.has_more',
   statusState: 'rewards.status',
   cacheKeyPrefix: 'rewards_chunk',
-  placeholder: Mp.text('Loading rewards...'),
-  loadingMore: Mp.text('Loading more...'),
-  empty: Mp.text('No rewards yet.'),
-  end: Mp.text('No more rewards.'),
-  error: Mp.text('Rewards failed to load.'),
-  itemTemplate: Mp.card(
-    child: Mp.column(
+  placeholder: MpText('Loading rewards...'),
+  loadingMore: MpText('Loading more...'),
+  empty: MpText('No rewards yet.'),
+  end: MpText('No more rewards.'),
+  error: MpText('Rewards failed to load.'),
+  itemTemplate: MpCard(
+    child: MpColumn(
       children: <MpNode>[
-        Mp.heading('{{item.title}}'),
-        Mp.text('{{item.description}}'),
+        MpHeading('{{item.title}}'),
+        MpText('{{item.description}}'),
       ],
     ),
   ),
   initialActions: <MpAction>[
-    Mp.backend.loadMore(
+    MpBackend.loadMore(
       requestId: 'rewards',
       endpoint: 'coupons/page',
       limit: 20,
     ),
   ],
   loadMoreActions: <MpAction>[
-    Mp.backend.loadMore(
+    MpBackend.loadMore(
       requestId: 'rewards',
       endpoint: 'coupons/page',
       limit: 20,
     ),
   ],
-  loadMore: Mp.secondaryButton(
+  loadMore: MpSecondaryButton(
     label: 'Load more',
-    action: Mp.lazy.loadMore(id: 'rewards_chunk'),
+    onPressed: MpLazy.loadMore(id: 'rewards_chunk'),
   ),
 );
 ```
@@ -191,29 +191,29 @@ marketplace lists, and similar backend-driven repeated data. Do not use it for
 login pages, small settings pages, static about pages, single product/profile
 details, payment forms, fixed menus, or small local JSON lists.
 
-`Mp.pagedBackendBuilder` is still supported for direct paged backend lists:
+`MpPagedBackendBuilder` is still supported for direct paged backend lists:
 
 ```dart
-Mp.pagedBackendBuilder(
+MpPagedBackendBuilder(
   requestId: 'rewards',
   endpoint: 'coupons/page',
   limit: 20,
-  loading: Mp.text('Loading rewards...'),
-  loadingMore: Mp.text('Loading more...'),
-  empty: Mp.text('No rewards yet.'),
-  end: Mp.text('No more rewards.'),
-  error: Mp.text('{{backend.rewards.message}}'),
-  itemTemplate: Mp.card(
-    child: Mp.column(
+  loading: MpText('Loading rewards...'),
+  loadingMore: MpText('Loading more...'),
+  empty: MpText('No rewards yet.'),
+  end: MpText('No more rewards.'),
+  error: MpText('{{backend.rewards.message}}'),
+  itemTemplate: MpCard(
+    child: MpColumn(
       children: <MpNode>[
-        Mp.heading('{{item.title}}'),
-        Mp.text('{{item.description}}'),
+        MpHeading('{{item.title}}'),
+        MpText('{{item.description}}'),
       ],
     ),
   ),
-  loadMore: Mp.secondaryButton(
+  loadMore: MpSecondaryButton(
     label: 'Load more',
-    action: Mp.backend.loadMore(requestId: 'rewards'),
+    onPressed: MpBackend.loadMore(requestId: 'rewards'),
   ),
 );
 ```
@@ -243,14 +243,14 @@ Runtime errors should return a JSON envelope that the UI can bind into error sta
 Prefer internal mini-program navigation for portable page-to-page flows:
 
 ```dart
-Mp.primaryButton(
+MpPrimaryButton(
   label: 'Details',
-  action: Mp.navigation.openScreen('coupon_details'),
+  onPressed: MpNavigation.openScreen('coupon_details'),
 );
 
-Mp.secondaryButton(
+MpSecondaryButton(
   label: 'Back',
-  action: Mp.navigation.popScreen(),
+  onPressed: MpNavigation.popScreen(),
 );
 ```
 
@@ -263,7 +263,7 @@ Use current location only from an explicit user action. Version 1 supports one
 approximate foreground snapshot:
 
 ```dart
-Mp.location.getCurrent(
+MpLocation.getCurrent(
   accuracy: 'approximate',
   timeout: const Duration(seconds: 10),
   targetState: 'location.current',
@@ -278,13 +278,13 @@ manual or offline fallback when location is denied or unavailable.
 
 ## Publisher File Transfers
 
-Use `Mp.file.upload`, `Mp.file.download`, and `Mp.file.cancel` for large files.
+Use `MpFile.upload`, `MpFile.download`, and `MpFile.cancel` for large files.
 Endpoints must be relative paths on the artifact-declared Publisher API. The
 host streams bytes outside the JSON connector and writes only progress and
 sanitized metadata to live state.
 
 ```dart
-Mp.file.upload(
+MpFile.upload(
   endpoint: 'files/upload',
   mimeTypes: const <String>['application/pdf'],
   progressState: 'files.progress',
@@ -292,7 +292,7 @@ Mp.file.upload(
   errorState: 'files.error',
 );
 
-Mp.file.download(
+MpFile.download(
   endpoint: 'files/download',
   request: const <String, Object?>{'fileId': 'file-1'},
   destination: 'downloads',
@@ -332,7 +332,7 @@ artifacts/<appId>/<version>/assets/
 ## Practical Guidance
 
 - Keep the default `analytics` capability until the flow needs more.
-- Add `auth` only when using `Mp.authBuilder` or auth actions.
+- Add `auth` only when using `MpAuthBuilder` or auth actions.
 - Use Publisher API routes for business data, not static screen JSON.
 - Use paged backend lists for large collections.
 - Keep images on HTTPS URLs or bundled assets.

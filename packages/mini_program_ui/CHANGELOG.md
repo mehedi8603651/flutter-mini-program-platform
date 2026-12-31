@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Use Mp-prefixed constructors and static services. Migrate buttons to onPressed, text to typed properties and components to MpStatelessWidget. The Mp facade has been removed.
+
+## Unreleased
+
 - Compose MpStatelessWidget trees with typed fields, buttons and MpRouteTarget. Screen builders now return MpWidget. Use .toNode() when a caller needs a serialized node.
 
 ## 0.4.0

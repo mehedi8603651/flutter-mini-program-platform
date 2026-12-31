@@ -84,26 +84,26 @@ Replace `mp/screens/my_profile_home.dart` with:
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 MpNode buildMyProfileHome() {
-  return Mp.safeArea(
-    child: Mp.padding(
+  return MpSafeArea(
+    child: MpPadding(
       all: 16,
-      child: Mp.column(
+      child: MpColumn(
         children: <MpNode>[
-          Mp.heading('Mehedi'),
-          Mp.text('Mini-Program Platform Builder'),
-          Mp.card(
-            child: Mp.column(
+          MpHeading('Mehedi'),
+          MpText('Mini-Program Platform Builder'),
+          MpCard(
+            child: MpColumn(
               children: <MpNode>[
-                Mp.text('Dhaka, Bangladesh'),
-                Mp.text(
+                MpText('Dhaka, Bangladesh'),
+                MpText(
                   'Building lightweight mini-program experiences for Flutter host apps.',
                 ),
               ],
             ),
           ),
-          Mp.primaryButton(
+          MpPrimaryButton(
             label: 'View Details',
-            action: Mp.navigation.openScreen('my_profile_details'),
+            onPressed: MpNavigation.openScreen('my_profile_details'),
           ),
         ],
       ),
@@ -122,27 +122,27 @@ Replace `mp/screens/my_profile_details.dart` with:
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 MpNode buildMyProfileDetails() {
-  return Mp.safeArea(
-    child: Mp.padding(
+  return MpSafeArea(
+    child: MpPadding(
       all: 16,
-      child: Mp.column(
+      child: MpColumn(
         children: <MpNode>[
-          Mp.heading('About Mehedi'),
-          Mp.card(
-            child: Mp.column(
+          MpHeading('About Mehedi'),
+          MpCard(
+            child: MpColumn(
               children: <MpNode>[
-                Mp.text('Focus: Flutter, developer tools, and portable UI systems'),
-                Mp.text(
+                MpText('Focus: Flutter, developer tools, and portable UI systems'),
+                MpText(
                   'Experience: Creates tools that help apps load small feature modules from static artifacts.',
                 ),
-                Mp.text('Favorite workflow: Build, preview, publish, embed, test'),
-                Mp.text('Contact: mehedi@example.com'),
+                MpText('Favorite workflow: Build, preview, publish, embed, test'),
+                MpText('Contact: mehedi@example.com'),
               ],
             ),
           ),
-          Mp.secondaryButton(
+          MpSecondaryButton(
             label: 'Back',
-            action: Mp.navigation.popScreen(),
+            onPressed: MpNavigation.popScreen(),
           ),
         ],
       ),
@@ -349,7 +349,7 @@ safe. The flashlight installer uses CameraManager and TorchCallback. Neither
 command accepts policy for any mini-program.
 Camera and file providers share app-owned opaque media references. A captured
 photo can be rendered with `MpImageSource.hostMedia`, supplied to
-`Mp.file.upload(mediaRefs: ...)`, and removed with `Mp.media.release` without
+`MpFile.upload(mediaRefs: ...)`, and removed with `MpMedia.release` without
 placing native paths or bytes in state.
 
 For an app that requests QR scanning, review
@@ -361,7 +361,7 @@ miniprogram host capability init qr --platform android --project-root .
 
 The installer adds CameraX and bundled ML Kit QR-only detection. The scanner
 owns its torch while open and returns inert data; it never opens scanned URLs.
-`Mp.qr.generate` remains a local renderer node and needs no host permission.
+`MpQr.generate` remains a local renderer node and needs no host permission.
 
 For an app that requests temporary display brightness, review
 `permissions.displayBrightness`, then install the reusable Android adapter:
@@ -372,7 +372,7 @@ miniprogram host capability init display-brightness --platform android --project
 
 The adapter changes only the active host window, requires no Android
 permission, and restores system-controlled brightness automatically when the
-owning `Mp.display.brightnessScope` unmounts or the host backgrounds.
+owning `MpDisplay.brightnessScope` unmounts or the host backgrounds.
 
 `embed init --force` refreshes scaffold-generated files while preserving host
 setup, bridge, policies, and endpoint-import generated output.

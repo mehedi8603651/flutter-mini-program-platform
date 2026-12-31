@@ -1,0 +1,104 @@
+{
+  "analytics": [],
+  "auth": [],
+  "bluetooth.ble": [
+    "MpBluetooth.connect",
+    "MpBluetooth.disconnect",
+    "MpBluetooth.discoverServices",
+    "MpBluetooth.getState",
+    "MpBluetooth.read",
+    "MpBluetooth.scan",
+    "MpBluetooth.stopScan",
+    "MpBluetooth.subscribe",
+    "MpBluetooth.unsubscribe",
+    "MpBluetooth.write"
+  ],
+  "browser.webview": [],
+  "camera.capture_photo": [
+    "MpCamera.capturePhoto"
+  ],
+  "clipboard.read": [
+    "MpClipboard.readText"
+  ],
+  "clipboard.write": [
+    "MpClipboard.writeText"
+  ],
+  "display.brightness": [
+    "MpDisplay.brightnessScope"
+  ],
+  "document.pdf": [],
+  "file.download": [
+    "MpFile.download"
+  ],
+  "file.upload": [
+    "MpFile.upload"
+  ],
+  "flashlight.control": [
+    "MpFlashlight.getStatus",
+    "MpFlashlight.toggle",
+    "MpFlashlight.turnOff",
+    "MpFlashlight.turnOn"
+  ],
+  "gallery.images": [
+    "MpGallery.pickImages"
+  ],
+  "location.current": [
+    "MpLocation.getCurrent"
+  ],
+  "maps.open_directions": [
+    "MpMaps.openDirections"
+  ],
+  "maps.open_location": [
+    "MpMaps.openLocation"
+  ],
+  "media.audio": [
+    "MpAudio.getStatus",
+    "MpAudio.pause",
+    "MpAudio.play",
+    "MpAudio.preload",
+    "MpAudio.release",
+    "MpAudio.seek",
+    "MpAudio.setSpeed",
+    "MpAudio.setVolume",
+    "MpAudio.stop"
+  ],
+  "media.preview": [],
+  "media.video": [
+    "MpVideo.enterFullscreen",
+    "MpVideo.exitFullscreen",
+    "MpVideo.getStatus",
+    "MpVideo.pause",
+    "MpVideo.play",
+    "MpVideo.release",
+    "MpVideo.seek",
+    "MpVideo.setMuted",
+    "MpVideo.setSpeed",
+    "MpVideo.setVolume",
+    "MpVideo.stop",
+    "MpVideoView"
+  ],
+  "microphone.record": [
+    "MpMicrophone.record"
+  ],
+  "native_navigation": [],
+  "nfc.read": [
+    "MpNfc.read"
+  ],
+  "phone.dialer": [
+    "MpPhone.openDialer"
+  ],
+  "qr.scanner": [
+    "MpQr.scan"
+  ],
+  "render.latex": [
+    "MpFormula",
+    "MpMathText"
+  ],
+  "secure_api": [],
+  "share.system": [
+    "MpShare.open"
+  ],
+  "vibration": [
+    "MpVibration.trigger"
+  ]
+}

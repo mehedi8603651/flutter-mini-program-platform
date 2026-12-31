@@ -8,11 +8,9 @@ typedef MpMapCoordinateSystem = MiniProgramMapCoordinateSystem;
 typedef MpMapTravelMode = MiniProgramMapTravelMode;
 
 /// Known destinations in a host-approved external map app, after a user tap.
-final class MpMapsActions {
-  const MpMapsActions();
-
+abstract final class MpMaps {
   /// Displays the shop pin. Coordinates may be numbers or full bindings.
-  MpAction openLocation({
+  static MpAction openLocation({
     required Object latitude,
     required Object longitude,
     required String name,
@@ -38,7 +36,7 @@ final class MpMapsActions {
 
   /// Opens route planning to the shop. The map app owns origin selection,
   /// location consent and routing; the mini-program receives no device position.
-  MpAction openDirections({
+  static MpAction openDirections({
     required Object latitude,
     required Object longitude,
     required String name,
@@ -63,7 +61,7 @@ final class MpMapsActions {
     requestId,
   );
 
-  MpAction _action(
+  static MpAction _action(
     String type,
     Object latitude,
     Object longitude,

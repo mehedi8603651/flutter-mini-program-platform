@@ -7,7 +7,7 @@ Use matching contracts, UI and SDK revisions. Existing calls without new options
 ```dart
 import 'package:mini_program_ui/mini_program_ui.dart';
 
-MpNode price() => Mp.theme(
+MpNode price() => MpTheme(
   data: const MpThemeData(
     typography: {
       'body': MpTextStyle(size: 16, fontFamilyFallback: ['localBody']),
@@ -20,14 +20,14 @@ MpNode price() => Mp.theme(
       ),
     },
   ),
-  child: Mp.text(
+  child: MpText(
     '{{state.price}}',
     variant: 'price',
     expanded: const MpTextStyle(size: 32),
     maxLines: 1,
     autoSize: true,
     minFontSize: 14,
-    overflow: 'ellipsis',
+    overflow: MpTextOverflow.ellipsis,
   ),
 );
 ```
@@ -40,9 +40,9 @@ MpNode price() => Mp.theme(
 ## Styled spans
 
 ```dart
-MpNode offer() => Mp.richText(
+MpNode offer() => MpRichText(
   maxLines: 2,
-  overflow: 'ellipsis',
+  overflow: MpTextOverflow.ellipsis,
   textWidthBasis: MpTextWidthBasis.longestLine,
   leadingDistribution: MpLeadingDistribution.even,
   strutHeight: 1.35,
@@ -66,7 +66,7 @@ MpNode offer() => Mp.richText(
     MpWidgetSpan(
       alignment: MpPlaceholderAlignment.baseline,
       baseline: MpTextBaseline.alphabetic,
-      child: Mp.text('New'),
+      child: MpText('New'),
     ),
   ],
 );
@@ -77,7 +77,7 @@ Rich text accepts selection, direction, locale, alignment, wrapping and overflow
 ## Fitting and expansion
 
 ```dart
-MpNode description(String body) => Mp.text(
+MpNode description(String body) => MpText(
   body,
   maxLines: 3,
   expandable: true,
@@ -88,7 +88,7 @@ MpNode description(String body) => Mp.text(
 );
 ```
 
-Fitting, custom ellipsis and expansion are opt-in on `Mp.text` and `Mp.heading`. Give auto-size a finite box or a line limit within a finite width. It uses the system text scaler, tries up to eight binary-search steps and never enlarges the original size. If the floor still overflows, the configured overflow or truncation applies. Expansion and custom suffixes require a line limit. Leave room for the toggle and expanded text in a scrollable parent. The toggle supports tap, Enter and Space. Custom truncation preserves grapheme boundaries and keeps the original accessibility text.
+Fitting, custom ellipsis and expansion are opt-in on `MpText` and `MpHeading`. Give auto-size a finite box or a line limit within a finite width. It uses the system text scaler, tries up to eight binary-search steps and never enlarges the original size. If the floor still overflows, the configured overflow or truncation applies. Expansion and custom suffixes require a line limit. Leave room for the toggle and expanded text in a scrollable parent. The toggle supports tap, Enter and Space. Custom truncation preserves grapheme boundaries and keeps the original accessibility text.
 
 ## Effects and limits
 

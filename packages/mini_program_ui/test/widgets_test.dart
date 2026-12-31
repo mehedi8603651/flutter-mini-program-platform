@@ -9,7 +9,7 @@ class _Counter extends MpStatelessWidget {
     children: [
       MpText.bind(count),
       MpButton(label: 'Add', onPressed: count.assign(count.value + 1)),
-      Mp.text('Legacy'),
+      MpText('Legacy'),
     ],
   );
 }
@@ -27,13 +27,13 @@ void main() {
         MpRoute(
           name: 'home',
           path: '/',
-          screen: () => const MpPage(child: MpContainer(child: _ScreenId())),
+          screen: () => MpPage(child: MpContainer(child: _ScreenId())),
         ),
       ],
     );
     expect(
       program.buildScreensJson()['home']!['root'],
-      Mp.page(child: Mp.container(child: Mp.text('home'))).toJson(),
+      MpPage(child: MpContainer(child: MpText('home'))).toJson(),
     );
   });
   test(
@@ -48,9 +48,9 @@ void main() {
           onPressed: target.setFrom(source),
           enabledWhen: enabled,
         ).toNode().toJson(),
-        Mp.button(
+        MpButton(
           label: 'Save',
-          action: Mp.state.set('name', source.bind()),
+          onPressed: MpState.set('name', source.bind()),
           enabled: enabled.bind(),
         ).toJson(),
       );
@@ -61,11 +61,11 @@ void main() {
     final widget = _Counter(count);
     expect(
       widget.toNode().toJson(),
-      Mp.column(
+      MpColumn(
         children: [
-          Mp.text(count.bind()),
-          Mp.button(label: 'Add', action: count.assign(count.value + 1)),
-          Mp.text('Legacy'),
+          MpText(count.bind()),
+          MpButton(label: 'Add', onPressed: count.assign(count.value + 1)),
+          MpText('Legacy'),
         ],
       ).toJson(),
     );
@@ -75,13 +75,13 @@ void main() {
       route: MpRoute(
         name: 'product',
         path: '/product/:id',
-        screen: () => const MpText('Product').toNode(),
+        screen: () => MpText('Product').toNode(),
       ),
       pathParameters: (id) => {'id': id},
     );
     expect(
       target.push(3).toJson(),
-      Mp.router.pushNamed('product', pathParameters: {'id': 3}).toJson(),
+      MpRouter.pushNamed('product', pathParameters: {'id': 3}).toJson(),
     );
   });
 }

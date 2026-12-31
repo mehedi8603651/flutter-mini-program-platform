@@ -7,28 +7,24 @@ MpNode buildFoodOrderHome() => menuPage('menu', 'Food Order');
 MpNode menuPage(String key, String title) {
   final home = key == 'menu';
   final endpoint = home || key == 'search' ? 'menu' : 'menu?category=$key';
-  final more = Mp.backend.loadMore(
-    requestId: key,
-    endpoint: endpoint,
-    limit: 2,
-  );
-  final list = Mp.pagedBackendBuilder(
+  final more = MpBackend.loadMore(requestId: key, endpoint: endpoint, limit: 2);
+  final list = MpPagedBackendBuilder(
     requestId: key,
     endpoint: endpoint,
     limit: 2,
     itemKeyPath: 'id',
     itemTemplate: _meal(),
-    loading: Mp.text('Loading menu…'),
+    loading: MpText('Loading menu…'),
     error: retry(more),
-    loadingMore: Mp.text('Loading more…'),
+    loadingMore: MpText('Loading more…'),
     loadMore: button('Load more', more, light: true),
-    empty: Mp.text('No dishes available.'),
+    empty: MpText('No dishes available.'),
   );
   return page(title, [
     if (home)
-      Mp.card(
+      MpCard(
         backgroundColor: '#EAF4EA',
-        child: Mp.richText(
+        child: MpRichText(
           spans: const [
             MpTextSpan(
               text: 'আজকের মেনু  ',
@@ -43,14 +39,14 @@ MpNode menuPage(String key, String title) {
       'cart',
       stack([
         cartLink(),
-        Mp.condition(
+        MpCondition(
           condition: cartRepository.resource.field<bool>('hasOrder').bind(),
           whenTrue: track(),
         ),
       ]),
     ),
     if (home || key == 'search') ...[
-      Mp.searchInput(
+      MpSearchInput(
         stateKey: 'query',
         targetState: 'matches',
         endpoint: 'menu/search',
@@ -58,21 +54,21 @@ MpNode menuPage(String key, String title) {
         hint: 'Tea বা চা',
         minLength: 1,
       ),
-      Mp.wrap(
+      MpWrap(
         children: [
-          Mp.chip(label: 'Meals', action: Mp.router.pushNamed('meals')),
-          Mp.chip(label: 'Drinks', action: Mp.router.pushNamed('drinks')),
+          MpChip(label: 'Meals', action: MpRouter.pushNamed('meals')),
+          MpChip(label: 'Drinks', action: MpRouter.pushNamed('drinks')),
         ],
       ),
-      Mp.stateBuilder(
+      MpStateBuilder(
         keys: ['matches'],
-        child: Mp.condition(
+        child: MpCondition(
           condition: '{{state.matches.active}}',
-          whenTrue: Mp.repeat(
+          whenTrue: MpRepeat(
             source: '{{state.matches.items}}',
             itemKeyPath: 'id',
             itemTemplate: _meal(),
-            empty: Mp.text('No matches. Try another dish.'),
+            empty: MpText('No matches. Try another dish.'),
           ),
           whenFalse: list,
         ),
@@ -83,20 +79,20 @@ MpNode menuPage(String key, String title) {
 }
 
 MpNode searchPage() => menuPage('search', 'Find food');
-MpNode _meal() => const MealCard().build();
+MpNode _meal() => const MealCard().toNode();
 
-class MealCard extends MpComponent {
+class MealCard extends MpStatelessWidget {
   const MealCard();
   @override
-  MpNode build() => Mp.card(
+  MpWidget build(MpContext context) => MpCard(
     paddingAll: 14,
     child: stack([
-      Mp.heading('{{item.name}}', size: 20),
-      Mp.text('{{item.bn}}', size: 17),
-      Mp.text('{{item.price}}', weight: 'bold', color: '#176145'),
+      MpHeading('{{item.name}}', fontSize: 20),
+      MpText('{{item.bn}}', fontSize: 17),
+      MpText('{{item.price}}', weight: MpFontWeight.bold, color: '#176145'),
       button(
         'Details',
-        Mp.router.pushNamed('details', pathParameters: {'id': '{{item.id}}'}),
+        MpRouter.pushNamed('details', pathParameters: {'id': '{{item.id}}'}),
         light: true,
       ),
     ]),
@@ -108,10 +104,10 @@ MpNode details() => page('Dish details', [
     'product',
     'product',
     stack([
-      Mp.heading('{{backend.product.data.name}}'),
-      Mp.text('{{backend.product.data.bn}}', size: 18),
-      Mp.text('{{backend.product.data.description}}'),
-      Mp.heading('{{backend.product.data.price}}', size: 22),
+      MpHeading('{{backend.product.data.name}}'),
+      MpText('{{backend.product.data.bn}}', fontSize: 18),
+      MpText('{{backend.product.data.description}}'),
+      MpHeading('{{backend.product.data.price}}', fontSize: 22),
     ]),
     method: 'POST',
     body: {'id': '{{route.path.id}}'},

@@ -325,54 +325,54 @@ class _CountingVisibilitySource
     screenLoads += 1;
     final json = MpProgram(
       screens: <String, MpScreenBuilder>{
-        'visibility_home': () => Mp.initialize(
-          actions: <MpAction>[Mp.state.set('counter', 0)],
-          child: Mp.stateBuilder(
+        'visibility_home': () => MpInitialize(
+          actions: <MpAction>[MpState.set('counter', 0)],
+          child: MpStateBuilder(
             keys: <String>[
               'counter',
               if (bleEnabled) 'ble.status',
               if (nfcEnabled) 'nfc.status',
             ],
-            child: Mp.column(
+            child: MpColumn(
               children: <MpNode>[
-                Mp.text('Counter: {{state.counter}}'),
-                Mp.primaryButton(
+                MpText('Counter: {{state.counter}}'),
+                MpPrimaryButton(
                   label: 'Increment',
-                  action: Mp.state.increment('counter'),
+                  onPressed: MpState.increment('counter'),
                 ),
-                Mp.primaryButton(
+                MpPrimaryButton(
                   label: 'Open details',
-                  action: Mp.navigation.openScreen('visibility_details'),
+                  onPressed: MpNavigation.openScreen('visibility_details'),
                 ),
                 if (nfcEnabled) ...[
-                  Mp.text('NFC: {{state.nfc.status}}'),
-                  Mp.primaryButton(
+                  MpText('NFC: {{state.nfc.status}}'),
+                  MpPrimaryButton(
                     label: 'Read NFC',
-                    action: Mp.nfc.read(
+                    onPressed: MpNfc.read(
                       targetState: 'nfc.result',
                       statusState: 'nfc.status',
                     ),
                   ),
-                  Mp.primaryButton(
+                  MpPrimaryButton(
                     label: 'Read again',
-                    action: Mp.nfc.read(
+                    onPressed: MpNfc.read(
                       targetState: 'nfc.result',
                       statusState: 'nfc.status',
                     ),
                   ),
                 ],
                 if (bleEnabled) ...[
-                  Mp.text('BLE: {{state.ble.status}}'),
-                  Mp.primaryButton(
+                  MpText('BLE: {{state.ble.status}}'),
+                  MpPrimaryButton(
                     label: 'Scan BLE',
-                    action: Mp.bluetooth.scan(
+                    onPressed: MpBluetooth.scan(
                       targetState: 'ble.result',
                       statusState: 'ble.status',
                     ),
                   ),
-                  Mp.primaryButton(
+                  MpPrimaryButton(
                     label: 'Rescan BLE',
-                    action: Mp.bluetooth.scan(
+                    onPressed: MpBluetooth.scan(
                       targetState: 'ble.result',
                       statusState: 'ble.status',
                     ),
@@ -382,11 +382,11 @@ class _CountingVisibilitySource
             ),
           ),
         ),
-        'visibility_details': () => Mp.form(
+        'visibility_details': () => MpForm(
           id: 'reference',
           children: <MpNode>[
-            Mp.text('Details'),
-            Mp.textInput(name: 'reference', label: 'Reference'),
+            MpText('Details'),
+            MpTextInput(name: 'reference', label: 'Reference'),
           ],
         ),
       },

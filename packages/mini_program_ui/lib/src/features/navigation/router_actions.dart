@@ -2,11 +2,8 @@ import '../../core/authoring_validation.dart';
 import '../../core/mp_action.dart';
 
 /// Mini-program router action builders with route params/results.
-final class MpRouterActions {
-  /// Creates router action helpers.
-  const MpRouterActions();
-
-  MpAction go(
+abstract final class MpRouter {
+  static MpAction go(
     String location, {
     Map<String, Object?> extra = const {},
     String? requestId,
@@ -18,15 +15,15 @@ final class MpRouterActions {
       if (requestId != null) 'requestId': requestId,
     },
   );
-  MpAction goBranch(String branch, {String? requestId}) => MpAction(
+  static MpAction goBranch(String branch, {String? requestId}) => MpAction(
     'router.goBranch',
     props: {
       'branch': requiredAuthoringString(branch, 'branch'),
       if (requestId != null) 'requestId': requestId,
     },
   );
-  MpAction resume() => MpAction('router.resume');
-  MpAction goNamed(
+  static MpAction resume() => MpAction('router.resume');
+  static MpAction goNamed(
     String name, {
     Map<String, Object?> pathParameters = const {},
     Map<String, Object?> queryParameters = const {},
@@ -40,7 +37,7 @@ final class MpRouterActions {
     extra,
     requestId,
   );
-  MpAction pushNamed(
+  static MpAction pushNamed(
     String name, {
     Map<String, Object?> pathParameters = const {},
     Map<String, Object?> queryParameters = const {},
@@ -54,7 +51,7 @@ final class MpRouterActions {
     extra,
     requestId,
   );
-  MpAction replaceNamed(
+  static MpAction replaceNamed(
     String name, {
     Map<String, Object?> pathParameters = const {},
     Map<String, Object?> queryParameters = const {},
@@ -69,7 +66,7 @@ final class MpRouterActions {
     requestId,
   );
 
-  MpAction _named(
+  static MpAction _named(
     String type,
     String name,
     Map<String, Object?> path,
@@ -88,7 +85,7 @@ final class MpRouterActions {
   );
 
   /// Pushes [screenId] and exposes [params] under `{{route.*}}`.
-  MpAction push(
+  static MpAction push(
     String screenId, {
     Map<String, Object?> params = const <String, Object?>{},
     String? requestId,
@@ -100,7 +97,7 @@ final class MpRouterActions {
   );
 
   /// Replaces the active screen.
-  MpAction replace(
+  static MpAction replace(
     String screenId, {
     Map<String, Object?> params = const <String, Object?>{},
     String? requestId,
@@ -112,7 +109,7 @@ final class MpRouterActions {
   );
 
   /// Resets the stack to [screenId].
-  MpAction reset(
+  static MpAction reset(
     String screenId, {
     Map<String, Object?> params = const <String, Object?>{},
     String? requestId,
@@ -124,19 +121,19 @@ final class MpRouterActions {
   );
 
   /// Pops the current screen and returns [result] to the revealed screen.
-  MpAction pop({
+  static MpAction pop({
     Map<String, Object?> result = const <String, Object?>{},
     String? requestId,
   }) => _resultAction('router.pop', result: result, requestId: requestId);
 
   /// Pops to the root screen and returns [result].
-  MpAction popToRoot({
+  static MpAction popToRoot({
     Map<String, Object?> result = const <String, Object?>{},
     String? requestId,
   }) => _resultAction('router.popToRoot', result: result, requestId: requestId);
 
   /// Pops to [screenId] and returns [result].
-  MpAction popToScreen(
+  static MpAction popToScreen(
     String screenId, {
     Map<String, Object?> result = const <String, Object?>{},
     String? requestId,
@@ -150,7 +147,7 @@ final class MpRouterActions {
     },
   );
 
-  MpAction _screenAction(
+  static MpAction _screenAction(
     String type,
     String screenId, {
     required Map<String, Object?> params,
@@ -165,7 +162,7 @@ final class MpRouterActions {
     },
   );
 
-  MpAction _resultAction(
+  static MpAction _resultAction(
     String type, {
     required Map<String, Object?> result,
     String? requestId,

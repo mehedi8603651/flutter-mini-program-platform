@@ -4,12 +4,9 @@ import '../../core/mp_action.dart';
 import '../../core/value_normalization.dart';
 
 /// Mini-program memory state action builders.
-final class MpStateActions {
-  /// Creates state action helpers.
-  const MpStateActions();
-
+abstract final class MpState {
   /// Creates or replaces [key] with [value].
-  MpAction put(String key, Object? value) => MpAction(
+  static MpAction put(String key, Object? value) => MpAction(
     'state.put',
     props: <String, Object?>{
       'key': requiredStateKey(key, 'key'),
@@ -18,7 +15,7 @@ final class MpStateActions {
   );
 
   /// Replaces [key] with [value].
-  MpAction set(String key, Object? value) => MpAction(
+  static MpAction set(String key, Object? value) => MpAction(
     'state.set',
     props: <String, Object?>{
       'key': requiredStateKey(key, 'key'),
@@ -27,7 +24,7 @@ final class MpStateActions {
   );
 
   /// Sets [value] only when [key] is missing or null.
-  MpAction setDefault(String key, Object? value) => MpAction(
+  static MpAction setDefault(String key, Object? value) => MpAction(
     'state.setDefault',
     props: <String, Object?>{
       'key': requiredStateKey(key, 'key'),
@@ -36,7 +33,7 @@ final class MpStateActions {
   );
 
   /// Atomically writes and removes multiple state paths.
-  MpAction patch(
+  static MpAction patch(
     Map<String, Object?> values, {
     List<String> remove = const <String>[],
   }) {
@@ -44,7 +41,7 @@ final class MpStateActions {
   }
 
   /// Adds [by] to the numeric state value at [key].
-  MpAction increment(
+  static MpAction increment(
     String key, {
     Object by = 1,
     num defaultValue = 0,
@@ -62,7 +59,7 @@ final class MpStateActions {
   );
 
   /// Subtracts [by] from the numeric state value at [key].
-  MpAction decrement(
+  static MpAction decrement(
     String key, {
     Object by = 1,
     num defaultValue = 0,
@@ -80,7 +77,7 @@ final class MpStateActions {
   );
 
   /// Copies one state value to another with an optional scalar conversion.
-  MpAction copy({
+  static MpAction copy({
     required String from,
     required String to,
     String convertTo = 'value',
@@ -98,7 +95,7 @@ final class MpStateActions {
   );
 
   /// Toggles a boolean state value, using [defaultValue] when it is unset.
-  MpAction toggle(String key, {bool defaultValue = false}) => MpAction(
+  static MpAction toggle(String key, {bool defaultValue = false}) => MpAction(
     'state.toggle',
     props: <String, Object?>{
       'key': requiredStateKey(key, 'key'),
@@ -107,7 +104,7 @@ final class MpStateActions {
   );
 
   /// Appends [text] to a string state value.
-  MpAction appendText(String key, String text, {int maxLength = 4096}) =>
+  static MpAction appendText(String key, String text, {int maxLength = 4096}) =>
       MpAction(
         'state.appendText',
         props: <String, Object?>{
@@ -123,7 +120,7 @@ final class MpStateActions {
       );
 
   /// Removes [count] Unicode code points from the end of a string state value.
-  MpAction backspace(String key, {int count = 1}) => MpAction(
+  static MpAction backspace(String key, {int count = 1}) => MpAction(
     'state.backspace',
     props: <String, Object?>{
       'key': requiredStateKey(key, 'key'),
@@ -132,39 +129,52 @@ final class MpStateActions {
   );
 
   /// Appends [value] to a list state value.
-  MpAction listAppend(String key, Object? value, {int? maxItems}) => MpAction(
-    'state.listAppend',
-    props: <String, Object?>{
-      'key': requiredStateKey(key, 'key'),
-      'value': value,
-      if (maxItems != null)
-        'maxItems': boundedInt(maxItems, 'maxItems', minimum: 1, maximum: 1000),
-    },
-  );
+  static MpAction listAppend(String key, Object? value, {int? maxItems}) =>
+      MpAction(
+        'state.listAppend',
+        props: <String, Object?>{
+          'key': requiredStateKey(key, 'key'),
+          'value': value,
+          if (maxItems != null)
+            'maxItems': boundedInt(
+              maxItems,
+              'maxItems',
+              minimum: 1,
+              maximum: 1000,
+            ),
+        },
+      );
 
   /// Prepends [value] to a list state value.
-  MpAction listPrepend(String key, Object? value, {int? maxItems}) => MpAction(
-    'state.listPrepend',
-    props: <String, Object?>{
-      'key': requiredStateKey(key, 'key'),
-      'value': value,
-      if (maxItems != null)
-        'maxItems': boundedInt(maxItems, 'maxItems', minimum: 1, maximum: 1000),
-    },
-  );
+  static MpAction listPrepend(String key, Object? value, {int? maxItems}) =>
+      MpAction(
+        'state.listPrepend',
+        props: <String, Object?>{
+          'key': requiredStateKey(key, 'key'),
+          'value': value,
+          if (maxItems != null)
+            'maxItems': boundedInt(
+              maxItems,
+              'maxItems',
+              minimum: 1,
+              maximum: 1000,
+            ),
+        },
+      );
 
   /// Inserts [value] at [index] in a list state value.
-  MpAction listInsert(String key, Object index, Object? value) => MpAction(
-    'state.listInsert',
-    props: <String, Object?>{
-      'key': requiredStateKey(key, 'key'),
-      'index': _integerOrBinding(index, 'index'),
-      'value': value,
-    },
-  );
+  static MpAction listInsert(String key, Object index, Object? value) =>
+      MpAction(
+        'state.listInsert',
+        props: <String, Object?>{
+          'key': requiredStateKey(key, 'key'),
+          'index': _integerOrBinding(index, 'index'),
+          'value': value,
+        },
+      );
 
   /// Removes the item at [index] from a list state value.
-  MpAction listRemoveAt(String key, Object index) => MpAction(
+  static MpAction listRemoveAt(String key, Object index) => MpAction(
     'state.listRemoveAt',
     props: <String, Object?>{
       'key': requiredStateKey(key, 'key'),
@@ -173,24 +183,27 @@ final class MpStateActions {
   );
 
   /// Removes the first matching [value], or every match when [all] is true.
-  MpAction listRemoveValue(String key, Object? value, {bool all = false}) =>
-      MpAction(
-        'state.listRemoveValue',
-        props: <String, Object?>{
-          'key': requiredStateKey(key, 'key'),
-          'value': value,
-          if (all) 'all': true,
-        },
-      );
+  static MpAction listRemoveValue(
+    String key,
+    Object? value, {
+    bool all = false,
+  }) => MpAction(
+    'state.listRemoveValue',
+    props: <String, Object?>{
+      'key': requiredStateKey(key, 'key'),
+      'value': value,
+      if (all) 'all': true,
+    },
+  );
 
   /// Removes [key] from memory state.
-  MpAction remove(String key) => MpAction(
+  static MpAction remove(String key) => MpAction(
     'state.remove',
     props: <String, Object?>{'key': requiredStateKey(key, 'key')},
   );
 
   /// Clears all memory state for the current mini-program instance.
-  MpAction clear() => MpAction('state.clear');
+  static MpAction clear() => MpAction('state.clear');
 }
 
 Map<String, Object?> _stateNumberMutationProps({
@@ -244,7 +257,7 @@ Map<String, Object?> _statePatchProps(
   List<String> remove,
 ) {
   if (values.isEmpty && remove.isEmpty) {
-    throw ArgumentError('Mp.state.patch requires values or remove paths.');
+    throw ArgumentError('MpState.patch requires values or remove paths.');
   }
   final normalizedValues = <String, Object?>{
     for (final entry in values.entries)
@@ -260,7 +273,7 @@ Map<String, Object?> _statePatchProps(
         throw ArgumentError.value(
           paths,
           'values',
-          'Mp.state.patch paths cannot duplicate or overlap.',
+          'MpState.patch paths cannot duplicate or overlap.',
         );
       }
     }

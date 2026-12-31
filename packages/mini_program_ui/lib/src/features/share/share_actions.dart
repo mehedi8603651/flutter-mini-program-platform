@@ -3,15 +3,13 @@ import '../../core/binding_validation.dart';
 import '../../core/mp_action.dart';
 
 /// Host-controlled system sharing actions.
-final class MpShareActions {
-  const MpShareActions();
-
+abstract final class MpShare {
   /// Opens the platform share chooser after an explicit user gesture.
   ///
   /// [mediaRefs] accepts either a list of app-owned opaque media references or
   /// one full binding that resolves to such a list. Opening the chooser does
   /// not prove that the user completed a share.
-  MpAction open({
+  static MpAction open({
     String? title,
     String? text,
     String? url,
@@ -33,7 +31,7 @@ final class MpShareActions {
         normalizedUrl == null &&
         normalizedMediaRefs == null) {
       throw ArgumentError(
-        'Mp.share.open requires text, an HTTPS URL, or mediaRefs.',
+        'MpShare.open requires text, an HTTPS URL, or mediaRefs.',
       );
     }
     return MpAction(

@@ -19,10 +19,10 @@ void main() {
     );
     final json = MpProgram(
       screens: {
-        'home': () => Mp.column(
+        'home': () => MpColumn(
           children: List.generate(
             80,
-            (i) => Mp.text(
+            (i) => MpText(
               'Product $i',
               style: const MpTextStyle(size: 16, letterSpacing: 1),
             ),

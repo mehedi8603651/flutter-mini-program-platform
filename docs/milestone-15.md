@@ -34,7 +34,7 @@ class SaveCard extends MpStatelessWidget {
 ```
 
 - Register a screen with `MpRoute(screen: () => MyPage(), ...)`. The build context carries the screen ID. Use `MpPage` once at the root.
-- `MpNode` implements `MpWidget`, so any existing `Mp.*` builder fits inside a constructor tree. Use `child.toNode(context)` to pass a widget to a legacy builder. Code that calls a screen builder directly and needs an MpNode should also use `.toNode()`.
+- Built-in nodes implement `MpWidget`. See the [current migration guide](milestone-16.md) for the constructor API.
 - Use `MpInitialize(actions: [field.initialize()], child: ...)` or a mounted controller for default values. Bind with `MpText.bind(field)`, conditionally enable a button with `enabledWhen`, and copy with `target.setFrom(source)`. A controller owns fields and actions. A widget receives them as arguments.
 - Register `target.route` in the program and pass `target.push(42)` to a button. The argument has a Dart type. Parameter names and route schemas still undergo artifact validation.
 
@@ -44,7 +44,7 @@ final target = MpRouteTarget<int>(
     name: 'product',
     path: '/product/:id',
     parameters: const {'id': MpRouteParam.integer(required: true)},
-    screen: () => const MpPage(child: MpText('Product')),
+    screen: () => MpPage(child: MpText('Product')),
   ),
   pathParameters: (id) => {'id': id},
 );
@@ -63,7 +63,7 @@ miniprogram validate --skip-pub-get
 miniprogram preview -d chrome
 ```
 
-1. Inspect `mp/program.dart` and adjacent feature files. Reuse route targets, controllers and existing theme tokens. Import only the UI package barrel for platform APIs. Check real constructor signatures in [widgets.dart](../packages/mini_program_ui/lib/src/widgets.dart) or the [Mp facade](../packages/mini_program_ui/lib/src/mp.dart).
+1. Inspect `mp/program.dart` and adjacent feature files. Reuse route targets, controllers and existing theme tokens. Import only the UI package barrel for platform APIs. Check real constructor signatures in [widgets.dart](../packages/mini_program_ui/lib/src/widgets.dart) or the [widget constructors](../packages/mini_program_ui/lib/src/mp.dart).
 2. Edit Dart sources. Keep build methods deterministic. A button receives an MpAction. Network operations and permission checks happen at runtime under host policy. Never put credentials in artifacts or state.
 3. Read `issues` in the schemaVersion 1 report. Each finding has a stable code, severity, relative file, one-based line and column, zero-based UTF-16 offset and length, and an optional replacement. Use the current revision only. `symbols` and `references` locate literal declarations and uses. Fix the source, rerun checks and compare the JSON output. Exit 1 indicates errors, warnings alone exit 0.
 4. Dart handles type errors. The mini-program parser checks literal sizes, opacity, network image schemes, state keys, empty sequences, nested pages and duplicate route declarations in mp/ and lib/. Unknown named routes, screen IDs, paths and state bindings are advisory. Capability hints cover LaTeX, camera capture, current location and QR scan. Aliases, computed values, optional capabilities and separate registries can affect accuracy. The parser does not resolve imports. Keep build, validate and host checks.

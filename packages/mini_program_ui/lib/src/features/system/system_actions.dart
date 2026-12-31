@@ -8,12 +8,10 @@ import '../../core/mp_action.dart';
 typedef MpVibrationEffect = MiniProgramVibrationEffect;
 
 /// Explicit, host-approved plain-text clipboard operations.
-final class MpClipboardActions {
-  const MpClipboardActions();
-
+abstract final class MpClipboard {
   /// Copies plain text. Empty text is valid. Sensitive previews are hidden by
   /// default on supporting Android versions; clipboard history is system-owned.
-  MpAction writeText({
+  static MpAction writeText({
     required String text,
     bool sensitive = true,
     String? targetState,
@@ -40,7 +38,7 @@ final class MpClipboardActions {
 
   /// Reads plain text only after a user gesture. Requires separate host read
   /// permission. The result is `{hasText, text}`; non-text content yields null.
-  MpAction readText({
+  static MpAction readText({
     required String targetState,
     String? statusState,
     String? errorState,
@@ -56,12 +54,10 @@ final class MpClipboardActions {
 }
 
 /// Short haptic feedback that honors system preferences.
-final class MpVibrationActions {
-  const MpVibrationActions();
-
+abstract final class MpVibration {
   /// Requests one system haptic effect. `performed` reports system acceptance,
   /// not a guarantee of physical vibration on every device.
-  MpAction trigger({
+  static MpAction trigger({
     MpVibrationEffect effect = MpVibrationEffect.light,
     String? targetState,
     String? statusState,
@@ -78,10 +74,8 @@ final class MpVibrationActions {
 }
 
 /// User-controlled phone dialer actions; never places a call directly.
-final class MpPhoneActions {
-  const MpPhoneActions();
-
-  MpAction openDialer({
+abstract final class MpPhone {
+  static MpAction openDialer({
     required String number,
     String? targetState,
     String? statusState,

@@ -22,9 +22,9 @@ void _mpDesignSystemTests() {
                   'spacing': {'controlVertical': 14},
                 },
                 children: [
-                  Mp.primaryButton(
+                  MpPrimaryButton(
                     label: 'Themed button',
-                    action: Mp.state.set('tap', true),
+                    onPressed: MpState.set('tap', true),
                   ),
                 ],
               ),
@@ -68,9 +68,9 @@ void _mpDesignSystemTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: {
-            'coupon_home': () => Mp.theme(
+            'coupon_home': () => MpTheme(
               colors: {'heroInk': '#193D8C', 'heroLight': '#61D6C3'},
-              child: Mp.container(
+              child: MpContainer(
                 borderRadius: 22,
                 gradient: const MpLinearGradient(
                   colors: ['heroInk', 'heroLight'],
@@ -78,7 +78,7 @@ void _mpDesignSystemTests() {
                 ),
                 shadows: const [MpBoxShadow(blurRadius: 12, offsetY: 5)],
                 clip: true,
-                child: Mp.text('Gradient surface'),
+                child: MpText('Gradient surface'),
               ),
             ),
           },
@@ -121,32 +121,29 @@ void _mpDesignSystemTests() {
     final screen = _jsonMap(
       MpProgram(
         screens: {
-          'coupon_home': () => Mp.theme(
+          'coupon_home': () => MpTheme(
             colors: {'navigationIndicator': '#B9F2DF'},
-            child: Mp.column(
+            child: MpColumn(
               children: [
-                Mp.tabBar(
+                MpTabBar(
                   selectedIndex: '{{state.tab}}',
                   items: [
-                    MpTabItem(
-                      label: 'Overview',
-                      action: Mp.state.set('tab', 0),
-                    ),
+                    MpTabItem(label: 'Overview', action: MpState.set('tab', 0)),
                     MpTabItem(
                       label: 'Settings',
-                      action: Mp.state.patch({'tab': 1, 'ready': true}),
+                      action: MpState.patch({'tab': 1, 'ready': true}),
                     ),
                     MpTabItem(
                       label: 'Unavailable',
                       enabled: false,
-                      action: Mp.state.set('tab', 2),
+                      action: MpState.set('tab', 2),
                     ),
                   ],
                 ),
-                Mp.button(
+                MpButton(
                   label: 'Save changes',
                   enabled: '{{state.ready}}',
-                  action: Mp.state.set('saved', true),
+                  onPressed: MpState.set('saved', true),
                 ),
               ],
             ),

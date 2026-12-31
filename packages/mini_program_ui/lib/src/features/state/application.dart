@@ -6,8 +6,6 @@ import '../lifecycle/lifecycle_nodes.dart';
 import '../navigation/routes.dart';
 import 'state_actions.dart';
 
-const _state = MpStateActions();
-
 /// An authoring reference. The value is read by the SDK at action time.
 abstract class MpSelector<T> {
   const MpSelector();
@@ -66,15 +64,23 @@ final class MpStateField<T> extends MpSelector<T> {
   final T initialValue;
   @override
   String bind() => '{{state.$key}}';
-  MpAction initialize() => _state.setDefault(key, initialValue);
-  MpAction set(T next) => _state.set(key, next);
+  MpAction initialize() => MpState.setDefault(key, initialValue);
+  MpAction set(T next) => MpState.set(key, next);
   MpAction assign(MpExpression<T> expression) => expression.write(this);
+
   /// Copy the current value of a selector with the same Dart type.
-  MpAction setFrom(MpSelector<T> source) => _state.set(key, source.bind());
+  MpAction setFrom(MpSelector<T> source) => MpState.set(key, source.bind());
   MpAction reset() => set(initialValue);
-  MpAction remove() => _state.remove(key);
-  MpNode watch(MpNode child) =>
-      buildStateBuilderNode(keys: [key], child: child);
+  MpAction remove() => MpState.remove(key);
+  MpNode watch(MpWidget child) =>
+      buildStateBuilderNode(keys: [key], child: MpContext.resolve(child));
+}
+
+extension MpNumericField<T extends num> on MpStateField<T> {
+  MpAction increment({T? by}) =>
+      MpState.increment(key, by: by ?? 1, defaultValue: initialValue);
+  MpAction decrement({T? by}) =>
+      MpState.decrement(key, by: by ?? 1, defaultValue: initialValue);
 }
 
 final class MpNamespace {
@@ -94,9 +100,12 @@ final class MpNamespace {
         '$prefix.${requiredFieldName(name, "name")}',
         initialValue: initialValue,
       );
-  MpNode own(MpNode child) =>
-      buildStateScopeNode(prefix: prefix, child: child, clearOnDispose: true);
-  MpAction release() => _state.remove(prefix);
+  MpNode own(MpWidget child) => buildStateScopeNode(
+    prefix: prefix,
+    child: MpContext.resolve(child),
+    clearOnDispose: true,
+  );
+  MpAction release() => MpState.remove(prefix);
 }
 
 class MpController {
@@ -113,9 +122,12 @@ class MpController {
   }
 
   /// Build the child first so its lazy fields are registered.
-  MpNode mount(MpNode child) => _fields.isEmpty
-      ? child
-      : buildInitializeNode(actions: _fields.values.toList(), child: child);
+  MpNode mount(MpWidget child) => _fields.isEmpty
+      ? MpContext.resolve(child)
+      : buildInitializeNode(
+          actions: _fields.values.toList(),
+          child: MpContext.resolve(child),
+        );
   MpAction dispose() => scope.release();
 }
 
@@ -191,12 +203,12 @@ final class MpResource {
       MpBackendField<T>(requestId: requestId, path: 'data.$path');
   MpBackendField<bool> get loading =>
       MpBackendField<bool>(requestId: requestId, path: 'loading');
-  MpAction fetch({bool refresh = false}) => const MpBackendActions().query(
+  MpAction fetch({bool refresh = false}) => MpBackend.query(
     requestId: requestId,
     endpoint: endpoint,
     forceRefresh: refresh,
   );
-  MpAction post(Map<String, Object?> body) => const MpBackendActions().query(
+  MpAction post(Map<String, Object?> body) => MpBackend.query(
     requestId: requestId,
     endpoint: endpoint,
     method: 'POST',

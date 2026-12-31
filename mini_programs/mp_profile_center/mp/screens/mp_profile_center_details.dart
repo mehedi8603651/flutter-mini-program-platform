@@ -16,8 +16,8 @@ class _ProfileDetails extends MpStatelessWidget {
       prefix: 'profile_draft',
       child: MpColumn(
         children: <MpWidget>[
-          Mp.heading('Mp profile details'),
-          const MpCard(
+          MpHeading('Mp profile details'),
+          MpCard(
             child: MpColumn(
               children: <MpWidget>[
                 MpText(
@@ -29,7 +29,7 @@ class _ProfileDetails extends MpStatelessWidget {
               ],
             ),
           ),
-          const MpSizedBox(height: 16),
+          MpSizedBox(height: 16),
           MpTextField(
             field: draft,
             label: 'New display name',
@@ -39,15 +39,15 @@ class _ProfileDetails extends MpStatelessWidget {
           MpButton(
             label: 'Save for this session',
             enabledWhen: dirty,
-            onPressed: Mp.action.sequence([
+            onPressed: MpAction.sequence([
               name.setFrom(draft),
               dirty.reset(),
-              Mp.router.pop(result: {'updated': true}),
+              MpRouter.pop(result: {'updated': true}),
             ]),
           ),
-          Mp.secondaryButton(
+          MpSecondaryButton(
             label: 'Back to Mp profile home',
-            action: Mp.router.pop(),
+            onPressed: MpRouter.pop(),
           ),
         ],
       ),

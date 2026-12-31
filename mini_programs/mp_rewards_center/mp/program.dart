@@ -10,7 +10,7 @@ final miniProgram = MpProgram(
       path: '/home',
       screenId: 'mp_rewards_center_home',
       screen: buildMpRewardsCenterHome,
-      onEnter: Mp.state.set('rewards.accent', '#176849'),
+      onEnter: MpState.set('rewards.accent', '#176849'),
     ),
   ],
 );

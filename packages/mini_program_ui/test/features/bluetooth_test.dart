@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 
 void main() {
   test('public BLE authoring emits explicit deterministic pure-Dart actions', () {
-    final scan = Mp.bluetooth.scan(
+    final scan = MpBluetooth.scan(
       serviceUuids: ['180D'],
       targetState: 'ble.devices',
     );
@@ -19,28 +19,28 @@ void main() {
       },
     });
     final actions = [
-      Mp.bluetooth.getState(),
+      MpBluetooth.getState(),
       scan,
-      Mp.bluetooth.stopScan(),
-      Mp.bluetooth.connect(deviceId: '{{item.deviceId}}'),
-      Mp.bluetooth.disconnect(),
-      Mp.bluetooth.discoverServices(targetState: 'ble.services'),
-      Mp.bluetooth.read(
+      MpBluetooth.stopScan(),
+      MpBluetooth.connect(deviceId: '{{item.deviceId}}'),
+      MpBluetooth.disconnect(),
+      MpBluetooth.discoverServices(targetState: 'ble.services'),
+      MpBluetooth.read(
         serviceUuid: '180d',
         characteristicUuid: '2a37',
         targetState: 'ble.value',
       ),
-      Mp.bluetooth.write(
+      MpBluetooth.write(
         serviceUuid: '180d',
         characteristicUuid: '2a37',
         valueHex: 'AABB',
       ),
-      Mp.bluetooth.subscribe(
+      MpBluetooth.subscribe(
         serviceUuid: '180d',
         characteristicUuid: '2a37',
         targetState: 'ble.latest',
       ),
-      Mp.bluetooth.unsubscribe(serviceUuid: '180d', characteristicUuid: '2a37'),
+      MpBluetooth.unsubscribe(serviceUuid: '180d', characteristicUuid: '2a37'),
     ];
     expect(actions.map((a) => a.type).toSet().length, 10);
     expect(
@@ -51,19 +51,19 @@ void main() {
   });
   test('BLE authoring rejects unsafe values and overlapping output state', () {
     expect(
-      () => Mp.bluetooth.connect(deviceId: 'AA:BB:CC:DD:EE:FF'),
+      () => MpBluetooth.connect(deviceId: 'AA:BB:CC:DD:EE:FF'),
       throwsA(anything),
     );
     expect(
-      () => Mp.bluetooth.scan(targetState: 'ble', errorState: 'ble.error'),
+      () => MpBluetooth.scan(targetState: 'ble', errorState: 'ble.error'),
       throwsArgumentError,
     );
     expect(
-      () => Mp.bluetooth.scan(targetState: 'ble.devices', maxDevices: 100),
+      () => MpBluetooth.scan(targetState: 'ble.devices', maxDevices: 100),
       throwsFormatException,
     );
     expect(
-      () => Mp.bluetooth.write(
+      () => MpBluetooth.write(
         serviceUuid: '180d',
         characteristicUuid: '2a37',
         valueHex: '00' * 21,

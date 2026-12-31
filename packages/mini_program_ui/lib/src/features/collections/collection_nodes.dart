@@ -77,12 +77,12 @@ MpNode buildGridNode({
 }) {
   if (minItemWidth == null && maxColumns != null) {
     throw ArgumentError(
-      'Mp.grid maxColumns requires minItemWidth for adaptive layout.',
+      'MpGrid maxColumns requires minItemWidth for adaptive layout.',
     );
   }
   if (minItemWidth != null && columns != null) {
     throw ArgumentError(
-      'Mp.grid cannot combine fixed columns with minItemWidth.',
+      'MpGrid cannot combine fixed columns with minItemWidth.',
     );
   }
   final adaptive = minItemWidth != null;

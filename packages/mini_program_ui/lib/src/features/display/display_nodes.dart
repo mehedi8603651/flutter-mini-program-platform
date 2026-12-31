@@ -3,21 +3,19 @@ import '../../core/mp_node.dart';
 import '../../core/value_normalization.dart';
 
 /// Display behavior that is active only while its child remains mounted.
-final class MpDisplay {
-  const MpDisplay();
-
+abstract final class MpDisplay {
   /// Temporarily overrides host-window brightness for [child].
   ///
   /// The host may deny or clamp the requested [level]. The runtime restores
   /// the host setting automatically when this node unmounts or the app leaves
   /// the foreground.
-  MpNode brightnessScope({
-    required MpNode child,
+  static MpNode brightnessScope({
+    required MpWidget child,
     num level = 1,
     String? statusState,
     String? errorState,
   }) => buildBrightnessScopeNode(
-    child: child,
+    child: MpContext.resolve(child),
     level: level,
     statusState: statusState,
     errorState: errorState,

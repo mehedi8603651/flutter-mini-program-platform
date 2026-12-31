@@ -1,6 +1,6 @@
 # Mini-program-owned app bars
 
-`Mp.appBar(...)` is a standalone pure-Dart authoring builder. It serializes an
+`MpAppBar(...)` is a standalone pure-Dart authoring builder. It serializes an
 `appBar` node, and the existing Flutter host SDK renders a Material `AppBar`.
 The mini-program developer owns its title, leading control, actions, and style.
 There are no new dependencies, Android permissions, native bridges, or page API
@@ -14,29 +14,29 @@ Contracts remain `0.3.18`.
 ```dart
 import 'package:mini_program_ui/mini_program_ui.dart';
 
-MpNode buildShopHome() => Mp.page(
-  child: Mp.column(
+MpNode buildShopHome() => MpPage(
+  child: MpColumn(
     children: [
-      Mp.appBar(
-        title: Mp.text('My shop', maxLines: 1, overflow: 'ellipsis'),
+      MpAppBar(
+        title: MpText('My shop', maxLines: 1, overflow: MpTextOverflow.ellipsis),
         centerTitle: true,
         backgroundColor: '#123456',
         foregroundColor: '#FFFFFF',
         elevation: 2,
         actions: [
-          Mp.iconButton(
+          MpIconButton(
             'search',
             semanticLabel: 'Search products',
-            action: Mp.navigation.openScreen('shop_search'),
+            onPressed: MpNavigation.openScreen('shop_search'),
           ),
         ],
       ),
-      Mp.expanded(
-        child: Mp.scrollView(
-          child: Mp.column(
+      MpExpanded(
+        child: MpScrollView(
+          child: MpColumn(
             children: [
-              Mp.heading('Products'),
-              Mp.text('Your shop content'),
+              MpHeading('Products'),
+              MpText('Your shop content'),
             ],
           ),
         ),
@@ -53,14 +53,14 @@ An app bar accepts at most four action widgets. It inserts no back or menu
 control automatically. A detail screen can supply an explicit back control:
 
 ```dart
-leading: Mp.iconButton(
+leading: MpIconButton(
   'arrowBack',
   semanticLabel: 'Back',
-  action: Mp.navigation.popScreen(),
+  onPressed: MpNavigation.popScreen(),
 ),
 ```
 
-Use `Mp.stateBuilder` around state-dependent content for live title or badge
+Use `MpStateBuilder` around state-dependent content for live title or badge
 updates. Controls use existing `MpAction`s and their normal gesture, foreground,
 and host-policy checks.
 
@@ -78,8 +78,8 @@ and host-policy checks.
 | `foregroundColor` | Host app-bar theme / on-surface | Literal `#RRGGBB` or `#AARRGGBB` |
 | `shadowColor` | Host app-bar theme / shadow | Literal `#RRGGBB` or `#AARRGGBB` |
 
-Numeric values must be finite and literal. Uncolored text, `Mp.icon` and
-`Mp.iconButton` use the toolbar foreground. Plain text also inherits the
+Numeric values must be finite and literal. Uncolored text, `MpIcon` and
+`MpIconButton` use the toolbar foreground. Plain text also inherits the
 toolbar text defaults. Explicit text properties, typography variants, and
 explicit icon colors take priority. Styled buttons retain their own colors.
 Outside app bars, existing text/icon defaults stay the same.
@@ -87,7 +87,7 @@ Outside app bars, existing text/icon defaults stay the same.
 The bar owns its toolbar height. The surrounding page owns safe areas; the bar
 does not add a second status-bar inset. Keep it outside the scrolling body to
 remain fixed. A bar inside scrolling content scrolls with that content. The
-existing `Mp.page` root is convenient for a bounded column and expanded body.
+existing `MpPage` root is convenient for a bounded column and expanded body.
 
 Leading width and insets are clamped to available width on narrow layouts. Long
 action groups scroll horizontally within a bounded area so they do not push the
@@ -120,8 +120,8 @@ visible back button is optional and dispatches its supplied action.
 
 ## Replacement of the testing API
 
-`Mp.topBar` and `topBar` JSON are removed completely. There is no deprecated
-alias or legacy renderer. Update Dart authoring calls to `Mp.appBar`, rebuild
+`MpTopBar` and `topBar` JSON are removed completely. There is no deprecated
+alias or legacy renderer. Update Dart authoring calls to `MpAppBar`, rebuild
 test artifacts, and rebuild hosts against SDK `0.7.0`. Previously published
 version directories must remain immutable; put changed artifacts in a new
 version or a disposable development output directory.

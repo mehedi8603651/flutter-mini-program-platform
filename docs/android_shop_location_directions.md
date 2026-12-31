@@ -73,9 +73,9 @@ but declaring a capability cannot grant policy.
 ## Mini-program authoring
 
 ```dart
-Mp.primaryButton(
+MpPrimaryButton(
   label: 'Shop location',
-  action: Mp.maps.openLocation(
+  onPressed: MpMaps.openLocation(
     latitude: 23.8103,
     longitude: 90.4125,
     name: 'Demo food shop',
@@ -84,9 +84,9 @@ Mp.primaryButton(
   ),
 );
 
-Mp.primaryButton(
+MpPrimaryButton(
   label: 'Get directions',
-  action: Mp.maps.openDirections(
+  onPressed: MpMaps.openDirections(
     latitude: '{{state.shop.latitude}}',
     longitude: '{{state.shop.longitude}}',
     name: '{{state.shop.name}}',

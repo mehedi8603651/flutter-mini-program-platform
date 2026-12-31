@@ -70,14 +70,12 @@ void _mpMediaPlaybackTests() {
       final state = MpStateManager();
       final result = await _runMpAction(
         tester,
-        Mp.audio
-            .play(
-              audioId: 'notice',
-              source: MpAudioSource.asset('audio/notice.mp3'),
-              statusState: 'audio.status',
-              errorState: 'audio.error',
-            )
-            .toJson(),
+        MpAudio.play(
+          audioId: 'notice',
+          source: MpAudioSource.asset('audio/notice.mp3'),
+          statusState: 'audio.status',
+          errorState: 'audio.error',
+        ).toJson(),
         miniProgramVersion: '1.0.0',
         stateManager: state,
         mediaPlaybackManager: manager,
@@ -102,14 +100,12 @@ void _mpMediaPlaybackTests() {
       final state = MpStateManager()..set('audio.status', 'old');
       final result = await _runMpAction(
         tester,
-        Mp.audio
-            .play(
-              audioId: 'notice',
-              source: MpAudioSource.asset('audio/notice.mp3'),
-              statusState: 'audio.runtime',
-              errorState: 'audio.error',
-            )
-            .toJson(),
+        MpAudio.play(
+          audioId: 'notice',
+          source: MpAudioSource.asset('audio/notice.mp3'),
+          statusState: 'audio.runtime',
+          errorState: 'audio.error',
+        ).toJson(),
         stateManager: state,
       );
 
@@ -130,7 +126,7 @@ void _mpMediaPlaybackTests() {
 
       final volumeResult = await _runMpAction(
         tester,
-        Mp.audio.setVolume(audioId: 'player', volume: 0.35).toJson(),
+        MpAudio.setVolume(audioId: 'player', volume: 0.35).toJson(),
         miniProgramId: 'media-app',
         mediaPlaybackManager: manager,
         mediaPlaybackPolicy: const MiniProgramMediaPlaybackPolicy(
@@ -139,7 +135,7 @@ void _mpMediaPlaybackTests() {
       );
       final speedResult = await _runMpAction(
         tester,
-        Mp.audio.setSpeed(audioId: 'player', speed: 1.5).toJson(),
+        MpAudio.setSpeed(audioId: 'player', speed: 1.5).toJson(),
         miniProgramId: 'media-app',
         mediaPlaybackManager: manager,
         mediaPlaybackPolicy: const MiniProgramMediaPlaybackPolicy(
@@ -160,7 +156,7 @@ void _mpMediaPlaybackTests() {
       );
       final fullscreenResult = await _runMpAction(
         tester,
-        Mp.video.enterFullscreen(playerId: 'player').toJson(),
+        MpVideo.enterFullscreen(playerId: 'player').toJson(),
         miniProgramId: 'media-app',
         mediaPlaybackManager: manager,
         mediaPlaybackPolicy: const MiniProgramMediaPlaybackPolicy(
@@ -196,13 +192,13 @@ void _mpMediaPlaybackTests() {
       final manager = MiniProgramMediaPlaybackManager(provider);
       final state = MpStateManager()..set('events.ended', 0);
       final backendStore = MiniProgramBackendStore();
-      final root = Mp.videoView(
+      final root = MpVideoView(
         playerId: 'demo',
         source: MpVideoSource.asset('video/demo.mp4'),
         errorState: 'video.error',
-        onReady: Mp.state.set('events.ready', true),
-        onEnded: Mp.state.increment('events.ended'),
-        onError: Mp.state.set('events.error', true),
+        onReady: MpState.set('events.ready', true),
+        onEnded: MpState.increment('events.ended'),
+        onError: MpState.set('events.error', true),
       ).toJson();
       await tester.pumpWidget(
         _scopedApp(

@@ -72,14 +72,14 @@ void _mpAppBarTests() {
     test('validator accepts custom content and all styling', () {
       const MpScreenValidator().validate(
         _appBarScreen(
-          Mp.appBar(
-            title: Mp.row(children: [Mp.icon('home'), Mp.text('Shop')]),
-            leading: Mp.icon('menu'),
+          MpAppBar(
+            title: MpRow(children: [MpIcon('home'), MpText('Shop')]),
+            leading: MpIcon('menu'),
             actions: [
-              Mp.iconButton(
+              MpIconButton(
                 'search',
                 semanticLabel: 'Search',
-                action: Mp.navigation.openScreen('search'),
+                onPressed: MpNavigation.openScreen('search'),
               ),
             ],
             centerTitle: true,
@@ -126,7 +126,7 @@ void _mpAppBarTests() {
         {'primary': true},
         {'onTap': 'callback'},
       ]) {
-        final json = _appBarScreen(Mp.appBar(title: Mp.text('Shop')));
+        final json = _appBarScreen(MpAppBar(title: MpText('Shop')));
         (json['root']['props'] as Map).addAll(change);
         expect(
           () => const MpScreenValidator().validate(
@@ -147,7 +147,7 @@ void _mpAppBarTests() {
         'spacing',
         'elevation',
       ]) {
-        final json = _appBarScreen(Mp.appBar(title: Mp.text('Shop')));
+        final json = _appBarScreen(MpAppBar(title: MpText('Shop')));
         (json['root']['props'] as Map).remove(missing);
         expect(
           () => const MpScreenValidator().validate(
@@ -160,9 +160,9 @@ void _mpAppBarTests() {
       }
       for (final invalidChildren in <List<dynamic>>[
         [],
-        [Mp.text('One').toJson(), Mp.text('Two').toJson()],
+        [MpText('One').toJson(), MpText('Two').toJson()],
       ]) {
-        final json = _appBarScreen(Mp.appBar(title: Mp.text('Shop')));
+        final json = _appBarScreen(MpAppBar(title: MpText('Shop')));
         json['root']['children'] = invalidChildren;
         expect(
           () => const MpScreenValidator().validate(
@@ -172,7 +172,7 @@ void _mpAppBarTests() {
           throwsA(isA<MiniProgramRenderException>()),
         );
       }
-      final legacy = _appBarScreen(Mp.appBar(title: Mp.text('Shop')));
+      final legacy = _appBarScreen(MpAppBar(title: MpText('Shop')));
       legacy['root']['type'] = 'topBar';
       expect(
         () => const MpScreenValidator().validate(
@@ -188,12 +188,12 @@ void _mpAppBarTests() {
     ) async {
       await _pumpAppBar(
         tester,
-        Mp.page(
-          child: Mp.column(
+        MpPage(
+          child: MpColumn(
             children: [
-              Mp.appBar(
-                title: Mp.text('Shop'),
-                leading: Mp.icon('home'),
+              MpAppBar(
+                title: MpText('Shop'),
+                leading: MpIcon('home'),
                 centerTitle: true,
                 height: 80,
                 leadingWidth: 72,
@@ -204,7 +204,7 @@ void _mpAppBarTests() {
                 foregroundColor: '#FFFFFF',
                 shadowColor: '#80000000',
               ),
-              Mp.expanded(child: Mp.text('Body')),
+              MpExpanded(child: MpText('Body')),
             ],
           ),
         ),
@@ -239,45 +239,45 @@ void _mpAppBarTests() {
         );
         await _pumpAppBar(
           tester,
-          Mp.page(
-            child: Mp.column(
+          MpPage(
+            child: MpColumn(
               children: [
-                Mp.appBar(
-                  title: Mp.text('Inherited title'),
-                  leading: Mp.icon('menu', semanticLabel: 'Inherited menu'),
+                MpAppBar(
+                  title: MpText('Inherited title'),
+                  leading: MpIcon('menu', semanticLabel: 'Inherited menu'),
                   actions: [
-                    Mp.iconButton(
+                    MpIconButton(
                       'search',
                       semanticLabel: 'Inherited action',
-                      action: Mp.toast(message: 'Search'),
+                      onPressed: MpAction.toast(message: 'Search'),
                     ),
-                    Mp.iconButton(
+                    MpIconButton(
                       'edit',
                       semanticLabel: 'Custom action',
-                      action: Mp.toast(message: 'Edit'),
+                      onPressed: MpAction.toast(message: 'Edit'),
                       color: '#FF0000',
                     ),
                   ],
                 ),
-                Mp.appBar(
+                MpAppBar(
                   foregroundColor: '#FFFFFF',
-                  title: Mp.text(
+                  title: MpText(
                     'Custom title',
                     color: '#00FF00',
-                    size: 18,
-                    weight: 'bold',
+                    fontSize: 18,
+                    weight: MpFontWeight.bold,
                   ),
-                  leading: Mp.icon(
+                  leading: MpIcon(
                     'home',
                     color: '#FF0000',
                     semanticLabel: 'Custom home',
                   ),
                 ),
-                Mp.text('Outside title'),
-                Mp.iconButton(
+                MpText('Outside title'),
+                MpIconButton(
                   'add',
                   semanticLabel: 'Outside action',
-                  action: Mp.toast(message: 'Add'),
+                  onPressed: MpAction.toast(message: 'Add'),
                 ),
               ],
             ),
@@ -361,33 +361,33 @@ void _mpAppBarTests() {
             return _ok('openMiniProgramScreen');
           },
           screenJson: _appBarScreen(
-            Mp.page(
-              child: Mp.column(
+            MpPage(
+              child: MpColumn(
                 children: [
-                  Mp.appBar(
-                    title: Mp.stateBuilder(
+                  MpAppBar(
+                    title: MpStateBuilder(
                       keys: ['toolbar.count'],
-                      child: Mp.text('Count {{state.toolbar.count}}'),
+                      child: MpText('Count {{state.toolbar.count}}'),
                     ),
-                    leading: Mp.iconButton(
+                    leading: MpIconButton(
                       'menu',
                       semanticLabel: 'Open menu',
-                      action: Mp.navigation.openScreen('menu'),
+                      onPressed: MpNavigation.openScreen('menu'),
                     ),
                     actions: [
-                      Mp.iconButton(
+                      MpIconButton(
                         'add',
                         semanticLabel: 'Increment',
-                        action: Mp.state.increment('toolbar.count'),
+                        onPressed: MpState.increment('toolbar.count'),
                       ),
-                      Mp.iconButton(
+                      MpIconButton(
                         'search',
                         semanticLabel: 'Open search',
-                        action: Mp.navigation.openScreen('search'),
+                        onPressed: MpNavigation.openScreen('search'),
                       ),
                     ],
                   ),
-                  Mp.expanded(child: Mp.text('Body')),
+                  MpExpanded(child: MpText('Body')),
                 ],
               ),
             ),
@@ -414,25 +414,25 @@ void _mpAppBarTests() {
       addTearDown(state.dispose);
       await _pumpAppBar(
         tester,
-        Mp.page(
-          child: Mp.column(
+        MpPage(
+          child: MpColumn(
             children: [
-              Mp.appBar(
-                title: Mp.stateBuilder(
+              MpAppBar(
+                title: MpStateBuilder(
                   keys: ['toolbar.count'],
-                  child: Mp.text('Count {{state.toolbar.count}}'),
+                  child: MpText('Count {{state.toolbar.count}}'),
                 ),
                 actions: [
-                  Mp.iconButton(
+                  MpIconButton(
                     'add',
                     semanticLabel: 'Add booking',
-                    action: Mp.state.increment('toolbar.count'),
+                    onPressed: MpState.increment('toolbar.count'),
                   ),
                 ],
               ),
-              Mp.expanded(
-                child: Mp.scrollView(
-                  child: Mp.stateTextField(
+              MpExpanded(
+                child: MpScrollView(
+                  child: MpStateTextField(
                     stateKey: 'booking.draft',
                     label: 'Booking details',
                   ),
@@ -472,23 +472,23 @@ void _mpAppBarTests() {
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await _pumpAppBar(
         tester,
-        Mp.page(
-          child: Mp.column(
+        MpPage(
+          child: MpColumn(
             children: [
-              Mp.appBar(
-                title: Mp.text('A very long shop title'),
+              MpAppBar(
+                title: MpText('A very long shop title'),
                 centerTitle: true,
-                leading: Mp.icon('menu'),
+                leading: MpIcon('menu'),
                 actions: [
                   for (var index = 0; index < 4; index++)
-                    Mp.button(
+                    MpButton(
                       label: 'Action $index',
                       height: 48,
-                      action: Mp.state.set('toolbar.pressed', index),
+                      onPressed: MpState.set('toolbar.pressed', index),
                     ),
                 ],
               ),
-              Mp.expanded(child: Mp.text('Body')),
+              MpExpanded(child: MpText('Body')),
             ],
           ),
         ),
@@ -519,19 +519,16 @@ void _mpAppBarTests() {
       (tester) async {
         await _pumpAppBar(
           tester,
-          Mp.page(
-            child: Mp.column(
+          MpPage(
+            child: MpColumn(
               children: [
-                Mp.appBar(title: Mp.text('Fixed header')),
-                Mp.expanded(
-                  child: Mp.scrollView(
-                    child: Mp.column(
+                MpAppBar(title: MpText('Fixed header')),
+                MpExpanded(
+                  child: MpScrollView(
+                    child: MpColumn(
                       children: [
                         for (var index = 0; index < 40; index++)
-                          Mp.container(
-                            height: 60,
-                            child: Mp.text('Item $index'),
-                          ),
+                          MpContainer(height: 60, child: MpText('Item $index')),
                       ],
                     ),
                   ),
@@ -559,11 +556,11 @@ void _mpAppBarTests() {
       'no automatic host back or drawer controls; system Back still works',
       (tester) async {
         final json = _appBarScreen(
-          Mp.page(
-            child: Mp.column(
+          MpPage(
+            child: MpColumn(
               children: [
-                Mp.appBar(title: Mp.text('Own toolbar')),
-                Mp.expanded(child: Mp.text('Mini-program body')),
+                MpAppBar(title: MpText('Own toolbar')),
+                MpExpanded(child: MpText('Mini-program body')),
               ],
             ),
           ),
@@ -615,15 +612,15 @@ void _mpAppBarTests() {
     ) async {
       await _pumpAppBar(
         tester,
-        Mp.page(
-          child: Mp.column(
+        MpPage(
+          child: MpColumn(
             children: [
-              Mp.appBar(
-                title: Mp.text('Centered'),
+              MpAppBar(
+                title: MpText('Centered'),
                 centerTitle: true,
-                leading: Mp.icon('menu', semanticLabel: 'RTL menu'),
+                leading: MpIcon('menu', semanticLabel: 'RTL menu'),
               ),
-              Mp.expanded(child: Mp.text('Body')),
+              MpExpanded(child: MpText('Body')),
             ],
           ),
         ),

@@ -7,12 +7,10 @@ import '../controls/component_styles.dart';
 import '../shared/presentation_validation.dart';
 
 /// Opens custom side panels using ordinary Mp nodes and actions.
-final class MpDrawerActions {
-  const MpDrawerActions();
-
+abstract final class MpDrawer {
   /// Opens a panel on the physical left edge of the mini-program's route.
-  MpAction left({
-    required MpNode child,
+  static MpAction left({
+    required MpWidget child,
     num width = 320,
     bool dismissible = true,
     bool enableDrag = true,
@@ -23,7 +21,7 @@ final class MpDrawerActions {
     String? semanticLabel,
   }) => _drawer(
     'left',
-    child,
+    MpContext.resolve(child),
     width,
     dismissible,
     enableDrag,
@@ -35,8 +33,8 @@ final class MpDrawerActions {
   );
 
   /// Opens a panel on the physical right edge of the mini-program's route.
-  MpAction right({
-    required MpNode child,
+  static MpAction right({
+    required MpWidget child,
     num width = 320,
     bool dismissible = true,
     bool enableDrag = true,
@@ -47,7 +45,7 @@ final class MpDrawerActions {
     String? semanticLabel,
   }) => _drawer(
     'right',
-    child,
+    MpContext.resolve(child),
     width,
     dismissible,
     enableDrag,
@@ -59,16 +57,14 @@ final class MpDrawerActions {
   );
 
   /// Closes the topmost owned drawer, if it is the current route.
-  MpAction close() => MpAction(ActionNames.drawerClose);
+  static MpAction close() => MpAction(ActionNames.drawerClose);
 }
 
 /// Opens custom sheets using ordinary Mp nodes and actions.
-final class MpSheetActions {
-  const MpSheetActions();
-
+abstract final class MpSheet {
   /// Opens a sheet at the bottom of the mini-program's route.
-  MpAction bottom({
-    required MpNode child,
+  static MpAction bottom({
+    required MpWidget child,
     num heightFactor = 0.6,
     num maxWidth = 640,
     bool dismissible = true,
@@ -81,7 +77,7 @@ final class MpSheetActions {
     String? semanticLabel,
   }) => _sheet(
     'bottom',
-    child,
+    MpContext.resolve(child),
     heightFactor,
     maxWidth,
     dismissible,
@@ -95,8 +91,8 @@ final class MpSheetActions {
   );
 
   /// Opens a sheet at the top, below the system safe area.
-  MpAction top({
-    required MpNode child,
+  static MpAction top({
+    required MpWidget child,
     num heightFactor = 0.6,
     num maxWidth = 640,
     bool dismissible = true,
@@ -109,7 +105,7 @@ final class MpSheetActions {
     String? semanticLabel,
   }) => _sheet(
     'top',
-    child,
+    MpContext.resolve(child),
     heightFactor,
     maxWidth,
     dismissible,
@@ -123,16 +119,14 @@ final class MpSheetActions {
   );
 
   /// Closes the topmost owned sheet, if it is the current route.
-  MpAction close() => MpAction(ActionNames.sheetClose);
+  static MpAction close() => MpAction(ActionNames.sheetClose);
 }
 
-/// Callable dialog namespace preserving the existing `Mp.dialog(...)` API.
-final class MpDialogActions {
-  const MpDialogActions();
-
+/// Callable dialog namespace preserving the existing `MpDialog.show(...)` API.
+abstract final class MpDialog {
   /// Opens an alert or confirmation. Callbacks require a button press;
   /// tapping the backdrop or pressing Back does not confirm or cancel.
-  MpAction call({
+  static MpAction show({
     String? title,
     required String message,
     String confirmLabel = 'OK',
@@ -165,8 +159,8 @@ final class MpDialogActions {
 
   /// Opens a centered dialog whose complete content is supplied by the author.
   /// Custom content owns its buttons and can use [close] to dismiss itself.
-  MpAction custom({
-    required MpNode child,
+  static MpAction custom({
+    required MpWidget child,
     num width = 420,
     num padding = 24,
     num borderRadius = 24,
@@ -179,7 +173,7 @@ final class MpDialogActions {
     ActionNames.dialogOpen,
     props: <String, Object?>{
       if (style != null) 'componentStyle': style,
-      'child': child,
+      'child': MpContext.resolve(child),
       'width': _number(width, 'width', 80, 1200),
       ..._surface(
         padding,
@@ -193,7 +187,7 @@ final class MpDialogActions {
   );
 
   /// Closes the topmost owned dialog, if it is the current route.
-  MpAction close() => MpAction(ActionNames.dialogClose);
+  static MpAction close() => MpAction(ActionNames.dialogClose);
 }
 
 MpAction _drawer(

@@ -41,65 +41,65 @@ String buildScaffoldHomeScreen({
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 MpNode $homeFunctionName() {
-  return Mp.column(
+  return MpColumn(
     children: <MpNode>[
-      Mp.heading('$title profile starter'),
-      Mp.text(
+      MpHeading('$title profile starter'),
+      MpText(
         'Start from a lightweight Mp JSON flow. Replace this copy and data '
         'shape with your business case, then publish the same JSON to any '
         'public static artifact host.',
       ),
-      Mp.sizedBox(height: 12),
-      Mp.card(
-        child: Mp.column(
+      MpSizedBox(height: 12),
+      MpCard(
+        child: MpColumn(
           children: <MpNode>[
-            Mp.text('Starter capabilities: $capabilitiesLabel'),
+            MpText('Starter capabilities: $capabilitiesLabel'),
           ],
         ),
       ),
 ${withMockBackend ? buildScaffoldBackendUiSection() : ''}
-      Mp.heading('Publisher account'),
-      Mp.authBuilder(
-        loading: Mp.text('Checking saved sign-in...'),
-        signedOut: Mp.card(
-          child: Mp.column(
+      MpHeading('Publisher account'),
+      MpAuthBuilder(
+        loading: MpText('Checking saved sign-in...'),
+        signedOut: MpCard(
+          child: MpColumn(
             children: <MpNode>[
-              Mp.text('Sign in to load publisher data from the runtime API.'),
-              Mp.primaryButton(
+              MpText('Sign in to load publisher data from the runtime API.'),
+              MpPrimaryButton(
                 label: 'Sign in with email',
-                action: Mp.auth.showEmailAuth(),
+                onPressed: MpAuth.showEmailAuth(),
               ),
             ],
           ),
         ),
-        signedIn: Mp.card(
-          child: Mp.column(
+        signedIn: MpCard(
+          child: MpColumn(
             children: <MpNode>[
-              Mp.text('Signed in as {{auth.user.email}}'),
-              Mp.secondaryButton(
+              MpText('Signed in as {{auth.user.email}}'),
+              MpSecondaryButton(
                 label: 'Sign out',
-                action: Mp.auth.signOut(),
+                onPressed: MpAuth.signOut(),
               ),
             ],
           ),
         ),
-        error: Mp.text('{{auth.message}}'),
+        error: MpText('{{auth.message}}'),
       ),
-      Mp.card(
-        child: Mp.column(
+      MpCard(
+        child: MpColumn(
           children: <MpNode>[
-            Mp.heading('Preview User'),
-            Mp.text('Email: preview.user@example.com'),
-            Mp.text('Tier: $title starter'),
-            Mp.text('Status: Ready for your real profile fields'),
+            MpHeading('Preview User'),
+            MpText('Email: preview.user@example.com'),
+            MpText('Tier: $title starter'),
+            MpText('Status: Ready for your real profile fields'),
           ],
         ),
       ),
-      Mp.primaryButton(
+      MpPrimaryButton(
         label: 'Open profile details',
-        action: Mp.router.pushNamed('details'),
+        onPressed: MpRouter.pushNamed('details'),
       ),
-      Mp.text(
+      MpText(
         'Keep the default starter simple: one internal route from home to '
         'details, then grow the flow around your real use case.',
       ),
@@ -110,46 +110,46 @@ ${withMockBackend ? buildScaffoldBackendUiSection() : ''}
 }
 
 String buildScaffoldBackendUiSection() => '''
-      Mp.heading('Publisher API data'),
-      Mp.backendBuilder(
+      MpHeading('Publisher API data'),
+      MpBackendBuilder(
         requestId: 'home',
         endpoint: 'home/bootstrap',
         cacheTtlSeconds: 60,
-        loading: Mp.text('Loading backend home data...'),
-        error: Mp.text('{{backend.home.message}}'),
-        child: Mp.card(
-          child: Mp.column(
+        loading: MpText('Loading backend home data...'),
+        error: MpText('{{backend.home.message}}'),
+        child: MpCard(
+          child: MpColumn(
             children: <MpNode>[
-              Mp.image(src: '{{backend.home.data.imageUrl}}'),
-              Mp.heading('{{backend.home.data.title}}'),
-              Mp.text('{{backend.home.data.subtitle}}'),
-              Mp.text('{{backend.home.data.user.summary}}'),
+              MpImage(src: '{{backend.home.data.imageUrl}}'),
+              MpHeading('{{backend.home.data.title}}'),
+              MpText('{{backend.home.data.subtitle}}'),
+              MpText('{{backend.home.data.user.summary}}'),
             ],
           ),
         ),
       ),
-      Mp.heading('Paged coupons'),
-      Mp.pagedBackendBuilder(
+      MpHeading('Paged coupons'),
+      MpPagedBackendBuilder(
         requestId: 'coupons',
         endpoint: 'coupons/page',
         limit: 2,
-        loading: Mp.text('Loading coupons...'),
-        loadingMore: Mp.text('Loading more coupons...'),
-        empty: Mp.text('No coupons yet.'),
-        error: Mp.text('{{backend.coupons.message}}'),
-        end: Mp.text('No more coupons.'),
-        itemTemplate: Mp.card(
-          child: Mp.column(
+        loading: MpText('Loading coupons...'),
+        loadingMore: MpText('Loading more coupons...'),
+        empty: MpText('No coupons yet.'),
+        error: MpText('{{backend.coupons.message}}'),
+        end: MpText('No more coupons.'),
+        itemTemplate: MpCard(
+          child: MpColumn(
             children: <MpNode>[
-              Mp.image(src: '{{item.imageUrl}}'),
-              Mp.heading('{{item.title}}'),
-              Mp.text('{{item.description}}'),
+              MpImage(src: '{{item.imageUrl}}'),
+              MpHeading('{{item.title}}'),
+              MpText('{{item.description}}'),
             ],
           ),
         ),
-        loadMore: Mp.secondaryButton(
+        loadMore: MpSecondaryButton(
           label: 'Load more coupons',
-          action: Mp.backend.loadMore(requestId: 'coupons'),
+          onPressed: MpBackend.loadMore(requestId: 'coupons'),
         ),
       ),
 ''';
@@ -162,24 +162,24 @@ String buildScaffoldDetailsScreen({
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 MpNode $detailsFunctionName() {
-  return Mp.column(
+  return MpColumn(
     children: <MpNode>[
-      Mp.heading('$title details'),
-      Mp.text(
+      MpHeading('$title details'),
+      MpText(
         'This screen proves Mp navigation without host app route code. Add '
         'real settings, claim history, support, or account details here.',
       ),
-      Mp.card(
-        child: Mp.column(
+      MpCard(
+        child: MpColumn(
           children: <MpNode>[
-            Mp.heading('Next customization'),
-            Mp.text('Replace the preview copy with your production model.'),
+            MpHeading('Next customization'),
+            MpText('Replace the preview copy with your production model.'),
           ],
         ),
       ),
-      Mp.secondaryButton(
+      MpSecondaryButton(
         label: 'Back',
-        action: Mp.router.pop(),
+        onPressed: MpRouter.pop(),
       ),
     ],
   );

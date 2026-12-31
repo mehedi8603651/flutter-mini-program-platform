@@ -14,9 +14,9 @@ Publisher API Contract V1 is a runtime API standard only. It is not part of the 
 
 The runtime API supports existing provider-neutral actions:
 
-- `Mp.backend.call`
-- `Mp.backend.query`
-- `Mp.lazy.chunk`
+- `MpBackend.call`
+- `MpBackend.query`
+- `MpLazy.chunk`
 - backend load-more/search actions
 - form submit and other custom runtime actions where configured
 
@@ -77,7 +77,7 @@ Middle-server routes should return JSON for both success and failure. The runtim
 - Use `traceId` on every response when possible.
 - Use stable `errorCode` values, such as `validation_failed`, `unauthorized`, `forbidden`, `not_found`, `rate_limited`, and `server_error`.
 - Return pagination as `{ "items": [], "nextCursor": null, "hasMore": false }`.
-- For `Mp.lazy.chunk`, keep prior loaded items visible when a later page fails.
+- For `MpLazy.chunk`, keep prior loaded items visible when a later page fails.
 - If the artifact has no contract, actions enter the existing not-configured failure state.
 - If the host denies the contract request, actions fail with `publisher_api_disabled`.
 - Auth, database, payment, provider SDKs, secrets, and admin logic stay inside the middle-server.

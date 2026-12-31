@@ -1,18 +1,21 @@
 part of '../mp_screen_renderer_test.dart';
 
-Finder _destination(int index)=>find.byKey(ValueKey('mp.destination.$index'));
-int _selectionOf(WidgetTester tester)=>tester.widget<Semantics>(_destination(0)).properties.selected==true?0:1;
+Finder _destination(int index) => find.byKey(ValueKey('mp.destination.$index'));
+int _selectionOf(WidgetTester tester) =>
+    tester.widget<Semantics>(_destination(0)).properties.selected == true
+    ? 0
+    : 1;
 List<MpBottomNavigationItem> _bottomItems() => [
   MpBottomNavigationItem(
     icon: 'home',
     selectedIcon: 'star',
     label: 'Home',
-    action: Mp.state.set('shop.tab', 0),
+    action: MpState.set('shop.tab', 0),
   ),
   MpBottomNavigationItem(
     icon: 'history',
     label: 'Orders',
-    action: Mp.state.set('shop.tab', 1),
+    action: MpState.set('shop.tab', 1),
   ),
 ];
 
@@ -63,7 +66,7 @@ void _mpBottomNavigationBarTests() {
       for (final behavior in ['alwaysShow', 'onlyShowSelected', 'alwaysHide']) {
         const MpScreenValidator().validate(
           _bottomScreen(
-            Mp.bottomNavigationBar(
+            MpBottomNavigationBar(
               items: _bottomItems(),
               selectedIndex: '{{state.shop.tab}}',
               labelBehavior: behavior,
@@ -85,7 +88,7 @@ void _mpBottomNavigationBarTests() {
       () {
         void reject(void Function(Map<String, dynamic>) mutate) {
           final json = _bottomScreen(
-            Mp.bottomNavigationBar(items: _bottomItems()),
+            MpBottomNavigationBar(items: _bottomItems()),
           );
           mutate(json);
           expect(
@@ -175,7 +178,7 @@ void _mpBottomNavigationBarTests() {
           );
         }
         reject(
-          (json) => json['root']['children'] = [Mp.text('Unexpected').toJson()],
+          (json) => json['root']['children'] = [MpText('Unexpected').toJson()],
         );
       },
     );
@@ -188,30 +191,24 @@ void _mpBottomNavigationBarTests() {
       final semantics = tester.ensureSemantics();
       await _pumpBottomBar(
         tester,
-        Mp.bottomNavigationBar(
+        MpBottomNavigationBar(
           selectedIndex: '{{state.shop.tab}}',
           items: [
             _bottomItems().first,
             MpBottomNavigationItem(
               icon: 'history',
               label: '{{state.orders.label}}',
-              action: Mp.state.set('shop.tab', 1),
+              action: MpState.set('shop.tab', 1),
             ),
           ],
         ),
         state: state,
       );
-      expect(
-        _selectionOf(tester),
-        0,
-      );
+      expect(_selectionOf(tester), 0);
       await tester.tap(find.text('Orders'));
       await tester.pumpAndSettle();
       expect(state.get('shop.tab'), 1);
-      expect(
-        _selectionOf(tester),
-        1,
-      );
+      expect(_selectionOf(tester), 1);
       state.set('orders.label', 'My orders');
       await tester.pumpAndSettle();
       expect(find.text('My orders'), findsOneWidget);
@@ -219,11 +216,7 @@ void _mpBottomNavigationBarTests() {
       for (final invalid in <Object?>[null, -1, 2, 1.0, '1', true, {}]) {
         state.set('shop.tab', invalid);
         await tester.pumpAndSettle();
-        expect(
-          _selectionOf(tester),
-          0,
-          reason: '$invalid',
-        );
+        expect(_selectionOf(tester), 0, reason: '$invalid');
       }
       expect(tester.takeException(), isNull);
       semantics.dispose();
@@ -236,25 +229,22 @@ void _mpBottomNavigationBarTests() {
         addTearDown(state.dispose);
         await _pumpBottomBar(
           tester,
-          Mp.bottomNavigationBar(items: _bottomItems()),
+          MpBottomNavigationBar(items: _bottomItems()),
           state: state,
         );
         await tester.tap(find.text('Orders'));
         await tester.pumpAndSettle();
         expect(state.get('shop.tab'), 1);
-        expect(
-          _selectionOf(tester),
-          0,
-        );
+        expect(_selectionOf(tester), 0);
         final disabled = MpBottomNavigationItem(
           icon: 'history',
           label: 'Disabled',
           enabled: false,
-          action: Mp.state.set('shop.tab', 9),
+          action: MpState.set('shop.tab', 9),
         );
         await _pumpBottomBar(
           tester,
-          Mp.bottomNavigationBar(items: [_bottomItems().first, disabled]),
+          MpBottomNavigationBar(items: [_bottomItems().first, disabled]),
           state: state,
         );
         await tester.tap(find.text('Disabled'));
@@ -270,13 +260,13 @@ void _mpBottomNavigationBarTests() {
         var calls = 0;
         await _pumpBottomBar(
           tester,
-          Mp.bottomNavigationBar(
+          MpBottomNavigationBar(
             items: [
               _bottomItems().first,
               MpBottomNavigationItem(
                 icon: 'history',
                 label: 'Open orders',
-                action: Mp.navigation.openScreen('orders'),
+                action: MpNavigation.openScreen('orders'),
               ),
             ],
           ),
@@ -285,11 +275,16 @@ void _mpBottomNavigationBarTests() {
             return pending.future;
           },
         );
-        await tester.tap(find.text('Open orders'));await tester.tap(find.text('Open orders'));
+        await tester.tap(find.text('Open orders'));
+        await tester.tap(find.text('Open orders'));
         await tester.pump();
         expect(calls, 1);
         expect(
-          [0,1].every((i)=>tester.widget<Semantics>(_destination(i)).properties.enabled==false),
+          [0, 1].every(
+            (i) =>
+                tester.widget<Semantics>(_destination(i)).properties.enabled ==
+                false,
+          ),
           isTrue,
         );
         await tester.pumpWidget(const SizedBox.shrink());
@@ -306,13 +301,13 @@ void _mpBottomNavigationBarTests() {
         addTearDown(state.dispose);
         await _pumpBottomBar(
           tester,
-          Mp.bottomNavigationBar(
+          MpBottomNavigationBar(
             items: [
               _bottomItems().first,
               MpBottomNavigationItem(
                 icon: 'bolt',
                 label: 'Haptic',
-                action: Mp.vibration.trigger(errorState: 'haptic.error'),
+                action: MpVibration.trigger(errorState: 'haptic.error'),
               ),
             ],
           ),
@@ -324,31 +319,63 @@ void _mpBottomNavigationBarTests() {
       },
     );
 
-    testWidgets('custom colors and selected icons use the neutral navigation renderer', (
-      tester,
-    ) async {
-      await _pumpBottomBar(
-        tester,
-        Mp.bottomNavigationBar(
-          items: _bottomItems(),
-          selectedIndex: 1,
-          height: 96,
-          backgroundColor: '#123456',
-          indicatorColor: '#223344',
-          selectedItemColor: '#FFFFFF',
-          unselectedItemColor: '#AABBCC',
-        ),
-      );
-      final surface=find.byKey(const ValueKey('mp.nav.surface'));
-expect(tester.getSize(surface).height,96);
-expect((tester.widget<Container>(surface).decoration as BoxDecoration).color,const Color(0xFF123456));
-expect((tester.widget<Container>(find.byKey(const ValueKey('mp.indicator.1'))).decoration as BoxDecoration).color,const Color(0xFF223344));
-expect(tester.widget<Icon>(find.descendant(of:_destination(1),matching:find.byType(Icon))).color,Colors.white);
-expect(tester.widget<Text>(find.text('Home')).style?.color,const Color(0xFFAABBCC));
-expect(find.byType(NavigationBar),findsNothing);
-await _pumpBottomBar(tester,Mp.bottomNavigationBar(items:_bottomItems()));
-expect(find.descendant(of:_destination(0),matching:find.byType(Icon)),findsOneWidget);
-    });
+    testWidgets(
+      'custom colors and selected icons use the neutral navigation renderer',
+      (tester) async {
+        await _pumpBottomBar(
+          tester,
+          MpBottomNavigationBar(
+            items: _bottomItems(),
+            selectedIndex: 1,
+            height: 96,
+            backgroundColor: '#123456',
+            indicatorColor: '#223344',
+            selectedItemColor: '#FFFFFF',
+            unselectedItemColor: '#AABBCC',
+          ),
+        );
+        final surface = find.byKey(const ValueKey('mp.nav.surface'));
+        expect(tester.getSize(surface).height, 96);
+        expect(
+          (tester.widget<Container>(surface).decoration as BoxDecoration).color,
+          const Color(0xFF123456),
+        );
+        expect(
+          (tester
+                      .widget<Container>(
+                        find.byKey(const ValueKey('mp.indicator.1')),
+                      )
+                      .decoration
+                  as BoxDecoration)
+              .color,
+          const Color(0xFF223344),
+        );
+        expect(
+          tester
+              .widget<Icon>(
+                find.descendant(
+                  of: _destination(1),
+                  matching: find.byType(Icon),
+                ),
+              )
+              .color,
+          Colors.white,
+        );
+        expect(
+          tester.widget<Text>(find.text('Home')).style?.color,
+          const Color(0xFFAABBCC),
+        );
+        expect(find.byType(NavigationBar), findsNothing);
+        await _pumpBottomBar(
+          tester,
+          MpBottomNavigationBar(items: _bottomItems()),
+        );
+        expect(
+          find.descendant(of: _destination(0), matching: find.byType(Icon)),
+          findsOneWidget,
+        );
+      },
+    );
 
     testWidgets('five long labels fit narrow RTL layouts with large text', (
       tester,
@@ -357,17 +384,17 @@ expect(find.descendant(of:_destination(0),matching:find.byType(Icon)),findsOneWi
       addTearDown(() => tester.binding.setSurfaceSize(null));
       await _pumpBottomBar(
         tester,
-        Mp.page(
-          child: Mp.column(
+        MpPage(
+          child: MpColumn(
             children: [
-              Mp.expanded(child: Mp.text('Shop content')),
-              Mp.bottomNavigationBar(
+              MpExpanded(child: MpText('Shop content')),
+              MpBottomNavigationBar(
                 items: List.generate(
                   5,
                   (index) => MpBottomNavigationItem(
                     icon: 'home',
                     label: 'Long destination label $index',
-                    action: Mp.toast(message: 'Selected'),
+                    action: MpAction.toast(message: 'Selected'),
                   ),
                 ),
               ),
@@ -384,7 +411,9 @@ expect(find.descendant(of:_destination(0),matching:find.byType(Icon)),findsOneWi
       );
       expect(label.maxLines ?? defaults.maxLines, 1);
       expect(label.overflow ?? defaults.overflow, TextOverflow.ellipsis);
-      for(var i=0;i<5;i++){expect(_destination(i),findsOneWidget);}
+      for (var i = 0; i < 5; i++) {
+        expect(_destination(i), findsOneWidget);
+      }
       expect(
         find.byWidgetPredicate(
           (widget) =>
@@ -400,42 +429,42 @@ expect(find.descendant(of:_destination(0),matching:find.byType(Icon)),findsOneWi
     ) async {
       final state = MpStateManager()..set('shop.home', true);
       addTearDown(state.dispose);
-      final bar = Mp.bottomNavigationBar(
+      final bar = MpBottomNavigationBar(
         selectedIndex: '{{state.shop.tab}}',
         items: [
           MpBottomNavigationItem(
             icon: 'home',
             label: 'Home',
-            action: Mp.state.patch({'shop.tab': 0, 'shop.home': true}),
+            action: MpState.patch({'shop.tab': 0, 'shop.home': true}),
           ),
           MpBottomNavigationItem(
             icon: 'history',
             label: 'Orders',
-            action: Mp.state.patch({'shop.tab': 1, 'shop.home': false}),
+            action: MpState.patch({'shop.tab': 1, 'shop.home': false}),
           ),
         ],
       );
       await _pumpBottomBar(
         tester,
-        Mp.page(
-          child: Mp.column(
+        MpPage(
+          child: MpColumn(
             children: [
-              Mp.appBar(title: Mp.text('My shop')),
-              Mp.expanded(
-                child: Mp.condition(
+              MpAppBar(title: MpText('My shop')),
+              MpExpanded(
+                child: MpCondition(
                   condition: '{{state.shop.home}}',
-                  whenTrue: Mp.scrollView(
-                    child: Mp.column(
+                  whenTrue: MpScrollView(
+                    child: MpColumn(
                       children: [
-                        Mp.stateTextField(
+                        MpStateTextField(
                           stateKey: 'draft.home',
                           label: 'Home note',
                         ),
-                        for (var i = 0; i < 30; i++) Mp.text('Product $i'),
+                        for (var i = 0; i < 30; i++) MpText('Product $i'),
                       ],
                     ),
                   ),
-                  whenFalse: Mp.stateTextField(
+                  whenFalse: MpStateTextField(
                     stateKey: 'draft.orders',
                     label: 'Order note',
                   ),
@@ -448,8 +477,13 @@ expect(find.descendant(of:_destination(0),matching:find.byType(Icon)),findsOneWi
         state: state,
         padding: const EdgeInsets.only(top: 24, bottom: 20),
       );
-      final position = tester.getTopLeft(find.byKey(const ValueKey('mp.nav.surface')));
-      expect(tester.getSize(find.byKey(const ValueKey('mp.nav.surface'))).height, 80);
+      final position = tester.getTopLeft(
+        find.byKey(const ValueKey('mp.nav.surface')),
+      );
+      expect(
+        tester.getSize(find.byKey(const ValueKey('mp.nav.surface'))).height,
+        80,
+      );
       await tester.enterText(find.byType(EditableText), 'booking draft');
       await tester.tap(find.text('Orders'));
       await tester.pumpAndSettle();
@@ -463,7 +497,10 @@ expect(find.descendant(of:_destination(0),matching:find.byType(Icon)),findsOneWi
         const Offset(0, -250),
       );
       await tester.pumpAndSettle();
-      expect(tester.getTopLeft(find.byKey(const ValueKey('mp.nav.surface'))), position);
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('mp.nav.surface'))),
+        position,
+      );
       expect(tester.takeException(), isNull);
     });
   });

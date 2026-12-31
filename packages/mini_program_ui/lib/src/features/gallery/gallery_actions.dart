@@ -2,14 +2,12 @@ import '../../core/authoring_validation.dart';
 import '../../core/mp_action.dart';
 
 /// User-initiated photo selection through a host-installed gallery provider.
-final class MpGalleryActions {
-  const MpGalleryActions();
-
+abstract final class MpGallery {
   /// Selects photos for preview, sharing, and later upload by opaque reference.
   ///
   /// The host may reduce [maxImages]. Image bounds never enlarge a source.
   /// Cancelling preserves the previous [targetState] value.
-  MpAction pickImages({
+  static MpAction pickImages({
     int maxImages = 1,
     int maxWidth = 2048,
     int maxHeight = 2048,
@@ -61,5 +59,5 @@ final class MpGalleryActions {
 
   /// Logically cancels this mini-program's active photo selection.
   /// Android's picker may still need to be dismissed by the user.
-  MpAction cancel() => MpAction('gallery.cancel');
+  static MpAction cancel() => MpAction('gallery.cancel');
 }

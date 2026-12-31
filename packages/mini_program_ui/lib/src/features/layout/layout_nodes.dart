@@ -201,7 +201,7 @@ MpNode buildConstrainedContentNode({
 
 MpNode buildSizedBoxNode({num? width, num? height}) {
   if (width == null && height == null) {
-    throw ArgumentError('Provide width, height, or both for Mp.sizedBox.');
+    throw ArgumentError('Provide width, height, or both for MpSizedBox.');
   }
   return MpNode(
     'sizedBox',

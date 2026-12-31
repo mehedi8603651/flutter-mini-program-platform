@@ -249,7 +249,7 @@ class MiniProgramSdkScope extends InheritedWidget
   final MiniProgramJsonAssetSource? jsonAssetSource;
   final MiniProgramBackendStore backendStore;
   final MpStateManager? stateManager;
-  final MpRouter? router;
+  final MpRuntimeRouter? router;
   final Map<String, dynamic> routeParams;
   final FeatureFlagEvaluator featureFlagEvaluator;
   final SdkLogger logger;

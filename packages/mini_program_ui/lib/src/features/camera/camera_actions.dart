@@ -2,14 +2,12 @@ import '../../core/authoring_validation.dart';
 import '../../core/mp_action.dart';
 
 /// Host-controlled still-photo capture actions.
-final class MpCameraActions {
-  const MpCameraActions();
-
+abstract final class MpCamera {
   /// Opens the host's trusted camera UI and captures one photo.
   ///
   /// [maxWidth] and [maxHeight] are optional output bounds. They never request
   /// a fixed sensor or preview resolution.
-  MpAction capturePhoto({
+  static MpAction capturePhoto({
     int? maxWidth,
     int? maxHeight,
     int quality = 95,
@@ -45,7 +43,7 @@ final class MpCameraActions {
   }
 
   /// Cancels the active capture owned by this mini-program, when possible.
-  MpAction cancel({
+  static MpAction cancel({
     String? targetState,
     String? statusState,
     String? errorState,

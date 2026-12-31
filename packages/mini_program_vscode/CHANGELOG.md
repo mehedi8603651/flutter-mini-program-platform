@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Complete MpRouter screen references and offer parameter rename fixes from the CLI.
+
+## Unreleased
+
 - Add live source diagnostics, quick fixes, mpwidget snippets, named route and state completions, hover and definition lookup in trusted mini-program projects.
 
 ## 0.5.0

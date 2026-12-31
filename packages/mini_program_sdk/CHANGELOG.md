@@ -1,3 +1,7 @@
+## Unreleased
+
+- Rename the host router to MpRuntimeRouter so the UI and SDK can be imported together.
+
 ## 0.8.3
 
 - Cancel active owner-scoped image work when a host subtree is disposed, close

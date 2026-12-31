@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 
 void main() {
   test(
-    'the package remains pure Dart and features do not import the facade',
+    'the package remains pure Dart and features do not import the widget library',
     () {
       final library = Directory('lib');
       final dartFiles = library
@@ -49,16 +49,17 @@ void main() {
           expect(
             source,
             isNot(matches(RegExp(r'''import\s+['"][^'"]*mp\.dart['"]'''))),
-            reason: '${file.path} must not depend on the Mp facade.',
+            reason: '${file.path} must not depend on the widget library.',
           );
         }
       }
     },
   );
 
-  test('the Mp facade contains signatures and delegation only', () {
+  test('the widget library contains signatures and delegation only', () {
     final source = File('lib/src/mp.dart').readAsStringSync();
 
+    expect(source, isNot(contains('class Mp {')));
     expect(source, isNot(contains('MpNode(')));
     expect(source, isNot(contains('MpAction(')));
     expect(source, isNot(contains('throw ArgumentError')));

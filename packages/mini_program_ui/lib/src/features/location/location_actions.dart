@@ -3,12 +3,9 @@ import '../../core/mp_action.dart';
 import '../../core/value_normalization.dart';
 
 /// Host-controlled one-time location action builders.
-final class MpLocationActions {
-  /// Creates current-location action helpers.
-  const MpLocationActions();
-
+abstract final class MpLocation {
   /// Requests an approximate foreground location from the host.
-  MpAction getCurrent({
+  static MpAction getCurrent({
     String accuracy = 'approximate',
     required Duration timeout,
     required String targetState,

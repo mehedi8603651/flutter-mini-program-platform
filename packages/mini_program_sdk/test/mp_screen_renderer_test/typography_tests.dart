@@ -61,7 +61,7 @@ void _typographyTests() {
       final store = MiniProgramBackendStore();
       addTearDown(store.dispose);
       addTearDown(state.dispose);
-      final node = Mp.theme(
+      final node = MpTheme(
         data: const MpThemeData(
           typography: {
             'caption': MpTextStyle(
@@ -70,10 +70,10 @@ void _typographyTests() {
             ),
           },
         ),
-        child: Mp.align(
-          child: Mp.constrainedBox(
+        child: MpAlign(
+          child: MpConstrainedBox(
             constraints: const MpConstraints(maxWidth: 200),
-            child: Mp.richText(
+            child: MpRichText(
               spans: const [
                 MpTextSpan(
                   text: 'A',
@@ -118,7 +118,7 @@ void _typographyTests() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await show(
           tester,
-          Mp.theme(
+          MpTheme(
             data: const MpThemeData(
               typography: {
                 'button': MpTextStyle(
@@ -128,9 +128,9 @@ void _typographyTests() {
                 ),
               },
             ),
-            child: Mp.primaryButton(
+            child: MpPrimaryButton(
               label: 'Pay',
-              action: Mp.state.set('paid', true),
+              onPressed: MpState.set('paid', true),
             ),
           ),
         );
@@ -151,7 +151,7 @@ void _typographyTests() {
       tester,
     ) async {
       addTearDown(() => tester.binding.setSurfaceSize(null));
-      final node = Mp.theme(
+      final node = MpTheme(
         data: const MpThemeData(
           typography: {
             'base': MpTextStyle(
@@ -167,7 +167,7 @@ void _typographyTests() {
             ),
           },
         ),
-        child: Mp.text(
+        child: MpText(
           'Sample',
           variant: 'title',
           expanded: const MpTextStyle(size: 32),
@@ -200,9 +200,9 @@ void _typographyTests() {
       (tester) async {
         await show(
           tester,
-          Mp.richText(
+          MpRichText(
             maxLines: 2,
-            overflow: 'ellipsis',
+            overflow: MpTextOverflow.ellipsis,
             locale: 'en',
             strutHeight: 1.4,
             textWidthBasis: MpTextWidthBasis.longestLine,
@@ -214,7 +214,7 @@ void _typographyTests() {
                 children: [
                   const MpTextSpan(text: 'there', semanticLabel: 'world'),
                   MpWidgetSpan(
-                    child: Mp.text('inline'),
+                    child: MpText('inline'),
                     alignment: MpPlaceholderAlignment.baseline,
                   ),
                 ],
@@ -244,11 +244,11 @@ void _typographyTests() {
     ) async {
       await show(
         tester,
-        Mp.text(
+        MpText(
           'W' * 40,
           autoSize: true,
           minFontSize: 9,
-          size: 40,
+          fontSize: 40,
           maxLines: 1,
         ),
       );
@@ -257,7 +257,7 @@ void _typographyTests() {
       final original = ('Hello ' * 100).trim();
       await show(
         tester,
-        Mp.text(
+        MpText(
           original,
           maxLines: 1,
           ellipsis: '...',
@@ -279,7 +279,7 @@ void _typographyTests() {
     ) async {
       await show(
         tester,
-        Mp.text(
+        MpText(
           'Brand',
           style: const MpTextStyle(
             strokeWidth: 2,

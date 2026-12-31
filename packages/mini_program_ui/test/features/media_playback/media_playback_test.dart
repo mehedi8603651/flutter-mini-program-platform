@@ -4,19 +4,17 @@ import 'package:test/test.dart';
 void main() {
   test('audio play serializes a trusted publisher source', () {
     expect(
-      Mp.audio
-          .play(
-            audioId: 'success-sound',
-            source: MpAudioSource.publisher(
-              endpoint: 'media/audio',
-              parameters: const <String, Object?>{'id': 'correct'},
-            ),
-            volume: 0.8,
-            loop: true,
-            cacheMode: 'temporary',
-            statusState: 'audio.status',
-          )
-          .toJson(),
+      MpAudio.play(
+        audioId: 'success-sound',
+        source: MpAudioSource.publisher(
+          endpoint: 'media/audio',
+          parameters: const <String, Object?>{'id': 'correct'},
+        ),
+        volume: 0.8,
+        loop: true,
+        cacheMode: 'temporary',
+        statusState: 'audio.status',
+      ).toJson(),
       <String, Object?>{
         'type': 'audio.play',
         'props': <String, Object?>{
@@ -37,7 +35,7 @@ void main() {
 
   test('video view serializes an artifact source and controls', () {
     expect(
-      Mp.videoView(
+      MpVideoView(
         playerId: 'product-demo',
         source: MpVideoSource.asset('video/product.mp4'),
         autoplay: true,
@@ -71,33 +69,33 @@ void main() {
 
   test('phase two controls and video lifecycle actions serialize', () {
     expect(
-      Mp.audio.setVolume(audioId: 'lesson', volume: 0.4).toJson(),
+      MpAudio.setVolume(audioId: 'lesson', volume: 0.4).toJson(),
       <String, Object?>{
         'type': 'audio.setVolume',
         'props': <String, Object?>{'playerId': 'lesson', 'volume': 0.4},
       },
     );
     expect(
-      Mp.audio.setSpeed(audioId: 'lesson', speed: 1.25).toJson(),
+      MpAudio.setSpeed(audioId: 'lesson', speed: 1.25).toJson(),
       <String, Object?>{
         'type': 'audio.setSpeed',
         'props': <String, Object?>{'playerId': 'lesson', 'speed': 1.25},
       },
     );
     expect(
-      Mp.video.enterFullscreen(playerId: 'demo').toJson()['type'],
+      MpVideo.enterFullscreen(playerId: 'demo').toJson()['type'],
       'video.enterFullscreen',
     );
     expect(
-      Mp.video.exitFullscreen(playerId: 'demo').toJson()['type'],
+      MpVideo.exitFullscreen(playerId: 'demo').toJson()['type'],
       'video.exitFullscreen',
     );
-    final node = Mp.videoView(
+    final node = MpVideoView(
       playerId: 'demo',
       source: MpVideoSource.asset('video/demo.mp4'),
-      onReady: Mp.state.set('events.ready', true),
-      onEnded: Mp.state.increment('events.ended'),
-      onError: Mp.state.set('events.error', true),
+      onReady: MpState.set('events.ready', true),
+      onEnded: MpState.increment('events.ended'),
+      onError: MpState.set('events.error', true),
     ).toJson();
     final props = Map<String, Object?>.from(node['props']! as Map);
     expect((props['onReady']! as Map)['type'], 'state.set');
@@ -115,15 +113,15 @@ void main() {
       throwsArgumentError,
     );
     expect(
-      () => Mp.video.setSpeed(playerId: 'demo', speed: 4),
+      () => MpVideo.setSpeed(playerId: 'demo', speed: 4),
       throwsArgumentError,
     );
     expect(
-      () => Mp.audio.setVolume(audioId: 'demo', volume: -0.1),
+      () => MpAudio.setVolume(audioId: 'demo', volume: -0.1),
       throwsArgumentError,
     );
     expect(
-      () => Mp.audio.setSpeed(audioId: 'demo', speed: 3.1),
+      () => MpAudio.setSpeed(audioId: 'demo', speed: 3.1),
       throwsArgumentError,
     );
   });

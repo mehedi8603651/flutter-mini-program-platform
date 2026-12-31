@@ -43,45 +43,45 @@ Future<Map<String, Object?>> detectWorkflowBackendUsage(
   }
   final usesAction =
       joined.contains('miniProgramBackendAction(') ||
-      joined.contains('Mp.backend.call(') ||
+      joined.contains('MpBackend.call(') ||
       joined.contains('"actionType":"miniProgramBackend"') ||
       joined.contains('"actionType": "miniProgramBackend"') ||
       joined.contains('"type":"backend.call"') ||
       joined.contains('"type": "backend.call"');
   final usesQueryAction =
       joined.contains('miniProgramBackendQueryAction(') ||
-      joined.contains('Mp.backend.query(') ||
+      joined.contains('MpBackend.query(') ||
       joined.contains('"actionType":"miniProgramBackendQuery"') ||
       joined.contains('"actionType": "miniProgramBackendQuery"') ||
       joined.contains('"type":"backend.query"') ||
       joined.contains('"type": "backend.query"');
   final usesBuilder =
       joined.contains('miniProgramBackendBuilder(') ||
-      joined.contains('Mp.backendBuilder(') ||
+      joined.contains('MpBackendBuilder(') ||
       joined.contains('"type":"miniProgramBackendBuilder"') ||
       joined.contains('"type": "miniProgramBackendBuilder"') ||
       joined.contains('"type":"backendBuilder"') ||
       joined.contains('"type": "backendBuilder"');
   final usesPagedBuilder =
       joined.contains('miniProgramPagedBackendBuilder(') ||
-      joined.contains('Mp.pagedBackendBuilder(') ||
+      joined.contains('MpPagedBackendBuilder(') ||
       joined.contains('"type":"miniProgramPagedBackendBuilder"') ||
       joined.contains('"type": "miniProgramPagedBackendBuilder"') ||
       joined.contains('"type":"pagedBackendBuilder"') ||
       joined.contains('"type": "pagedBackendBuilder"');
   final usesLazyChunk =
-      joined.contains('Mp.lazy.chunk(') ||
+      joined.contains('MpLazy.chunk(') ||
       joined.contains('"type":"lazyChunk"') ||
       joined.contains('"type": "lazyChunk"');
   final usesLoadMore =
       joined.contains('miniProgramLoadMore(') ||
-      joined.contains('Mp.backend.loadMore(') ||
+      joined.contains('MpBackend.loadMore(') ||
       joined.contains('"actionType":"miniProgramLoadMore"') ||
       joined.contains('"actionType": "miniProgramLoadMore"') ||
       joined.contains('"type":"backend.loadMore"') ||
       joined.contains('"type": "backend.loadMore"');
   final usesAuthBuilder =
-      joined.contains('Mp.authBuilder(') ||
+      joined.contains('MpAuthBuilder(') ||
       joined.contains('"type":"authBuilder"') ||
       joined.contains('"type": "authBuilder"');
   return <String, Object?>{

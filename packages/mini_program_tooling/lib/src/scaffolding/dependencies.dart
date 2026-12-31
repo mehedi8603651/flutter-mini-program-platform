@@ -21,7 +21,7 @@ Future<String> resolveScaffoldMiniProgramUiDependency() async {
   }
 
   return '''
-  mini_program_ui: ^0.4.0
+  mini_program_ui: ^0.5.0
 ''';
 }
 

@@ -10,15 +10,15 @@ Android permission. No new page or host setup parameters are needed.
 
 | API | Result |
 | --- | --- |
-| `Mp.drawer.left(child: ...)` | Open a panel on the physical left edge |
-| `Mp.drawer.right(child: ...)` | Open a panel on the physical right edge |
-| `Mp.drawer.close()` | Close the current owned drawer |
-| `Mp.sheet.bottom(child: ...)` | Open a bottom sheet |
-| `Mp.sheet.top(child: ...)` | Open a top sheet |
-| `Mp.sheet.close()` | Close the current owned sheet |
-| `Mp.dialog(message: ...)` | Open an alert or confirmation |
-| `Mp.dialog.custom(child: ...)` | Open a centered panel with fully custom content |
-| `Mp.dialog.close()` | Close the current owned dialog |
+| `MpDrawer.left(child: ...)` | Open a panel on the physical left edge |
+| `MpDrawer.right(child: ...)` | Open a panel on the physical right edge |
+| `MpDrawer.close()` | Close the current owned drawer |
+| `MpSheet.bottom(child: ...)` | Open a bottom sheet |
+| `MpSheet.top(child: ...)` | Open a top sheet |
+| `MpSheet.close()` | Close the current owned sheet |
+| `MpDialog.show(message: ...)` | Open an alert or confirmation |
+| `MpDialog.custom(child: ...)` | Open a centered panel with fully custom content |
+| `MpDialog.close()` | Close the current owned dialog |
 
 All builders return an `MpAction`. Attach them to any existing action control,
 including an app-bar icon, list item, button, or floating action button. The
@@ -29,29 +29,29 @@ left/right names denote physical edges even in a right-to-left locale.
 ```dart
 import 'package:mini_program_ui/mini_program_ui.dart';
 
-MpNode shopMenuButton() => Mp.iconButton(
+MpNode shopMenuButton() => MpIconButton(
   'menu',
   semanticLabel: 'Open shop menu',
-  action: Mp.drawer.left(
+  onPressed: MpDrawer.left(
     semanticLabel: 'Shop menu',
-    child: Mp.column(children: [
-      Mp.heading('My shop'),
-      Mp.stateBuilder(
+    child: MpColumn(children: [
+      MpHeading('My shop'),
+      MpStateBuilder(
         keys: ['cart.count'],
-        child: Mp.text('Cart items: {{state.cart.count}}'),
+        child: MpText('Cart items: {{state.cart.count}}'),
       ),
-      Mp.primaryButton(
+      MpPrimaryButton(
         label: 'Add an item',
-        action: Mp.state.increment('cart.count'),
+        onPressed: MpState.increment('cart.count'),
       ),
-      Mp.primaryButton(
+      MpPrimaryButton(
         label: 'Orders',
-        action: Mp.action.sequence([
-          Mp.drawer.close(),
-          Mp.navigation.openScreen('orders'),
+        onPressed: MpAction.sequence([
+          MpDrawer.close(),
+          MpNavigation.openScreen('orders'),
         ]),
       ),
-      Mp.secondaryButton(label: 'Close', action: Mp.drawer.close()),
+      MpSecondaryButton(label: 'Close', onPressed: MpDrawer.close()),
     ]),
   ),
 );
@@ -63,30 +63,30 @@ Controls inside it retain the usual gesture and accepted-permission checks.
 Existing action controls do not automatically close a panel: a filter can
 change several values before the user chooses Apply.
 
-As elsewhere in the DSL, use `Mp.stateBuilder` when display content should
+As elsewhere in the DSL, use `MpStateBuilder` when display content should
 rebuild after a state change. State-bound selection/input controls keep their
-existing subscriptions. Store drafts in state with `Mp.stateTextField` or the
+existing subscriptions. Store drafts in state with `MpStateTextField` or the
 existing date/time fields when they should survive closing and reopening.
 
 ## Bottom and top sheets
 
 ```dart
-final filters = Mp.sheet.bottom(
+final filters = MpSheet.bottom(
   heightFactor: 0.7,
   semanticLabel: 'Product filters',
-  child: Mp.column(children: [
-    Mp.heading('Filter products'),
-    Mp.stateTextField(stateKey: 'filters.query', label: 'Search products'),
-    Mp.primaryButton(label: 'Apply filters', action: Mp.sheet.close()),
+  child: MpColumn(children: [
+    MpHeading('Filter products'),
+    MpStateTextField(stateKey: 'filters.query', label: 'Search products'),
+    MpPrimaryButton(label: 'Apply filters', onPressed: MpSheet.close()),
   ]),
 );
 
-final information = Mp.sheet.top(
+final information = MpSheet.top(
   heightFactor: 0.4,
-  child: Mp.column(children: [
-    Mp.heading('Shop information'),
-    Mp.text('Open every day from 09:00 to 21:00.'),
-    Mp.secondaryButton(label: 'Close', action: Mp.sheet.close()),
+  child: MpColumn(children: [
+    MpHeading('Shop information'),
+    MpText('Open every day from 09:00 to 21:00.'),
+    MpSecondaryButton(label: 'Close', onPressed: MpSheet.close()),
   ]),
 );
 ```
@@ -98,25 +98,25 @@ Bottom sheets place it on the upper edge and dismiss toward the bottom.
 
 ## Alerts and confirmations
 
-Existing `Mp.dialog(title: ..., message: ..., confirmLabel: ...)` source and
+Existing `MpDialog.show(title: ..., message: ..., confirmLabel: ...)` source and
 default JSON remain supported. The callable namespace also supports explicit
 close, custom content, and optional confirmation/cancel buttons:
 
 ```dart
-final confirmBooking = Mp.dialog(
+final confirmBooking = MpDialog.show(
   title: 'Confirm booking',
   message: 'Book the selected ticket?',
   confirmLabel: 'Book ticket',
   cancelLabel: 'Keep editing',
-  onConfirm: Mp.state.set('booking.confirmed', true),
+  onConfirm: MpState.set('booking.confirmed', true),
 );
 
-final editNote = Mp.dialog.custom(
+final editNote = MpDialog.custom(
   semanticLabel: 'Edit booking note',
-  child: Mp.column(children: [
-    Mp.heading('Booking note'),
-    Mp.stateTextField(stateKey: 'booking.note', label: 'Note'),
-    Mp.primaryButton(label: 'Save', action: Mp.dialog.close()),
+  child: MpColumn(children: [
+    MpHeading('Booking note'),
+    MpStateTextField(stateKey: 'booking.note', label: 'Note'),
+    MpPrimaryButton(label: 'Save', onPressed: MpDialog.close()),
   ]),
 );
 ```
@@ -130,7 +130,7 @@ disable both buttons to prevent duplicate execution.
 
 Custom dialog content owns its complete header and buttons. It uses ordinary
 `MpAction`s and closes explicitly. An existing form around the opening control
-can be shared with its panel; alternatively place an independent `Mp.form`
+can be shared with its panel; alternatively place an independent `MpForm`
 inside the panel.
 
 ## Styling and limits

@@ -4,9 +4,9 @@ import 'package:test/test.dart';
 void main() {
   test('styled button and icon button serialize deterministically', () {
     expect(
-      Mp.button(
+      MpButton(
         label: '7',
-        action: Mp.state.appendText('calc.expression', '7'),
+        onPressed: MpState.appendText('calc.expression', '7'),
         height: 68,
         backgroundColor: '#FF252525',
         foregroundColor: '#FFF5F5F5',
@@ -42,10 +42,10 @@ void main() {
     );
 
     expect(
-      Mp.iconButton(
+      MpIconButton(
         'history',
         semanticLabel: 'Calculation history',
-        action: Mp.navigation.openScreen('calculator_history'),
+        onPressed: MpNavigation.openScreen('calculator_history'),
         size: 48,
         iconSize: 29,
         color: '#FF9A9A9A',
@@ -76,22 +76,22 @@ void main() {
 
   test('styled controls reject invalid authoring values', () {
     expect(
-      () => Mp.button(label: '', action: Mp.state.set('test.value', true)),
+      () => MpButton(label: '', onPressed: MpState.set('test.value', true)),
       throwsArgumentError,
     );
     expect(
-      () => Mp.iconButton(
+      () => MpIconButton(
         'video',
         semanticLabel: 'Video',
-        action: Mp.state.set('test.value', true),
+        onPressed: MpState.set('test.value', true),
       ),
       throwsArgumentError,
     );
     expect(
-      () => Mp.iconButton(
+      () => MpIconButton(
         'history',
         semanticLabel: 'History',
-        action: Mp.state.set('test.value', true),
+        onPressed: MpState.set('test.value', true),
         size: 24,
         iconSize: 25,
       ),
@@ -125,7 +125,7 @@ void main() {
       'public',
     ]) {
       expect(
-        Mp.icon(name, semanticLabel: '$name icon').toJson(),
+        MpIcon(name, semanticLabel: '$name icon').toJson(),
         <String, Object?>{
           'type': 'icon',
           'props': <String, Object?>{

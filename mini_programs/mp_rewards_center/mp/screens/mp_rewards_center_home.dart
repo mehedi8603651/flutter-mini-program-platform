@@ -1,58 +1,58 @@
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 MpNode buildMpRewardsCenterHome() {
-  return Mp.column(
+  return MpColumn(
     children: <MpNode>[
-      Mp.heading('Mp Rewards Center'),
-      Mp.text(
+      MpHeading('Mp Rewards Center'),
+      MpText(
         'Auth, backend, and paged list coverage from Mp JSON.',
         style: const MpTextStyle(color: '{{state.rewards.accent}}'),
       ),
-      Mp.sizedBox(height: 16),
-      Mp.authBuilder(
-        loading: Mp.text('Checking reward session...'),
-        signedOut: Mp.card(
-          child: Mp.column(
+      MpSizedBox(height: 16),
+      MpAuthBuilder(
+        loading: MpText('Checking reward session...'),
+        signedOut: MpCard(
+          child: MpColumn(
             children: <MpNode>[
-              Mp.heading('Publisher account'),
-              Mp.text('Sign in to unlock Mp rewards.'),
-              Mp.primaryButton(
+              MpHeading('Publisher account'),
+              MpText('Sign in to unlock Mp rewards.'),
+              MpPrimaryButton(
                 label: 'Sign in with email',
-                action: Mp.auth.showEmailAuth(),
+                onPressed: MpAuth.showEmailAuth(),
               ),
             ],
           ),
         ),
-        signedIn: Mp.card(
-          child: Mp.column(
+        signedIn: MpCard(
+          child: MpColumn(
             children: <MpNode>[
-              Mp.text('Signed in as {{auth.user.email}}'),
-              Mp.secondaryButton(label: 'Sign out', action: Mp.auth.signOut()),
+              MpText('Signed in as {{auth.user.email}}'),
+              MpSecondaryButton(label: 'Sign out', onPressed: MpAuth.signOut()),
             ],
           ),
         ),
-        error: Mp.text('{{auth.message}}'),
+        error: MpText('{{auth.message}}'),
       ),
-      Mp.sizedBox(height: 16),
-      Mp.backendBuilder(
+      MpSizedBox(height: 16),
+      MpBackendBuilder(
         requestId: 'home',
         endpoint: 'home/bootstrap',
         cacheTtlSeconds: 30,
-        loading: Mp.text('Loading reward summary...'),
-        error: Mp.text('{{backend.home.message}}'),
-        empty: Mp.text('No reward summary is available.'),
-        child: Mp.card(
-          child: Mp.column(
+        loading: MpText('Loading reward summary...'),
+        error: MpText('{{backend.home.message}}'),
+        empty: MpText('No reward summary is available.'),
+        child: MpCard(
+          child: MpColumn(
             children: <MpNode>[
-              Mp.heading('{{backend.home.data.title}}'),
-              Mp.text('{{backend.home.data.message}}'),
-              Mp.text('Member: {{backend.home.data.user.name}}'),
+              MpHeading('{{backend.home.data.title}}'),
+              MpText('{{backend.home.data.message}}'),
+              MpText('Member: {{backend.home.data.user.name}}'),
             ],
           ),
         ),
       ),
-      Mp.sizedBox(height: 16),
-      Mp.lazy.chunk(
+      MpSizedBox(height: 16),
+      MpLazy.chunk(
         id: 'rewards_chunk',
         itemsState: 'rewards.items',
         cursorState: 'rewards.next_cursor',
@@ -60,22 +60,22 @@ MpNode buildMpRewardsCenterHome() {
         statusState: 'rewards.status',
         cacheKeyPrefix: 'rewards_chunk',
         ttl: const Duration(seconds: 30),
-        placeholder: Mp.text('Loading rewards...'),
-        loadingMore: Mp.text('Loading more rewards...'),
-        error: Mp.text('Rewards failed to load.'),
-        empty: Mp.text('No Mp rewards yet.'),
-        end: Mp.text('No more Mp rewards.'),
-        itemTemplate: Mp.card(
-          child: Mp.column(
+        placeholder: MpText('Loading rewards...'),
+        loadingMore: MpText('Loading more rewards...'),
+        error: MpText('Rewards failed to load.'),
+        empty: MpText('No Mp rewards yet.'),
+        end: MpText('No more Mp rewards.'),
+        itemTemplate: MpCard(
+          child: MpColumn(
             children: <MpNode>[
-              Mp.heading('{{item.title}}'),
-              Mp.text('{{item.description}}'),
-              Mp.text('Sort index: {{item.sortIndex}}'),
+              MpHeading('{{item.title}}'),
+              MpText('{{item.description}}'),
+              MpText('Sort index: {{item.sortIndex}}'),
             ],
           ),
         ),
         initialActions: <MpAction>[
-          Mp.backend.loadMore(
+          MpBackend.loadMore(
             requestId: 'rewards',
             endpoint: 'coupons/page',
             limit: 1,
@@ -83,16 +83,16 @@ MpNode buildMpRewardsCenterHome() {
           ),
         ],
         loadMoreActions: <MpAction>[
-          Mp.backend.loadMore(
+          MpBackend.loadMore(
             requestId: 'rewards',
             endpoint: 'coupons/page',
             limit: 1,
             cacheTtlSeconds: 30,
           ),
         ],
-        loadMore: Mp.secondaryButton(
+        loadMore: MpSecondaryButton(
           label: 'Load more rewards',
-          action: Mp.lazy.loadMore(id: 'rewards_chunk'),
+          onPressed: MpLazy.loadMore(id: 'rewards_chunk'),
         ),
       ),
     ],

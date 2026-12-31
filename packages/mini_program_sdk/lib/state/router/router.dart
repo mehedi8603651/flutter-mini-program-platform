@@ -37,9 +37,9 @@ typedef MpRouterBranchHandler =
     Future<HostActionResult> Function(String branch, String? requestId);
 
 /// Lightweight router facade used by Mp JSON actions.
-class MpRouter {
+class MpRuntimeRouter {
   /// Creates a router facade over the active mini-program stack.
-  const MpRouter({
+  const MpRuntimeRouter({
     required this.push,
     required this.replace,
     required this.reset,

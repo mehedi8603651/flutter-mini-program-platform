@@ -4,12 +4,9 @@ import '../../core/mp_action.dart';
 import '../../core/value_normalization.dart';
 
 /// Publisher file upload, download, and cancellation actions.
-final class MpFileActions {
-  /// Creates file transfer action helpers.
-  const MpFileActions();
-
+abstract final class MpFile {
   /// Opens the host picker and streams selected files to Publisher API.
-  MpAction upload({
+  static MpAction upload({
     required String endpoint,
     List<String> mimeTypes = const <String>['*/*'],
     List<String> mediaRefs = const <String>[],
@@ -42,7 +39,7 @@ final class MpFileActions {
   );
 
   /// Streams a Publisher API response to an accepted host destination.
-  MpAction download({
+  static MpAction download({
     required String endpoint,
     String method = 'GET',
     Map<String, Object?> request = const <String, Object?>{},
@@ -87,7 +84,7 @@ final class MpFileActions {
   );
 
   /// Cancels an active upload or download owned by this mini-program.
-  MpAction cancel({
+  static MpAction cancel({
     required String transferId,
     String? statusState,
     String? errorState,

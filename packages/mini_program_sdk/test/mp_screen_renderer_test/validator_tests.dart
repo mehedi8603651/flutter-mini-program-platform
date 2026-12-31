@@ -6,10 +6,10 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.page(
-              child: Mp.appBar(
-                title: Mp.text('Home'),
-                actions: <MpNode>[Mp.icon('settings')],
+            'coupon_home': () => MpPage(
+              child: MpAppBar(
+                title: MpText('Home'),
+                actions: <MpNode>[MpIcon('settings')],
               ),
             ),
           },
@@ -26,22 +26,22 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.page(
+            'coupon_home': () => MpPage(
               breakpoints: const MpResponsiveBreakpoints(
                 mediumMinWidth: 640,
                 expandedMinWidth: 960,
               ),
-              child: Mp.constrainedContent(
+              child: MpConstrainedContent(
                 maxWidth: 1080,
-                child: Mp.responsive(
-                  compact: Mp.grid(
+                child: MpResponsive(
+                  compact: MpGrid(
                     columns: 1,
-                    children: <MpNode>[Mp.text('Compact')],
+                    children: <MpNode>[MpText('Compact')],
                   ),
-                  medium: Mp.grid(
+                  medium: MpGrid(
                     minItemWidth: 180,
                     maxColumns: 3,
-                    children: <MpNode>[Mp.text('Medium')],
+                    children: <MpNode>[MpText('Medium')],
                   ),
                 ),
               ),
@@ -60,7 +60,7 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.page(child: Mp.text('Home')),
+            'coupon_home': () => MpPage(child: MpText('Home')),
           },
         ).buildScreensJson()['coupon_home']!,
       );
@@ -86,9 +86,8 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
-              children: <MpNode>[Mp.page(child: Mp.text('Nested'))],
-            ),
+            'coupon_home': () =>
+                MpColumn(children: <MpNode>[MpPage(child: MpText('Nested'))]),
           },
         ).buildScreensJson()['coupon_home']!,
       );
@@ -111,35 +110,35 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.authBuilder(
-                  signedOut: Mp.primaryButton(
+                MpAuthBuilder(
+                  signedOut: MpPrimaryButton(
                     label: 'Sign in',
-                    action: Mp.auth.showEmailAuth(),
+                    onPressed: MpAuth.showEmailAuth(),
                   ),
-                  signedIn: Mp.secondaryButton(
+                  signedIn: MpSecondaryButton(
                     label: 'Sign out',
-                    action: Mp.auth.signOut(),
+                    onPressed: MpAuth.signOut(),
                   ),
                 ),
-                Mp.backendBuilder(
+                MpBackendBuilder(
                   requestId: 'home',
                   endpoint: 'home/bootstrap',
-                  child: Mp.text('{{backend.home.data.title}}'),
+                  child: MpText('{{backend.home.data.title}}'),
                 ),
-                Mp.pagedBackendBuilder(
+                MpPagedBackendBuilder(
                   requestId: 'coupons',
                   endpoint: 'coupons/page',
-                  itemTemplate: Mp.text('{{item.title}}'),
-                  loadMore: Mp.secondaryButton(
+                  itemTemplate: MpText('{{item.title}}'),
+                  loadMore: MpSecondaryButton(
                     label: 'Load more',
-                    action: Mp.backend.loadMore(requestId: 'coupons'),
+                    onPressed: MpBackend.loadMore(requestId: 'coupons'),
                   ),
                 ),
-                Mp.primaryButton(
+                MpPrimaryButton(
                   label: 'Details',
-                  action: Mp.navigation.openScreen('coupon_details'),
+                  onPressed: MpNavigation.openScreen('coupon_details'),
                 ),
               ],
             ),
@@ -157,41 +156,41 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.primaryButton(
+                MpPrimaryButton(
                   label: 'Calculate',
-                  action: Mp.action.sequence(<MpAction>[
-                    Mp.state.setDefault('calc.memory', 0),
-                    Mp.state.appendText('calc.expression', '7'),
-                    Mp.state.increment(
+                  onPressed: MpAction.sequence(<MpAction>[
+                    MpState.setDefault('calc.memory', 0),
+                    MpState.appendText('calc.expression', '7'),
+                    MpState.increment(
                       'calc.memory',
                       by: '{{state.calc.result}}',
                       min: 0,
                     ),
-                    Mp.state.decrement('calc.memory', by: 1),
-                    Mp.state.copy(
+                    MpState.decrement('calc.memory', by: 1),
+                    MpState.copy(
                       from: 'calc.memory',
                       to: 'calc.expression',
                       convertTo: 'text',
                     ),
-                    Mp.state.toggle('calc.scientific'),
-                    Mp.state.patch(
+                    MpState.toggle('calc.scientific'),
+                    MpState.patch(
                       const <String, Object?>{'calc.ready': true},
                       remove: const <String>['calc.stale'],
                     ),
-                    Mp.math.evaluate(
+                    MpMath.evaluate(
                       expression: '{{state.calc.expression}}',
                       targetState: 'calc.result',
                       errorState: 'calc.error',
                     ),
-                    Mp.state.listPrepend(
+                    MpState.listPrepend(
                       'calc.history',
                       '{{state.calc.result}}',
                       maxItems: 50,
                     ),
-                    Mp.cache.info(targetState: 'calc.cache_info'),
-                    Mp.location.getCurrent(
+                    MpCache.info(targetState: 'calc.cache_info'),
+                    MpLocation.getCurrent(
                       timeout: const Duration(seconds: 10),
                       targetState: 'location.current',
                       statusState: 'location.status',
@@ -200,15 +199,13 @@ void _mpScreenValidatorTests() {
                     ),
                   ]),
                 ),
-                Mp.initialize(
-                  actions: <MpAction>[
-                    Mp.state.setDefault('screen.ready', true),
-                  ],
+                MpInitialize(
+                  actions: <MpAction>[MpState.setDefault('screen.ready', true)],
                   statusState: 'screen.status',
                   errorState: 'screen.error',
-                  child: Mp.stateScope(
+                  child: MpStateScope(
                     prefix: 'screen.form',
-                    child: Mp.text('Initialized'),
+                    child: MpText('Initialized'),
                   ),
                 ),
               ],
@@ -255,12 +252,12 @@ void _mpScreenValidatorTests() {
       final valid = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.qr.generate(value: '{{state.qr.value}}'),
-                Mp.primaryButton(
+                MpQr.generate(value: '{{state.qr.value}}'),
+                MpPrimaryButton(
                   label: 'Scan',
-                  action: Mp.qr.scan(targetState: 'qr.result'),
+                  onPressed: MpQr.scan(targetState: 'qr.result'),
                 ),
               ],
             ),
@@ -302,9 +299,9 @@ void _mpScreenValidatorTests() {
       final valid = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.primaryButton(
+            'coupon_home': () => MpPrimaryButton(
               label: 'Share',
-              action: Mp.share.open(
+              onPressed: MpShare.open(
                 text: '{{state.note.text}}',
                 url: '{{state.note.url}}',
                 mediaRefs: '{{state.note.media_refs}}',
@@ -345,20 +342,20 @@ void _mpScreenValidatorTests() {
       final valid = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.primaryButton(
+            'coupon_home': () => MpPrimaryButton(
               label: 'Files',
-              action: Mp.action.sequence(<MpAction>[
-                Mp.file.upload(
+              onPressed: MpAction.sequence(<MpAction>[
+                MpFile.upload(
                   endpoint: 'files/upload',
                   progressState: 'files.progress',
                   targetState: 'files.upload',
                 ),
-                Mp.file.download(
+                MpFile.download(
                   endpoint: 'files/download',
                   progressState: 'files.progress',
                   targetState: 'files.download',
                 ),
-                Mp.file.cancel(
+                MpFile.cancel(
                   transferId: '{{state.files.progress.transferId}}',
                 ),
               ]),
@@ -402,20 +399,20 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.timer.countdown(
+            'coupon_home': () => MpTimer.countdown(
               duration: const Duration(seconds: 10),
               running: '{{state.screen.running}}',
               restartToken: '{{state.screen.content_id}}',
               remainingState: 'screen.remaining',
-              onComplete: Mp.action.ifElse(
+              onComplete: MpAction.ifElse(
                 condition: '{{state.screen.should_advance}}',
-                thenAction: Mp.state.set('screen.status', 'advanced'),
-                elseAction: Mp.state.set('screen.status', 'expired'),
+                thenAction: MpState.set('screen.status', 'advanced'),
+                elseAction: MpState.set('screen.status', 'expired'),
               ),
-              child: Mp.condition(
+              child: MpCondition(
                 condition: '{{state.screen.ready}}',
-                whenTrue: Mp.text('Ready'),
-                whenFalse: Mp.text('Waiting'),
+                whenTrue: MpText('Ready'),
+                whenFalse: MpText('Waiting'),
               ),
             ),
           },
@@ -432,16 +429,16 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.actionScope(
+            'coupon_home': () => MpActionScope(
               actions: <String, MpAction>{
-                'nextStep': Mp.action.sequence(<MpAction>[
-                  Mp.state.increment('flow.step'),
-                  Mp.state.set('flow.snapshot', '{{state.flow.step}}'),
+                'nextStep': MpAction.sequence(<MpAction>[
+                  MpState.increment('flow.step'),
+                  MpState.set('flow.snapshot', '{{state.flow.step}}'),
                 ]),
               },
-              child: Mp.button(
+              child: MpButton(
                 label: 'Next',
-                action: Mp.action.call('nextStep'),
+                onPressed: MpAction.call('nextStep'),
               ),
             ),
           },
@@ -458,21 +455,21 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.refreshIndicator(
-              action: Mp.action.call('refreshData'),
-              child: Mp.actionScope(
+            'coupon_home': () => MpRefreshIndicator(
+              action: MpAction.call('refreshData'),
+              child: MpActionScope(
                 actions: <String, MpAction>{
-                  'refreshData': Mp.data.loadJsonAsset(
+                  'refreshData': MpData.loadJsonAsset(
                     id: 'locations',
                     asset: 'data/locations.json',
                     statusState: 'location.status',
                   ),
                 },
-                child: Mp.column(
+                child: MpColumn(
                   children: <MpNode>[
-                    Mp.searchField(
+                    MpSearchField(
                       stateKey: 'location.query',
-                      onChanged: Mp.data.search(
+                      onChanged: MpData.search(
                         resourceId: 'locations',
                         query: '{{state.location.query}}',
                         fields: const <String>['name', 'district.name'],
@@ -480,22 +477,22 @@ void _mpScreenValidatorTests() {
                         targetState: 'location.results',
                       ),
                     ),
-                    Mp.listView(
+                    MpListView(
                       direction: 'horizontal',
                       height: 100,
-                      children: <MpNode>[Mp.text('Today'), Mp.text('Tomorrow')],
+                      children: <MpNode>[MpText('Today'), MpText('Tomorrow')],
                     ),
-                    Mp.repeat(
+                    MpRepeat(
                       source: '{{state.forecast.hourly}}',
                       direction: 'horizontal',
                       height: 120,
-                      itemTemplate: Mp.text('{{item.timeLabel}}'),
+                      itemTemplate: MpText('{{item.timeLabel}}'),
                     ),
-                    Mp.lineChart(
+                    MpLineChart(
                       source: '{{state.forecast.hourly}}',
                       valueField: 'temperature',
                       labelField: 'timeLabel',
-                      empty: Mp.emptyState(title: 'No chart data'),
+                      empty: MpEmptyState(title: 'No chart data'),
                     ),
                   ],
                 ),
@@ -515,11 +512,11 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.refreshIndicator(
-                  action: Mp.state.set('refresh.done', true),
-                  child: Mp.text('Nested'),
+                MpRefreshIndicator(
+                  action: MpState.set('refresh.done', true),
+                  child: MpText('Nested'),
                 ),
               ],
             ),
@@ -800,16 +797,16 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.form(
+            'coupon_home': () => MpForm(
               children: <MpNode>[
-                Mp.textInput(
+                MpTextInput(
                   name: 'full_name',
                   label: 'Full name',
                   required: true,
                   minLength: 2,
                 ),
-                Mp.textArea(name: 'essay', label: 'Essay', maxLength: 500),
-                Mp.dropdown(
+                MpTextArea(name: 'essay', label: 'Essay', maxLength: 500),
+                MpDropdown(
                   name: 'program',
                   label: 'Program',
                   options: const <MpOption>[
@@ -817,7 +814,7 @@ void _mpScreenValidatorTests() {
                     MpOption(value: 'arts', label: 'Arts'),
                   ],
                 ),
-                Mp.radioGroup(
+                MpRadioGroup(
                   name: 'level',
                   label: 'Level',
                   options: const <MpOption>[
@@ -826,16 +823,19 @@ void _mpScreenValidatorTests() {
                   ],
                   required: true,
                 ),
-                Mp.checkbox(
+                MpCheckbox(
                   name: 'terms',
                   label: 'I confirm',
                   requiredTrue: true,
                 ),
-                Mp.formSubmit(
+                MpFormSubmit(
                   label: 'Submit',
                   endpoint: 'applications/submit',
-                  onSuccess: Mp.toast(message: 'Submitted', durationMs: 1),
-                  onError: Mp.dialog(message: 'Failed'),
+                  onSuccess: MpAction.toast(
+                    message: 'Submitted',
+                    durationMs: 1,
+                  ),
+                  onError: MpDialog.show(message: 'Failed'),
                 ),
               ],
             ),
@@ -853,19 +853,19 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.stateBuilder(
+                MpStateBuilder(
                   keys: const <String>['count'],
-                  child: Mp.text('Count: {{state.count}}'),
+                  child: MpText('Count: {{state.count}}'),
                 ),
-                Mp.primaryButton(
+                MpPrimaryButton(
                   label: 'Increment',
-                  action: Mp.state.increment('count'),
+                  onPressed: MpState.increment('count'),
                 ),
-                Mp.secondaryButton(
+                MpSecondaryButton(
                   label: 'Detail',
-                  action: Mp.router.push(
+                  onPressed: MpRouter.push(
                     'coupon_detail',
                     params: const <String, Object?>{'productId': 'p1'},
                   ),
@@ -886,37 +886,37 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.padding(all: 12, child: Mp.text('Padded')),
-                Mp.container(
+                MpPadding(all: 12, child: MpText('Padded')),
+                MpContainer(
                   paddingAll: 8,
                   backgroundColor: '#FFFFFFFF',
                   borderColor: '#E5E7EB',
                   borderWidth: 1,
                   borderRadius: 8,
-                  child: Mp.text('Box'),
+                  child: MpText('Box'),
                 ),
-                Mp.scrollView(
+                MpScrollView(
                   paddingVertical: 4,
-                  child: Mp.column(children: <MpNode>[Mp.text('Scrollable')]),
+                  child: MpColumn(children: <MpNode>[MpText('Scrollable')]),
                 ),
-                Mp.divider(),
-                Mp.icon('settings', semanticLabel: 'Settings'),
-                Mp.listTile(
+                MpDivider(),
+                MpIcon('settings', semanticLabel: 'Settings'),
+                MpListTile(
                   title: 'Profile',
                   subtitle: 'Manage account',
                   leadingIcon: 'person',
                   badge: 'New',
-                  action: Mp.state.set('selected.profile', true),
+                  action: MpState.set('selected.profile', true),
                 ),
-                Mp.chip(
+                MpChip(
                   label: 'Featured',
                   tone: 'success',
                   leadingIcon: 'star',
-                  action: Mp.state.set('filter.featured', true),
+                  action: MpState.set('filter.featured', true),
                 ),
-                Mp.badge(label: 'Beta', tone: 'warning'),
+                MpBadge(label: 'Beta', tone: 'warning'),
               ],
             ),
           },
@@ -933,28 +933,28 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.alert(title: 'Heads up', message: 'Review settings'),
-                Mp.avatar(initials: 'MH', semanticLabel: 'Mehedi'),
-                Mp.grid(children: <MpNode>[Mp.text('One'), Mp.text('Two')]),
-                Mp.wrap(
+                MpAlert(title: 'Heads up', message: 'Review settings'),
+                MpAvatar(initials: 'MH', semanticLabel: 'Mehedi'),
+                MpGrid(children: <MpNode>[MpText('One'), MpText('Two')]),
+                MpWrap(
                   children: <MpNode>[
-                    Mp.chip(label: 'Fast'),
-                    Mp.badge(label: 'New'),
+                    MpChip(label: 'Fast'),
+                    MpBadge(label: 'New'),
                   ],
                 ),
-                Mp.progress(value: 0.4, label: 'Loading'),
-                Mp.emptyState(
+                MpProgress(value: 0.4, label: 'Loading'),
+                MpEmptyState(
                   title: 'No coupons',
                   actionLabel: 'Retry',
-                  action: Mp.state.set('empty.retry', true),
+                  action: MpState.set('empty.retry', true),
                 ),
-                Mp.section(
+                MpSection(
                   title: 'Featured',
-                  child: Mp.text('Section body'),
+                  child: MpText('Section body'),
                   actionLabel: 'View all',
-                  action: Mp.state.set('section.more', true),
+                  action: MpState.set('section.more', true),
                 ),
               ],
             ),
@@ -972,23 +972,23 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.align(alignment: 'bottomRight', child: Mp.text('Aligned')),
-                Mp.center(child: Mp.text('Centered')),
-                Mp.row(
+                MpAlign(alignment: 'bottomRight', child: MpText('Aligned')),
+                MpCenter(child: MpText('Centered')),
+                MpRow(
                   children: <MpNode>[
-                    Mp.text('Left'),
-                    Mp.spacer(flex: 2),
-                    Mp.text('Right'),
+                    MpText('Left'),
+                    MpSpacer(flex: 2),
+                    MpText('Right'),
                   ],
                 ),
-                Mp.listView(
+                MpListView(
                   spacing: 6,
                   paddingVertical: 4,
-                  children: <MpNode>[Mp.text('One'), Mp.text('Two')],
+                  children: <MpNode>[MpText('One'), MpText('Two')],
                 ),
-                Mp.safeArea(left: false, bottom: false, child: Mp.text('Safe')),
+                MpSafeArea(left: false, bottom: false, child: MpText('Safe')),
               ],
             ),
           },
@@ -1005,28 +1005,28 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.visibility(
+                MpVisibility(
                   visible: false,
                   maintainSize: true,
-                  child: Mp.text('Hidden'),
+                  child: MpText('Hidden'),
                 ),
-                Mp.opacity(opacity: 0.5, child: Mp.text('Faded')),
-                Mp.aspectRatio(aspectRatio: 2, child: Mp.text('Ratio')),
-                Mp.stack(
+                MpOpacity(opacity: 0.5, child: MpText('Faded')),
+                MpAspectRatio(aspectRatio: 2, child: MpText('Ratio')),
+                MpStack(
                   alignment: 'bottomRight',
                   clip: false,
                   children: <MpNode>[
-                    Mp.text('Base'),
-                    Mp.positioned(
+                    MpText('Base'),
+                    MpPositioned(
                       top: 8,
                       right: 8,
-                      child: Mp.badge(label: 'New'),
+                      child: MpBadge(label: 'New'),
                     ),
                   ],
                 ),
-                Mp.positioned(top: 4, child: Mp.text('Fallback')),
+                MpPositioned(top: 4, child: MpText('Fallback')),
               ],
             ),
           },
@@ -1043,19 +1043,19 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.row(
+                MpRow(
                   children: <MpNode>[
-                    Mp.expanded(flex: 2, child: Mp.text('Expanded')),
-                    Mp.flexible(
+                    MpExpanded(flex: 2, child: MpText('Expanded')),
+                    MpFlexible(
                       flex: 3,
                       fit: 'tight',
-                      child: Mp.text('Flexible'),
+                      child: MpText('Flexible'),
                     ),
                   ],
                 ),
-                Mp.flexible(child: Mp.text('Fallback')),
+                MpFlexible(child: MpText('Fallback')),
               ],
             ),
           },
@@ -1072,24 +1072,24 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.text(
+                MpText(
                   'বাংলা লেখা এখানে',
-                  size: 16,
+                  fontSize: 16,
                   color: '#111827',
-                  weight: 'semibold',
-                  align: 'center',
+                  weight: MpFontWeight.semibold,
+                  align: MpTextAlign.center,
                   maxLines: 2,
-                  overflow: 'ellipsis',
+                  overflow: MpTextOverflow.ellipsis,
                   lineHeight: 1.4,
                   locale: 'bn',
                   variant: 'title',
                 ),
-                Mp.heading(
+                MpHeading(
                   'مرحبا',
                   level: 2,
-                  textDirection: 'auto',
+                  textDirection: MpTextDirection.auto,
                   variant: 'section_title',
                 ),
               ],
@@ -1108,7 +1108,7 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.theme(
+            'coupon_home': () => MpTheme(
               colors: const <String, String>{
                 'text': '#111827',
                 'accent': '#2563EB',
@@ -1127,10 +1127,10 @@ void _mpScreenValidatorTests() {
                   'color': '#6B7280',
                 },
               },
-              child: Mp.column(
+              child: MpColumn(
                 children: <MpNode>[
-                  Mp.text('Theme title', variant: 'title'),
-                  Mp.heading('Theme caption', level: 4, variant: 'caption'),
+                  MpText('Theme title', variant: 'title'),
+                  MpHeading('Theme caption', level: 4, variant: 'caption'),
                 ],
               ),
             ),
@@ -1150,26 +1150,26 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.image(
+                MpImage(
                   src: 'https://example.com/a.png',
                   headers: const <String, String>{'x-image': 'product'},
                   semanticLabel: 'Product image',
                   width: 120,
                   height: 120,
                 ),
-                Mp.image(
+                MpImage(
                   src: 'assets/logo.png',
                   source: MpImageSource.asset,
                   fit: MpImageFit.contain,
                   alt: 'Logo asset',
                 ),
-                Mp.image(
+                MpImage(
                   src: base64Image,
                   source: MpImageSource.base64,
-                  placeholder: Mp.text('Loading image...'),
-                  error: Mp.text('Image failed'),
+                  placeholder: MpText('Loading image...'),
+                  error: MpText('Image failed'),
                   fadeInDuration: const Duration(milliseconds: 80),
                 ),
               ],
@@ -1188,14 +1188,14 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.skeleton.box(),
-                Mp.skeleton.box(width: 120, height: 120),
-                Mp.skeleton.text(width: 200),
-                Mp.skeleton.circle(size: 48),
-                Mp.skeleton.card(width: 320),
-                Mp.skeleton.list(count: 5),
+                MpSkeleton.box(),
+                MpSkeleton.box(width: 120, height: 120),
+                MpSkeleton.text(width: 200),
+                MpSkeleton.circle(size: 48),
+                MpSkeleton.card(width: 320),
+                MpSkeleton.list(count: 5),
               ],
             ),
           },
@@ -1211,15 +1211,15 @@ void _mpScreenValidatorTests() {
     test('accepts author-generated lazy section JSON', () {
       final screen = _lazySectionScreen(
         id: 'home_products',
-        placeholder: Mp.skeleton.list(count: 3),
-        error: Mp.text('Failed to load products'),
+        placeholder: MpSkeleton.list(count: 3),
+        error: MpText('Failed to load products'),
         cacheKey: 'products_page_1',
         targetState: 'products',
         statusState: 'products_lazy_status',
         ttl: const Duration(days: 1),
         retry: 1,
         actions: <MpAction>[
-          Mp.backend.query(requestId: 'products_query', endpoint: '/products'),
+          MpBackend.query(requestId: 'products_query', endpoint: '/products'),
         ],
       );
 
@@ -1242,16 +1242,16 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.stateBuilder(
+            'coupon_home': () => MpStateBuilder(
               keys: const <String>['area.results'],
-              child: Mp.repeat(
+              child: MpRepeat(
                 source: '{{state.area.results.items}}',
-                itemTemplate: Mp.listTile(
+                itemTemplate: MpListTile(
                   title: '{{index}}. {{item.name}}',
                   subtitle: '{{item.lat}}, {{item.lon}}',
                 ),
-                empty: Mp.emptyState(title: 'No area found'),
-                separator: Mp.divider(spacing: 0),
+                empty: MpEmptyState(title: 'No area found'),
+                separator: MpDivider(spacing: 0),
                 limit: 20,
               ),
             ),
@@ -1269,7 +1269,7 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.searchInput(
+            'coupon_home': () => MpSearchInput(
               stateKey: 'area.query',
               targetState: 'area.results',
               statusState: 'area.search_status',
@@ -1293,20 +1293,20 @@ void _mpScreenValidatorTests() {
       final screen = _jsonMap(
         MpProgram(
           screens: <String, MpScreenBuilder>{
-            'coupon_home': () => Mp.column(
+            'coupon_home': () => MpColumn(
               children: <MpNode>[
-                Mp.secondaryButton(
+                MpSecondaryButton(
                   label: 'Clear',
-                  action: Mp.search.clear(
+                  onPressed: MpSearch.clear(
                     queryState: 'area.query',
                     targetState: 'area.results',
                     statusState: 'area.search_status',
                     errorState: 'area.search_error',
                   ),
                 ),
-                Mp.secondaryButton(
+                MpSecondaryButton(
                   label: 'Refresh',
-                  action: Mp.search.refresh(
+                  onPressed: MpSearch.refresh(
                     queryState: 'area.query',
                     targetState: 'area.results',
                     statusState: 'area.search_status',
@@ -1314,9 +1314,9 @@ void _mpScreenValidatorTests() {
                     endpoint: '/areas/search',
                   ),
                 ),
-                Mp.secondaryButton(
+                MpSecondaryButton(
                   label: 'Load more',
-                  action: Mp.search.loadMore(
+                  onPressed: MpSearch.loadMore(
                     queryState: 'area.query',
                     targetState: 'area.results',
                     statusState: 'area.search_status',

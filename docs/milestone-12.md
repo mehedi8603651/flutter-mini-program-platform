@@ -41,16 +41,16 @@ class Quantity extends MpCubit {
 
 MpNode quantityPage() {
   final quantity = Quantity();
-  return Mp.page(
-    child: quantity.mount(Mp.column(children: [
-      quantity.count.watch(Mp.text(quantity.count.bind())),
-      Mp.button(label: 'Add', action: quantity.increment()),
+  return MpPage(
+    child: quantity.mount(MpColumn(children: [
+      quantity.count.watch(MpText(quantity.count.bind())),
+      MpButton(label: 'Add', onPressed: quantity.increment()),
     ])),
   );
 }
 ```
 
-Keep Mp.page at the screen root. Mount a controller around its content so registered defaults apply once without overwriting existing values. A late field registers when the authoring code first reads it. Access each required field while constructing the child. Build a new controller per definition for deterministic registration. Watch only fields used by that subtree.
+Keep MpPage at the screen root. Mount a controller around its content so registered defaults apply once without overwriting existing values. A late field registers when the authoring code first reads it. Access each required field while constructing the child. Build a new controller per definition for deterministic registration. Watch only fields used by that subtree.
 
 MpStateField supports set, reset, remove and assign. Use assign with a selector's value to copy a scalar at execution time. Arithmetic accepts one finite literal operand per assignment. Comparisons use equals, > or < and target Boolean fields. Split multi-step computations into separate actions. Binding strings are resolved at runtime. A generic annotation on a backend selector cannot guarantee the server's response type. Validate data on the publisher server. The runtime rejects invalid computed assignments before changing the store.
 

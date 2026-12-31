@@ -56,13 +56,13 @@ void main() {
       expect(program, contains("screenId: 'mp_coupon_center_home'"));
       expect(program, contains("screenId: 'mp_coupon_center_details'"));
       expect(buildScript, contains('writeMpBuildOutput(miniProgram'));
-      expect(home, contains('Mp.backendBuilder('));
+      expect(home, contains('MpBackendBuilder('));
       expect(home, contains("endpoint: 'home/bootstrap'"));
-      expect(home, contains('Mp.pagedBackendBuilder('));
+      expect(home, contains('MpPagedBackendBuilder('));
       expect(home, contains("endpoint: 'coupons/page'"));
-      expect(home, contains('Mp.backend.loadMore('));
-      expect(home, contains('Mp.authBuilder('));
-      expect(home, contains("Mp.router.pushNamed('details')"));
+      expect(home, contains('MpBackend.loadMore('));
+      expect(home, contains('MpAuthBuilder('));
+      expect(home, contains("MpRouter.pushNamed('details')"));
       expect(gitignore, contains('mp/.build/'));
       expect(
         await File(

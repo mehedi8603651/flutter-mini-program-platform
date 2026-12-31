@@ -260,9 +260,9 @@ packages/mini_program_ui/
 |-- lib/
 |   |-- mini_program_ui.dart                    # Only supported public import for mini-program authors
 |   `-- src/
-|       |-- mp.dart                             # Stable `Mp` facade; signatures, docs, delegation, compatibility exports only
+|       |-- mp.dart                             # Public widget constructors and feature exports
 |       |-- core/                               # Feature-independent serializable values and validation primitives
-|       |   |-- mp_action.dart                  # Serializable action descriptor
+|       |   |-- mp_action.dart                  # Action descriptors, composition and toast
 |       |   |-- mp_node.dart                    # Serializable widget-node descriptor
 |       |   |-- mp_json.dart                    # Deterministic JSON normalization
 |       |   |-- authoring_validation.dart       # Shared strings, keys, paths, and collection validation
@@ -301,8 +301,6 @@ packages/mini_program_ui/
 |       |   |-- lazy/                           # Lazy section/chunk models and builders
 |       |   |-- skeleton/                       # Skeleton models and builders
 |       |   |-- theme/                          # Lightweight theme node
-|       |   |-- feedback/                       # Toast and dialog actions
-|       |   `-- composition/                    # Sequence, conditional, and scoped action calls
 |-- test/
 |   |-- core/                                   # Dependency boundaries and core behavior
 |   |-- program/                                # Program/build-output behavior
@@ -314,7 +312,7 @@ packages/mini_program_ui/
 `-- analysis_options.yaml                       # Package analyzer configuration
 ```
 
-When adding an authoring API, keep `mp.dart` limited to its public signature and delegation. Put implementation and feature-specific validation under the owning feature, reuse `core` only for truly cross-feature rules, emit explicit JSON, and add deterministic serialization tests. Features may depend on core and local public models but must never import the `Mp` facade. Do not import Flutter or duplicate runtime behavior here.
+When adding an authoring API, keep `mp.dart` limited to its public signature and delegation. Put implementation and feature-specific validation under the owning feature, reuse `core` only for truly cross-feature rules, emit explicit JSON, and add deterministic serialization tests. Features may depend on core and local public models but must never import the widget library. Do not import Flutter or duplicate runtime behavior here.
 
 ### `packages/mini_program_sdk`
 
@@ -425,7 +423,7 @@ packages/mini_program_sdk/
 |   |   |   |-- limits.dart                     # UTF-8 byte, recursive entry, value-size, and depth enforcement
 |   |   |   `-- models.dart                     # Private branch metrics and batch checkpoints
 |   |   `-- router/
-|   |       `-- router.dart                     # MpRouter public callback typedefs and forwarding facade
+|   |       `-- router.dart                     # MpRuntimeRouter public callback typedefs and forwarding facade
 |   |-- cache/
 |   |   |-- mini_program_cache_bundle.dart      # Host-selected delivery/runtime cache composition
 |   |   |-- manifest_cache.dart                 # Public compatibility barrel for manifest cache APIs
@@ -645,7 +643,7 @@ packages/mini_program_sdk/
 
 `ManifestLoader` uses one private Dart `part` library rooted at `manifest_loader.dart`. Keep the public loader signatures, constructor, result-type APIs, imports, and part registry stable; orchestration, result implementations, manifest acceptance, optional Publisher API contract loading, cache reads/writes, stale fallback, and private load results belong in `delivery_loading/`. Runtime order is compatibility-sensitive: load the manifest, validate SDK/capabilities/feature flags, load the entry screen, then load the optional Publisher API contract. Preserve cache write/remove order, retryable error classification, maximum stale-age checks, warning/error payloads, structured failure details, and the rule that Publisher API connectivity failures do not fail static app loading.
 
-Live state and routing use one private Dart `part` library rooted at `state/mp_state.dart`. Keep `MpStore`, `MpStateManager`, `MiniProgramLiveStatePolicy`, `MiniProgramStateLimitException`, `validateStateKey`, router typedefs, and `MpRouter` available through the existing public SDK barrel. State values must remain JSON-safe and defensively cloned; reads inside a batch must observe staged writes; nested batches must commit once or roll back as one unit; related-path watchers must notify once after the outer commit; policy and quota failures must preserve prior state and stable details. Preserve UTF-8 JSON byte accounting, recursive entry/depth rules, secret-like key blocking, dispose behavior, and exact router argument/result/request-ID forwarding.
+Live state and routing use one private Dart `part` library rooted at `state/mp_state.dart`. Keep `MpStore`, `MpStateManager`, `MiniProgramLiveStatePolicy`, `MiniProgramStateLimitException`, `validateStateKey`, router typedefs, and `MpRuntimeRouter` available through the existing public SDK barrel. State values must remain JSON-safe and defensively cloned; reads inside a batch must observe staged writes; nested batches must commit once or roll back as one unit; related-path watchers must notify once after the outer commit; policy and quota failures must preserve prior state and stable details. Preserve UTF-8 JSON byte accounting, recursive entry/depth rules, secret-like key blocking, dispose behavior, and exact router argument/result/request-ID forwarding.
 
 Runtime cache uses one private Dart `part` library rooted at `cache/runtime_cache.dart`. Keep all public cache enums, models, store interfaces, `MiniProgramCacheManager`, and `MiniProgramAppCache` available through the existing barrel. Public manager operations must remain real class members because hosts may subclass and override lifecycle or cleanup behavior; internal orchestration must call those public methods where the previous implementation did. Preserve namespaced keys, injected-clock TTL behavior, stored-null versus missing semantics, policy memory, metadata timestamps, cleanup order by priority then bucket then access time, and host-pinned protection. Mini-program app caches must never expose session or host-pinned writes, disabled buckets must fail before access, and usage JSON must hide session entries and host-pinned bytes.
 
@@ -1270,7 +1268,7 @@ mini_programs/<project>/
 |-- pubspec.yaml                                # Authoring dependency, normally `mini_program_ui`
 |-- mp/
 |   |-- program.dart                            # Program/screen registry used by the build script
-|   |-- screens/*.dart                          # Maintained screen definitions using `Mp.*`
+|   |-- screens/*.dart                          # Maintained screen definitions using widget constructors
 |   `-- .build/                                 # Generated development JSON; ignored and safe to rebuild
 |-- tool/build_mp.dart                          # Project build entry that writes deterministic screens
 `-- README.md                                   # Example-specific run and behavior notes
@@ -1558,114 +1556,111 @@ Rules:
 
 ### Current Widget Catalog
 
-The authoring API currently maps to 75 unique SDK runtime node types. There are
-82 distinct public constructors when the five `Mp.skeleton` variants and four
-`Mp.floatingActionButton` variants are counted separately, and 84 public builder
-entry points when the two aliases are also counted. Actions such as
-`Mp.state.*`, `Mp.math.*`, `Mp.cache.*`,
-`Mp.location.*`, `Mp.file.*`, `Mp.camera.*`, `Mp.flashlight.*`, and
-`Mp.qr.scan`, `Mp.audio.*`, and `Mp.video.*` are not widgets and are excluded
+See [the generated API index](docs/api/widgets.json) for the current public widget constructors and builders. Actions such as
+`MpState.*`, `MpMath.*`, `MpCache.*`,
+`MpLocation.*`, `MpFile.*`, `MpCamera.*`, `MpFlashlight.*`, and
+`MpQr.scan`, `MpAudio.*`, and `MpVideo.*` are not widgets and are excluded
 from these totals.
 
 Layout and structure:
 
-- `Mp.page`: owns a screen's safe area and background without legacy outer padding; it is valid only at the root.
-- `Mp.responsive`: selects compact, medium, or expanded content from local available width and inherited page breakpoints.
-- `Mp.constrainedContent`: centers content under a maximum logical width with bounded horizontal padding.
-- `Mp.appBar`: renders a standalone Material app bar with custom title/leading/action slots, colors, alignment, sizing, spacing, and elevation; mini-programs own its UI.
-- `Mp.column`: lays out children vertically in source order.
-- `Mp.row`: lays out children horizontally in source order.
-- `Mp.sizedBox`: reserves a validated fixed width, height, or both.
-- `Mp.padding`: adds explicit edge insets around one child.
-- `Mp.align`: positions one child using a supported alignment value.
-- `Mp.center`: centers one child; it is the concise form of centered alignment.
-- `Mp.spacer`: consumes remaining flex space inside a bounded row or column.
-- `Mp.expanded`: makes a child fill its assigned remaining flex space.
-- `Mp.flexible`: gives a child flexible space with a configurable flex and fit.
-- `Mp.container`: applies sizing, padding, color, border, and radius to one child.
-- `Mp.scrollView`: creates a one-child scrolling viewport for general content.
-- `Mp.listView`: renders static children in a vertical or fixed-height horizontal scrolling list.
-- `Mp.safeArea`: keeps one child clear of host display cutouts and system insets.
-- `Mp.visibility`: shows or hides one child with optional layout-size and state preservation.
-- `Mp.opacity`: paints one child with validated alpha without changing its layout.
-- `Mp.aspectRatio`: constrains one child to a stable width-to-height ratio.
-- `Mp.stack`: overlays children in paint order.
-- `Mp.positioned`: places a child by stack edges; it is meaningful as a direct stack child.
-- `Mp.divider`: draws a horizontal separator with configurable thickness and color.
-- `Mp.grid`: lays out static children with fixed columns or bounded adaptive columns derived from minimum item width.
-- `Mp.wrap`: flows children onto additional horizontal or vertical runs when space is exhausted.
-- `Mp.card`: gives one child the platform's standard framed card treatment.
-- `Mp.section`: groups a title, optional subtitle/action, and one content child.
-- `Mp.theme`: applies lightweight mini-program color and typography tokens to a subtree.
+- `MpPage`: owns a screen's safe area and background without legacy outer padding; it is valid only at the root.
+- `MpResponsive`: selects compact, medium, or expanded content from local available width and inherited page breakpoints.
+- `MpConstrainedContent`: centers content under a maximum logical width with bounded horizontal padding.
+- `MpAppBar`: renders a standalone Material app bar with custom title/leading/action slots, colors, alignment, sizing, spacing, and elevation; mini-programs own its UI.
+- `MpColumn`: lays out children vertically in source order.
+- `MpRow`: lays out children horizontally in source order.
+- `MpSizedBox`: reserves a validated fixed width, height, or both.
+- `MpPadding`: adds explicit edge insets around one child.
+- `MpAlign`: positions one child using a supported alignment value.
+- `MpCenter`: centers one child; it is the concise form of centered alignment.
+- `MpSpacer`: consumes remaining flex space inside a bounded row or column.
+- `MpExpanded`: makes a child fill its assigned remaining flex space.
+- `MpFlexible`: gives a child flexible space with a configurable flex and fit.
+- `MpContainer`: applies sizing, padding, color, border, and radius to one child.
+- `MpScrollView`: creates a one-child scrolling viewport for general content.
+- `MpListView`: renders static children in a vertical or fixed-height horizontal scrolling list.
+- `MpSafeArea`: keeps one child clear of host display cutouts and system insets.
+- `MpVisibility`: shows or hides one child with optional layout-size and state preservation.
+- `MpOpacity`: paints one child with validated alpha without changing its layout.
+- `MpAspectRatio`: constrains one child to a stable width-to-height ratio.
+- `MpStack`: overlays children in paint order.
+- `MpPositioned`: places a child by stack edges; it is meaningful as a direct stack child.
+- `MpDivider`: draws a horizontal separator with configurable thickness and color.
+- `MpGrid`: lays out static children with fixed columns or bounded adaptive columns derived from minimum item width.
+- `MpWrap`: flows children onto additional horizontal or vertical runs when space is exhausted.
+- `MpCard`: gives one child the platform's standard framed card treatment.
+- `MpSection`: groups a title, optional subtitle/action, and one content child.
+- `MpTheme`: applies lightweight mini-program color and typography tokens to a subtree.
 
 Display and visualization:
 
-- `Mp.text` and `Mp.heading` share responsive typography, optional bounded auto-sizing and expansion. See docs/typography.md and SDK widgets/typography.dart.
-- `Mp.richText` uses the same paragraph layout controls and supports nested spans with a shared count, depth and text budget.
-- `Mp.heading`: renders hierarchy-aware heading text with supported heading styling.
-- `Mp.image`: renders a validated image source with optional placeholder and error nodes.
-- `Mp.icon`: renders a supported named icon with semantic and visual options.
-- `Mp.avatar`: renders a compact person/entity image or fallback identity presentation.
-- `Mp.alert`: renders a tone-aware inline status or warning message.
-- `Mp.progress`: renders bounded linear progress from a required value and maximum.
-- `Mp.emptyState`: renders a standardized no-data/error-style message with optional action.
-- `Mp.chip`: renders a compact label that may optionally dispatch an action.
-- `Mp.badge`: renders a small tone-aware status label.
-- `Mp.lineChart`: renders one ordinal numeric series from bound data with points, grid, area, labels, and tooltips.
-- `Mp.videoView`: renders one policy-controlled inline video surface whose source is an artifact asset or accepted Publisher API route.
-- `Mp.skeleton.box`: renders a rectangular loading placeholder.
-- `Mp.skeleton.text`: renders a text-line loading placeholder.
-- `Mp.skeleton.circle`: renders a circular loading placeholder.
-- `Mp.skeleton.card`: renders a card-sized loading placeholder.
-- `Mp.skeleton.list`: renders a repeated list of loading placeholders.
+- `MpText` and `MpHeading` share responsive typography, optional bounded auto-sizing and expansion. See docs/typography.md and SDK widgets/typography.dart.
+- `MpRichText` uses the same paragraph layout controls and supports nested spans with a shared count, depth and text budget.
+- `MpHeading`: renders hierarchy-aware heading text with supported heading styling.
+- `MpImage`: renders a validated image source with optional placeholder and error nodes.
+- `MpIcon`: renders a supported named icon with semantic and visual options.
+- `MpAvatar`: renders a compact person/entity image or fallback identity presentation.
+- `MpAlert`: renders a tone-aware inline status or warning message.
+- `MpProgress`: renders bounded linear progress from a required value and maximum.
+- `MpEmptyState`: renders a standardized no-data/error-style message with optional action.
+- `MpChip`: renders a compact label that may optionally dispatch an action.
+- `MpBadge`: renders a small tone-aware status label.
+- `MpLineChart`: renders one ordinal numeric series from bound data with points, grid, area, labels, and tooltips.
+- `MpVideoView`: renders one policy-controlled inline video surface whose source is an artifact asset or accepted Publisher API route.
+- `MpSkeleton.box`: renders a rectangular loading placeholder.
+- `MpSkeleton.text`: renders a text-line loading placeholder.
+- `MpSkeleton.circle`: renders a circular loading placeholder.
+- `MpSkeleton.card`: renders a card-sized loading placeholder.
+- `MpSkeleton.list`: renders a repeated list of loading placeholders.
 
 Inputs and controls:
 
-- `Mp.primaryButton`: renders the standard high-emphasis command button.
-- `Mp.secondaryButton`: renders the standard lower-emphasis command button.
-- `Mp.button`: renders a fully styled text command button with stable dimensions.
-- `Mp.iconButton`: renders a semantic icon command with explicit size and decoration.
-- `Mp.floatingActionButton`, `.small`, `.large`, and `.extended`: render standalone Material action buttons; position them with existing stack/positioned nodes.
-- `Mp.bottomNavigationBar`: renders Material 3 section navigation with 2â€“5 items, state-controlled selection, existing actions, selected icons, label behavior, disabled items, and styling.
-- `Mp.tap`: makes an arbitrary child subtree a semantic action target without changing its visual structure.
-- `Mp.listTile`: renders a scan-friendly row with title, subtitle, leading/trailing content, and optional action.
-- `Mp.textInput`: edits one single-line form/state value.
-- `Mp.searchInput`: performs debounced Publisher API search and writes bounded result state.
-- `Mp.searchField`: edits live state and dispatches caller-provided local search actions after debounce or submit.
-- `Mp.stateTextField`: edits bounded single-line or multiline live state with optional actions and explicit presentation colors.
-- `Mp.textArea`: edits one multiline form/state value.
-- `Mp.dropdown`: selects one value from validated labeled options.
-- `Mp.checkbox`: edits a boolean form/state value.
-- `Mp.radioGroup`: selects one value from a visible group of labeled options.
-- `Mp.dateTime.dateField`: selects a Gregorian date using a host Material calendar dialog.
-- `Mp.dateTime.timeField`: selects a clock time using a host Material time dialog.
-- `Mp.dateTime.dateRangeField`: selects an inclusive start/end date range.
-- `Mp.form`: groups controls under a form identifier for validation and submission.
-- `Mp.formSubmit`: validates and submits a form through its configured action behavior.
+- `MpPrimaryButton`: renders the standard high-emphasis command button.
+- `MpSecondaryButton`: renders the standard lower-emphasis command button.
+- `MpButton`: renders a fully styled text command button with stable dimensions.
+- `MpIconButton`: renders a semantic icon command with explicit size and decoration.
+- `MpFloatingActionButton`, `.small`, `.large`, and `.extended`: render standalone Material action buttons; position them with existing stack/positioned nodes.
+- `MpBottomNavigationBar`: renders Material 3 section navigation with 2â€“5 items, state-controlled selection, existing actions, selected icons, label behavior, disabled items, and styling.
+- `MpTap`: makes an arbitrary child subtree a semantic action target without changing its visual structure.
+- `MpListTile`: renders a scan-friendly row with title, subtitle, leading/trailing content, and optional action.
+- `MpTextInput`: edits one single-line form/state value.
+- `MpSearchInput`: performs debounced Publisher API search and writes bounded result state.
+- `MpSearchField`: edits live state and dispatches caller-provided local search actions after debounce or submit.
+- `MpStateTextField`: edits bounded single-line or multiline live state with optional actions and explicit presentation colors.
+- `MpTextArea`: edits one multiline form/state value.
+- `MpDropdown`: selects one value from validated labeled options.
+- `MpCheckbox`: edits a boolean form/state value.
+- `MpRadioGroup`: selects one value from a visible group of labeled options.
+- `MpDateTime.dateField`: selects a Gregorian date using a host Material calendar dialog.
+- `MpDateTime.timeField`: selects a clock time using a host Material time dialog.
+- `MpDateTime.dateRangeField`: selects an inclusive start/end date range.
+- `MpForm`: groups controls under a form identifier for validation and submission.
+- `MpFormSubmit`: validates and submits a form through its configured action behavior.
 
 Dynamic data and lifecycle:
 
-- `Mp.repeat`: renders a bounded template for each item in a bound list, with optional empty and separator nodes.
-- `Mp.lazy.section`: mounts a section through lifecycle-owned actions with placeholder, retry, error, and optional cache hydration.
-- `Mp.lazy.chunk`: renders bounded paged data with initial load, load-more, cache, empty, error, loading, and end states.
-- `Mp.initialize`: runs a non-empty action list once per mounted instance before revealing its child, with bounded retries.
-- `Mp.condition`: reactively chooses true or false child content from a boolean literal or binding.
-- `Mp.timer.countdown`: owns a deadline-based countdown, writes remaining state, and optionally dispatches completion.
-- `Mp.stateScope`: owns a state prefix and may clear that prefix when its subtree is disposed.
-- `Mp.actionScope`: defines reusable named actions for descendants without duplicating sequences.
-- `Mp.stateBuilder`: rebuilds one child template only for the declared live-state keys.
-- `Mp.authBuilder`: selects loading, signed-out, signed-in, or error content from host-owned authentication state.
-- `Mp.backendBuilder`: loads one Publisher API request and renders its loading, success, empty, or error content.
-- `Mp.pagedBackendBuilder`: renders Publisher API pagination while preserving loaded items during additional-page failures.
-- `Mp.refreshIndicator`: supplies root-level pull-to-refresh, prevents concurrent refreshes, and preserves existing content on failure.
-- `Mp.display.brightnessScope`: temporarily raises or lowers host-window
+- `MpRepeat`: renders a bounded template for each item in a bound list, with optional empty and separator nodes.
+- `MpLazy.section`: mounts a section through lifecycle-owned actions with placeholder, retry, error, and optional cache hydration.
+- `MpLazy.chunk`: renders bounded paged data with initial load, load-more, cache, empty, error, loading, and end states.
+- `MpInitialize`: runs a non-empty action list once per mounted instance before revealing its child, with bounded retries.
+- `MpCondition`: reactively chooses true or false child content from a boolean literal or binding.
+- `MpTimer.countdown`: owns a deadline-based countdown, writes remaining state, and optionally dispatches completion.
+- `MpStateScope`: owns a state prefix and may clear that prefix when its subtree is disposed.
+- `MpActionScope`: defines reusable named actions for descendants without duplicating sequences.
+- `MpStateBuilder`: rebuilds one child template only for the declared live-state keys.
+- `MpAuthBuilder`: selects loading, signed-out, signed-in, or error content from host-owned authentication state.
+- `MpBackendBuilder`: loads one Publisher API request and renders its loading, success, empty, or error content.
+- `MpPagedBackendBuilder`: renders Publisher API pagination while preserving loaded items during additional-page failures.
+- `MpRefreshIndicator`: supplies root-level pull-to-refresh, prevents concurrent refreshes, and preserves existing content on failure.
+- `MpDisplay.brightnessScope`: temporarily raises or lowers host-window
   brightness while its child is mounted, under host policy with automatic
   restoration.
 
 Aliases do not add runtime node types:
 
-- `Mp.forEach`: alias for `Mp.repeat`.
-- `Mp.search.input`: namespace alias for `Mp.searchInput`.
+- `MpForEach`: alias for `MpRepeat`.
+- `MpSearch.input`: namespace alias for `MpSearchInput`.
 
 When adding or changing a widget, update this catalog together with the UI
 serialization tests, SDK validator, SDK renderer, package documentation, and
@@ -1677,38 +1672,38 @@ the widget count above.
 
 Important state APIs include:
 
-- `Mp.state.set`, `setDefault`, `patch`, `copy`, `toggle`, `increment`, and `decrement`.
+- `MpState.set`, `setDefault`, `patch`, `copy`, `toggle`, `increment`, and `decrement`.
 - Text transforms: `appendText` and `backspace`.
 - List transforms: append, prepend, insert, remove-at, and remove-value.
 - `MpStateManager.batchUpdates` for synchronous, nested, rollback-capable host/runtime batches.
-- `Mp.stateScope` for lifecycle-owned cleanup under a prefix.
-- `Mp.initialize` for once-per-mounted-instance initialization and retry.
-- `Mp.condition` for state-driven branches.
-- `Mp.actionScope` plus `Mp.action.call` for reusable local action definitions and in-place updates.
-- `Mp.timer.countdown` for declarative countdown state.
-- `Mp.location.getCurrent` for explicit one-time approximate foreground
+- `MpStateScope` for lifecycle-owned cleanup under a prefix.
+- `MpInitialize` for once-per-mounted-instance initialization and retry.
+- `MpCondition` for state-driven branches.
+- `MpActionScope` plus `MpAction.call` for reusable local action definitions and in-place updates.
+- `MpTimer.countdown` for declarative countdown state.
+- `MpLocation.getCurrent` for explicit one-time approximate foreground
   location through an accepted host policy and installed host provider.
-- `Mp.file.upload`, `Mp.file.download`, and `Mp.file.cancel` for app-isolated,
+- `MpFile.upload`, `MpFile.download`, and `MpFile.cancel` for app-isolated,
   host-accepted Publisher API transfers with bounded progress state.
-- `Mp.camera.capturePhoto` and `Mp.camera.cancel` for delegated system-camera
+- `MpCamera.capturePhoto` and `MpCamera.cancel` for delegated system-camera
   capture with opaque media metadata and host-owned temporary-file cleanup.
-- `MpImageSource.hostMedia`, `Mp.file.upload(mediaRefs: ...)`, and
-  `Mp.media.release` for previewing, streaming, and cleaning app-owned
+- `MpImageSource.hostMedia`, `MpFile.upload(mediaRefs: ...)`, and
+  `MpMedia.release` for previewing, streaming, and cleaning app-owned
   temporary media without exposing native paths or bytes to state.
-- `Mp.flashlight.turnOn`, `turnOff`, `toggle`, and `getStatus` for foreground,
+- `MpFlashlight.turnOn`, `turnOff`, `toggle`, and `getStatus` for foreground,
   app-owned torch control under separate accepted host policy.
-- `Mp.qr.generate` for bounded cross-platform QR rendering and `Mp.qr.scan`
+- `MpQr.generate` for bounded cross-platform QR rendering and `MpQr.scan`
   for gesture-gated, host-accepted QR-only scanning with inert results.
-- `Mp.share.open` for gesture-gated host sharing of bounded text, one HTTPS
+- `MpShare.open` for gesture-gated host sharing of bounded text, one HTTPS
   URL, and app-owned opaque media references.
-- `Mp.display.brightnessScope` for lifecycle-owned, host-clamped temporary
+- `MpDisplay.brightnessScope` for lifecycle-owned, host-clamped temporary
   window brightness around QR codes and other inspectable content.
-- `Mp.audio.play`, `preload`, `pause`, `seek`, `stop`, `setVolume`,
+- `MpAudio.play`, `preload`, `pause`, `seek`, `stop`, `setVolume`,
   `setSpeed`, `getStatus`, and `release` for app-scoped headless audio
   playback.
-- `Mp.video.play`, `pause`, `seek`, `stop`, `setMuted`, `setVolume`,
+- `MpVideo.play`, `pause`, `seek`, `stop`, `setMuted`, `setVolume`,
   `setSpeed`, `enterFullscreen`, `exitFullscreen`, `getStatus`, and `release`
-  for controlling an `Mp.videoView`; the node may dispatch `onReady`,
+  for controlling an `MpVideoView`; the node may dispatch `onReady`,
   `onEnded`, and `onError` actions once per lifecycle transition.
 
 Live state is memory-only and centrally limited by host policy. Defaults are 2 MiB total JSON, 1,000 recursive entries, 256 KiB per top-level namespace, and depth 32. Persistent app data belongs in an accepted cache bucket.
@@ -1730,7 +1725,7 @@ Host backends can use:
 - `MiniProgramCacheBundle.fileBacked(...)` for persistent native/mobile storage.
 - `MiniProgramCacheBundle.webPersistent()` for browser persistence.
 
-TTL, enabled buckets, and byte limits are enforced consistently by the manager. `Mp.cache.info` reports only app-scoped accepted limits and usage; it never exposes keys, paths, other apps, global host usage, pinned host entries, or session storage.
+TTL, enabled buckets, and byte limits are enforced consistently by the manager. `MpCache.info` reports only app-scoped accepted limits and usage; it never exposes keys, paths, other apps, global host usage, pinned host entries, or session storage.
 
 ### Host-Owned Policy
 
@@ -1815,10 +1810,10 @@ Import behavior:
 
 ### Optional Publisher API
 
-Static-only apps need no runtime backend. Apps requiring accounts, synchronized data, payments, notifications, files, or business rules declare one HTTPS middle-server in root `publisher_backend.json` and call relative endpoints through approved `Mp.backend.*` actions.
+Static-only apps need no runtime backend. Apps requiring accounts, synchronized data, payments, notifications, files, or business rules declare one HTTPS middle-server in root `publisher_backend.json` and call relative endpoints through approved `MpBackend.*` actions.
 
 Large file transfers do not pass through the JSON-buffered backend connector.
-`Mp.file.*` resolves the same accepted relative Publisher API route and safe
+`MpFile.*` resolves the same accepted relative Publisher API route and safe
 headers, then delegates streaming I/O to `MiniProgramFileTransferProvider`.
 Providers own native picker/storage integration, enforce limits while
 streaming, delete partial downloads, and return only sanitized metadata. The
@@ -1929,7 +1924,7 @@ Most cross-layer actions require this order:
 
 ### Add a New `Mp` Widget
 
-1. Add a pure-Dart node builder under the owning `mini_program_ui/lib/src/features/<feature>/` library and delegate to it from `Mp`.
+1. Add a pure-Dart node builder under the owning `mini_program_ui/lib/src/features/<feature>/` library and delegate to it from a public constructor in `mp.dart`.
 2. Define strict property validation and deterministic JSON tests.
 3. Add SDK parsed-model validation.
 4. Render it in the narrowest appropriate runtime widget part.
@@ -2025,8 +2020,8 @@ layouts. Do not add page API or native setup for these standalone controls.
 See `docs/floating_action_buttons.md`.
 
 App-bar authoring lives in `mini_program_ui/lib/src/features/layout/app_bar_nodes.dart`.
-The SDK validator and widget are renderer parts named `app_bar.dart`. `Mp.appBar`
-replaces the removed `Mp.topBar` and old `topBar` JSON completely in UI `0.3.0` /
+The SDK validator and widget are renderer parts named `app_bar.dart`. `MpAppBar`
+replaces the removed `MpTopBar` and old `topBar` JSON completely in UI `0.3.0` /
 SDK `0.7.0`; rebuild test artifacts rather than adding compatibility aliases.
 The node uses the existing layout and explicit action controls. Keep Material
 toolbar sizing bounded, narrow action groups horizontally scrollable, safe-area
@@ -2044,9 +2039,8 @@ selection falls back to index zero without mutating state; disabled and pending
 actions ignore taps. See `docs/bottom_navigation_bars.md`.
 
 Drawer/sheet/dialog authoring lives in `features/overlays/overlay_actions.dart`.
-`Mp.drawer.left/right`, `Mp.sheet.bottom/top`, and their close actions describe
-owned modal routes. `Mp.dialog` is a callable namespace preserving the earlier
-basic JSON and adding custom content, explicit close, and optional callbacks.
+`MpDrawer.left/right`, `MpSheet.bottom/top`, and their close actions describe
+owned modal routes. `MpDialog.show` handles alerts. Use `MpDialog.custom` for custom content and `MpDialog.close` for explicit dismissal.
 SDK action validation and execution are `actions/overlays.dart` renderer parts;
 ownership and content rendering are in `widgets/overlays.dart` and
 `widgets/overlay_content.dart`. Forward all current trusted scope services and
@@ -2194,7 +2188,7 @@ entrypoint navigation tests isolated in `test/native_navigation_test.dart`.
 - Allow only the validated artifact-declared Publisher API origin after host acceptance.
 - Stop action sequences on failure and preserve previous target state when specified by the action contract.
 - Return stable machine-readable error codes with developer-friendly messages that do not leak secrets.
-- Never expose cache keys, filesystem paths, session buckets, other applications, or global host storage through `Mp.cache.info`.
+- Never expose cache keys, filesystem paths, session buckets, other applications, or global host storage through `MpCache.info`.
 - Keep permissions and accepted policy host-controlled.
 
 ## External Integration Workspace
@@ -2219,9 +2213,9 @@ Keep this section for unfinished platform work only. Remove items when completed
 
 1. Add real runtime middle-server API examples for profile update, file metadata, notification list and form submit.
 2. Add SDK/runtime tests for common middle-server errors: validation failure, `401` session expired, `403` forbidden, `429` rate limit, `500` server error, and `503` retryable outage.
-3. Extend mock examples with form submission and `Mp.lazy.chunk` coverage.
+3. Extend mock examples with form submission and `MpLazy.chunk` coverage.
 4. Improve static artifact diagnostics for manifest URL, entry screen URL, public base path, path casing, CORS, and common static server mistakes.
-5. Expand `Mp.lazy.chunk` examples for product lists, news feeds, chat history, order history, and search results.
+5. Expand `MpLazy.chunk` examples for product lists, news feeds, chat history, order history, and search results.
 6. Add a provider-neutral static artifact host checklist covering headers, cache control, immutable screen paths, latest manifest path, and local server testing.
 7. Add release automation that verifies MVP documentation presents static artifact opening plus optional publisher middle-server APIs without reintroducing provider coupling.
 8. Design and implement an optional one-window workspace only when that work is explicitly resumed; requirements are in `docs/android_in_app_workspace_future.md`. Live presentation transfer needs a separate state-handover design.
@@ -2241,7 +2235,7 @@ At the beginning of a new task:
 
 ## Widget authoring and source diagnostics
 
-Use [Milestone 15](docs/milestone-15.md) for typed components, AI authoring instructions and editor checks. UI constructors in lib/src/widgets.dart delegate to Mp. Keep source analysis in tooling/lib/src/source_analysis.dart and editor transport in vscode/src/sourceTools.ts. Run dart analyze, miniprogram analyze --json and artifact validation separately. Never execute developer build scripts on keystrokes.
+Use [Milestone 16](docs/milestone-16.md) for authoring, migration and [AI guidance](docs/ai/README.md). Regenerate docs/api from packages/mini_program_tooling with dart run tool/api_reference.dart. Keep source analysis in tooling/lib/src/source_analysis.dart and editor transport in vscode/src/sourceTools.ts. Run dart analyze, miniprogram analyze --json and artifact validation separately. Never execute developer build scripts on keystrokes.
 
 ## Feature-first mini-programs
 

@@ -1,7 +1,7 @@
 # Android foreground NFC NDEF reading
 
 NFC is an optional host-installed capability. Mini-programs use pure-Dart
-`Mp.nfc` actions; a generated Kotlin adapter uses Android's built-in
+`MpNfc` actions; a generated Kotlin adapter uses Android's built-in
 `NfcAdapter.enableReaderMode` and `Ndef` APIs. Installation adds no NFC Flutter
 plugin, Gradle library, background service, or tag-launch intent filters.
 
@@ -86,10 +86,10 @@ Register `CapabilityIds.nfcRead` only when a provider is installed.
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 // Availability needs accepted policy and a foreground mini-program.
-Mp.nfc.getState(targetState: 'nfc.availability');
+MpNfc.getState(targetState: 'nfc.availability');
 
 // Invoke from an explicit user action such as a button tap.
-Mp.nfc.read(
+MpNfc.read(
   timeoutMs: 15000,
   targetState: 'product.tag',
   statusState: 'product.tagStatus',
@@ -97,7 +97,7 @@ Mp.nfc.read(
 );
 
 // Cancels only this mini-program's pending operation.
-Mp.nfc.cancel();
+MpNfc.cancel();
 ```
 
 Availability is `{"supported":true,"enabled":true}`. A read returns:
@@ -111,7 +111,7 @@ Availability is `{"supported":true,"enabled":true}`. A read returns:
 }
 ```
 
-Use the normal `Mp.stateBuilder` subscription when displaying results/status.
+Use the normal `MpStateBuilder` subscription when displaying results/status.
 Text uses strict UTF-8 or UTF-16 decoding. URI records must resolve to absolute
 HTTPS URLs without credentials or control characters. Results contain supported
 normalized fields only. Tag IDs, native objects, raw payload bytes, platform

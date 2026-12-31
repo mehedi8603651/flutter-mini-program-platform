@@ -6,7 +6,7 @@ void _mpMapsTests() {
       Object latitude = 23.8103,
       String? target = 'map.result',
     }) => directions
-        ? Mp.maps.openDirections(
+        ? MpMaps.openDirections(
             latitude: latitude,
             longitude: 90.4125,
             name: 'Food & tea 店',
@@ -15,7 +15,7 @@ void _mpMapsTests() {
             statusState: 'map.status',
             errorState: 'map.error',
           )
-        : Mp.maps.openLocation(
+        : MpMaps.openLocation(
             latitude: latitude,
             longitude: 90.4125,
             name: 'Food & tea 店',
@@ -139,9 +139,9 @@ void _mpMapsTests() {
           state.set('latitude', value);
           await _runMpAction(
             tester,
-            Mp.action.sequence([
+            MpAction.sequence([
               action(latitude: '{{state.latitude}}'),
-              Mp.state.set('after', true),
+              MpState.set('after', true),
             ]).toJson(),
             stateManager: state,
             mapsProvider: provider,
@@ -165,15 +165,17 @@ void _mpMapsTests() {
     addTearDown(state.dispose);
     await _runMpAction(
       tester,
-      Mp.state.set('mount', true).toJson(),
+      MpState.set('mount', true).toJson(),
       stateManager: state,
       mapsProvider: provider,
       mapsPolicy: const MiniProgramMapsPolicy(enabled: true),
     );
     final context = tester.element(find.byType(SizedBox).last);
-    final action = Mp.maps
-        .openLocation(latitude: 0, longitude: 0, name: 'Shop')
-        .toJson();
+    final action = MpMaps.openLocation(
+      latitude: 0,
+      longitude: 0,
+      name: 'Shop',
+    ).toJson();
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     final background =
         await const MpActionRunner().run(context, action, userGesture: true)
@@ -212,15 +214,13 @@ void _mpMapsTests() {
         final result =
             await _runMpAction(
                   tester,
-                  Mp.maps
-                      .openLocation(
-                        latitude: 0,
-                        longitude: 0,
-                        name: 'Shop',
-                        targetState: 'result',
-                        errorState: 'error',
-                      )
-                      .toJson(),
+                  MpMaps.openLocation(
+                    latitude: 0,
+                    longitude: 0,
+                    name: 'Shop',
+                    targetState: 'result',
+                    errorState: 'error',
+                  ).toJson(),
                   stateManager: state,
                   mapsProvider: provider,
                   mapsPolicy: const MiniProgramMapsPolicy(enabled: true),
@@ -250,7 +250,7 @@ void _mpMapsTests() {
     );
     await _runMpAction(
       tester,
-      Mp.state.set('mount', true).toJson(),
+      MpState.set('mount', true).toJson(),
       stateManager: state,
       mapsProvider: provider,
       mapsPolicy: const MiniProgramMapsPolicy(enabled: true),
@@ -258,14 +258,12 @@ void _mpMapsTests() {
     final context = tester.element(find.byType(SizedBox).last);
     final pending = const MpActionRunner().run(
       context,
-      Mp.maps
-          .openLocation(
-            latitude: 0,
-            longitude: 0,
-            name: 'Shop',
-            targetState: 'result',
-          )
-          .toJson(),
+      MpMaps.openLocation(
+        latitude: 0,
+        longitude: 0,
+        name: 'Shop',
+        targetState: 'result',
+      ).toJson(),
       userGesture: true,
     );
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
@@ -282,7 +280,7 @@ void _mpMapsTests() {
         final state = MpStateManager()..set('result', {'old': true});
         await _runMpAction(
           tester,
-          Mp.state.set('mount', true).toJson(),
+          MpState.set('mount', true).toJson(),
           stateManager: state,
           mapsProvider: provider,
           mapsPolicy: const MiniProgramMapsPolicy(enabled: true),
@@ -290,14 +288,12 @@ void _mpMapsTests() {
         final context = tester.element(find.byType(SizedBox).last);
         final pending = const MpActionRunner().run(
           context,
-          Mp.maps
-              .openLocation(
-                latitude: 0,
-                longitude: 0,
-                name: 'Shop',
-                targetState: 'result',
-              )
-              .toJson(),
+          MpMaps.openLocation(
+            latitude: 0,
+            longitude: 0,
+            name: 'Shop',
+            targetState: 'result',
+          ).toJson(),
           userGesture: true,
         );
         if (unmount) {
@@ -305,7 +301,7 @@ void _mpMapsTests() {
         } else {
           await _runMpAction(
             tester,
-            Mp.state.set('other', true).toJson(),
+            MpState.set('other', true).toJson(),
             miniProgramId: 'other',
             stateManager: state,
           );
@@ -325,9 +321,11 @@ void _mpMapsTests() {
     'map schema rejects unknown properties, bad types, enums and unsafe coordinates',
     () {
       final base =
-          Mp.maps
-                  .openLocation(latitude: 0, longitude: 0, name: 'Shop')
-                  .toJson()['props']
+          MpMaps.openLocation(
+                latitude: 0,
+                longitude: 0,
+                name: 'Shop',
+              ).toJson()['props']
               as Map;
       for (final patch in <Map<String, dynamic>>[
         {'latitude': 91},

@@ -26,12 +26,9 @@ const Set<String> _reservedMathNames = <String>{
 };
 
 /// Safe, offline mathematical action builders.
-final class MpMathActions {
-  /// Creates mathematical action helpers.
-  const MpMathActions();
-
+abstract final class MpMath {
   /// Evaluates a restricted mathematical [expression].
-  MpAction evaluate({
+  static MpAction evaluate({
     required Object expression,
     Map<String, Object?> variables = const <String, Object?>{},
     required String targetState,
@@ -55,7 +52,7 @@ final class MpMathActions {
   );
 
   /// Compares two numeric values or restricted mathematical expressions.
-  MpAction compare({
+  static MpAction compare({
     required Object left,
     required Object right,
     String comparison = 'equal',
@@ -85,7 +82,7 @@ final class MpMathActions {
   );
 
   /// Generates an inclusive, non-cryptographic random integer.
-  MpAction randomInt({
+  static MpAction randomInt({
     required Object min,
     required Object max,
     required String targetState,
@@ -104,7 +101,7 @@ final class MpMathActions {
   );
 
   /// Generates a non-cryptographic random double in the selected range.
-  MpAction randomDouble({
+  static MpAction randomDouble({
     required Object min,
     required Object max,
     required String targetState,
@@ -131,7 +128,7 @@ final class MpMathActions {
   );
 
   /// Aggregates a list of values with a supported mathematical operation.
-  MpAction aggregate({
+  static MpAction aggregate({
     required Object values,
     required String operation,
     required String targetState,

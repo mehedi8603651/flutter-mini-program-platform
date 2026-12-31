@@ -1,9 +1,17 @@
+import 'dart:async';
+
 import 'mp_json.dart';
 
 /// Build-time metadata. No Flutter state or host services are available here.
 final class MpContext {
   const MpContext({this.screenId});
   final String? screenId;
+
+  static MpContext get current =>
+      Zone.current[MpContext] as MpContext? ?? const MpContext();
+  static MpNode resolve(MpWidget widget) => widget.toNode(current);
+  MpNode build(MpWidget Function() create) =>
+      runZoned(() => create().toNode(this), zoneValues: {MpContext: this});
 }
 
 /// A description that compiles into a schema node. Existing nodes also fit.
@@ -18,13 +26,21 @@ abstract class MpStatelessWidget implements MpWidget {
 
   @override
   MpNode toNode([MpContext context = const MpContext()]) =>
-      build(context).toNode(context);
+      identical(context, MpContext.current)
+      ? build(context).toNode(context)
+      : context.build(() => build(context));
 }
 
 /// Serializable Mp widget node.
-final class MpNode implements MpJsonEncodable, MpWidget {
+base class MpNode implements MpJsonEncodable, MpWidget {
   @override
   MpNode toNode([MpContext context = const MpContext()]) => this;
+
+  /// Reuses the validated immutable data of a feature builder.
+  MpNode.from(MpNode source)
+    : type = source.type,
+      props = source.props,
+      children = source.children;
 
   /// Creates a serializable Mp widget node.
   MpNode(

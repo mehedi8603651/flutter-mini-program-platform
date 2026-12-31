@@ -5,15 +5,13 @@ void main() {
   test('serializes host media preview and release deterministically', () {
     expect(MpImageSource.hostMedia.wireName, 'hostMedia');
     expect(
-      Mp.media
-          .release(
-            mediaRef: '{{state.drive.photo.mediaRef}}',
-            targetState: 'drive.release',
-            statusState: 'drive.media_status',
-            errorState: 'drive.media_error',
-            requestId: 'release-photo',
-          )
-          .toJson(),
+      MpMedia.release(
+        mediaRef: '{{state.drive.photo.mediaRef}}',
+        targetState: 'drive.release',
+        statusState: 'drive.media_status',
+        errorState: 'drive.media_error',
+        requestId: 'release-photo',
+      ).toJson(),
       <String, Object?>{
         'type': 'media.release',
         'props': <String, Object?>{
@@ -26,7 +24,7 @@ void main() {
       },
     );
     expect(
-      Mp.image(
+      MpImage(
         src: '{{state.drive.photo.mediaRef}}',
         source: MpImageSource.hostMedia,
       ).toJson(),
@@ -36,7 +34,7 @@ void main() {
 
   test('rejects partial media bindings', () {
     expect(
-      () => Mp.media.release(mediaRef: 'photo-{{state.drive.photo}}'),
+      () => MpMedia.release(mediaRef: 'photo-{{state.drive.photo}}'),
       throwsArgumentError,
     );
   });

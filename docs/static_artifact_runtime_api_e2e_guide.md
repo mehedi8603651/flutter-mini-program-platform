@@ -41,7 +41,7 @@ miniprogram validate --mini-program-root D:\bd_area_search
 miniprogram preview -d chrome --mini-program-root D:\bd_area_search
 ```
 
-Preview opens the static mini-program UI. A runtime API is only needed when the screen uses actions such as `Mp.backend.call`, `Mp.backend.query`, `Mp.lazy.chunk`, search/load-more, or form submit.
+Preview opens the static mini-program UI. A runtime API is only needed when the screen uses actions such as `MpBackend.call`, `MpBackend.query`, `MpLazy.chunk`, search/load-more, or form submit.
 
 ## 3. Publish Static Artifacts
 
@@ -143,7 +143,7 @@ Success envelope:
 }
 ```
 
-Paginated list envelope for `Mp.lazy.chunk`, search/load-more, and paged lists:
+Paginated list envelope for `MpLazy.chunk`, search/load-more, and paged lists:
 
 ```json
 {
@@ -183,7 +183,7 @@ Recommended HTTP status handling:
 - `500`: server error
 - `503`: temporary upstream or database outage
 
-Runtime actions should display an error, empty, or retry state instead of crashing. For repeated data, prefer `Mp.lazy.chunk` so existing items remain visible when load-more fails.
+Runtime actions should display an error, empty, or retry state instead of crashing. For repeated data, prefer `MpLazy.chunk` so existing items remain visible when load-more fails.
 
 ## 8. Status Checks
 

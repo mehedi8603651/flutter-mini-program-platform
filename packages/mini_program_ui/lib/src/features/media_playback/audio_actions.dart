@@ -5,10 +5,8 @@ import 'media_sources.dart';
 import 'media_validation.dart';
 
 /// Headless foreground audio playback actions.
-final class MpAudioActions {
-  const MpAudioActions();
-
-  MpAction play({
+abstract final class MpAudio {
+  static MpAction play({
     required String audioId,
     required MpAudioSource source,
     double volume = 1,
@@ -29,7 +27,7 @@ final class MpAudioActions {
     requestId: requestId,
   );
 
-  MpAction preload({
+  static MpAction preload({
     required String audioId,
     required MpAudioSource source,
     String cacheMode = 'streaming',
@@ -46,10 +44,10 @@ final class MpAudioActions {
     requestId: requestId,
   );
 
-  MpAction pause({required String audioId, String? requestId}) =>
+  static MpAction pause({required String audioId, String? requestId}) =>
       buildMediaControlAction('audio.pause', audioId, requestId: requestId);
 
-  MpAction seek({
+  static MpAction seek({
     required String audioId,
     required Duration position,
     String? requestId,
@@ -62,10 +60,10 @@ final class MpAudioActions {
     },
   );
 
-  MpAction stop({required String audioId, String? requestId}) =>
+  static MpAction stop({required String audioId, String? requestId}) =>
       buildMediaControlAction('audio.stop', audioId, requestId: requestId);
 
-  MpAction setVolume({
+  static MpAction setVolume({
     required String audioId,
     required double volume,
     String? requestId,
@@ -86,7 +84,7 @@ final class MpAudioActions {
     );
   }
 
-  MpAction setSpeed({
+  static MpAction setSpeed({
     required String audioId,
     required double speed,
     String? requestId,
@@ -107,7 +105,7 @@ final class MpAudioActions {
     );
   }
 
-  MpAction getStatus({
+  static MpAction getStatus({
     required String audioId,
     required String targetState,
     String? requestId,
@@ -120,7 +118,7 @@ final class MpAudioActions {
     },
   );
 
-  MpAction release({required String audioId, String? requestId}) =>
+  static MpAction release({required String audioId, String? requestId}) =>
       buildMediaControlAction('audio.release', audioId, requestId: requestId);
 }
 

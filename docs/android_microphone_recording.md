@@ -72,17 +72,17 @@ native registry.
 ## Record, stop, and cancel
 
 ```dart
-Mp.primaryButton(
+MpPrimaryButton(
   label: 'Record voice note',
-  action: Mp.microphone.record(
+  onPressed: MpMicrophone.record(
     maxDurationSeconds: 60,
     targetState: 'voice.note',
     statusState: 'voice.status',
     errorState: 'voice.error',
   ),
 )
-Mp.primaryButton(label: 'Stop', action: Mp.microphone.stop())
-Mp.primaryButton(label: 'Cancel', action: Mp.microphone.cancel())
+MpPrimaryButton(label: 'Stop', onPressed: MpMicrophone.stop())
+MpPrimaryButton(label: 'Cancel', onPressed: MpMicrophone.cancel())
 ```
 
 The Record action remains pending until capture ends. A separate Stop button
@@ -91,7 +91,7 @@ discards partial audio and preserves the previous target. Avoid putting Stop
 after Record in one action sequence: that sequence waits for Record to finish.
 
 `statusState` progresses through `starting`, `recording`, and either `success`,
-`cancelled`, or `error`. Use `Mp.stateBuilder` to display reactive status and
+`cancelled`, or `error`. Use `MpStateBuilder` to display reactive status and
 recording metadata.
 
 The result contains `recordingId`, `mediaRef`, `fileName`, `mimeType`, `bytes`
@@ -111,13 +111,13 @@ miniprogram host capability init audio --platform android --project-root .
 ```
 
 ```dart
-Mp.audio.play(
+MpAudio.play(
   audioId: 'voice-preview',
   source: MpAudioSource.hostMedia('{{state.voice.note.mediaRef}}'),
   statusState: 'voice.playbackStatus',
 )
 
-Mp.file.upload(
+MpFile.upload(
   endpoint: 'voice/upload',
   mimeTypes: const ['audio/mp4'],
   mediaRefs: const ['{{state.voice.note.mediaRef}}'],
@@ -125,8 +125,8 @@ Mp.file.upload(
   targetState: 'upload.result',
 )
 
-Mp.share.open(mediaRefs: const ['{{state.voice.note.mediaRef}}'])
-Mp.media.release(mediaRef: '{{state.voice.note.mediaRef}}')
+MpShare.open(mediaRefs: const ['{{state.voice.note.mediaRef}}'])
+MpMedia.release(mediaRef: '{{state.voice.note.mediaRef}}')
 ```
 
 Uploads separately require the file adapter, accepted upload policy, and an

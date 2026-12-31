@@ -74,9 +74,9 @@ shared native media registry.
 Start selection from a button or another explicit user gesture:
 
 ```dart
-Mp.primaryButton(
+MpPrimaryButton(
   label: 'Choose photos',
-  action: Mp.gallery.pickImages(
+  onPressed: MpGallery.pickImages(
     maxImages: 3,
     maxWidth: 2048,
     maxHeight: 2048,
@@ -94,9 +94,9 @@ On success, `photos.selection` contains a selection ID, UTC timestamp, and an
 content URIs, original image metadata, and image bytes never enter state.
 
 ```dart
-Mp.stateBuilder(
+MpStateBuilder(
   keys: const ['photos.selection'],
-  child: Mp.image(
+  child: MpImage(
     src: '{{state.photos.selection.images.0.mediaRef}}',
     source: MpImageSource.hostMedia,
     height: 180,
@@ -104,7 +104,7 @@ Mp.stateBuilder(
   ),
 )
 
-Mp.file.upload(
+MpFile.upload(
   endpoint: 'photos/upload',
   mimeTypes: const ['image/jpeg'],
   mediaRefs: const ['{{state.photos.selection.images.0.mediaRef}}'],
@@ -112,7 +112,7 @@ Mp.file.upload(
   targetState: 'upload.result',
 )
 
-Mp.media.release(
+MpMedia.release(
   mediaRef: '{{state.photos.selection.images.0.mediaRef}}',
 )
 ```
@@ -158,7 +158,7 @@ when the whole app depends on this capability.
   and releases all newly imported copies. Previous selections remain owned.
 - `statusState` becomes `loading`, `success`, `cancelled`, or `error`.
   Cancellation preserves the previous `targetState` and clears the error.
-  `Mp.gallery.cancel()` logically cancels a pending request; the user may
+  `MpGallery.cancel()` logically cancels a pending request; the user may
   still need to dismiss Android's picker. Only one picker may be open per
   host process across its engines.
 - Opening the system picker pauses the parent activity. This pause does not

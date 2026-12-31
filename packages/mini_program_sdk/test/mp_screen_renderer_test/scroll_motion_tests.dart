@@ -14,23 +14,23 @@ void _mpScrollMotionTests() {
         final backend = MiniProgramBackendStore();
         final state = MpStateManager()
           ..set('rows', List.generate(500, (i) => i));
-        final content = Mp.column(
+        final content = MpColumn(
           children: [
-            Mp.text('Menu'),
-            Mp.repeat(
+            MpText('Menu'),
+            MpRepeat(
               source: '{{state.rows}}',
               itemKeyPath: 'value',
               limit: 500,
-              itemTemplate: Mp.container(
+              itemTemplate: MpContainer(
                 height: 56,
-                child: Mp.text('Row {{item.value}}'),
+                child: MpText('Row {{item.value}}'),
               ),
             ),
-            Mp.grid(
+            MpGrid(
               columns: 2,
               children: List.generate(
                 100,
-                (i) => Mp.container(height: 56, child: Mp.text('Card $i')),
+                (i) => MpContainer(height: 56, child: MpText('Card $i')),
               ),
             ),
           ],
@@ -41,7 +41,7 @@ void _mpScrollMotionTests() {
             stateManager: state,
             screenJson: screen(
               inPage
-                  ? Mp.page(child: Mp.scrollView(child: content, paddingAll: 8))
+                  ? MpPage(child: MpScrollView(child: content, paddingAll: 8))
                   : content,
             ),
           ),
@@ -79,32 +79,32 @@ void _mpScrollMotionTests() {
           backendStore: backend,
           stateManager: state,
           screenJson: screen(
-            Mp.scrollSections(
+            MpScrollSections(
               scrollKey: 'menu',
               sections: [
-                Mp.container(height: 180, child: Mp.text('Banner')),
-                Mp.container(height: 48, child: Mp.text('Categories')),
-                Mp.pinnedHeader(
-                  child: Mp.container(
+                MpContainer(height: 180, child: MpText('Banner')),
+                MpContainer(height: 48, child: MpText('Categories')),
+                MpPinnedHeader(
+                  child: MpContainer(
                     height: 48,
                     backgroundColor: '#FFFFFF',
-                    child: Mp.text('Pinned categories'),
+                    child: MpText('Pinned categories'),
                   ),
                 ),
-                Mp.sliverList(
+                MpSliverList(
                   source: '{{state.rows}}',
                   itemKeyPath: 'id',
                   limit: 200,
-                  itemTemplate: Mp.container(
+                  itemTemplate: MpContainer(
                     height: 56,
-                    child: Mp.text('{{item.title}}'),
+                    child: MpText('{{item.title}}'),
                   ),
                 ),
-                Mp.sliverGrid(
+                MpSliverGrid(
                   source: '{{state.rows}}',
                   itemKeyPath: 'id',
                   itemExtent: 76,
-                  itemTemplate: Mp.text('Grid {{item.id}}'),
+                  itemTemplate: MpText('Grid {{item.id}}'),
                 ),
               ],
             ),
@@ -155,16 +155,16 @@ void _mpScrollMotionTests() {
         backendStore: backend,
         stateManager: state,
         screenJson: screen(
-          Mp.scrollSections(
+          MpScrollSections(
             scrollKey: 'rows',
             sections: [
-              Mp.sliverList(
+              MpSliverList(
                 source: '{{state.rows}}',
                 itemKeyPath: 'id',
-                itemTemplate: Mp.column(
+                itemTemplate: MpColumn(
                   children: [
-                    Mp.text('{{item.name}}'),
-                    Mp.stateTextField(stateKey: 'draft'),
+                    MpText('{{item.name}}'),
+                    MpStateTextField(stateKey: 'draft'),
                   ],
                 ),
               ),
@@ -200,21 +200,21 @@ void _mpScrollMotionTests() {
         backendStore: backend,
         stateManager: state,
         screenJson: screen(
-          Mp.column(
+          MpColumn(
             children: [
-              Mp.animatedOpacity(
+              MpAnimatedOpacity(
                 opacity: '{{state.opacity}}',
-                child: Mp.button(
+                child: MpButton(
                   label: 'Fade control',
-                  action: Mp.state.set('clicked', true),
+                  onPressed: MpState.set('clicked', true),
                 ),
               ),
-              Mp.animatedSize(
-                child: Mp.condition(
+              MpAnimatedSize(
+                child: MpCondition(
                   condition: '{{state.show}}',
-                  whenTrue: Mp.container(
+                  whenTrue: MpContainer(
                     height: 120,
-                    child: Mp.text('Expandable content'),
+                    child: MpText('Expandable content'),
                   ),
                 ),
               ),
@@ -261,21 +261,21 @@ void _mpScrollMotionTests() {
     'validator rejects misplaced sections and invalid motion properties',
     () {
       for (final badNode in [
-        Mp.pinnedHeader(child: Mp.text('Misplaced')),
-        Mp.scrollSections(
+        MpPinnedHeader(child: MpText('Misplaced')),
+        MpScrollSections(
           scrollKey: 'menu',
           sections: [
-            Mp.column(
+            MpColumn(
               children: [
-                Mp.sliverList(
+                MpSliverList(
                   source: '{{state.rows}}',
-                  itemTemplate: Mp.text('Misplaced'),
+                  itemTemplate: MpText('Misplaced'),
                 ),
               ],
             ),
           ],
         ),
-        Mp.scrollSections(
+        MpScrollSections(
           scrollKey: 'menu',
           sections: [
             MpNode(
@@ -283,7 +283,7 @@ void _mpScrollMotionTests() {
               props: {
                 'source': '{{state.rows}}',
                 'itemExtent': 0,
-                'itemTemplate': Mp.text('Invalid grid'),
+                'itemTemplate': MpText('Invalid grid'),
               },
             ),
           ],
@@ -291,12 +291,12 @@ void _mpScrollMotionTests() {
         MpNode(
           'animatedOpacity',
           props: {'opacity': 1.5},
-          children: [Mp.text('Invalid opacity')],
+          children: [MpText('Invalid opacity')],
         ),
         MpNode(
           'animatedSize',
           props: {'durationMs': -1},
-          children: [Mp.text('Invalid duration')],
+          children: [MpText('Invalid duration')],
         ),
       ]) {
         expect(

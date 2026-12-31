@@ -519,8 +519,8 @@ MiniProgram: Publish Public Static MiniProgram
 ## Optional Publisher API Workflow
 
 Use Publisher API commands only when the mini-program has runtime API actions
-such as `Mp.backend.call`, `Mp.backend.query`, search/load-more, form submit, or
-`Mp.lazy.chunk`.
+such as `MpBackend.call`, `MpBackend.query`, search/load-more, form submit, or
+`MpLazy.chunk`.
 
 Static mini-program opening does not require Publisher API setup.
 
