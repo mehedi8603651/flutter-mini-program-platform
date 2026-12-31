@@ -1,7 +1,31 @@
 import 'mp_json.dart';
 
+/// Build-time metadata. No Flutter state or host services are available here.
+final class MpContext {
+  const MpContext({this.screenId});
+  final String? screenId;
+}
+
+/// A description that compiles into a schema node. Existing nodes also fit.
+abstract interface class MpWidget {
+  MpNode toNode([MpContext context = const MpContext()]);
+}
+
+/// Compose a reusable subtree. Keep build deterministic and free of IO.
+abstract class MpStatelessWidget implements MpWidget {
+  const MpStatelessWidget();
+  MpWidget build(MpContext context);
+
+  @override
+  MpNode toNode([MpContext context = const MpContext()]) =>
+      build(context).toNode(context);
+}
+
 /// Serializable Mp widget node.
-final class MpNode implements MpJsonEncodable {
+final class MpNode implements MpJsonEncodable, MpWidget {
+  @override
+  MpNode toNode([MpContext context = const MpContext()]) => this;
+
   /// Creates a serializable Mp widget node.
   MpNode(
     String type, {

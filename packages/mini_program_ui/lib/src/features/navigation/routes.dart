@@ -26,7 +26,7 @@ final class MpRoute {
   });
   final String name, path;
   final String? screenId, branch, parent;
-  final MpNode Function() screen;
+  final MpWidget Function() screen;
   final MpRouteGuard? guard;
   final MpExitGuard? onExit;
   final MpRouteTransition? transition;

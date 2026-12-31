@@ -69,6 +69,8 @@ final class MpStateField<T> extends MpSelector<T> {
   MpAction initialize() => _state.setDefault(key, initialValue);
   MpAction set(T next) => _state.set(key, next);
   MpAction assign(MpExpression<T> expression) => expression.write(this);
+  /// Copy the current value of a selector with the same Dart type.
+  MpAction setFrom(MpSelector<T> source) => _state.set(key, source.bind());
   MpAction reset() => set(initialValue);
   MpAction remove() => _state.remove(key);
   MpNode watch(MpNode child) =>

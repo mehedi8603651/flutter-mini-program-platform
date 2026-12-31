@@ -1,5 +1,7 @@
 # mini_program_tooling
 
+Add miniprogram analyze with JSON and editor modes, generate widget, and refresh preview for shared lib Dart files. See the [Milestone 15 guide](../../docs/milestone-15.md) for local setup and examples. These features require the matching local packages.
+
 Command-line tooling for the Flutter mini-program platform.
 
 Clean static publishing verifies a staged build before replacing the selected app. Use a new version for changed content. Avoid concurrent publishes into one output directory.

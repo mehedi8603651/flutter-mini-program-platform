@@ -1,3 +1,4 @@
+import 'analysis_command.dart';
 import 'artifact_commands.dart';
 import 'backend_commands.dart';
 import 'command_imports.dart';
@@ -26,6 +27,8 @@ Future<int> runMiniprogramCli(
 
   try {
     switch (arguments.first) {
+      case 'analyze':
+        return await runSourceAnalysis(context, arguments.sublist(1));
       case 'generate':
         return await context.runGenerate(arguments.sublist(1));
       case 'create':

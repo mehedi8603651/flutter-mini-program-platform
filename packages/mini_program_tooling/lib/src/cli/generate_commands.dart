@@ -7,6 +7,7 @@ const _kinds = [
   'page',
   'route',
   'component',
+  'widget',
   'controller',
   'repository',
   'cubit',
@@ -49,7 +50,9 @@ extension GenerateCommands on CliContext {
         'Select a mini-program root with manifest.json and mp/program.dart.',
       );
     }
-    final prefix = kind == 'component' && options.option('feature') == null
+    final prefix =
+        (kind == 'component' || kind == 'widget') &&
+            options.option('feature') == null
         ? 'mp/shared'
         : 'mp/features/$feature';
     final files = _sources(kind, name);
@@ -139,6 +142,20 @@ abstract final class ${c}Routes {
   @override
   MpResource get resource => const MpResource('$name', '$name');
   MpAction refresh() => resource.fetch(refresh: true);
+}
+""",
+    if (kind == 'widget')
+      'components/$name.dart':
+          """$ui/// A reusable build-time component. Pass data and actions from the parent.
+class $c extends MpStatelessWidget {
+  const $c({required this.label, required this.onPressed});
+
+  final String label;
+  final MpAction onPressed;
+
+  @override
+  MpWidget build(MpContext context) =>
+      MpButton(label: label, onPressed: onPressed);
 }
 """,
     if (kind == 'component')

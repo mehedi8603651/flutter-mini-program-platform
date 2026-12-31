@@ -262,6 +262,13 @@ void main() {
       expect(
         MiniProgramPreviewWatcher.isRelevantPath(
           rootPath: projectRoot,
+          path: p.join(projectRoot, 'lib', 'shared', 'card.dart'),
+        ),
+        isTrue,
+      );
+      expect(
+        MiniProgramPreviewWatcher.isRelevantPath(
+          rootPath: projectRoot,
           path: p.join(projectRoot, 'tool', 'build_mp.dart'),
         ),
         isTrue,

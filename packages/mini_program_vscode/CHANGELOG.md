@@ -1,3 +1,7 @@
+## Unreleased
+
+- Add live source diagnostics, quick fixes, mpwidget snippets, named route and state completions, hover and definition lookup in trusted mini-program projects.
+
 ## 0.5.0
 
 - Use mini_program_tooling 0.8.0 or later for the new commands.

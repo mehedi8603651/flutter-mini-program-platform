@@ -71,7 +71,9 @@ class MiniProgramPreviewWatcher {
       return false;
     }
 
-    return p.isWithin(p.join(normalizedRootPath, 'mp'), normalizedPath) ||
+    return (p.isWithin(p.join(normalizedRootPath, 'lib'), normalizedPath) &&
+            normalizedPath.endsWith('.dart')) ||
+        p.isWithin(p.join(normalizedRootPath, 'mp'), normalizedPath) ||
         p.isWithin(p.join(normalizedRootPath, 'assets'), normalizedPath);
   }
 

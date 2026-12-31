@@ -24,6 +24,7 @@ void main() {
           )
           .toList(),
       <String>[
+        'analysis_command.dart',
         'artifact_commands.dart',
         'backend_commands.dart',
         'command_imports.dart',

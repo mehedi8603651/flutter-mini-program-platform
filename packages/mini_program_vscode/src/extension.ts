@@ -1,3 +1,4 @@
+import { registerSourceTools } from './sourceTools';
 import * as vscode from 'vscode';
 
 import {
@@ -73,6 +74,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const statusProvider = new MiniProgramStatusTreeProvider();
 
   context.subscriptions.push(output);
+  registerSourceTools(context, output);
   context.subscriptions.push(
     vscode.window.registerTreeDataProvider(
       'miniProgramTools.statusView',
@@ -81,6 +83,7 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   const refreshStatus = async (remote: boolean) => {
+    if (!vscode.workspace.isTrusted) return;
     const workspacePath = getWorkspacePath();
     if (!workspacePath) {
       const message = 'Open a mini-program or Flutter host app folder first.';
@@ -144,7 +147,7 @@ export function activate(context: vscode.ExtensionContext): void {
     ),
     vscode.commands.registerCommand('miniProgramTools.generate', async () => {
       const kind = await vscode.window.showQuickPick(
-        ['feature', 'page', 'route', 'component', 'controller', 'repository', 'cubit', 'bloc'],
+        ['feature', 'page', 'route', 'component', 'widget', 'controller', 'repository', 'cubit', 'bloc'],
         { placeHolder: 'Choose a mini-program generator' },
       );
       if (!kind) return;
@@ -332,5 +335,5 @@ export function activate(context: vscode.ExtensionContext): void {
 }
 
 export function deactivate(): void {
-  // No long-running extension-owned process is kept alive.
+  // The extension context disposes the analyzer and file watchers.
 }

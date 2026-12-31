@@ -1,3 +1,7 @@
+## Unreleased
+
+- Add miniprogram analyze with JSON and editor modes, generate widget, and refresh preview for shared lib Dart files.
+
 ## 0.8.0
 
 - Generate projects with UI 0.4.0, SDK 0.8.2 and contracts 0.3.23. Update existing hosts before importing schema 2 screens.

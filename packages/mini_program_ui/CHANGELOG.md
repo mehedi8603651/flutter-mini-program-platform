@@ -1,3 +1,7 @@
+## Unreleased
+
+- Compose MpStatelessWidget trees with typed fields, buttons and MpRouteTarget. Screen builders now return MpWidget. Use .toNode() when a caller needs a serialized node.
+
 ## 0.4.0
 
 - Generate schema 2 screens with declarative routes, component styles, slots, responsive layouts and motion. Use SDK 0.8.2 or later to render these documents.

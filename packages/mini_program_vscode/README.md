@@ -1,5 +1,7 @@
 # MiniProgram Tools
 
+Add live source diagnostics, quick fixes, mpwidget snippets, named route and state completions, hover and definition lookup in trusted mini-program projects. See the [Milestone 15 guide](../../docs/milestone-15.md) for local setup and examples. These features require the matching local packages.
+
 VS Code extension for MiniProgram CLI workflows.
 
 From a trusted schema 2 workspace, choose **MiniProgram: List Routes**,

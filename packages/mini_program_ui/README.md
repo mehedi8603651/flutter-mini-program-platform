@@ -1,5 +1,7 @@
 # mini_program_ui
 
+Compose MpStatelessWidget trees with typed fields, buttons and MpRouteTarget. Screen builders now return MpWidget. Use .toNode() when a caller needs a serialized node. See the [Milestone 15 guide](../../docs/milestone-15.md) for local setup and examples. These features require the matching local packages.
+
 Pure-Dart authoring helpers for the Mp JSON mini-program engine.
 
 Builds reject screens above 1 MiB of JSON, 2,000 nodes, 64 levels of nodes or 500 direct children. Use paged data and repeated templates to keep large menus within these limits.

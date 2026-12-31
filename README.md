@@ -1,5 +1,7 @@
 # Flutter Mini Program Platform
 
+[Milestone 15 authoring guide](docs/milestone-15.md) • Typed widgets, reusable components, editor diagnostics and an AI coding workflow for the local checkout.
+
 The platform uses static frontend artifact delivery for mini-program UI bundles, and a separate provider-neutral Publisher API backend for business logic and dynamic data.
 
 See [typography](docs/typography.md) for responsive styles, fitting, nested rich text and host fonts.

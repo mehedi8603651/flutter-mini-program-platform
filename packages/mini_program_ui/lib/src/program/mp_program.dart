@@ -9,7 +9,7 @@ import 'mp_schema.dart';
 export '../features/navigation/routes.dart';
 
 /// Builds a root Mp node for a screen.
-typedef MpScreenBuilder = MpNode Function();
+typedef MpScreenBuilder = MpWidget Function();
 
 /// Explicit screen registry for a mini-program.
 final class MpProgram {
@@ -33,8 +33,7 @@ final class MpProgram {
            ? null
            : {
                'initialRoute':
-                   initialRoute ??
-                   (routes.isEmpty ? '/' : routes.first.path),
+                   initialRoute ?? (routes.isEmpty ? '/' : routes.first.path),
                'entries': [for (final route in routes) route.toJson()],
                if (shell != null)
                  'branches': [
@@ -58,13 +57,16 @@ final class MpProgram {
     final registry = metadata == null
         ? null
         : MpRouteRegistry.fromJson(metadata);
+    MpNode buildRoot(MapEntry<String, MpScreenBuilder> entry) {
+      final node = entry.value().toNode(MpContext(screenId: entry.key));
+      return theme == null ? node : buildThemeNode(child: node, data: theme);
+    }
+
     final output = <String, Map<String, Object?>>{
       for (final entry in screens.entries)
         entry.key: MpScreenDocument(
           screenId: entry.key,
-          root: theme == null
-              ? entry.value()
-              : buildThemeNode(child: entry.value(), data: theme),
+          root: buildRoot(entry),
         ).toJson(),
     };
     if (registry != null) {
