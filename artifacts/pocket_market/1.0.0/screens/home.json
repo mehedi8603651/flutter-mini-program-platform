@@ -1,0 +1,623 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "color": "#69786A",
+                      "data": "POCKET MARKET     /     DHAKA",
+                      "size": 12,
+                      "weight": "bold"
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "color": "#17483B",
+                      "data": "Weekend essentials",
+                      "size": 28
+                    },
+                    "type": "heading"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "color": "#52675E",
+                      "data": "Small goods for the outdoors. Tap a piece to see details."
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "child": {
+                        "children": [],
+                        "props": {
+                          "action": {
+                            "props": {
+                              "name": "bag"
+                            },
+                            "type": "router.pushNamed"
+                          },
+                          "backgroundColor": "#17483B",
+                          "borderRadius": 16,
+                          "foregroundColor": "#FFFFFF",
+                          "height": 50,
+                          "label": "View bag  ·  {{state.count}} items  ·  ৳{{state.total}}"
+                        },
+                        "type": "button"
+                      },
+                      "keys": [
+                        "count",
+                        "total"
+                      ]
+                    },
+                    "type": "stateBuilder"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "children": [],
+                                "props": {
+                                  "width": 2
+                                },
+                                "type": "sizedBox"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "props": {
+                                      "borderRadius": 18.0,
+                                      "cache": true,
+                                      "error": {
+                                        "children": [],
+                                        "props": {
+                                          "data": "Waxed canvas • 18 L"
+                                        },
+                                        "type": "text"
+                                      },
+                                      "fadeInDurationMs": 200,
+                                      "fit": "contain",
+                                      "height": 104.0,
+                                      "semanticLabel": "Trail pack",
+                                      "source": "network",
+                                      "src": "https://mehedi8603651.github.io/flutter-mini-program-platform/images/pack.png"
+                                    },
+                                    "type": "image"
+                                  }
+                                ],
+                                "props": {
+                                  "width": 100
+                                },
+                                "type": "container"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "data": "Trail pack",
+                                          "size": 19
+                                        },
+                                        "type": "heading"
+                                      },
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "color": "#61736B",
+                                          "data": "Waxed canvas • 18 L",
+                                          "size": 13
+                                        },
+                                        "type": "text"
+                                      },
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "color": "#17483B",
+                                          "data": "৳1850",
+                                          "weight": "bold"
+                                        },
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "props": {
+                                      "spacing": 6
+                                    },
+                                    "type": "column"
+                                  }
+                                ],
+                                "props": {
+                                  "flex": 1
+                                },
+                                "type": "expanded"
+                              }
+                            ],
+                            "props": {
+                              "spacing": 14
+                            },
+                            "type": "row"
+                          }
+                        ],
+                        "props": {
+                          "paddingAll": 12
+                        },
+                        "type": "card"
+                      }
+                    ],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "name": "pack"
+                        },
+                        "type": "router.pushNamed"
+                      },
+                      "semanticLabel": "Shop Trail pack"
+                    },
+                    "type": "tap"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "children": [],
+                                "props": {
+                                  "width": 2
+                                },
+                                "type": "sizedBox"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "props": {
+                                      "borderRadius": 18.0,
+                                      "cache": true,
+                                      "error": {
+                                        "children": [],
+                                        "props": {
+                                          "data": "Enamel • 350 ml"
+                                        },
+                                        "type": "text"
+                                      },
+                                      "fadeInDurationMs": 200,
+                                      "fit": "contain",
+                                      "height": 104.0,
+                                      "semanticLabel": "Camp mug",
+                                      "source": "network",
+                                      "src": "https://mehedi8603651.github.io/flutter-mini-program-platform/images/mug.png"
+                                    },
+                                    "type": "image"
+                                  }
+                                ],
+                                "props": {
+                                  "width": 100
+                                },
+                                "type": "container"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "data": "Camp mug",
+                                          "size": 19
+                                        },
+                                        "type": "heading"
+                                      },
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "color": "#61736B",
+                                          "data": "Enamel • 350 ml",
+                                          "size": 13
+                                        },
+                                        "type": "text"
+                                      },
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "color": "#17483B",
+                                          "data": "৳450",
+                                          "weight": "bold"
+                                        },
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "props": {
+                                      "spacing": 6
+                                    },
+                                    "type": "column"
+                                  }
+                                ],
+                                "props": {
+                                  "flex": 1
+                                },
+                                "type": "expanded"
+                              }
+                            ],
+                            "props": {
+                              "spacing": 14
+                            },
+                            "type": "row"
+                          }
+                        ],
+                        "props": {
+                          "paddingAll": 12
+                        },
+                        "type": "card"
+                      }
+                    ],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "name": "mug"
+                        },
+                        "type": "router.pushNamed"
+                      },
+                      "semanticLabel": "Shop Camp mug"
+                    },
+                    "type": "tap"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "children": [],
+                                "props": {
+                                  "width": 2
+                                },
+                                "type": "sizedBox"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "props": {
+                                      "borderRadius": 18.0,
+                                      "cache": true,
+                                      "error": {
+                                        "children": [],
+                                        "props": {
+                                          "data": "Steel • 500 ml"
+                                        },
+                                        "type": "text"
+                                      },
+                                      "fadeInDurationMs": 200,
+                                      "fit": "contain",
+                                      "height": 104.0,
+                                      "semanticLabel": "Day flask",
+                                      "source": "network",
+                                      "src": "https://mehedi8603651.github.io/flutter-mini-program-platform/images/bottle.png"
+                                    },
+                                    "type": "image"
+                                  }
+                                ],
+                                "props": {
+                                  "width": 100
+                                },
+                                "type": "container"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "data": "Day flask",
+                                          "size": 19
+                                        },
+                                        "type": "heading"
+                                      },
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "color": "#61736B",
+                                          "data": "Steel • 500 ml",
+                                          "size": 13
+                                        },
+                                        "type": "text"
+                                      },
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "color": "#17483B",
+                                          "data": "৳890",
+                                          "weight": "bold"
+                                        },
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "props": {
+                                      "spacing": 6
+                                    },
+                                    "type": "column"
+                                  }
+                                ],
+                                "props": {
+                                  "flex": 1
+                                },
+                                "type": "expanded"
+                              }
+                            ],
+                            "props": {
+                              "spacing": 14
+                            },
+                            "type": "row"
+                          }
+                        ],
+                        "props": {
+                          "paddingAll": 12
+                        },
+                        "type": "card"
+                      }
+                    ],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "name": "bottle"
+                        },
+                        "type": "router.pushNamed"
+                      },
+                      "semanticLabel": "Shop Day flask"
+                    },
+                    "type": "tap"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "children": [],
+                                "props": {
+                                  "width": 2
+                                },
+                                "type": "sizedBox"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "children": [],
+                                    "props": {
+                                      "borderRadius": 18.0,
+                                      "cache": true,
+                                      "error": {
+                                        "children": [],
+                                        "props": {
+                                          "data": "Cotton • Adjustable"
+                                        },
+                                        "type": "text"
+                                      },
+                                      "fadeInDurationMs": 200,
+                                      "fit": "contain",
+                                      "height": 104.0,
+                                      "semanticLabel": "Field cap",
+                                      "source": "network",
+                                      "src": "https://mehedi8603651.github.io/flutter-mini-program-platform/images/cap.png"
+                                    },
+                                    "type": "image"
+                                  }
+                                ],
+                                "props": {
+                                  "width": 100
+                                },
+                                "type": "container"
+                              },
+                              {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "data": "Field cap",
+                                          "size": 19
+                                        },
+                                        "type": "heading"
+                                      },
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "color": "#61736B",
+                                          "data": "Cotton • Adjustable",
+                                          "size": 13
+                                        },
+                                        "type": "text"
+                                      },
+                                      {
+                                        "children": [],
+                                        "props": {
+                                          "color": "#17483B",
+                                          "data": "৳650",
+                                          "weight": "bold"
+                                        },
+                                        "type": "text"
+                                      }
+                                    ],
+                                    "props": {
+                                      "spacing": 6
+                                    },
+                                    "type": "column"
+                                  }
+                                ],
+                                "props": {
+                                  "flex": 1
+                                },
+                                "type": "expanded"
+                              }
+                            ],
+                            "props": {
+                              "spacing": 14
+                            },
+                            "type": "row"
+                          }
+                        ],
+                        "props": {
+                          "paddingAll": 12
+                        },
+                        "type": "card"
+                      }
+                    ],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "name": "cap"
+                        },
+                        "type": "router.pushNamed"
+                      },
+                      "semanticLabel": "Shop Field cap"
+                    },
+                    "type": "tap"
+                  }
+                ],
+                "props": {
+                  "spacing": 14
+                },
+                "type": "column"
+              }
+            ],
+            "props": {
+              "padding": {
+                "bottom": 18,
+                "left": 18,
+                "right": 18,
+                "top": 18
+              }
+            },
+            "type": "scrollView"
+          }
+        ],
+        "props": {
+          "actions": [
+            {
+              "props": {
+                "key": "total",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "count",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "ready",
+                "value": false
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "pack",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "mug",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "bottle",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "cap",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            }
+          ]
+        },
+        "type": "initialize"
+      }
+    ],
+    "props": {
+      "backgroundColor": "#F8F8F3",
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "routes": {
+    "entries": [
+      {
+        "name": "home",
+        "path": "/",
+        "screenId": "home"
+      },
+      {
+        "name": "pack",
+        "path": "/pack",
+        "screenId": "pack"
+      },
+      {
+        "name": "mug",
+        "path": "/mug",
+        "screenId": "mug"
+      },
+      {
+        "name": "bottle",
+        "path": "/bottle",
+        "screenId": "bottle"
+      },
+      {
+        "name": "cap",
+        "path": "/cap",
+        "screenId": "cap"
+      },
+      {
+        "name": "bag",
+        "path": "/bag",
+        "screenId": "bag"
+      },
+      {
+        "name": "review",
+        "path": "/review",
+        "screenId": "review"
+      },
+      {
+        "name": "receipt",
+        "path": "/receipt",
+        "screenId": "receipt"
+      }
+    ],
+    "initialRoute": "/"
+  },
+  "schemaVersion": 2,
+  "screenId": "home"
+}

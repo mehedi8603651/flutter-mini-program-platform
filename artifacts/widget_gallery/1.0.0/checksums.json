@@ -1,0 +1,46 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "bytes": 425,
+      "path": "manifest.json",
+      "sha256": "0f22d564480f38a120fea20c617fd40f1d59d726025660975ba20f15c8a337bc"
+    },
+    {
+      "bytes": 226,
+      "path": "release.json",
+      "sha256": "a02410dd907760238bcd87cbc575931e86a1f40fea360c92db73fe476c2da2a3"
+    },
+    {
+      "bytes": 4871,
+      "path": "screens/device.json",
+      "sha256": "a2d43ff4069116201dcda5e7d4d2bdabc65e1fd7218d6f022aa275a87b8f7e78"
+    },
+    {
+      "bytes": 4434,
+      "path": "screens/home.json",
+      "sha256": "e1d0f3a7b0a303c36af8c200f615bdf0555830d37423981db873791d00e18080"
+    },
+    {
+      "bytes": 5328,
+      "path": "screens/motion.json",
+      "sha256": "197d5fa5cf93f746bfa8ff29e81e05d08fa08fa6bc5dbd61489388d3ef406fc7"
+    },
+    {
+      "bytes": 5530,
+      "path": "screens/state.json",
+      "sha256": "905ff9dc8991ff6047bd1299eec4f58b794369d0c6bf54a965a30ad5f97d15c7"
+    },
+    {
+      "bytes": 4268,
+      "path": "screens/storage.json",
+      "sha256": "a131310593b7dafdfe420b19246eeb10bb254d7ae747b0daf7c80a950428b6d9"
+    },
+    {
+      "bytes": 7096,
+      "path": "screens/type.json",
+      "sha256": "375900b6e4cbf5665c2be689a33e677d4d4612bc0ada86f2d9c26a52757a43aa"
+    }
+  ],
+  "schemaVersion": 1
+}

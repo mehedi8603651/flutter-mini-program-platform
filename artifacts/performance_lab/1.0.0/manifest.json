@@ -1,0 +1,10 @@
+{
+  "artifactLayoutVersion": 1,
+  "contractVersion": "1.0.0",
+  "entry": "performance_0",
+  "id": "performance_lab",
+  "screenFormat": "mp",
+  "screenSchemaVersion": 2,
+  "sdkVersionRange": ">=2.0.0 <3.0.0",
+  "version": "1.0.0"
+}

@@ -1,0 +1,229 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {},
+                        "type": "router.pop"
+                      },
+                      "label": "Back",
+                      "tone": "neutral"
+                    },
+                    "type": "chip"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "borderRadius": 18.0,
+                      "cache": true,
+                      "error": {
+                        "children": [],
+                        "props": {
+                          "data": "Steel • 500 ml"
+                        },
+                        "type": "text"
+                      },
+                      "fadeInDurationMs": 200,
+                      "fit": "contain",
+                      "height": 250.0,
+                      "semanticLabel": "Day flask",
+                      "source": "network",
+                      "src": "https://mehedi8603651.github.io/flutter-mini-program-platform/images/bottle.png"
+                    },
+                    "type": "image"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "color": "#17483B",
+                      "data": "Day flask",
+                      "size": 28
+                    },
+                    "type": "heading"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "data": "৳890   /   Steel • 500 ml",
+                      "weight": "bold"
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "data": "An insulated bottle with a carry loop for long walks."
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "steps": [
+                            {
+                              "props": {
+                                "by": 1,
+                                "key": "bottle"
+                              },
+                              "type": "state.increment"
+                            },
+                            {
+                              "props": {
+                                "by": 1,
+                                "key": "count"
+                              },
+                              "type": "state.increment"
+                            },
+                            {
+                              "props": {
+                                "by": 890,
+                                "key": "total"
+                              },
+                              "type": "state.increment"
+                            },
+                            {
+                              "props": {
+                                "key": "ready",
+                                "value": true
+                              },
+                              "type": "state.set"
+                            },
+                            {
+                              "props": {
+                                "durationMs": 2400,
+                                "message": "Added to bag"
+                              },
+                              "type": "ui.toast"
+                            }
+                          ]
+                        },
+                        "type": "sequence"
+                      },
+                      "backgroundColor": "#17483B",
+                      "borderRadius": 16,
+                      "foregroundColor": "#FFFFFF",
+                      "height": 50,
+                      "label": "Add to bag"
+                    },
+                    "type": "button"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "child": {
+                        "children": [],
+                        "props": {
+                          "action": {
+                            "props": {
+                              "name": "bag"
+                            },
+                            "type": "router.pushNamed"
+                          },
+                          "backgroundColor": "#17483B",
+                          "borderRadius": 16,
+                          "foregroundColor": "#FFFFFF",
+                          "height": 50,
+                          "label": "View bag  ·  {{state.count}} items  ·  ৳{{state.total}}"
+                        },
+                        "type": "button"
+                      },
+                      "keys": [
+                        "count",
+                        "total"
+                      ]
+                    },
+                    "type": "stateBuilder"
+                  }
+                ],
+                "props": {
+                  "spacing": 14
+                },
+                "type": "column"
+              }
+            ],
+            "props": {
+              "padding": {
+                "bottom": 18,
+                "left": 18,
+                "right": 18,
+                "top": 18
+              }
+            },
+            "type": "scrollView"
+          }
+        ],
+        "props": {
+          "actions": [
+            {
+              "props": {
+                "key": "total",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "count",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "ready",
+                "value": false
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "pack",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "mug",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "bottle",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "cap",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            }
+          ]
+        },
+        "type": "initialize"
+      }
+    ],
+    "props": {
+      "backgroundColor": "#F8F8F3",
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "bottle"
+}

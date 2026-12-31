@@ -1,0 +1,170 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "color": "#27245B",
+                  "data": "Widget Gallery",
+                  "size": 25
+                },
+                "type": "heading"
+              },
+              {
+                "children": [],
+                "props": {
+                  "color": "#5B6376",
+                  "data": "Explore each example on your phone."
+                },
+                "type": "text"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "name": "type"
+                    },
+                    "type": "router.pushNamed"
+                  },
+                  "backgroundColor": "#343284",
+                  "borderRadius": 14,
+                  "foregroundColor": "#FFFFFF",
+                  "height": 56,
+                  "label": "Typography & layout"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "name": "motion"
+                    },
+                    "type": "router.pushNamed"
+                  },
+                  "backgroundColor": "#343284",
+                  "borderRadius": 14,
+                  "foregroundColor": "#FFFFFF",
+                  "height": 56,
+                  "label": "Gestures & animation"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "name": "state"
+                    },
+                    "type": "router.pushNamed"
+                  },
+                  "backgroundColor": "#343284",
+                  "borderRadius": 14,
+                  "foregroundColor": "#FFFFFF",
+                  "height": 56,
+                  "label": "Forms & live state"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "name": "device"
+                    },
+                    "type": "router.pushNamed"
+                  },
+                  "backgroundColor": "#343284",
+                  "borderRadius": 14,
+                  "foregroundColor": "#FFFFFF",
+                  "height": 56,
+                  "label": "Android tools"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "name": "storage"
+                    },
+                    "type": "router.pushNamed"
+                  },
+                  "backgroundColor": "#343284",
+                  "borderRadius": 14,
+                  "foregroundColor": "#FFFFFF",
+                  "height": 56,
+                  "label": "Cache & storage"
+                },
+                "type": "button"
+              }
+            ],
+            "props": {
+              "spacing": 16
+            },
+            "type": "column"
+          }
+        ],
+        "props": {
+          "padding": {
+            "bottom": 18,
+            "left": 18,
+            "right": 18,
+            "top": 18
+          }
+        },
+        "type": "scrollView"
+      }
+    ],
+    "props": {
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "routes": {
+    "entries": [
+      {
+        "name": "home",
+        "path": "/",
+        "screenId": "home"
+      },
+      {
+        "name": "type",
+        "path": "/type",
+        "screenId": "type"
+      },
+      {
+        "name": "motion",
+        "path": "/motion",
+        "screenId": "motion"
+      },
+      {
+        "name": "state",
+        "path": "/state",
+        "screenId": "state"
+      },
+      {
+        "name": "device",
+        "path": "/device",
+        "screenId": "device"
+      },
+      {
+        "name": "storage",
+        "path": "/storage",
+        "screenId": "storage"
+      }
+    ],
+    "initialRoute": "/"
+  },
+  "schemaVersion": 2,
+  "screenId": "home"
+}

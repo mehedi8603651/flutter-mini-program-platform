@@ -1,0 +1,229 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {},
+                        "type": "router.pop"
+                      },
+                      "label": "Back",
+                      "tone": "neutral"
+                    },
+                    "type": "chip"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "borderRadius": 18.0,
+                      "cache": true,
+                      "error": {
+                        "children": [],
+                        "props": {
+                          "data": "Cotton • Adjustable"
+                        },
+                        "type": "text"
+                      },
+                      "fadeInDurationMs": 200,
+                      "fit": "contain",
+                      "height": 250.0,
+                      "semanticLabel": "Field cap",
+                      "source": "network",
+                      "src": "https://mehedi8603651.github.io/flutter-mini-program-platform/images/cap.png"
+                    },
+                    "type": "image"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "color": "#17483B",
+                      "data": "Field cap",
+                      "size": 28
+                    },
+                    "type": "heading"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "data": "৳650   /   Cotton • Adjustable",
+                      "weight": "bold"
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "data": "Soft brushed cotton with an adjustable strap."
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "steps": [
+                            {
+                              "props": {
+                                "by": 1,
+                                "key": "cap"
+                              },
+                              "type": "state.increment"
+                            },
+                            {
+                              "props": {
+                                "by": 1,
+                                "key": "count"
+                              },
+                              "type": "state.increment"
+                            },
+                            {
+                              "props": {
+                                "by": 650,
+                                "key": "total"
+                              },
+                              "type": "state.increment"
+                            },
+                            {
+                              "props": {
+                                "key": "ready",
+                                "value": true
+                              },
+                              "type": "state.set"
+                            },
+                            {
+                              "props": {
+                                "durationMs": 2400,
+                                "message": "Added to bag"
+                              },
+                              "type": "ui.toast"
+                            }
+                          ]
+                        },
+                        "type": "sequence"
+                      },
+                      "backgroundColor": "#17483B",
+                      "borderRadius": 16,
+                      "foregroundColor": "#FFFFFF",
+                      "height": 50,
+                      "label": "Add to bag"
+                    },
+                    "type": "button"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "child": {
+                        "children": [],
+                        "props": {
+                          "action": {
+                            "props": {
+                              "name": "bag"
+                            },
+                            "type": "router.pushNamed"
+                          },
+                          "backgroundColor": "#17483B",
+                          "borderRadius": 16,
+                          "foregroundColor": "#FFFFFF",
+                          "height": 50,
+                          "label": "View bag  ·  {{state.count}} items  ·  ৳{{state.total}}"
+                        },
+                        "type": "button"
+                      },
+                      "keys": [
+                        "count",
+                        "total"
+                      ]
+                    },
+                    "type": "stateBuilder"
+                  }
+                ],
+                "props": {
+                  "spacing": 14
+                },
+                "type": "column"
+              }
+            ],
+            "props": {
+              "padding": {
+                "bottom": 18,
+                "left": 18,
+                "right": 18,
+                "top": 18
+              }
+            },
+            "type": "scrollView"
+          }
+        ],
+        "props": {
+          "actions": [
+            {
+              "props": {
+                "key": "total",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "count",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "ready",
+                "value": false
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "pack",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "mug",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "bottle",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "cap",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            }
+          ]
+        },
+        "type": "initialize"
+      }
+    ],
+    "props": {
+      "backgroundColor": "#F8F8F3",
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "cap"
+}
