@@ -1,7 +1,7 @@
 import 'package:path/path.dart' as path;
 
-const String previewSdkConstraint = '^0.8.0';
-const String previewContractsConstraint = '^0.3.22';
+const String previewSdkConstraint = '^0.8.2';
+const String previewContractsConstraint = '^0.3.23';
 const String previewHttpConstraint = '^1.5.0';
 const String previewHostProjectName = 'mini_program_preview_host';
 

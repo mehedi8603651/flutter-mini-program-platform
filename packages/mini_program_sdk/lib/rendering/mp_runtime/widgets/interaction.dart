@@ -19,8 +19,9 @@ class _MpGestureState extends State<_MpGesture> {
     final action = widget.node.props[name] as _MpAction?;
     if (action == null ||
         !mounted ||
-        widget.bindings.scope?.isForeground != true)
+        widget.bindings.scope?.isForeground != true) {
       return;
+    }
     unawaited(
       _MpActionDispatcher.dispatch(
         context,

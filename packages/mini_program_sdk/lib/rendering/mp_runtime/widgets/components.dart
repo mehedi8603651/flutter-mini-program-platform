@@ -15,8 +15,9 @@ _MpNode _styledComponent(_MpNode node, _MpRenderBindings bindings) {
   for (final key in _componentKeys[name]!) {
     final value = props[key];
     if (value is! String ||
-        !_MpBindingResolver.isSingleBindingExpression(value))
+        !_MpBindingResolver.isSingleBindingExpression(value)) {
       continue;
+    }
     final resolved = bindings.resolveValue(value);
     if (key.endsWith('Color')
         ? resolved is String &&

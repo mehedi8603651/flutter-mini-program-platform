@@ -1,5 +1,6 @@
-## Unreleased
+## 0.5.0
 
+- Use mini_program_tooling 0.8.0 or later for the new commands.
 - Project template picker and mini-program generator command.
 - Expose route listing, validation, helper generation and theme validation through the configured CLI.
 

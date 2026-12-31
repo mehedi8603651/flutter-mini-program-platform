@@ -183,8 +183,9 @@ class _MpButtonState extends State<_MpButton> {
         );
 
     Future<void> activate() async {
-      if (!enabled || (_running && node.props['preventDuplicate'] != false))
+      if (!enabled || (_running && node.props['preventDuplicate'] != false)) {
         return;
+      }
       _running = true;
       try {
         await _MpActionDispatcher.dispatch(

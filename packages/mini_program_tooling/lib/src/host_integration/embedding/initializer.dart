@@ -13,8 +13,8 @@ import 'models.dart';
 import 'pubspec_editor.dart';
 import 'readme_template.dart';
 
-const String _miniProgramSdkConstraint = '^0.8.0';
-const String _miniProgramContractsConstraint = '^0.3.22';
+const String _miniProgramSdkConstraint = '^0.8.2';
+const String _miniProgramContractsConstraint = '^0.3.23';
 
 Future<MiniProgramEmbeddingInitResult> initializeMiniProgramEmbedding(
   MiniProgramEmbeddingInitRequest request,

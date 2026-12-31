@@ -1,5 +1,6 @@
-## Unreleased
+## 0.4.0
 
+- Generate schema 2 screens with declarative routes, component styles, slots, responsive layouts and motion. Use SDK 0.8.2 or later to render these documents.
 - Add responsive text styles, advanced effects, nested spans, paragraph layout, fitting and expansion options.
 
 - Add responsive image sizes, aspect ratio and thumbnailSrc. Reject unsafe image headers and sources.

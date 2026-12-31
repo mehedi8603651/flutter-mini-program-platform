@@ -1,5 +1,6 @@
-## Unreleased
+## 0.3.23
 
+- Add shared route tables, design tokens and motion limits for schema 2. Handle the new MiniProgramCacheMode.cacheFirst value in exhaustive switches.
 - Validate responsive typography, OpenType tags, inherited themes, paragraph controls and aggregate rich text limits.
 
 - Share image source, header, dimension and inline payload limits across authoring and rendering.

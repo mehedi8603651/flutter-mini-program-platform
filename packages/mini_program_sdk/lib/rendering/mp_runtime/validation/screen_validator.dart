@@ -200,8 +200,9 @@ class MpScreenValidator {
         appId == null ||
         version == null ||
         resources.maxBytes == 0 ||
-        resources.maxAppBytes == 0)
+        resources.maxAppBytes == 0) {
       return _parse(json, expectedScreenId: expectedScreenId);
+    }
     final timer = resources.onMetric == null ? null : (Stopwatch()..start());
     final key = (_PreparedScreen, version, expectedScreenId);
     final previous = resources.lookup(appId, key);
@@ -1012,8 +1013,9 @@ bool _sameDocument(Object? safe, Object? incoming) {
     for (final key in safe.keys) {
       if (!keys.moveNext() ||
           key != keys.current ||
-          !_sameDocument(safe[key], incoming[key]))
+          !_sameDocument(safe[key], incoming[key])) {
         return false;
+      }
     }
     return true;
   }

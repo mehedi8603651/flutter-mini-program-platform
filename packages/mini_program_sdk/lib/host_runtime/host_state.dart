@@ -112,8 +112,9 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   void initState() {
     super.initState();
     _transition(MiniProgramLifecycle.created);
-    if (widget.launchPolicy.trackFrames)
+    if (widget.launchPolicy.trackFrames) {
       WidgetsBinding.instance.addTimingsCallback(_frames);
+    }
     _stateManager.store.onDiagnostics = widget.onStateDiagnostics;
     _surfaceVisibility = widget.visibility;
     WidgetsBinding.instance.addObserver(this);
@@ -292,8 +293,9 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     _clearRoutes();
     _hostDisposed = true;
     _resources.cancelQueued(_workOwner);
-    if (widget.launchPolicy.trackFrames)
+    if (widget.launchPolicy.trackFrames) {
       WidgetsBinding.instance.removeTimingsCallback(_frames);
+    }
     _transition(MiniProgramLifecycle.disposed);
     WidgetsBinding.instance.removeObserver(this);
     _closeActiveCacheApp();

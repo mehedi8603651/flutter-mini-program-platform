@@ -96,8 +96,9 @@ class MiniProgramPage extends StatelessWidget {
       child: Offstage(offstage: !isForeground, child: page),
     );
     final resources = launchPolicy.resources;
-    if (resources == null || resources.maxSuspendedSessions == null)
+    if (resources == null || resources.maxSuspendedSessions == null) {
       return surface;
+    }
     return _RetainedPage(
       key: ValueKey((miniProgramId, resources)),
       active: isForeground,

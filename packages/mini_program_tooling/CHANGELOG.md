@@ -1,5 +1,6 @@
-## Unreleased
+## 0.8.0
 
+- Generate projects with UI 0.4.0, SDK 0.8.2 and contracts 0.3.23. Update existing hosts before importing schema 2 screens.
 - Enable `cacheFirst` for the manifest and entry screen in public starters. Secure API starters retain `noCache`.
 - Scalable project template and feature, page, route, component, controller, repository, Cubit and Bloc generation.
 - Scaffold schema 2 mini-programs and runtime 2.0.0 preview and embedded hosts.

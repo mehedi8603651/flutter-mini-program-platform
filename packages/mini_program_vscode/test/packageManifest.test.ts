@@ -24,7 +24,7 @@ test('package manifest exposes provider-neutral Publisher API commands', () => {
     ),
   );
 
-  assert.equal(manifest.version, '0.4.1');
+  assert.equal(manifest.version, '0.5.0');
   const contributedCommands = [
     'miniProgramTools.publishPublicStaticMiniProgram',
     'miniProgramTools.importHostEndpoint',

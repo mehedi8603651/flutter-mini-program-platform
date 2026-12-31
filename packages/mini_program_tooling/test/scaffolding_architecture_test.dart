@@ -81,6 +81,6 @@ void main() {
     final dependencySource = File(
       path.join(implementationRoot.path, 'dependencies.dart'),
     ).readAsStringSync();
-    expect(dependencySource, contains('mini_program_ui: ^0.3.4'));
+    expect(dependencySource, contains('mini_program_ui: ^0.4.0'));
   });
 }

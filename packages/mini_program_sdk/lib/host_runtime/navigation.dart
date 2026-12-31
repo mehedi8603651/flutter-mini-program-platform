@@ -577,8 +577,9 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
       final loadedScreen =
           cachedScreen ??
           await pool.schedule<LoadedMiniProgramScreen>(manifest.id, () {
-            if (!_navigationCurrent(manifest, generation))
+            if (!_navigationCurrent(manifest, generation)) {
               throw const MiniProgramTaskCancelled();
+            }
             return fetch();
           });
       if (!_navigationCurrent(manifest, generation)) return null;

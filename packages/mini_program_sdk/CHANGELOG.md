@@ -1,4 +1,6 @@
-## Unreleased
+## 0.8.2
+
+- Require contracts 0.3.23 for the routing, design, image and cache APIs used by 0.8.1. Test against UI 0.4.0.
 
 ## 0.8.1
 
