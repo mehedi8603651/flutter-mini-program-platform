@@ -68,6 +68,14 @@ class _StoreHomeState extends State<StoreHome> with WidgetsBindingObserver {
   int tab = 0;
   final search = TextEditingController();
   DateTime? lastCheck;
+  StorePack? _pack;
+  void _discardPack() {
+    _pack?.close();
+    _pack = null;
+  }
+
+  @override
+  void didHaveMemoryPressure() => _discardPack();
   @override
   void initState() {
     super.initState();
@@ -82,9 +90,11 @@ class _StoreHomeState extends State<StoreHome> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) _discardPack();
     if (state == AppLifecycleState.resumed &&
         (lastCheck == null ||
-            DateTime.now().difference(lastCheck!) > const Duration(minutes: 5))) {
+            DateTime.now().difference(lastCheck!) >
+                const Duration(minutes: 5))) {
       unawaited(refresh());
     }
   }
@@ -92,6 +102,7 @@ class _StoreHomeState extends State<StoreHome> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _discardPack();
     search.dispose();
     super.dispose();
   }
@@ -108,6 +119,18 @@ class _StoreHomeState extends State<StoreHome> with WidgetsBindingObserver {
         offline = false;
         lastCheck = DateTime.now();
       });
+      _discardPack();
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed &&
+          ModalRoute.of(context)?.isCurrent == true) {
+        final target =
+            result.where((app) => app.id == recent.firstOrNull).firstOrNull ??
+            result.first;
+        if (target.bundle &&
+            prefs.getString('seen.${target.id}') != target.version) {
+          final pack = _pack = StorePack(target);
+          unawaited(pack.result.then<void>((_) {}));
+        }
+      }
       await prefs.setString('catalog', raw);
     } on Exception {
       if (mounted) setState(() => offline = true);
@@ -124,10 +147,14 @@ class _StoreHomeState extends State<StoreHome> with WidgetsBindingObserver {
     });
     unawaited(prefs.setStringList('recent', recent));
     unawaited(prefs.setString('seen.${app.id}', app.version));
+    final pack = identical(_pack?.item, app) ? _pack : null;
+    if (pack == null) _discardPack();
+    _pack = null;
     Navigator.push(
       context,
       MaterialPageRoute<void>(
-        builder: (_) => ProgramView(app, widget.store.cache, developer),
+        builder: (_) =>
+            ProgramView(app, widget.store.cache, developer, pack: pack),
       ),
     );
   }

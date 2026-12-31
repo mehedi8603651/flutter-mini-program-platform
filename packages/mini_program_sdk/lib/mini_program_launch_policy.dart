@@ -5,6 +5,9 @@ class MiniProgramLaunchPolicy {
   const MiniProgramLaunchPolicy({
     this.cacheFirst = true,
     this.prefetchLimit = 3,
+    this.smallProgramScreenLimit = 0,
+    this.immutableScreens = false,
+    this.prefetchOnNavigation = false,
     this.prefetchConcurrency = 2,
     this.priorityRoutes = const [],
     this.onMetric,
@@ -16,6 +19,16 @@ class MiniProgramLaunchPolicy {
   final void Function(MiniProgramLifecycle state)? onLifecycle;
   final bool trackFrames;
   final bool cacheFirst;
+
+  /// Opt in to warming all eligible routes in small registries (at most 12).
+  /// Set prefetchLimit to zero to disable all speculative loads.
+  final int smallProgramScreenLimit;
+
+  /// Only for hosts that never replace a published screen within a version.
+  final bool immutableScreens;
+
+  /// Advance the window in registry order after a successful forward visit.
+  final bool prefetchOnNavigation;
   final int prefetchLimit, prefetchConcurrency;
   final List<String> priorityRoutes;
   final void Function(String event, Duration elapsed)? onMetric;

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -22,7 +23,7 @@ class StoreSource extends HttpMiniProgramSource
         MiniProgramVibrationPolicyProvider,
         MiniProgramClipboardPolicyProvider,
         MiniProgramLocationPolicyProvider {
-  StoreSource(this.listing)
+  StoreSource(this.listing, [this._pack])
     : super(
         apiBaseUri: Uri.parse(site),
         enableLocalLoopbackFallback: false,
@@ -30,12 +31,74 @@ class StoreSource extends HttpMiniProgramSource
         manifestRequestQueryParametersBuilder: (_) => {'v': listing.version},
       );
   final Listing listing;
+  StorePack? _pack;
+  Map<String, dynamic> _screens = const {};
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _pack?.close();
+    _screens = const {};
+    super.dispose();
+  }
+
+  // The public playground never connects to publisher business APIs.
+  @override
+  Future<MiniProgramPublisherBackendContract?> loadPublisherBackendContract({
+    required String miniProgramId,
+    required String version,
+  }) async => null;
+
+  @override
+  Future<Map<String, dynamic>> loadScreen({
+    required String miniProgramId,
+    required String version,
+    required String screenId,
+  }) async {
+    final screen = _screens[screenId];
+    if (miniProgramId == listing.id &&
+        version == listing.version &&
+        screen is Map<String, dynamic>) {
+      return screen;
+    }
+    return super.loadScreen(
+      miniProgramId: miniProgramId,
+      version: version,
+      screenId: screenId,
+    );
+  }
+
   bool allowed(String id) => id == 'widget_gallery' && id == listing.id;
   @override
   String deliveryScopeFor(String appId) =>
       '${super.deliveryScopeFor(appId)}@${listing.version}';
   @override
   Future<MiniProgramManifest> loadManifest(String miniProgramId) async {
+    if (listing.bundle && miniProgramId == listing.id) {
+      try {
+        final pack = _pack ??= StorePack(listing);
+        final payload = await pack.result;
+        _pack = null;
+        if (payload == null) throw const FormatException();
+        final json = jsonDecode(payload);
+        final manifest = MiniProgramManifest.fromJson(json['manifest']);
+        final screens = json['screens'];
+        if (!_disposed &&
+            manifest.id == listing.id &&
+            manifest.version == listing.version &&
+            screens is Map<String, dynamic> &&
+            screens.length <= 10 &&
+            screens[manifest.entry] is Map) {
+          _screens = screens;
+          return manifest;
+        }
+      } catch (_) {
+        // Fall back to canonical delivery if the optional pack is unavailable.
+      }
+      if (_disposed) throw StateError('Store closed');
+      _screens = const {};
+    }
     final value = await super.loadManifest(miniProgramId);
     if (value.id != listing.id || value.version != listing.version) {
       throw const FormatException('Refresh the store to load this version.');
@@ -80,17 +143,23 @@ class ProgramView extends StatefulWidget {
     this.developer, {
     super.key,
     this.source,
+    this.pack,
   });
   final Listing item;
   final MiniProgramCacheBundle cache;
   final bool developer;
   final MiniProgramSource? source;
+  final StorePack? pack;
   @override
   State<ProgramView> createState() => _ProgramViewState();
 }
 
 class _ProgramViewState extends State<ProgramView> {
-  late final source = widget.source ?? StoreSource(widget.item);
+  late final source = widget.source ?? StoreSource(widget.item, widget.pack);
+  static final imagePolicy = MiniProgramImagePolicy(
+    allowedDomains: {Uri.parse(site).host},
+  );
+  final counts = <String, int>{};
   final timings = <String, int>{};
   int epoch = 0;
   @override
@@ -104,30 +173,33 @@ class _ProgramViewState extends State<ProgramView> {
     builder: (context) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              '${widget.item.id}   v${widget.item.version}',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            for (final e in timings.entries)
-              Text('${e.key}   ${e.value / 1000} ms'),
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: () {
-                Navigator.pop(context);
-                setState(() {
-                  timings.clear();
-                  epoch++;
-                });
-              },
-              icon: const Icon(Icons.refresh),
-              label: const Text('Reload from network'),
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${widget.item.id}   v${widget.item.version}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 12),
+              for (final e in timings.entries)
+                Text('${e.key}   ${e.value / 1000} ms   (x${counts[e.key]})'),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  setState(() {
+                    timings.clear();
+                    counts.clear();
+                    epoch++;
+                  });
+                },
+                icon: const Icon(Icons.refresh),
+                label: const Text('Reload from network'),
+              ),
+            ],
+          ),
         ),
       ),
     ),
@@ -186,9 +258,7 @@ class _ProgramViewState extends State<ProgramView> {
           qrScannerProvider: gallery
               ? const AppAndroidQrScannerProvider()
               : null,
-          imagePolicy: MiniProgramImagePolicy(
-            allowedDomains: {Uri.parse(site).host},
-          ),
+          imagePolicy: imagePolicy,
           manifestCache: widget.cache.manifestCache,
           screenCache: widget.cache.screenCache,
           assetCache: widget.cache.assetCache,
@@ -196,10 +266,15 @@ class _ProgramViewState extends State<ProgramView> {
           launchPolicy: MiniProgramLaunchPolicy(
             cacheFirst: epoch == 0,
             prefetchLimit: 2,
+            smallProgramScreenLimit: 10,
+            priorityRoutes: const ['pack', 'bag'],
+            immutableScreens: true,
+            prefetchOnNavigation: true,
             trackFrames: widget.developer,
             onMetric: widget.developer
                 ? (event, d) {
                     if (mounted && generation == epoch) {
+                      counts[event] = (counts[event] ?? 0) + 1;
                       timings[event] = d.inMicroseconds;
                     }
                   }

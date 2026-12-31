@@ -1,6 +1,6 @@
 # Pocket Store for Android
 
-Install one APK from the [test release](https://github.com/mehedi8603651/flutter-mini-program-platform/releases/tag/pocket-store-v0.1.0-test.1). Use arm64-v8a on most phones. First launch requires the internet. This test package is separate from the bundled reference host. It uses a test signing key. CI rebuilds may use different keys, requiring uninstall before installing again.
+Install one APK from the [test release](https://github.com/mehedi8603651/flutter-mini-program-platform/releases/tag/pocket-store-v0.2.0-test.1). Use arm64-v8a on most phones. First launch requires the internet. This test package is separate from the bundled reference host. It uses a test signing key. CI rebuilds may use different keys, requiring uninstall before installing again.
 
 Pull down to refresh the catalog. Settings → Developer mode shows versions and adds a performance button to the mini-program title bar. Reload from network remounts the program and resets its live state. SDK cache policies control offline availability. Saved bookmarks and recent IDs are local. No payment or fulfillment is performed.
 

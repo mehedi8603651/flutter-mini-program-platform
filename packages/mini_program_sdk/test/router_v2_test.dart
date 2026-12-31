@@ -227,6 +227,32 @@ class _PrefetchSource extends _Source {
 
 void main() {
   testWidgets(
+    'immutable paging advances the prefetch window without refetching',
+    (tester) async {
+      final source = _PrefetchSource();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MiniProgramHost(
+            miniProgramId: 'test_routes',
+            sdkVersion: '2.0.0',
+            source: source,
+            hostBridge: _Bridge(),
+            capabilityRegistry: CapabilityRegistry([]),
+            launchPolicy: const MiniProgramLaunchPolicy(
+              prefetchLimit: 1,
+              immutableScreens: true,
+              prefetchOnNavigation: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(source.requests, ['home', 'orders']);
+      await _tap(tester, 'Browse');
+      expect(source.requests, ['home', 'orders', 'detail']);
+    },
+  );
+  testWidgets(
     'prefetch obeys host limits and warm navigation does not wait for refresh',
     (tester) async {
       final source = _PrefetchSource();
@@ -254,7 +280,14 @@ void main() {
       expect(find.text('Orders 1'), findsOneWidget);
       expect(
         metrics,
-        containsAll(['launchMiss', 'firstFrame', 'prefetched', 'routeHit']),
+        containsAll([
+          'launchMiss',
+          'firstFrame',
+          'prefetched',
+          'routeHit',
+          'routeReady',
+          'routeFrame',
+        ]),
       );
       source.gate.complete();
       await tester.pumpAndSettle();

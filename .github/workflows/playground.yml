@@ -56,13 +56,13 @@ jobs:
         run: |
           git -C site config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git -C site config user.name 'github-actions[bot]'
-          git -C site add -f artifacts catalog.json images index.html
+          git -C site add -f artifacts bundles catalog.json images index.html
           if ! git -C site diff --cached --quiet; then
             git -C site commit -m "Pocket Store $GITHUB_SHA"
             git -C site push origin HEAD:refs/heads/pocket-artifacts
           fi
           mkdir public
-          cp -r site/{artifacts,catalog.json,index.html,images} public/
+          cp -r site/{artifacts,bundles,catalog.json,index.html,images} public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

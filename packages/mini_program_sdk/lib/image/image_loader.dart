@@ -218,22 +218,24 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
     Map<String, String> headers,
     MiniProgramImagePolicy policy,
   ) {
-    final requestClient = http.Client();
-    return pool.schedule(
-      owner.$1,
-      () => downloadImage(
-        src,
-        headers,
-        policy,
-        client: requestClient,
-        timeout: null,
-      ),
-      priority: MiniProgramPriority.image,
-      owner: workOwner,
-      key: reusable ? _identity : null,
-      timeout: const Duration(seconds: 20),
-      onCancel: requestClient.close,
-    );
+    http.Client? requestClient;
+    return pool
+        .schedule(
+          owner.$1,
+          () => downloadImage(
+            src,
+            headers,
+            policy,
+            client: requestClient = http.Client(),
+            timeout: null,
+          ),
+          priority: MiniProgramPriority.image,
+          owner: workOwner,
+          key: reusable ? _identity : null,
+          timeout: const Duration(seconds: 20),
+          onCancel: () => requestClient?.close(),
+        )
+        .whenComplete(() => requestClient?.close());
   }
 
   Future<ui.Codec> _load(ImageDecoderCallback decode) async {

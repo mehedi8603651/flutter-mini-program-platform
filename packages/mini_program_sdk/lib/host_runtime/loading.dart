@@ -224,8 +224,9 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
       manifest.cachePolicy.manifest.mode == MiniProgramCacheMode.cacheFirst;
   Future<void> _prefetchNearbyRoutes(
     MiniProgramManifest manifest,
-    MpRouteRegistry registry,
-  ) async {
+    MpRouteRegistry registry, {
+    String? after,
+  }) async {
     if (!_canWarm(manifest)) return;
     final policy = widget.launchPolicy;
     final owner = _workOwner, pool = _resources, loader = _manifestLoader;
@@ -233,14 +234,31 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
     bool current() =>
         mounted &&
         identical(_manifest, manifest) &&
+        (after == null ||
+            (_screenStack.isNotEmpty && _screenStack.last.screenId == after)) &&
         _shouldKeepForegroundResources;
-    final eligible = registry.entries.where(
-      (e) =>
-          e['screenId'] != manifest.entry &&
-          e['guard'] == null &&
-          e['parent'] == null,
-    );
+    if (policy.prefetchLimit <= 0 || policy.prefetchConcurrency <= 0) return;
+    final small =
+        registry.entries.length <= policy.smallProgramScreenLimit.clamp(0, 12);
+    if (after != null && small) return;
+    final start = after == null
+        ? -1
+        : registry.entries.indexWhere((e) => e['screenId'] == after);
+    if (after != null && start < 0) return;
+    final eligible = registry.entries
+        .skip(start + 1)
+        .where(
+          (e) =>
+              e['screenId'] != manifest.entry &&
+              e['guard'] == null &&
+              e['parent'] == null,
+        );
+    final limit = small
+        ? registry.entries.length
+        : policy.prefetchLimit.clamp(0, 12);
     final ids = <String>{
+      if (after != null)
+        for (final e in eligible) e['screenId'] as String,
       for (final name in policy.priorityRoutes.take(12))
         for (final e in eligible)
           if (e['name'] == name) e['screenId'] as String,
@@ -250,7 +268,7 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
         for (final e in eligible)
           if (e['path'] == branch['initialRoute']) e['screenId'] as String,
       for (final e in eligible) e['screenId'] as String,
-    }.take(policy.prefetchLimit.clamp(0, 12)).iterator;
+    }.take(limit).iterator;
     Future<void> worker() async {
       while (current() && ids.moveNext()) {
         final id = ids.current;

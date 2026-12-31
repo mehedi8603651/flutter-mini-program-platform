@@ -252,6 +252,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
       return failure('routes_unavailable', 'Navigation is unavailable.');
     }
     if (_confirmingExit) return cancelled();
+    final timer = Stopwatch()..start();
     final generation = ++_navigationGeneration;
     bool current() => _navigationCurrent(manifest, generation);
     final registry = _routeRegistry;
@@ -487,6 +488,27 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         _branch = active;
         _screenStack = stack;
       });
+      if (screen.failure == null) {
+        _metric(wasBack ? 'backReady' : 'routeReady', timer);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!current()) return;
+          _metric(wasBack ? 'backFrame' : 'routeFrame', timer);
+          final registry = _routeRegistry;
+          if (!wasBack &&
+              registry != null &&
+              widget.launchPolicy.prefetchOnNavigation) {
+            unawaited(
+              _bestEffort(
+                _prefetchNearbyRoutes(
+                  manifest,
+                  registry,
+                  after: screen.screenId,
+                ),
+              ),
+            );
+          }
+        });
+      }
       if (wasBack && screen.failure == null) {
         return HostActionResult.success(
           requestId: requestId,
@@ -583,7 +605,7 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
             return fetch();
           });
       if (!_navigationCurrent(manifest, generation)) return null;
-      if (cachedScreen != null) {
+      if (cachedScreen != null && !widget.launchPolicy.immutableScreens) {
         // Keep navigation responsive while validating the immutable release.
         // The next visit will consume the refreshed entry if it changed.
         final refreshKey = '${manifest.id}/${manifest.version}/$screenId';

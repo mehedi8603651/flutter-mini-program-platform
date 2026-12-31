@@ -1,7 +1,7 @@
 name: performance_lab
 description: Opt-in stress fixture for the mini-program runtime.
 publish_to: none
-version: 1.0.0
+version: 1.0.1
 
 environment:
   sdk: ^3.10.0

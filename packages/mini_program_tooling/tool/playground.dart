@@ -6,7 +6,7 @@ import 'package:mini_program_tooling/mini_program_tooling.dart';
 Future<void> main(List<String> args) async {
   final root = Directory(args.single).absolute;
   final artifacts = '${root.path}/artifacts';
-  final apps = <Map<String, String>>[];
+  final apps = <Map<String, Object>>[];
   for (final (id, title, summary) in [
     ('pocket_market', 'Pocket Market', 'Weekend essentials · Demo checkout'),
     ('widget_gallery', 'Widget Gallery', 'Touch, type and explore the SDK'),
@@ -31,7 +31,39 @@ Future<void> main(List<String> args) async {
         verified.latestVersion != output.version) {
       throw StateError('Check $id release version');
     }
+    final release = '$artifacts/$id/${output.version}';
+    final files =
+        Directory('$release/screens')
+            .listSync()
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.json'))
+            .toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
+    var bundled = false;
+    if (files.length <= 10 &&
+        files.fold<int>(0, (n, f) => n + f.lengthSync()) <= 512 * 1024) {
+      final payload = utf8.encode(
+        jsonEncode({
+          'manifest': jsonDecode(
+            File('$release/manifest.json').readAsStringSync(),
+          ),
+          'screens': {
+            for (final file in files)
+              file.uri.pathSegments.last.replaceFirst('.json', ''): jsonDecode(
+                file.readAsStringSync(),
+              ),
+          },
+        }),
+      );
+      if (payload.length <= 512 * 1024) {
+        final file = File('${root.path}/bundles/$id/${output.version}.json');
+        await file.parent.create(recursive: true);
+        await file.writeAsBytes(payload);
+        bundled = true;
+      }
+    }
     apps.add({
+      if (bundled) 'bundle': true,
       'id': id,
       'title': title,
       'version': output.version,

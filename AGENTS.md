@@ -2246,3 +2246,5 @@ Use [Milestone 16](docs/milestone-16.md) for authoring, migration and [AI guidan
 See [Milestone 13](docs/milestone-13.md) for cache-first delivery. Both manifest and entryScreen rules must opt in. Keep active releases pinned, revalidate under current host policy, and resolve publisher authority separately. Use dedicated file cache directories per delivery context.
 
 See [Milestone 12](docs/milestone-12.md) for scalable projects, typed application state, lifecycle ownership, generators and diagnostics. Food Order uses mp/app/router.dart and mp/features. Keep authoring pure Dart and compile events to validated actions.
+
+See [Milestone 18](docs/milestone-18.md). Keep optional Pages bundles versioned alongside canonical artifacts. Pocket Store permits only public static UI. Keep speculative fetches bounded and use the SDK validation and cache scope for every screen.

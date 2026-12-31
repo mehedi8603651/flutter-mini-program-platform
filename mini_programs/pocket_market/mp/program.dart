@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:mini_program_ui/mini_program_ui.dart';
 
 const green = '#17483B';
@@ -77,8 +80,12 @@ MpNode button(String label, MpAction action) => MpButton(
   borderRadius: 16,
   height: 50,
 );
-MpNode picture(Product g, double height) => MpImage.network(
-  'https://mehedi8603651.github.io/flutter-mini-program-platform/images/${g.$1}.png',
+MpNode picture(Product g, double height) => MpImage(
+  source: MpImageSource.base64,
+  src: base64Encode(
+    File('../../tools/playground/images/${g.$1}.png').readAsBytesSync(),
+  ),
+  fadeInDuration: Duration.zero,
   height: height,
   fit: MpImageFit.contain,
   semanticLabel: g.$2,

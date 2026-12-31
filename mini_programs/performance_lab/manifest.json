@@ -1,9 +1,19 @@
 {
   "id": "performance_lab",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "entry": "performance_0",
   "contractVersion": "1.0.0",
   "sdkVersionRange": ">=2.0.0 <3.0.0",
   "screenFormat": "mp",
-  "screenSchemaVersion": 2
+  "screenSchemaVersion": 2,
+  "cachePolicy": {
+    "manifest": {
+      "mode": "cacheFirst",
+      "maxStaleSeconds": 604800
+    },
+    "entryScreen": {
+      "mode": "cacheFirst",
+      "maxStaleSeconds": 604800
+    }
+  }
 }
