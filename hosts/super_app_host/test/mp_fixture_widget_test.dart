@@ -122,6 +122,8 @@ void main() {
     await tester.tap(find.text('Load more rewards'));
     await tester.pumpAndSettle();
     await _pumpUntilFound(tester, find.text('Fixture reward 2'));
+    await tester.scrollUntilVisible(find.text('No more Mp rewards.'), 300);
+    await tester.pumpAndSettle();
 
     expect(find.text('Fixture reward 1'), findsOneWidget);
     expect(find.text('Fixture reward 2'), findsOneWidget);
