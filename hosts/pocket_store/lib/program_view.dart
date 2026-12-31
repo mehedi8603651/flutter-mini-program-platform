@@ -37,8 +37,9 @@ class StoreSource extends HttpMiniProgramSource
   @override
   Future<MiniProgramManifest> loadManifest(String miniProgramId) async {
     final value = await super.loadManifest(miniProgramId);
-    if (value.id != listing.id || value.version != listing.version)
+    if (value.id != listing.id || value.version != listing.version) {
       throw const FormatException('Refresh the store to load this version.');
+    }
     return value;
   }
 
@@ -198,8 +199,9 @@ class _ProgramViewState extends State<ProgramView> {
             trackFrames: widget.developer,
             onMetric: widget.developer
                 ? (event, d) {
-                    if (mounted && generation == epoch)
+                    if (mounted && generation == epoch) {
                       timings[event] = d.inMicroseconds;
+                    }
                   }
                 : null,
           ),

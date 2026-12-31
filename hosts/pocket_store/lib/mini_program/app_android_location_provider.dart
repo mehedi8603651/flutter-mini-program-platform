@@ -8,8 +8,8 @@ import 'package:mini_program_sdk/mini_program_sdk.dart';
 /// overwrite this file after installation.
 class AppAndroidLocationProvider implements MiniProgramLocationProvider {
   const AppAndroidLocationProvider({
-    MethodChannel channel = const MethodChannel(channelName),
-  }) : _channel = channel;
+    this._channel = const MethodChannel(channelName),
+  });
 
   static const String channelName = 'mini_program/location';
 

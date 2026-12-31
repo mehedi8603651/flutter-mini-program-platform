@@ -5,8 +5,8 @@ import 'package:mini_program_sdk/mini_program_sdk.dart';
 /// Host-owned Android adapter. Tooling preserves this file on subsequent runs.
 class AppAndroidClipboardProvider implements MiniProgramClipboardProvider {
   const AppAndroidClipboardProvider({
-    MethodChannel channel = const MethodChannel('mini_program/clipboard'),
-  }) : _channel = channel;
+    this._channel = const MethodChannel('mini_program/clipboard'),
+  });
   final MethodChannel _channel;
   @override
   Future<String?> readText({

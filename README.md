@@ -1,5 +1,7 @@
 # Flutter Mini Program Platform
 
+[Try Pocket Store on Android](docs/milestone-17.md) · [Live mini-program catalog](https://mehedi8603651.github.io/flutter-mini-program-platform/)
+
 [Milestone 16 migration](docs/milestone-16.md) · [Authoring examples](docs/ai/README.md) · [Widget reference](docs/api/widgets.json)
 
 [Milestone 15 authoring guide](docs/milestone-15.md) • Typed widgets, reusable components, editor diagnostics and an AI coding workflow for the local checkout.

@@ -5,8 +5,8 @@ import 'package:mini_program_sdk/mini_program_sdk.dart';
 /// Host-owned Android adapter. Tooling preserves this file on subsequent runs.
 class AppAndroidVibrationProvider implements MiniProgramVibrationProvider {
   const AppAndroidVibrationProvider({
-    MethodChannel channel = const MethodChannel('mini_program/vibration'),
-  }) : _channel = channel;
+    this._channel = const MethodChannel('mini_program/vibration'),
+  });
   final MethodChannel _channel;
   @override
   Future<bool> trigger({

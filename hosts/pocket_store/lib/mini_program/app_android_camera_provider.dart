@@ -9,8 +9,8 @@ import 'package:mini_program_sdk/mini_program_sdk.dart';
 class AppAndroidCameraProvider
     implements MiniProgramCameraProvider, MiniProgramMediaProvider {
   const AppAndroidCameraProvider({
-    MethodChannel channel = const MethodChannel(channelName),
-  }) : _channel = channel;
+    this._channel = const MethodChannel(channelName),
+  });
 
   static const String channelName = 'mini_program/camera';
 

@@ -12,6 +12,7 @@ class Counter extends MpBloc {
 final counter = Counter();
 final sections = <String, (String, MpNode Function())>{
   'type': ('Typography & layout', typography),
+  'controls': ('Buttons & feedback', controls),
   'motion': ('Gestures & animation', motion),
   'state': ('Forms & live state', state),
   'device': ('Android tools', device),
@@ -195,4 +196,77 @@ MpNode device() => page('Android tools', [
     MpButton(label: label, onPressed: action),
   MpStateBuilder(keys: ['status'], child: MpText('Status · {{state.status}}')),
   MpQr.generate(value: 'Pocket Store', size: 160),
+]);
+MpNode controls() => page('Buttons & feedback', [
+  MpResponsive(
+    compact: MpText('Compact layout'),
+    medium: MpText('Medium layout'),
+    expanded: MpText('Expanded layout'),
+  ),
+  MpStack(
+    children: [
+      MpContainer(
+        height: 100,
+        backgroundColor: '#D9D7FA',
+        borderRadius: 20,
+        child: MpCenter(child: MpText('Stack & position')),
+      ),
+      MpPositioned(top: 8, right: 10, child: MpChip(label: 'New')),
+    ],
+  ),
+  MpButton(
+    label: 'Disabled',
+    enabled: false,
+    onPressed: MpAction.toast(message: 'Disabled'),
+  ),
+  MpButton(
+    label: 'Pending',
+    loading: true,
+    loadingChild: MpText('Saving…'),
+    onPressed: MpAction.toast(message: 'Saving'),
+  ),
+  MpButton(
+    semanticLabel: 'Show dialog',
+    child: MpText('Open dialog', weight: MpFontWeight.bold),
+    onPressed: MpDialog.show(
+      title: 'Pocket Store',
+      message: 'This is a local dialog.',
+    ),
+  ),
+  MpProgress(value: 0.65, label: '65%'),
+  MpForm(
+    id: 'preferences',
+    children: [
+      MpDropdown(
+        name: 'size',
+        label: 'Choose size',
+        initialValue: 'm',
+        required: true,
+        options: const [
+          MpOption(value: 's', label: 'Small'),
+          MpOption(value: 'm', label: 'Medium'),
+        ],
+      ),
+      MpRadioGroup(
+        name: 'theme',
+        label: 'Sample preference',
+        options: const [
+          MpOption(value: 'light', label: 'Light'),
+          MpOption(value: 'dark', label: 'Dark'),
+        ],
+      ),
+    ],
+  ),
+  MpText('Required input · enter at least three letters'),
+  MpForm(
+    id: 'validation',
+    children: [
+      MpTextInput(
+        name: 'sample',
+        label: 'Sample',
+        required: true,
+        minLength: 3,
+      ),
+    ],
+  ),
 ]);

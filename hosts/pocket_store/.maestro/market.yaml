@@ -1,0 +1,30 @@
+appId: dev.miniprogram.pocket_store
+---
+- launchApp:
+    clearState: false
+- extendedWaitUntil:
+    visible: "Open shop"
+    timeout: 30000
+- tapOn: "Open shop"
+- extendedWaitUntil:
+    visible: "Weekend essentials"
+    timeout: 30000
+- tapOn: ".*Trail pack.*"
+- extendedWaitUntil:
+    visible: "Add to bag"
+    timeout: 20000
+- tapOn: "Add to bag"
+- tapOn: "View bag.*1850.*"
+- extendedWaitUntil:
+    visible: "Review order"
+    timeout: 20000
+- tapOn: "Review order"
+- extendedWaitUntil:
+    visible: "Place demo order"
+    timeout: 20000
+- tapOn: "Place demo order"
+- extendedWaitUntil:
+    visible: "Demo order placed"
+    timeout: 20000
+- tapOn: "Continue shopping"
+- assertVisible: "Weekend essentials"

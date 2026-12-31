@@ -84,8 +84,9 @@ class _StoreHomeState extends State<StoreHome> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed &&
         (lastCheck == null ||
-            DateTime.now().difference(lastCheck!) > const Duration(minutes: 5)))
+            DateTime.now().difference(lastCheck!) > const Duration(minutes: 5))) {
       unawaited(refresh());
+    }
   }
 
   @override
@@ -288,10 +289,11 @@ class _StoreHomeState extends State<StoreHome> with WidgetsBindingObserver {
               '${e.title} ${e.summary}'.toLowerCase().contains(query),
         )
         .toList();
-    if (tab == 2)
+    if (tab == 2) {
       visible.sort(
         (x, y) => recent.indexOf(x.id).compareTo(recent.indexOf(y.id)),
       );
+    }
     final shop = items.where((e) => e.id == 'pocket_market').firstOrNull;
     return Scaffold(
       body: SafeArea(

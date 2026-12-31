@@ -53,12 +53,14 @@ Future<String> fetchCatalog() async {
         ),
       )..followRedirects = false;
       final response = await client.send(request);
-      if (response.statusCode != 200)
+      if (response.statusCode != 200) {
         throw const FormatException('Store unavailable');
+      }
       final bytes = <int>[];
       await for (final chunk in response.stream) {
-        if (bytes.length + chunk.length > 65536)
+        if (bytes.length + chunk.length > 65536) {
           throw const FormatException('Catalog too large');
+        }
         bytes.addAll(chunk);
       }
       return utf8.decode(bytes);

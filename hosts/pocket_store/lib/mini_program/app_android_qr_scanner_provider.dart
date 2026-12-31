@@ -8,8 +8,8 @@ import 'package:mini_program_sdk/mini_program_sdk.dart';
 /// overwrites host edits. Scanned values remain inert data.
 class AppAndroidQrScannerProvider implements MiniProgramQrScannerProvider {
   const AppAndroidQrScannerProvider({
-    MethodChannel channel = const MethodChannel(channelName),
-  }) : _channel = channel;
+    this._channel = const MethodChannel(channelName),
+  });
 
   static const String channelName = 'mini_program/qr_scanner';
 

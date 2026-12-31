@@ -2233,6 +2233,10 @@ At the beginning of a new task:
 6. Implement through verification; do not stop after a proposal unless the user requested planning only.
 7. Update this guide when architecture, important paths, generated boundaries, commands, or persistent future work changes.
 
+## Android playground
+
+See [Milestone 17](docs/milestone-17.md). hosts/pocket_store is the dedicated Android test app. The public Pages catalog lists programs built by packages/mini_program_tooling/tool/playground.dart. Keep host grants local to StoreSource. The pocket-artifacts branch is release history. Preserve published versions and validate current screens with the host before Pages deployment.
+
 ## Widget authoring and source diagnostics
 
 Use [Milestone 16](docs/milestone-16.md) for authoring, migration and [AI guidance](docs/ai/README.md). Regenerate docs/api from packages/mini_program_tooling with dart run tool/api_reference.dart. Keep source analysis in tooling/lib/src/source_analysis.dart and editor transport in vscode/src/sourceTools.ts. Run dart analyze, miniprogram analyze --json and artifact validation separately. Never execute developer build scripts on keystrokes.

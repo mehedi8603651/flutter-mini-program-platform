@@ -1,6 +1,6 @@
 {
   "id": "widget_gallery",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "entry": "home",
   "contractVersion": "1.0.0",
   "sdkVersionRange": ">=2.0.0 <3.0.0",
