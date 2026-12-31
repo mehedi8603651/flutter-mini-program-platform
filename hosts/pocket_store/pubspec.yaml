@@ -1,0 +1,30 @@
+name: pocket_store
+description: Android playground for the mini-program platform.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  mini_program_sdk:
+    path: ../../packages/mini_program_sdk
+  mini_program_contracts:
+    path: ../../packages/mini_program_contracts
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.3
+  http: ^1.5.0
+  flutter_math_katex: "^0.1.2"
+dependency_overrides:
+  mini_program_contracts:
+    path: ../../packages/mini_program_contracts
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

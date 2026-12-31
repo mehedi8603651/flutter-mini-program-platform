@@ -1,0 +1,19 @@
+{
+  "id": "widget_gallery",
+  "version": "1.0.0",
+  "entry": "home",
+  "contractVersion": "1.0.0",
+  "sdkVersionRange": ">=2.0.0 <3.0.0",
+  "screenFormat": "mp",
+  "screenSchemaVersion": 2,
+  "cachePolicy": {
+    "manifest": {
+      "mode": "staleWhileError",
+      "maxStaleSeconds": 86400
+    },
+    "entryScreen": {
+      "mode": "staleWhileError",
+      "maxStaleSeconds": 21600
+    }
+  }
+}

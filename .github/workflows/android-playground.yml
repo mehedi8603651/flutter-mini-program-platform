@@ -1,0 +1,39 @@
+name: Android test pre-release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: New test tag (pocket-store-vX.Y.Z-test.N)
+        required: true
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hosts/pocket_store
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: '[[ "$TAG" =~ ^pocket-store-v[0-9]+\.[0-9]+\.[0-9]+-test\.[0-9]+$ ]]'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.1'
+          cache: true
+      - run: flutter pub get
+      - run: flutter test
+      - run: flutter build apk --release --split-per-abi --build-number="$GITHUB_RUN_NUMBER"
+      - name: Publish only test APKs and SHA-256 checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd build/app/outputs/flutter-apk
+          sha256sum app-*-release.apk > SHA256SUMS.txt
+          gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "Pocket Store · $TAG" --notes "Android test build. Pick arm64-v8a on most phones. CI uses an ephemeral test key. Uninstall the previous test build if signatures differ. This clears local app data." app-*-release.apk SHA256SUMS.txt
