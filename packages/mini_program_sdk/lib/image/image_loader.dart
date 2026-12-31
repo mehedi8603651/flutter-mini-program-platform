@@ -19,16 +19,18 @@ Future<({Uint8List bytes, bool reusable})> downloadImage(
   Map<String, String> headers,
   MiniProgramImagePolicy policy, {
   http.Client Function()? createClient,
+  http.Client? client,
+  Duration? timeout = const Duration(seconds: 15),
 }) async {
   if (!policy.permits(src, headers)) {
     throw const FormatException('Image denied');
   }
-  final client = createClient?.call() ?? http.Client();
+  final requestClient = client ?? createClient?.call() ?? http.Client();
   Future<({Uint8List bytes, bool reusable})> read() async {
     final request = http.Request('GET', Uri.parse(src))
       ..followRedirects = false;
     request.headers.addAll(headers);
-    final response = await client.send(request);
+    final response = await requestClient.send(request);
     final limit = policy.maxDownloadBytes;
     final mime = response.headers['content-type']
         ?.split(';')
@@ -59,11 +61,14 @@ Future<({Uint8List bytes, bool reusable})> downloadImage(
   }
 
   try {
-    return await read().timeout(const Duration(seconds: 15));
+    final result = timeout == null
+        ? await read()
+        : await read().timeout(timeout);
+    return result;
   } catch (_) {
     throw const FormatException('Image download failed');
   } finally {
-    client.close();
+    if (client == null) requestClient.close();
   }
 }
 
@@ -207,21 +212,39 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
     scale: key.scale,
   );
 
+  Future<({Uint8List bytes, bool reusable})> _loadNetworkWithResources(
+    MiniProgramResources pool,
+    String src,
+    Map<String, String> headers,
+    MiniProgramImagePolicy policy,
+  ) {
+    final requestClient = http.Client();
+    return pool.schedule(
+      owner.$1,
+      () => downloadImage(
+        src,
+        headers,
+        policy,
+        client: requestClient,
+        timeout: null,
+      ),
+      priority: MiniProgramPriority.image,
+      owner: workOwner,
+      key: reusable ? _identity : null,
+      timeout: const Duration(seconds: 20),
+      onCancel: requestClient.close,
+    );
+  }
+
   Future<ui.Codec> _load(ImageDecoderCallback decode) async {
     try {
       final Uint8List data;
       switch (source) {
         case 'network':
-          final result = resources == null
+          final pool = resources;
+          final result = pool == null
               ? await downloadImage(src, headers, policy)
-              : await resources!.schedule(
-                  owner.$1,
-                  () => downloadImage(src, headers, policy),
-                  priority: MiniProgramPriority.image,
-                  owner: workOwner,
-                  key: reusable ? _identity : null,
-                  timeout: const Duration(seconds: 20),
-                );
+              : await _loadNetworkWithResources(pool, src, headers, policy);
           if (reusable && !result.reusable) {
             PaintingBinding.instance.imageCache.evict(this);
           }

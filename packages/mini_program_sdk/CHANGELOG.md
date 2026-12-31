@@ -1,3 +1,9 @@
+## 0.8.3
+
+- Cancel active owner-scoped image work when a host subtree is disposed, close
+  its HTTP client, and release scheduler timeout timers without changing the
+  normal network timeout behavior.
+
 ## 0.8.2
 
 - Require contracts 0.3.23 for the routing, design, image and cache APIs used by 0.8.1. Test against UI 0.4.0.

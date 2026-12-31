@@ -30,12 +30,19 @@ class MiniProgramTaskCancelled implements Exception {
 typedef MiniProgramMetric = void Function(String event, Duration elapsed);
 
 class _Job {
-  _Job(this.app, this.owner, this.priority, this.run, this.cancel);
+  _Job(this.app, this.owner, this.priority, this.run, this._cancel);
   final String app;
   final Object? owner;
   final MiniProgramPriority priority;
   final Future<void> Function() run;
-  final void Function() cancel;
+  final void Function() _cancel;
+  bool _wasCancelled = false;
+
+  void cancel() {
+    if (_wasCancelled) return;
+    _wasCancelled = true;
+    _cancel();
+  }
 }
 
 typedef _Entry = ({Object value, int bytes, void Function()? evict});
@@ -67,6 +74,7 @@ final class MiniProgramResources {
   final _usage = <String, int>{};
   final _sessions = <Object, void Function()>{};
   final _queue = <_Job>[];
+  final _active = <_Job>{};
   final _pending = <(String, Object?, Object, Type), Future<Object?>>{};
   int _bytes = 0, _hits = 0, _misses = 0, _running = 0, _background = 0;
   int get retainedBytes => _bytes;
@@ -159,6 +167,10 @@ final class MiniProgramResources {
     metric('memoryPressure');
   }
 
+  /// Cancel work owned by a host subtree, including active jobs.
+  ///
+  /// Active jobs are allowed to finish their cleanup, but their cancellation
+  /// callback must release any host-owned operation such as an HTTP client.
   void cancelQueued(Object owner) =>
       _cancelWhere((j) => identical(j.owner, owner));
 
@@ -166,6 +178,9 @@ final class MiniProgramResources {
     final removed = _queue.where(predicate).toList();
     _queue.removeWhere(predicate);
     for (final job in removed) {
+      job.cancel();
+    }
+    for (final job in _active.where(predicate).toList()) {
       job.cancel();
     }
   }
@@ -180,6 +195,7 @@ final class MiniProgramResources {
     Object? owner,
     Object? key,
     Duration? timeout,
+    void Function()? onCancel,
   }) {
     final id = key == null ? null : (app, owner, key, T);
     final existing = _pending[id];
@@ -201,13 +217,14 @@ final class MiniProgramResources {
     }
 
     final watch = onMetric == null ? null : (Stopwatch()..start());
+    Timer? deadline;
+    var cancelled = false;
     _queue.add(
       _Job(
         app,
         owner,
         priority,
         () async {
-          Timer? deadline;
           if (timeout != null) {
             deadline = Timer(timeout, () {
               if (!done.isCompleted) {
@@ -227,6 +244,14 @@ final class MiniProgramResources {
           }
         },
         () {
+          if (cancelled) return;
+          cancelled = true;
+          deadline?.cancel();
+          try {
+            onCancel?.call();
+          } catch (_) {
+            /* Cancellation cleanup must not break scheduler bookkeeping. */
+          }
           finish();
           done.completeError(const MiniProgramTaskCancelled());
         },
@@ -275,8 +300,10 @@ final class MiniProgramResources {
         _background++;
       }
       _running++;
+      _active.add(next);
       unawaited(
         next.run().whenComplete(() {
+          _active.remove(next);
           _running--;
           if (background) {
             _background--;
