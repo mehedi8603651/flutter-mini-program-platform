@@ -1,0 +1,171 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {},
+                    "type": "router.pop"
+                  },
+                  "label": "Back",
+                  "tone": "neutral"
+                },
+                "type": "chip"
+              },
+              {
+                "children": [],
+                "props": {
+                  "color": "#27245B",
+                  "data": "Android tools",
+                  "size": 25
+                },
+                "type": "heading"
+              },
+              {
+                "children": [],
+                "props": {
+                  "data": "Permission requests start only after a tap. Results stay in this demo session."
+                },
+                "type": "text"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "effect": "light",
+                      "statusState": "status"
+                    },
+                    "type": "vibration.trigger"
+                  },
+                  "height": 56,
+                  "label": "Haptic feedback"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "sensitive": true,
+                      "statusState": "status",
+                      "text": "Hello from Pocket Store"
+                    },
+                    "type": "clipboard.writeText"
+                  },
+                  "height": 56,
+                  "label": "Copy sample"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "allowTorch": false,
+                      "statusState": "status",
+                      "targetState": "scan",
+                      "timeoutMs": 60000
+                    },
+                    "type": "qr.scan"
+                  },
+                  "height": 56,
+                  "label": "Scan QR"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "quality": 95,
+                      "statusState": "status",
+                      "targetState": "photo"
+                    },
+                    "type": "camera.capturePhoto"
+                  },
+                  "height": 56,
+                  "label": "Take a photo"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {
+                      "accuracy": "approximate",
+                      "statusState": "status",
+                      "targetState": "place",
+                      "timeoutMs": 12000
+                    },
+                    "type": "location.getCurrent"
+                  },
+                  "height": 56,
+                  "label": "Approximate location"
+                },
+                "type": "button"
+              },
+              {
+                "children": [],
+                "props": {
+                  "child": {
+                    "children": [],
+                    "props": {
+                      "data": "Status · {{state.status}}"
+                    },
+                    "type": "text"
+                  },
+                  "keys": [
+                    "status"
+                  ]
+                },
+                "type": "stateBuilder"
+              },
+              {
+                "children": [],
+                "props": {
+                  "backgroundColor": "#FFFFFF",
+                  "errorCorrection": "medium",
+                  "foregroundColor": "#000000",
+                  "padding": 12,
+                  "semanticLabel": "QR code",
+                  "size": 160,
+                  "value": "Pocket Store"
+                },
+                "type": "qrCode"
+              }
+            ],
+            "props": {
+              "spacing": 16
+            },
+            "type": "column"
+          }
+        ],
+        "props": {
+          "padding": {
+            "bottom": 18,
+            "left": 18,
+            "right": 18,
+            "top": 18
+          }
+        },
+        "type": "scrollView"
+      }
+    ],
+    "props": {
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "device"
+}

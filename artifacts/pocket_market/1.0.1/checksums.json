@@ -1,0 +1,56 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "bytes": 416,
+      "path": "manifest.json",
+      "sha256": "ebb853b404e2e71fbe88d18babad51c0a388378a9a46438ca8f8b57e8312730d"
+    },
+    {
+      "bytes": 225,
+      "path": "release.json",
+      "sha256": "5c48683fd16163c688af737ec072dabdf890c2d6ffcfd0bb1b0898052dab5fa7"
+    },
+    {
+      "bytes": 7654,
+      "path": "screens/bag.json",
+      "sha256": "902b7df16e4df83c2054794a19c00f74f6cfa8475ae4d6f1a8469e7785912f2e"
+    },
+    {
+      "bytes": 26034,
+      "path": "screens/bottle.json",
+      "sha256": "ea80c5320c9ba09c0166dbf304e2696bbfc2ce8ebdb92e8aebbfe73d400c6bf5"
+    },
+    {
+      "bytes": 37590,
+      "path": "screens/cap.json",
+      "sha256": "fadf37a1aa4d1b87c8c61c74898ed9f658270d5bfda8b1f184367fff7f3b35e6"
+    },
+    {
+      "bytes": 141561,
+      "path": "screens/home.json",
+      "sha256": "e06d6ae40a7c178a77745823b54dc9a880328d658be22b8944b114f183828dcb"
+    },
+    {
+      "bytes": 51231,
+      "path": "screens/mug.json",
+      "sha256": "725d7dc5b227eb3cbc43e4db17541502cbdb1d95abd678f66a972bbe3ea37047"
+    },
+    {
+      "bytes": 31171,
+      "path": "screens/pack.json",
+      "sha256": "c063cafffea5cca2b42847d838984d92d5ce43b2646784788b88226cf45529e3"
+    },
+    {
+      "bytes": 3381,
+      "path": "screens/receipt.json",
+      "sha256": "ca04fb363464e76a4a59014690a60474a78a0dc081d52bad167a34bbfa7e8ef5"
+    },
+    {
+      "bytes": 7246,
+      "path": "screens/review.json",
+      "sha256": "d9abc9769cbd450847a086f800c0cafcc1060772c31e8d025f0c669396bbf2fb"
+    }
+  ],
+  "schemaVersion": 1
+}

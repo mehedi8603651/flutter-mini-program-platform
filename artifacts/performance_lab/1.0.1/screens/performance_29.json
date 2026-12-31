@@ -1,0 +1,1447 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "props": {
+                          "data": "Performance lab",
+                          "level": 2
+                        },
+                        "type": "heading"
+                      },
+                      {
+                        "children": [],
+                        "props": {
+                          "color": "#64748B",
+                          "data": "page 30/40"
+                        },
+                        "type": "text"
+                      }
+                    ],
+                    "props": {},
+                    "type": "row"
+                  }
+                ],
+                "props": {
+                  "backgroundColor": "#FFFFFF"
+                },
+                "type": "container"
+              }
+            ],
+            "props": {},
+            "type": "pinnedHeader"
+          },
+          {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "data": "Items stay in state and rows are built lazily."
+                },
+                "type": "text"
+              },
+              {
+                "children": [],
+                "props": {
+                  "height": 560,
+                  "itemKeyPath": "id",
+                  "itemTemplate": {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [],
+                            "props": {
+                              "cache": true,
+                              "fadeInDurationMs": 200,
+                              "fit": "cover",
+                              "height": 48.0,
+                              "semanticLabel": "Placeholder thumbnail",
+                              "source": "auto",
+                              "src": "https://images.example.org/performance-thumb.png",
+                              "width": 48.0
+                            },
+                            "type": "image"
+                          },
+                          {
+                            "children": [
+                              {
+                                "children": [],
+                                "props": {
+                                  "data": "{{item.title}}",
+                                  "weight": "bold"
+                                },
+                                "type": "text"
+                              },
+                              {
+                                "children": [],
+                                "props": {
+                                  "color": "#64748B",
+                                  "data": "{{item.detail}}"
+                                },
+                                "type": "text"
+                              }
+                            ],
+                            "props": {},
+                            "type": "column"
+                          }
+                        ],
+                        "props": {},
+                        "type": "row"
+                      }
+                    ],
+                    "props": {
+                      "paddingAll": 8
+                    },
+                    "type": "card"
+                  },
+                  "limit": 250,
+                  "source": "{{state.catalog}}",
+                  "spacing": 8
+                },
+                "type": "repeat"
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "screenId": "performance_30"
+                        },
+                        "type": "navigation.replaceScreen"
+                      },
+                      "height": 56,
+                      "label": "Open next page"
+                    },
+                    "type": "button"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "by": 1,
+                          "key": "opens"
+                        },
+                        "type": "state.increment"
+                      },
+                      "height": 56,
+                      "label": "Count open"
+                    },
+                    "type": "button"
+                  }
+                ],
+                "props": {},
+                "type": "row"
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "data": "Animation and rebuild regression marker."
+                    },
+                    "type": "text"
+                  }
+                ],
+                "props": {
+                  "durationMs": 180,
+                  "opacity": 0.85
+                },
+                "type": "animatedOpacity"
+              }
+            ],
+            "props": {},
+            "type": "column"
+          }
+        ],
+        "props": {
+          "scrollKey": "performance_29"
+        },
+        "type": "scrollSections"
+      }
+    ],
+    "props": {
+      "actions": [
+        {
+          "props": {
+            "key": "catalog",
+            "value": [
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7250,
+                "title": "Product 7251"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7251,
+                "title": "Product 7252"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7252,
+                "title": "Product 7253"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7253,
+                "title": "Product 7254"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7254,
+                "title": "Product 7255"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7255,
+                "title": "Product 7256"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7256,
+                "title": "Product 7257"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7257,
+                "title": "Product 7258"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7258,
+                "title": "Product 7259"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7259,
+                "title": "Product 7260"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7260,
+                "title": "Product 7261"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7261,
+                "title": "Product 7262"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7262,
+                "title": "Product 7263"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7263,
+                "title": "Product 7264"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7264,
+                "title": "Product 7265"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7265,
+                "title": "Product 7266"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7266,
+                "title": "Product 7267"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7267,
+                "title": "Product 7268"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7268,
+                "title": "Product 7269"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7269,
+                "title": "Product 7270"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7270,
+                "title": "Product 7271"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7271,
+                "title": "Product 7272"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7272,
+                "title": "Product 7273"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7273,
+                "title": "Product 7274"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7274,
+                "title": "Product 7275"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7275,
+                "title": "Product 7276"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7276,
+                "title": "Product 7277"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7277,
+                "title": "Product 7278"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7278,
+                "title": "Product 7279"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7279,
+                "title": "Product 7280"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7280,
+                "title": "Product 7281"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7281,
+                "title": "Product 7282"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7282,
+                "title": "Product 7283"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7283,
+                "title": "Product 7284"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7284,
+                "title": "Product 7285"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7285,
+                "title": "Product 7286"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7286,
+                "title": "Product 7287"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7287,
+                "title": "Product 7288"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7288,
+                "title": "Product 7289"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7289,
+                "title": "Product 7290"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7290,
+                "title": "Product 7291"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7291,
+                "title": "Product 7292"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7292,
+                "title": "Product 7293"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7293,
+                "title": "Product 7294"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7294,
+                "title": "Product 7295"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7295,
+                "title": "Product 7296"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7296,
+                "title": "Product 7297"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7297,
+                "title": "Product 7298"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7298,
+                "title": "Product 7299"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7299,
+                "title": "Product 7300"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7300,
+                "title": "Product 7301"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7301,
+                "title": "Product 7302"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7302,
+                "title": "Product 7303"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7303,
+                "title": "Product 7304"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7304,
+                "title": "Product 7305"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7305,
+                "title": "Product 7306"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7306,
+                "title": "Product 7307"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7307,
+                "title": "Product 7308"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7308,
+                "title": "Product 7309"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7309,
+                "title": "Product 7310"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7310,
+                "title": "Product 7311"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7311,
+                "title": "Product 7312"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7312,
+                "title": "Product 7313"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7313,
+                "title": "Product 7314"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7314,
+                "title": "Product 7315"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7315,
+                "title": "Product 7316"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7316,
+                "title": "Product 7317"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7317,
+                "title": "Product 7318"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7318,
+                "title": "Product 7319"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7319,
+                "title": "Product 7320"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7320,
+                "title": "Product 7321"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7321,
+                "title": "Product 7322"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7322,
+                "title": "Product 7323"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7323,
+                "title": "Product 7324"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7324,
+                "title": "Product 7325"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7325,
+                "title": "Product 7326"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7326,
+                "title": "Product 7327"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7327,
+                "title": "Product 7328"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7328,
+                "title": "Product 7329"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7329,
+                "title": "Product 7330"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7330,
+                "title": "Product 7331"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7331,
+                "title": "Product 7332"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7332,
+                "title": "Product 7333"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7333,
+                "title": "Product 7334"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7334,
+                "title": "Product 7335"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7335,
+                "title": "Product 7336"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7336,
+                "title": "Product 7337"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7337,
+                "title": "Product 7338"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7338,
+                "title": "Product 7339"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7339,
+                "title": "Product 7340"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7340,
+                "title": "Product 7341"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7341,
+                "title": "Product 7342"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7342,
+                "title": "Product 7343"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7343,
+                "title": "Product 7344"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7344,
+                "title": "Product 7345"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7345,
+                "title": "Product 7346"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7346,
+                "title": "Product 7347"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7347,
+                "title": "Product 7348"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7348,
+                "title": "Product 7349"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7349,
+                "title": "Product 7350"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7350,
+                "title": "Product 7351"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7351,
+                "title": "Product 7352"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7352,
+                "title": "Product 7353"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7353,
+                "title": "Product 7354"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7354,
+                "title": "Product 7355"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7355,
+                "title": "Product 7356"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7356,
+                "title": "Product 7357"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7357,
+                "title": "Product 7358"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7358,
+                "title": "Product 7359"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7359,
+                "title": "Product 7360"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7360,
+                "title": "Product 7361"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7361,
+                "title": "Product 7362"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7362,
+                "title": "Product 7363"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7363,
+                "title": "Product 7364"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7364,
+                "title": "Product 7365"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7365,
+                "title": "Product 7366"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7366,
+                "title": "Product 7367"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7367,
+                "title": "Product 7368"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7368,
+                "title": "Product 7369"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7369,
+                "title": "Product 7370"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7370,
+                "title": "Product 7371"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7371,
+                "title": "Product 7372"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7372,
+                "title": "Product 7373"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7373,
+                "title": "Product 7374"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7374,
+                "title": "Product 7375"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7375,
+                "title": "Product 7376"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7376,
+                "title": "Product 7377"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7377,
+                "title": "Product 7378"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7378,
+                "title": "Product 7379"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7379,
+                "title": "Product 7380"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7380,
+                "title": "Product 7381"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7381,
+                "title": "Product 7382"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7382,
+                "title": "Product 7383"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7383,
+                "title": "Product 7384"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7384,
+                "title": "Product 7385"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7385,
+                "title": "Product 7386"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7386,
+                "title": "Product 7387"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7387,
+                "title": "Product 7388"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7388,
+                "title": "Product 7389"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7389,
+                "title": "Product 7390"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7390,
+                "title": "Product 7391"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7391,
+                "title": "Product 7392"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7392,
+                "title": "Product 7393"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7393,
+                "title": "Product 7394"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7394,
+                "title": "Product 7395"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7395,
+                "title": "Product 7396"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7396,
+                "title": "Product 7397"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7397,
+                "title": "Product 7398"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7398,
+                "title": "Product 7399"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7399,
+                "title": "Product 7400"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7400,
+                "title": "Product 7401"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7401,
+                "title": "Product 7402"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7402,
+                "title": "Product 7403"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7403,
+                "title": "Product 7404"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7404,
+                "title": "Product 7405"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7405,
+                "title": "Product 7406"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7406,
+                "title": "Product 7407"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7407,
+                "title": "Product 7408"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7408,
+                "title": "Product 7409"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7409,
+                "title": "Product 7410"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7410,
+                "title": "Product 7411"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7411,
+                "title": "Product 7412"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7412,
+                "title": "Product 7413"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7413,
+                "title": "Product 7414"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7414,
+                "title": "Product 7415"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7415,
+                "title": "Product 7416"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7416,
+                "title": "Product 7417"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7417,
+                "title": "Product 7418"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7418,
+                "title": "Product 7419"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7419,
+                "title": "Product 7420"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7420,
+                "title": "Product 7421"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7421,
+                "title": "Product 7422"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7422,
+                "title": "Product 7423"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7423,
+                "title": "Product 7424"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7424,
+                "title": "Product 7425"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7425,
+                "title": "Product 7426"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7426,
+                "title": "Product 7427"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7427,
+                "title": "Product 7428"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7428,
+                "title": "Product 7429"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7429,
+                "title": "Product 7430"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7430,
+                "title": "Product 7431"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7431,
+                "title": "Product 7432"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7432,
+                "title": "Product 7433"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7433,
+                "title": "Product 7434"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7434,
+                "title": "Product 7435"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7435,
+                "title": "Product 7436"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7436,
+                "title": "Product 7437"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7437,
+                "title": "Product 7438"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7438,
+                "title": "Product 7439"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7439,
+                "title": "Product 7440"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7440,
+                "title": "Product 7441"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7441,
+                "title": "Product 7442"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7442,
+                "title": "Product 7443"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7443,
+                "title": "Product 7444"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7444,
+                "title": "Product 7445"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7445,
+                "title": "Product 7446"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7446,
+                "title": "Product 7447"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7447,
+                "title": "Product 7448"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7448,
+                "title": "Product 7449"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7449,
+                "title": "Product 7450"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7450,
+                "title": "Product 7451"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7451,
+                "title": "Product 7452"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7452,
+                "title": "Product 7453"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7453,
+                "title": "Product 7454"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7454,
+                "title": "Product 7455"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7455,
+                "title": "Product 7456"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7456,
+                "title": "Product 7457"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7457,
+                "title": "Product 7458"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7458,
+                "title": "Product 7459"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7459,
+                "title": "Product 7460"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7460,
+                "title": "Product 7461"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7461,
+                "title": "Product 7462"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7462,
+                "title": "Product 7463"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7463,
+                "title": "Product 7464"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7464,
+                "title": "Product 7465"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7465,
+                "title": "Product 7466"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7466,
+                "title": "Product 7467"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7467,
+                "title": "Product 7468"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7468,
+                "title": "Product 7469"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7469,
+                "title": "Product 7470"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7470,
+                "title": "Product 7471"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7471,
+                "title": "Product 7472"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7472,
+                "title": "Product 7473"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7473,
+                "title": "Product 7474"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7474,
+                "title": "Product 7475"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7475,
+                "title": "Product 7476"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7476,
+                "title": "Product 7477"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7477,
+                "title": "Product 7478"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7478,
+                "title": "Product 7479"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7479,
+                "title": "Product 7480"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7480,
+                "title": "Product 7481"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7481,
+                "title": "Product 7482"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7482,
+                "title": "Product 7483"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7483,
+                "title": "Product 7484"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7484,
+                "title": "Product 7485"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7485,
+                "title": "Product 7486"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7486,
+                "title": "Product 7487"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7487,
+                "title": "Product 7488"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7488,
+                "title": "Product 7489"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7489,
+                "title": "Product 7490"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7490,
+                "title": "Product 7491"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7491,
+                "title": "Product 7492"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7492,
+                "title": "Product 7493"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7493,
+                "title": "Product 7494"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7494,
+                "title": "Product 7495"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7495,
+                "title": "Product 7496"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7496,
+                "title": "Product 7497"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7497,
+                "title": "Product 7498"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7498,
+                "title": "Product 7499"
+              },
+              {
+                "detail": "Deterministic row for performance profiling",
+                "id": 7499,
+                "title": "Product 7500"
+              }
+            ]
+          },
+          "type": "state.setDefault"
+        },
+        {
+          "props": {
+            "key": "opens",
+            "value": 0
+          },
+          "type": "state.setDefault"
+        }
+      ]
+    },
+    "type": "initialize"
+  },
+  "schemaVersion": 2,
+  "screenId": "performance_29"
+}

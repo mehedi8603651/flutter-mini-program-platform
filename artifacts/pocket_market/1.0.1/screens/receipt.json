@@ -1,0 +1,132 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "height": 40
+                    },
+                    "type": "sizedBox"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "color": "#17483B",
+                      "data": "Demo order placed",
+                      "size": 28
+                    },
+                    "type": "heading"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "data": "Thanks for trying Pocket Market. No real order was sent."
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "name": "home"
+                        },
+                        "type": "router.goNamed"
+                      },
+                      "backgroundColor": "#17483B",
+                      "borderRadius": 16,
+                      "foregroundColor": "#FFFFFF",
+                      "height": 50,
+                      "label": "Continue shopping"
+                    },
+                    "type": "button"
+                  }
+                ],
+                "props": {
+                  "spacing": 14
+                },
+                "type": "column"
+              }
+            ],
+            "props": {
+              "padding": {
+                "bottom": 18,
+                "left": 18,
+                "right": 18,
+                "top": 18
+              }
+            },
+            "type": "scrollView"
+          }
+        ],
+        "props": {
+          "actions": [
+            {
+              "props": {
+                "key": "total",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "count",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "ready",
+                "value": false
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "pack",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "mug",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "bottle",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "cap",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            }
+          ]
+        },
+        "type": "initialize"
+      }
+    ],
+    "props": {
+      "backgroundColor": "#F8F8F3",
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "receipt"
+}

@@ -1,0 +1,184 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [],
+                "props": {
+                  "action": {
+                    "props": {},
+                    "type": "router.pop"
+                  },
+                  "label": "Back",
+                  "tone": "neutral"
+                },
+                "type": "chip"
+              },
+              {
+                "children": [],
+                "props": {
+                  "color": "#27245B",
+                  "data": "Forms & live state",
+                  "size": 25
+                },
+                "type": "heading"
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "child": {
+                        "children": [
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "{{state.demo.count}}",
+                              "size": 32.0
+                            },
+                            "type": "text"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "action": {
+                                "props": {
+                                  "key": "demo.count",
+                                  "kind": "int",
+                                  "left": "{{state.demo.count}}",
+                                  "op": "add",
+                                  "right": 1
+                                },
+                                "type": "state.compute"
+                              },
+                              "height": 56,
+                              "label": "Increment"
+                            },
+                            "type": "button"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "action": {
+                                "props": {
+                                  "key": "demo.count",
+                                  "value": 0
+                                },
+                                "type": "state.set"
+                              },
+                              "label": "Reset"
+                            },
+                            "type": "secondaryButton"
+                          }
+                        ],
+                        "props": {
+                          "spacing": 12
+                        },
+                        "type": "column"
+                      },
+                      "keys": [
+                        "demo.count"
+                      ]
+                    },
+                    "type": "stateBuilder"
+                  }
+                ],
+                "props": {
+                  "actions": [
+                    {
+                      "props": {
+                        "key": "demo.count",
+                        "value": 0
+                      },
+                      "type": "state.setDefault"
+                    }
+                  ]
+                },
+                "type": "initialize"
+              },
+              {
+                "children": [],
+                "props": {
+                  "autofocus": false,
+                  "debounceMs": 0,
+                  "initialValue": "",
+                  "keyboardType": "text",
+                  "label": "Display name",
+                  "maxLength": 32,
+                  "maxLines": 1,
+                  "minLines": 1,
+                  "stateKey": "name",
+                  "textInputAction": "done"
+                },
+                "type": "stateTextField"
+              },
+              {
+                "children": [],
+                "props": {
+                  "child": {
+                    "children": [],
+                    "props": {
+                      "data": "Hello {{state.name}}"
+                    },
+                    "type": "text"
+                  },
+                  "keys": [
+                    "name"
+                  ]
+                },
+                "type": "stateBuilder"
+              },
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "keyboardType": "text",
+                      "label": "City",
+                      "name": "city"
+                    },
+                    "type": "textInput"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "label": "Sample checkbox",
+                      "name": "news"
+                    },
+                    "type": "checkbox"
+                  }
+                ],
+                "props": {
+                  "id": "form"
+                },
+                "type": "form"
+              }
+            ],
+            "props": {
+              "spacing": 16
+            },
+            "type": "column"
+          }
+        ],
+        "props": {
+          "padding": {
+            "bottom": 18,
+            "left": 18,
+            "right": 18,
+            "top": 18
+          }
+        },
+        "type": "scrollView"
+      }
+    ],
+    "props": {
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "state"
+}

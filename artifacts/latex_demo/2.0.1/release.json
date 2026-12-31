@@ -1,0 +1,10 @@
+{
+  "appId": "latex_demo",
+  "artifactLayoutVersion": 1,
+  "assetsPath": "assets/",
+  "checksums": "checksums.json",
+  "manifest": "manifest.json",
+  "schemaVersion": 1,
+  "screensPath": "screens/",
+  "version": "2.0.1"
+}

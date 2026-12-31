@@ -2,12 +2,12 @@
   "artifactLayoutVersion": 1,
   "cachePolicy": {
     "entryScreen": {
-      "maxStaleSeconds": 21600,
-      "mode": "staleWhileError"
+      "maxStaleSeconds": 604800,
+      "mode": "cacheFirst"
     },
     "manifest": {
-      "maxStaleSeconds": 86400,
-      "mode": "staleWhileError"
+      "maxStaleSeconds": 604800,
+      "mode": "cacheFirst"
     }
   },
   "contractVersion": "1.0.0",
@@ -16,5 +16,5 @@
   "screenFormat": "mp",
   "screenSchemaVersion": 2,
   "sdkVersionRange": ">=2.0.0 <3.0.0",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

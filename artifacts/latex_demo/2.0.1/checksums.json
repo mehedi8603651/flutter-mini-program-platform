@@ -1,0 +1,21 @@
+{
+  "algorithm": "sha256",
+  "files": [
+    {
+      "bytes": 471,
+      "path": "manifest.json",
+      "sha256": "4de381e8b2c87695104b949f2cbf043c7e60ab1aabcbe88f2bf1e882e55bf0b0"
+    },
+    {
+      "bytes": 222,
+      "path": "release.json",
+      "sha256": "344b1ecf0d1ed132ac646b67e94fbd304d3b7380d74110638e35eef1895e5f67"
+    },
+    {
+      "bytes": 7238,
+      "path": "screens/latex_home.json",
+      "sha256": "4f9e3b015facbabc1cabcff31713432d78fd4c37718696ba37054a655f541f8e"
+    }
+  ],
+  "schemaVersion": 1
+}

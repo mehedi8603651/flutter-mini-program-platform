@@ -1,0 +1,23 @@
+{
+  "artifactLayoutVersion": 1,
+  "cachePolicy": {
+    "entryScreen": {
+      "maxStaleSeconds": 604800,
+      "mode": "cacheFirst"
+    },
+    "manifest": {
+      "maxStaleSeconds": 604800,
+      "mode": "cacheFirst"
+    }
+  },
+  "contractVersion": "1.0.0",
+  "entry": "latex_home",
+  "id": "latex_demo",
+  "requiredCapabilities": [
+    "render.latex"
+  ],
+  "screenFormat": "mp",
+  "screenSchemaVersion": 2,
+  "sdkVersionRange": ">=2.0.0 <3.0.0",
+  "version": "2.0.1"
+}
