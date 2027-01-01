@@ -469,11 +469,26 @@ extension _MiniProgramHostNavigation on _MiniProgramHostState {
         }
         _routeState(screen).active = true;
         _routeContext = null;
-        _motion =
+        final declaredMotion =
             registry.byScreen(
                   wasBack ? previous.screenId : screen.screenId,
                 )['transition']
                 as Map<String, dynamic>?;
+        // A route may override this. The platform default keeps ordinary
+        // pushes and Back actions readable without requiring every author to
+        // repeat the same transition declaration. Branch changes are kept
+        // calm because a full slide suggests a new navigation stack.
+        _motion =
+            declaredMotion ??
+            <String, dynamic>{
+              'type': mode == 'branch'
+                  ? 'fade'
+                  : wasBack
+                  ? 'slideRight'
+                  : 'slideLeft',
+              'durationMs': 220,
+              'curve': 'easeOutCubic',
+            };
         _reverseMotion = wasBack;
         _pendingRoute = pending;
         _pendingLogin = pending == null ? null : screen.navigationIdentity;

@@ -246,26 +246,43 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
                           _ => type,
                         }
                       : type;
-                  rendered = TweenAnimationBuilder<double>(
-                    key: ObjectKey(currentScreen.navigationIdentity),
-                    tween: Tween(begin: 0.0, end: 1.0),
-                    duration: Duration(milliseconds: motion['durationMs']),
-                    curve: switch (motion['curve']) {
-                      'linear' => Curves.linear,
-                      'easeIn' => Curves.easeIn,
-                      'easeOut' => Curves.easeOut,
-                      'easeOutCubic' => Curves.easeOutCubic,
-                      'easeInCubic' => Curves.easeInCubic,
-                      _ => Curves.easeInOut,
-                    },
-                    child: rendered,
-                    builder: (context, value, child) => IgnorePointer(
-                      ignoring: value < 1,
-                      child: _routeTransition(
+                  final curve = switch (motion['curve']) {
+                    'linear' => Curves.linear,
+                    'easeIn' => Curves.easeIn,
+                    'easeOut' => Curves.easeOut,
+                    'easeOutCubic' => Curves.easeOutCubic,
+                    'easeInCubic' => Curves.easeInCubic,
+                    _ => Curves.easeInOut,
+                  };
+                  rendered = AnimatedSwitcher(
+                    duration: Duration(
+                      milliseconds:
+                          (motion['durationMs'] as num?)?.toInt() ?? 220,
+                    ),
+                    reverseDuration: Duration(
+                      milliseconds:
+                          (motion['durationMs'] as num?)?.toInt() ?? 220,
+                    ),
+                    switchInCurve: curve,
+                    switchOutCurve: curve,
+                    layoutBuilder: (current, previous) => Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        ...previous,
+                        if (current != null) current,
+                      ],
+                    ),
+                    transitionBuilder: (child, animation) {
+                      final transition = _routeTransition(
                         effect,
-                        child!,
-                        AlwaysStoppedAnimation(value),
-                      ),
+                        child,
+                        CurvedAnimation(parent: animation, curve: curve),
+                      );
+                      return transition;
+                    },
+                    child: KeyedSubtree(
+                      key: ObjectKey(currentScreen.navigationIdentity),
+                      child: rendered,
                     ),
                   );
                 }
