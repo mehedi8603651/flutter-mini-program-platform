@@ -111,13 +111,12 @@ void main() {
         'nfc',
         'MiniProgramNfcChannel.kt',
       ).readAsString();
-      expect(native, contains('Keep the pending request alive'));
-      expect(
-        native,
-        contains(
-          'override fun onActivityPaused(value: Activity) { if (value === activity) foreground = false }',
-        ),
+      final pause = native.substring(
+        native.indexOf('override fun onActivityPaused'),
+        native.indexOf('override fun onActivityStopped'),
       );
+      expect(pause, contains('value === activity'));
+      expect(pause, contains('finish(error = "request_cancelled")'));
       final runtime = await File(
         p.join(
           hostRootPath,
