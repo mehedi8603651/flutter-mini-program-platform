@@ -1,0 +1,243 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {},
+                        "type": "router.pop"
+                      },
+                      "label": "Back",
+                      "tone": "neutral"
+                    },
+                    "type": "chip"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "color": "#17483B",
+                      "data": "Your bag",
+                      "size": 28
+                    },
+                    "type": "heading"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "child": {
+                        "children": [
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "Trail pack   ·   ৳1850  ×  {{state.pack}}"
+                            },
+                            "type": "text"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "Camp mug   ·   ৳450  ×  {{state.mug}}"
+                            },
+                            "type": "text"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "Day flask   ·   ৳890  ×  {{state.bottle}}"
+                            },
+                            "type": "text"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "Field cap   ·   ৳650  ×  {{state.cap}}"
+                            },
+                            "type": "text"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "color": "#E5E7EB",
+                              "spacing": 12,
+                              "thickness": 1
+                            },
+                            "type": "divider"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "color": "#17483B",
+                              "data": "Total   ৳{{state.total}}",
+                              "size": 22
+                            },
+                            "type": "heading"
+                          }
+                        ],
+                        "props": {
+                          "spacing": 12
+                        },
+                        "type": "column"
+                      },
+                      "keys": [
+                        "total",
+                        "count",
+                        "ready",
+                        "pack",
+                        "mug",
+                        "bottle",
+                        "cap"
+                      ]
+                    },
+                    "type": "stateBuilder"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "child": {
+                        "children": [],
+                        "props": {
+                          "condition": "{{state.ready}}",
+                          "whenFalse": {
+                            "children": [],
+                            "props": {
+                              "data": "Your bag is empty. Choose an item to begin."
+                            },
+                            "type": "text"
+                          },
+                          "whenTrue": {
+                            "children": [],
+                            "props": {
+                              "action": {
+                                "props": {
+                                  "name": "review"
+                                },
+                                "type": "router.pushNamed"
+                              },
+                              "backgroundColor": "#17483B",
+                              "borderRadius": 16,
+                              "foregroundColor": "#FFFFFF",
+                              "height": 50,
+                              "label": "Review order"
+                            },
+                            "type": "button"
+                          }
+                        },
+                        "type": "condition"
+                      },
+                      "keys": [
+                        "ready"
+                      ]
+                    },
+                    "type": "stateBuilder"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "values": {
+                            "bottle": 0,
+                            "cap": 0,
+                            "count": 0,
+                            "mug": 0,
+                            "pack": 0,
+                            "ready": false,
+                            "total": 0
+                          }
+                        },
+                        "type": "state.patch"
+                      },
+                      "label": "Clear bag"
+                    },
+                    "type": "secondaryButton"
+                  }
+                ],
+                "props": {
+                  "spacing": 14
+                },
+                "type": "column"
+              }
+            ],
+            "props": {
+              "padding": {
+                "bottom": 18,
+                "left": 18,
+                "right": 18,
+                "top": 18
+              }
+            },
+            "type": "scrollView"
+          }
+        ],
+        "props": {
+          "actions": [
+            {
+              "props": {
+                "key": "total",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "count",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "ready",
+                "value": false
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "pack",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "mug",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "bottle",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "cap",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            }
+          ]
+        },
+        "type": "initialize"
+      }
+    ],
+    "props": {
+      "backgroundColor": "#F8F8F3",
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "bag"
+}

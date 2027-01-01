@@ -1,0 +1,241 @@
+{
+  "root": {
+    "children": [
+      {
+        "children": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {},
+                        "type": "router.pop"
+                      },
+                      "label": "Back",
+                      "tone": "neutral"
+                    },
+                    "type": "chip"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "color": "#17483B",
+                      "data": "Review order",
+                      "size": 28
+                    },
+                    "type": "heading"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "color": "#52675E",
+                      "data": "Check the items below before placing this simulated order."
+                    },
+                    "type": "text"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "child": {
+                        "children": [
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "Trail pack   ·   ৳1850  ×  {{state.pack}}"
+                            },
+                            "type": "text"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "Camp mug   ·   ৳450  ×  {{state.mug}}"
+                            },
+                            "type": "text"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "Day flask   ·   ৳890  ×  {{state.bottle}}"
+                            },
+                            "type": "text"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "data": "Field cap   ·   ৳650  ×  {{state.cap}}"
+                            },
+                            "type": "text"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "color": "#E5E7EB",
+                              "spacing": 12,
+                              "thickness": 1
+                            },
+                            "type": "divider"
+                          },
+                          {
+                            "children": [],
+                            "props": {
+                              "color": "#17483B",
+                              "data": "Total   ৳{{state.total}}",
+                              "size": 22
+                            },
+                            "type": "heading"
+                          }
+                        ],
+                        "props": {
+                          "spacing": 12
+                        },
+                        "type": "column"
+                      },
+                      "keys": [
+                        "total",
+                        "count",
+                        "ready",
+                        "pack",
+                        "mug",
+                        "bottle",
+                        "cap"
+                      ]
+                    },
+                    "type": "stateBuilder"
+                  },
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "props": {
+                          "data": "Pickup · Dhanmondi, Dhaka\nDemo only. No payment or real order."
+                        },
+                        "type": "text"
+                      }
+                    ],
+                    "props": {},
+                    "type": "card"
+                  },
+                  {
+                    "children": [],
+                    "props": {
+                      "action": {
+                        "props": {
+                          "steps": [
+                            {
+                              "props": {
+                                "values": {
+                                  "bottle": 0,
+                                  "cap": 0,
+                                  "count": 0,
+                                  "mug": 0,
+                                  "pack": 0,
+                                  "ready": false,
+                                  "total": 0
+                                }
+                              },
+                              "type": "state.patch"
+                            },
+                            {
+                              "props": {
+                                "name": "receipt"
+                              },
+                              "type": "router.goNamed"
+                            }
+                          ]
+                        },
+                        "type": "sequence"
+                      },
+                      "backgroundColor": "#17483B",
+                      "borderRadius": 16,
+                      "foregroundColor": "#FFFFFF",
+                      "height": 50,
+                      "label": "Place demo order"
+                    },
+                    "type": "button"
+                  }
+                ],
+                "props": {
+                  "spacing": 14
+                },
+                "type": "column"
+              }
+            ],
+            "props": {
+              "padding": {
+                "bottom": 18,
+                "left": 18,
+                "right": 18,
+                "top": 18
+              }
+            },
+            "type": "scrollView"
+          }
+        ],
+        "props": {
+          "actions": [
+            {
+              "props": {
+                "key": "total",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "count",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "ready",
+                "value": false
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "pack",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "mug",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "bottle",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            },
+            {
+              "props": {
+                "key": "cap",
+                "value": 0
+              },
+              "type": "state.setDefault"
+            }
+          ]
+        },
+        "type": "initialize"
+      }
+    ],
+    "props": {
+      "backgroundColor": "#F8F8F3",
+      "safeArea": true
+    },
+    "type": "page"
+  },
+  "schemaVersion": 2,
+  "screenId": "review"
+}
