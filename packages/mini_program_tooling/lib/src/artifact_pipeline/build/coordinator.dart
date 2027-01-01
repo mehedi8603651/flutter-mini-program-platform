@@ -145,7 +145,7 @@ Future<MiniProgramArtifactBuildResult> buildPortableMiniProgramArtifact(
 
     final assetsTarget = path.join(stagingPath, 'assets');
     await Directory(assetsTarget).create(recursive: true);
-    final assetsSource = path.join(miniProgramRoot, 'assets');
+    final assetsSource = path.normalize(buildResult.assetRoot);
     if (await Directory(assetsSource).exists()) {
       await copyArtifactDirectoryFiles(
         sourceRoot: assetsSource,

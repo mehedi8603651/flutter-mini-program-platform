@@ -26,6 +26,7 @@ void main() {
           )
           .toList(),
       <String>[
+        'build/asset_manifest.dart',
         'build/catalog.dart',
         'build/checksums.dart',
         'build/coordinator.dart',

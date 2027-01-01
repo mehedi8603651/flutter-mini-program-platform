@@ -98,6 +98,12 @@ Map<String, dynamic>? _rewriteLocalAssetImage(
     final rawPropsSource = normalizedProps['src'];
     if (rawPropsSource is String &&
         _isLocalAssetSource(rawPropsSource, bundle: bundle)) {
+      // Preview serves assets directly instead of a versioned artifact.
+      if (normalizedProps.containsKey('variants')) {
+        normalizedProps.remove('variants');
+        normalizedProps.remove('preferredVariant');
+        normalizedProps['source'] = 'network';
+      }
       return <String, dynamic>{
         ...json,
         'props': <String, dynamic>{

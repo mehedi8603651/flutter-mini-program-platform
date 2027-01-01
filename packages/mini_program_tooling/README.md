@@ -274,6 +274,56 @@ https://<github-user>.github.io/my_profile_static/
 
 That URL becomes the mini-program `artifactBaseUrl`.
 
+## Optional build-time image resizing
+
+Place originals in `assets/`. For example, reference `assets/images/hero.png`
+as `MpResponsiveImage.asset('images/hero.png', preferred: MpImageVariant.medium)`.
+Add `images.yaml` beside `manifest.json`. Only `autoResize` is required.
+The remaining values below are defaults. A custom variants map replaces
+the defaults and may contain any subset of these names.
+
+```yaml
+images:
+  autoResize: true
+  format: webp
+  quality: 85
+  variants:
+    thumb: 128
+    small: 320
+    medium: 640
+    large: 1080
+    full: 1920
+```
+
+Use Python 3.10+ with Pillow 11+ and WebP support on the build machine.
+For example, use a virtual environment and run `python -m pip install "Pillow>=11"`.
+Set `MP_PYTHON` to that environment's interpreter if needed. The default is
+`python` on Windows and `python3` elsewhere. The worker runs in isolated
+mode, so user site packages are excluded. Pin the Python, Pillow and codec
+versions in CI for reproducible bytes.
+
+Run `miniprogram build` for preview or `miniprogram artifact build` for
+deployment. The CLI resolves marked images into ordinary variant maps,
+reports source bytes, total variant bytes and cache hits, and stages assets
+in `mp/.build/assets/`. Do not edit this generated directory. Artifact
+packaging hashes the generated files into `asset-manifest.json`. Only the
+preferred file is requested per widget. Total output bytes can exceed the
+input size when generating multiple sizes.
+
+- Static JPEG, PNG and WebP inputs are limited to 32 MiB, 24 megapixels and
+  16384 pixels per side. Variant widths are 1–4096 physical pixels. The
+  encoder applies EXIF orientation, preserves proportions and never upscales.
+- Outputs support `webp`, `jpeg` and `png`. Quality is 1–100 for lossy
+  formats. PNG is lossless. Transparent inputs require PNG or WebP.
+- Original files are untouched. Only marked originals are omitted from the
+  bundle. Keep a separate asset if another feature needs the original.
+  Unsafe paths, missing preferred sizes, links and filename collisions fail
+  the build. Use a new artifact version when changing published bytes.
+- The local `.dart_tool/mp_images/` cache keys encoded files by input bytes,
+  encoder version and settings. Corrupt entries are regenerated. This cache
+  can be removed between builds. Manual variants need no Python or YAML.
+  Set `MP_TEST_IMAGES=1` to run encoder integration tests.
+
 ## Partner Package Workflow
 
 Use a partner package when a publisher wants to hand a mini-program endpoint to

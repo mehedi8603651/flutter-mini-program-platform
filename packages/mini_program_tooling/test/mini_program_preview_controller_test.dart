@@ -49,6 +49,15 @@ void main() {
                     'type': 'image',
                     'props': <String, dynamic>{'src': 'assets/hero.png'},
                   },
+                  {
+                    'type': 'image',
+                    'props': {
+                      'src': 'hero.png',
+                      'source': 'asset',
+                      'preferredVariant': 'thumb',
+                      'variants': {'thumb': 'hero.png'},
+                    },
+                  },
                 ],
               },
             },
@@ -91,6 +100,10 @@ void main() {
           server.baseUri.resolve('assets/hero.png').toString(),
         );
 
+        expect(children[2]['props'], {
+          'source': 'network',
+          'src': server.baseUri.resolve('assets/hero.png').toString(),
+        });
         final assetResponse = await http.get(
           server.baseUri.resolve('assets/hero.png'),
         );

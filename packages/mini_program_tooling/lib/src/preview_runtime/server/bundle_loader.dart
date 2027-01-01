@@ -62,7 +62,7 @@ Future<MiniProgramPreviewBundle> loadMiniProgramPreviewBundle(
     );
   }
 
-  final assetRootPath = path.join(buildResult.miniProgramRootPath, 'assets');
+  final assetRootPath = path.normalize(buildResult.assetRoot);
   final hasAssetRoot = await Directory(assetRootPath).exists();
   final publisherBackendPath = path.join(
     buildResult.miniProgramRootPath,

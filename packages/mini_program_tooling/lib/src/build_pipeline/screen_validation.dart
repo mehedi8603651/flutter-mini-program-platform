@@ -5,7 +5,9 @@ import 'package:mini_program_contracts/mini_program_contracts.dart';
 import 'package:path/path.dart' as p;
 
 import '../screen_bundle.dart';
+import 'images.dart';
 import 'models.dart';
+import 'paths.dart';
 
 Future<Map<String, dynamic>> validateMiniProgramBuildEntryScreen({
   required String entryScreenJsonPath,
@@ -54,7 +56,8 @@ Future<Map<String, dynamic>> validateMiniProgramBuildEntryScreen({
   return json;
 }
 
-Future<void> validateMiniProgramBuildScreens({
+Future<Map<String, int>?> validateMiniProgramBuildScreens({
+  required MiniProgramBuildPaths paths,
   required String? sdkVersionRange,
   required String screensDirectoryPath,
   required String entryScreenJsonPath,
@@ -84,7 +87,13 @@ Future<void> validateMiniProgramBuildScreens({
       );
     }
   }
+  final report = await buildImages(paths, screens);
   try {
+    if (report != null) {
+      screens.forEach(
+        (id, screen) => MpScreenLimits.validate(screen, screenId: id),
+      );
+    }
     validateScreenBundle(
       entry: entryScreenId,
       schemaVersion: screenSchemaVersion ?? 1,
@@ -94,4 +103,5 @@ Future<void> validateMiniProgramBuildScreens({
   } on FormatException catch (e) {
     throw MiniProgramBuildException(e.message);
   }
+  return report;
 }

@@ -29,6 +29,8 @@ void main() {
         'commands.dart',
         'coordinator.dart',
         'data_assets.dart',
+        'image_encoder.dart',
+        'images.dart',
         'manifest.dart',
         'media_assets.dart',
         'models.dart',

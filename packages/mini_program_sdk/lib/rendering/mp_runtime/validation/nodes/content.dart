@@ -214,6 +214,8 @@ extension _MpContentNodeValidation on MpScreenValidator {
       'expanded',
       'aspectRatio',
       'thumbnailSrc',
+      'variants',
+      'preferredVariant',
       'borderRadius',
       'cache',
       'cacheKey',
@@ -233,6 +235,20 @@ extension _MpContentNodeValidation on MpScreenValidator {
     _validateNoChildren(children, path: '$path.children');
     final source =
         _optionalImageSource(props, 'source', path: '$path.props') ?? 'auto';
+    final hasVariants =
+        props.containsKey('variants') || props.containsKey('preferredVariant');
+    if (hasVariants &&
+        (source != 'asset' ||
+            !MpImageRules.validVariants(
+              props['variants'],
+              props['preferredVariant'],
+              src,
+            ))) {
+      _fail(
+        'Invalid artifact image variants or preferred source.',
+        path: '$path.props',
+      );
+    }
     final thumbnail = props.containsKey('thumbnailSrc')
         ? _requiredImageSrc(
             props['thumbnailSrc'],
@@ -279,6 +295,11 @@ extension _MpContentNodeValidation on MpScreenValidator {
             _optionalAlignment(props, 'alignment', path: '$path.props') ??
             'center',
         if (thumbnail != null) 'thumbnailSrc': thumbnail,
+        if (hasVariants)
+          'variants': Map<String, String>.unmodifiable(
+            props['variants'] as Map,
+          ),
+        if (hasVariants) 'preferredVariant': props['preferredVariant'],
         for (final key in ['medium', 'expanded'])
           if (props.containsKey(key))
             key: _imageSize(props[key], '$path.props.$key'),

@@ -37,6 +37,7 @@ class MiniProgramBuildResult {
     required this.cliSource,
     required this.invocation,
     required this.pubGetRan,
+    this.imageReport,
   });
 
   final String? repoRootPath;
@@ -50,6 +51,11 @@ class MiniProgramBuildResult {
   final String cliSource;
   final List<String> invocation;
   final bool pubGetRan;
+  final Map<String, int>? imageReport;
+
+  String get assetRoot => imageReport == null
+      ? '$miniProgramRootPath/assets'
+      : '$outputDirectoryPath/assets';
 
   Map<String, dynamic> toJson() => <String, dynamic>{
     'repoRootPath': repoRootPath,
@@ -63,6 +69,7 @@ class MiniProgramBuildResult {
     'cliSource': cliSource,
     'invocation': invocation,
     'pubGetRan': pubGetRan,
+    if (imageReport != null) 'imageReport': imageReport,
   };
 }
 

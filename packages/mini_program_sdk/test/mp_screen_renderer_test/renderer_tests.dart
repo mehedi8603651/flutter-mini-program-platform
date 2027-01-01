@@ -976,8 +976,66 @@ void _mpScreenRendererTests() {
         expect(find.byType(Image), findsNothing);
       },
     );
+    testWidgets(
+      'responsive image uses only the selected artifact within host policy',
+      (tester) async {
+        final store = MiniProgramBackendStore();
+        addTearDown(store.dispose);
+        final screen = _screenWith((json) {
+          json['root'] = MpResponsiveImage(
+            variants: const {
+              MpImageVariant.full: 'hero.full.png',
+              MpImageVariant.thumb: 'hero.thumb.png',
+            },
+            preferred: MpImageVariant.thumb,
+            error: MpText('Denied'),
+          ).toJson();
+        });
+        for (final domain in ['blocked.example', 'assets.example']) {
+          await tester.pumpWidget(
+            _scopedApp(
+              backendStore: store,
+              screenJson: screen,
+              miniProgramVersion: '1.0.0',
+              mediaAssetSource: const _TestMediaAssetSource(),
+              imagePolicy: MiniProgramImagePolicy(allowedDomains: {domain}),
+            ),
+          );
+          if (domain == 'blocked.example') {
+            expect(find.text('Denied'), findsOneWidget);
+            expect(find.byType(Image), findsNothing);
+          } else {
+            final provider =
+                tester.widget<Image>(find.byType(Image)).image
+                    as MpBoundedImage;
+            expect(provider.src, 'https://assets.example/hero.thumb.png');
+            await _finishImageRequests(tester);
+          }
+        }
+      },
+    );
+
     test('untrusted image fields are validated independently of authoring', () {
       for (final props in [
+        for (final extra in <Map<String, dynamic>>[
+          {'preferredVariant': 'full'},
+          {
+            'variants': {'thumb': 'a.png', 'full': '../bad.png'},
+          },
+          {
+            'variants': {'thumb': 'a.png', 'unknown': 'b.png'},
+          },
+          {'variants': null},
+          {'src': 'other.png'},
+          {'source': 'auto'},
+        ])
+          {
+            'source': 'asset',
+            'src': 'a.png',
+            'variants': {'thumb': 'a.png'},
+            'preferredVariant': 'thumb',
+            ...extra,
+          },
         {'src': 'http://127.fake.org/photo'},
         {
           'headers': {'Authorization': 'x'},

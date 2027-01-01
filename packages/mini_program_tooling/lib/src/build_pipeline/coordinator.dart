@@ -48,8 +48,10 @@ Future<MiniProgramBuildResult> buildMiniProgramDevelopmentOutput(
     );
   }
   final manifest = specification.manifest;
+  Map<String, int>? imageReport;
   if (manifest.screenFormat == 'mp') {
-    await validateMiniProgramBuildScreens(
+    imageReport = await validateMiniProgramBuildScreens(
+      paths: paths,
       sdkVersionRange: manifest.sdkVersionRange,
       screensDirectoryPath: paths.screensDirectoryPath,
       entryScreenJsonPath: paths.entryScreenJsonPath,
@@ -78,6 +80,7 @@ Future<MiniProgramBuildResult> buildMiniProgramDevelopmentOutput(
     cliSource: command.source,
     invocation: <String>[command.executable, ...command.arguments],
     pubGetRan: !specification.skipPubGet,
+    imageReport: imageReport,
   );
 }
 

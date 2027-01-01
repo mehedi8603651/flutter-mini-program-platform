@@ -24,6 +24,86 @@ void main() {
       }
     });
 
+    test(
+      'automatic variants reach the manifest and reuse encoded bytes',
+      () async {
+        final script = File(p.join(miniProgramRoot, 'tool', 'build_mp.dart'));
+        await script.writeAsString(
+          (await script.readAsString()).replaceFirst(
+            "'children': <Object?>[]",
+            """'children': [
+          {'type':'image','props':{'source':'asset','src':'hero.png','resizeAsset':'hero.png','preferredVariant':'thumb'}}
+        ]""",
+          ),
+        );
+        final source = File(p.join(miniProgramRoot, 'assets', 'hero.png'));
+        final bytes = base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAADwAAAAeCAYAAABwmH1PAAAATUlEQVR4nOXOQQEAEADAwNlTEsGEFUsLHrsEN85cmxCJkRiJkRiJkRiJkRiJkRiJkRiJkRiJkRiJkRiJkRiJkRiJkRiJkRiJkRh/B167B9gBmr7BLpkAAAAASUVORK5CYII=',
+        );
+        await source.writeAsBytes(bytes);
+        final config = File(p.join(miniProgramRoot, 'images.yaml'));
+        Future<MiniProgramArtifactBuildResult> build() =>
+            const MiniProgramArtifactBuilder().build(
+              MiniProgramArtifactBuildRequest(
+                miniProgramRootPath: miniProgramRoot,
+                skipPubGet: true,
+              ),
+            );
+        await expectLater(
+          build(),
+          throwsA(isA<MiniProgramArtifactException>()),
+        );
+        await config.writeAsString(
+          'images: {autoResize: true, format: webp, quality: 83, variants: {thumb: 20, full: 100}}',
+        );
+        final first = await build();
+        final root = first.versionArtifactsPath;
+        final props = jsonDecode(
+          await File(
+            p.join(root, 'screens', 'calculator_home.json'),
+          ).readAsString(),
+        )['root']['children'][0]['props'];
+        expect(props['src'], 'hero.thumb.webp');
+        expect(props['variants'], {
+          'thumb': 'hero.thumb.webp',
+          'full': 'hero.full.webp',
+        });
+        expect(props.containsKey('resizeAsset'), isFalse);
+        final manifest = jsonDecode(
+          await File(p.join(root, 'asset-manifest.json')).readAsString(),
+        );
+        expect(manifest['imageVariants']['hero'], props['variants']);
+        expect(
+          await File(p.join(root, 'assets', 'hero.png')).exists(),
+          isFalse,
+        );
+        expect(await source.readAsBytes(), bytes);
+        final check = await Process.run(
+          Platform.environment['MP_PYTHON'] ??
+              (Platform.isWindows ? 'python' : 'python3'),
+          [
+            '-I',
+            '-c',
+            """
+from PIL import Image
+for label, size in [('thumb',(20,10)),('full',(60,30))]:
+    im = Image.open('hero.' + label + '.webp')
+    assert im.size == size and im.getpixel((0,0))[3] == 100
+""",
+          ],
+          workingDirectory: p.join(root, 'assets'),
+        );
+        expect(check.exitCode, 0, reason: check.stderr.toString());
+        final second = await build();
+        expect(second.created, isFalse);
+        expect(second.buildResult.toJson()['imageReport']['cacheHits'], 1);
+      },
+      timeout: const Timeout(Duration(minutes: 3)),
+      skip: Platform.environment['MP_TEST_IMAGES'] != '1'
+          ? 'Requires Python Pillow with WebP'
+          : false,
+    );
+
     test('builds and verifies a deterministic canonical bundle', () async {
       final result = await const MiniProgramArtifactBuilder().build(
         MiniProgramArtifactBuildRequest(

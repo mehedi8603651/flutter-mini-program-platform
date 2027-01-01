@@ -1,8 +1,31 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+/// Published asset labels. Their order does not imply a runtime preference.
+enum MpImageVariant { thumb, small, medium, large, full }
+
 /// Portable constraints for untrusted image documents and resolved bindings.
 abstract final class MpImageRules {
+  static bool validVariants(Object? variants, Object? preferred, String src) {
+    if (variants is! Map ||
+        variants.length > MpImageVariant.values.length ||
+        preferred is! String ||
+        variants[preferred] != src) {
+      return false;
+    }
+    for (final entry in variants.entries) {
+      final path = entry.value;
+      if (!MpImageVariant.values.any((v) => v.name == entry.key) ||
+          path is! String ||
+          path.trim() != path ||
+          path.contains('{{') ||
+          !validAsset(path)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   static const maxInlineBytes = 1024 * 1024;
   static const maxDimension = 10000;
   static const maxRadius = 512;

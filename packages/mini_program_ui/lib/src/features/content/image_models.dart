@@ -1,3 +1,6 @@
+export 'package:mini_program_contracts/mini_program_contracts.dart'
+    show MpImageVariant;
+
 /// Source strategy for Mp image nodes.
 enum MpImageSource {
   /// Let the SDK infer network, asset, or base64 from the image source.

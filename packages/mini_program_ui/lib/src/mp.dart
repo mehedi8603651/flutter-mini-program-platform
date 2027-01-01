@@ -1668,6 +1668,95 @@ final class MpEmptyState extends MpNode {
        );
 }
 
+/// Displays the preferred file relative to the versioned artifact assets/ directory.
+final class MpResponsiveImage extends MpNode {
+  MpResponsiveImage({
+    required Map<MpImageVariant, String> variants,
+    required MpImageVariant preferred,
+    double? width,
+    double? height,
+    MpImageFit fit = MpImageFit.cover,
+    MpImageSize? medium,
+    MpImageSize? expanded,
+    double? aspectRatio,
+    MpImageAlignment alignment = MpImageAlignment.center,
+    double? borderRadius,
+    double opacity = 1,
+    MpWidget? placeholder,
+    MpWidget? error,
+    String? semanticLabel,
+    bool cache = true,
+    Duration fadeInDuration = const Duration(milliseconds: 200),
+    String? alt,
+  }) : super.from(
+         buildImageNode(
+           src: preferredImagePath(variants, preferred),
+           source: MpImageSource.asset,
+           variants: variants,
+           preferred: preferred,
+           width: width,
+           height: height,
+           fit: fit,
+           medium: medium,
+           expanded: expanded,
+           aspectRatio: aspectRatio,
+           alignment: alignment,
+           borderRadius: borderRadius,
+           opacity: opacity,
+           placeholder: placeholder?.toNode(MpContext.current),
+           error: error?.toNode(MpContext.current),
+           semanticLabel: semanticLabel,
+           cache: cache,
+           fadeInDuration: fadeInDuration,
+           alt: alt,
+         ),
+       );
+
+  /// Requests build-time variants from an original under assets/ using images.yaml.
+  MpResponsiveImage.asset(
+    String original, {
+    required MpImageVariant preferred,
+    double? width,
+    double? height,
+    MpImageFit fit = MpImageFit.cover,
+    MpImageSize? medium,
+    MpImageSize? expanded,
+    double? aspectRatio,
+    MpImageAlignment alignment = MpImageAlignment.center,
+    double? borderRadius,
+    double opacity = 1,
+    MpWidget? placeholder,
+    MpWidget? error,
+    String? semanticLabel,
+    bool cache = true,
+    Duration fadeInDuration = const Duration(milliseconds: 200),
+    String? alt,
+  }) : super.from(
+         buildImageNode(
+           src: original,
+           source: MpImageSource.asset,
+           variants: {preferred: original},
+           resizeAsset: true,
+           preferred: preferred,
+           width: width,
+           height: height,
+           fit: fit,
+           medium: medium,
+           expanded: expanded,
+           aspectRatio: aspectRatio,
+           alignment: alignment,
+           borderRadius: borderRadius,
+           opacity: opacity,
+           placeholder: placeholder?.toNode(MpContext.current),
+           error: error?.toNode(MpContext.current),
+           semanticLabel: semanticLabel,
+           cache: cache,
+           fadeInDuration: fadeInDuration,
+           alt: alt,
+         ),
+       );
+}
+
 /// Creates an async image node.
 final class MpImage extends MpNode {
   MpImage({

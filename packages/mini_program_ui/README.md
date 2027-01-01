@@ -24,6 +24,61 @@ organized into dependency-free core values, program assembly, and
 feature-owned node/action builders. The temporary legacy `src` compatibility
 re-exports were removed in `0.2.0`; direct internal imports are unsupported.
 
+## Responsive artifact images
+
+For automatic resizing put the original at `assets/images/hero.png`. Add
+`images.yaml` next to `manifest.json` and enable the optional Pillow encoder
+on the machine that runs the CLI.
+
+```yaml
+images:
+  autoResize: true
+  format: webp
+  quality: 85
+  variants: {thumb: 128, medium: 640, full: 1920}
+```
+
+```dart
+MpResponsiveImage.asset(
+  'images/hero.png',
+  preferred: MpImageVariant.medium,
+  fit: MpImageFit.cover,
+  semanticLabel: 'Today’s specials',
+)
+```
+
+Use `miniprogram build` or `miniprogram artifact build` to resolve these
+build-only requests. The CLI replaces the original in the output with
+generated variants. Keep a separate file for uses requiring the original.
+Directly exporting widget JSON skips generation. The selected name must
+exist in the configuration.
+
+### Manual variants
+
+Place the files under your project's `assets/images/` directory. Choose a
+variant per use, for example `thumb` in a list and `full` in a detail view.
+
+```dart
+MpResponsiveImage(
+  variants: const {
+    MpImageVariant.thumb: 'images/hero.thumb.webp',
+    MpImageVariant.medium: 'images/hero.medium.webp',
+    MpImageVariant.full: 'images/hero.full.webp',
+  },
+  preferred: MpImageVariant.medium,
+  fit: MpImageFit.cover,
+  semanticLabel: 'Today’s specials',
+  error: MpText('Image unavailable'),
+)
+```
+
+Paths are static and relative to the versioned artifact's `assets/` directory.
+The SDK requests only the preferred file. Layout breakpoints can change the
+display size without switching files. The host needs a media asset source
+and an image policy permitting the public artifact origin. A missing file
+or denied request uses the image error UI. No host credentials are forwarded.
+Ordinary `MpImage` with `MpImageSource.asset` still uses the Flutter bundle.
+
 ## Drawers, sheets, and dialogs
 
 `MpDrawer.left/right`, `MpSheet.bottom/top`, and `MpDialog.custom` open

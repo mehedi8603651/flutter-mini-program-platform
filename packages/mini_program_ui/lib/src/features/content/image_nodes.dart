@@ -4,8 +4,18 @@ import '../../core/mp_node.dart';
 import '../shared/presentation_validation.dart';
 import 'image_models.dart';
 
+String preferredImagePath(
+  Map<MpImageVariant, String> variants,
+  MpImageVariant preferred,
+) =>
+    variants[preferred] ??
+    (throw ArgumentError('Preferred image variant is missing.'));
+
 MpNode buildImageNode({
   required String src,
+  Map<MpImageVariant, String>? variants,
+  MpImageVariant? preferred,
+  bool resizeAsset = false,
   MpImageSource source = MpImageSource.auto,
   num? width,
   num? height,
@@ -27,6 +37,19 @@ MpNode buildImageNode({
   String? alt,
 }) {
   final normalizedSrc = requiredWidgetString(src, 'src');
+  final paths = variants == null
+      ? null
+      : {
+          for (final variant in MpImageVariant.values)
+            if (variants.containsKey(variant)) variant.name: variants[variant]!,
+        };
+  if ((paths != null || preferred != null) &&
+      (source != MpImageSource.asset ||
+          !MpImageRules.validVariants(paths, preferred?.name, normalizedSrc))) {
+    throw ArgumentError(
+      'Expected safe artifact paths including the preferred image variant.',
+    );
+  }
 
   void check(String value, String name, String kind) {
     if (!value.contains('{{') && !MpImageRules.validSource(value, kind)) {
@@ -74,6 +97,11 @@ MpNode buildImageNode({
       if (alignment != MpImageAlignment.center) 'alignment': alignment.wireName,
       'source': source.wireName,
       'src': normalizedSrc,
+      if (resizeAsset)
+        'resizeAsset': src
+      else if (paths != null)
+        'variants': paths,
+      if (preferred != null) 'preferredVariant': preferred.name,
       if (cacheKey != null)
         'cacheKey': requiredWidgetString(cacheKey, 'cacheKey'),
       if (error != null) 'error': error,

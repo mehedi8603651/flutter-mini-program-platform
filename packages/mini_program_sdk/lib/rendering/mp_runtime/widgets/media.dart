@@ -55,9 +55,29 @@ class _MpImage extends StatelessWidget {
   Widget _buildImage(BuildContext context, BoxConstraints box) {
     final scope = MiniProgramSdkScope.maybeOf(context);
     if (scope != null && !scope.isForeground) return const SizedBox.shrink();
-    final src = bindings.resolveString(node.props['src'] as String);
+    var src = bindings.resolveString(node.props['src'] as String);
     final configured = _string(node, 'source');
-    final source = configured == 'auto' ? MpImageRules.infer(src) : configured;
+    var source = configured == 'auto' ? MpImageRules.infer(src) : configured;
+    if (node.props.containsKey('variants')) {
+      final resolver = scope?.mediaAssetSource;
+      final version = scope?.miniProgramVersion;
+      if (scope == null || resolver == null || version == null) {
+        return _imageErrorFallback(context);
+      }
+      try {
+        final asset = resolver.resolveMediaAsset(
+          miniProgramId: scope.miniProgramId,
+          version: version,
+          assetPath: src,
+        );
+        // Artifact images are public. Never forward host credentials.
+        if (asset.candidateUris.isEmpty) return _imageErrorFallback(context);
+        src = asset.candidateUris.first.toString();
+        source = 'network';
+      } on Exception {
+        return _imageErrorFallback(context);
+      }
+    }
     if (source == 'hostMedia') {
       if (src.isEmpty || src.length > 512) return _imageErrorFallback(context);
       return _MpHostMediaImage(mediaRef: src, node: node, bindings: bindings);
