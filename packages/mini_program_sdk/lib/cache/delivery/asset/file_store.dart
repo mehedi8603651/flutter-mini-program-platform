@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
 import '../storage_key_codec.dart';
@@ -64,7 +65,10 @@ class FileAssetCache implements AssetCache {
       contentType: contentType,
       suggestedFileExtension: suggestedFileExtension,
     );
-    final assetFile = _assetFileFor(sourceUri, extension: extension);
+    final contentHash = sha256.convert(bytes).toString();
+    final assetFile = suggestedFileExtension == null
+        ? _assetFileFor(sourceUri, extension: extension)
+        : _contentAssetFileFor(contentHash, extension: extension);
     await assetFile.writeAsBytes(bytes, flush: true);
 
     final entry = CachedAssetEntry(
@@ -72,6 +76,7 @@ class FileAssetCache implements AssetCache {
       filePath: assetFile.path,
       cachedAt: cachedAt,
       contentType: contentType,
+      contentHash: suggestedFileExtension == null ? null : contentHash,
     );
     await _metadataFileFor(
       sourceUri,
@@ -112,10 +117,40 @@ class FileAssetCache implements AssetCache {
     );
   }
 
+  File _contentAssetFileFor(String contentHash, {required String extension}) {
+    return File(p.join(_directory.path, '$contentHash$extension'));
+  }
+
   Future<void> _deleteEntryFiles(String sourceUri) async {
     final metadataFile = _metadataFileFor(sourceUri);
+    String? contentPath;
+    if (await metadataFile.exists()) {
+      try {
+        final decoded = jsonDecode(await metadataFile.readAsString());
+        if (decoded is Map && decoded['filePath'] is String) {
+          contentPath = decoded['filePath'] as String;
+        }
+      } catch (_) {}
+    }
     if (await metadataFile.exists()) {
       await metadataFile.delete();
+    }
+
+    if (contentPath != null && await File(contentPath).exists()) {
+      final stillReferenced = <File>[];
+      if (await _directory.exists()) {
+        await for (final entity in _directory.list()) {
+          if (entity is! File || !entity.path.endsWith('.asset.json')) continue;
+          try {
+            final decoded = jsonDecode(await entity.readAsString());
+            if (decoded is Map && decoded['filePath'] == contentPath) {
+              stillReferenced.add(entity);
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+      if (stillReferenced.isEmpty) await File(contentPath).delete();
     }
 
     final pattern = encodeDeliveryCacheKey(sourceUri);

@@ -13,6 +13,7 @@ import '../shared/json_io.dart';
 import '../shared/media_assets.dart';
 import '../shared/paths.dart';
 import 'catalog.dart';
+import 'asset_manifest.dart';
 import 'checksums.dart';
 
 Future<MiniProgramArtifactBuildResult> buildPortableMiniProgramArtifact(
@@ -159,6 +160,7 @@ Future<MiniProgramArtifactBuildResult> buildPortableMiniProgramArtifact(
       screenFiles: screenFiles,
       assetsRoot: assetsTarget,
     );
+    await writeAssetManifest(stagingPath);
 
     final publisherBackendSourcePath = path.join(
       miniProgramRoot,

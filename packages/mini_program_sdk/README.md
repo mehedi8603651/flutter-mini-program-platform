@@ -381,3 +381,7 @@ See the [foreground interaction guide](https://github.com/mehedi8603651/flutter-
 or grids in one vertical viewport. Each SDK navigation entry owns its scroll
 offset storage. State-bound `MpAnimatedOpacity` and `MpAnimatedSize` use
 the host's Flutter accessibility settings for reduced motion.
+
+### Artifact asset metadata
+
+Static artifact hosts may use `asset-manifest.json` to select a responsive image variant before requesting `assets/<path>`. Hosts that own the transport can verify the selected record's SHA-256 after download. The SDK file-backed asset resolver stores explicitly extensioned downloaded images under their content hash, while remaining compatible with older source-keyed entries.

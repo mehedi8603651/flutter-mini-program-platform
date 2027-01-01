@@ -252,6 +252,12 @@ artifacts/<appId>/<version>/screens/<screenId>.json
 artifacts/<appId>/<version>/assets/
 ```
 
+Each artifact version also contains `asset-manifest.json`. It records the
+SHA-256, byte count and MIME type of every copied asset. Image files named with
+`.thumb`, `.small`, `.medium`, `.large` or `.full` before the extension are
+grouped under `imageVariants`, allowing a host to select a bounded image size.
+The manifest is descriptive metadata and does not grant runtime authority.
+
 `miniprogram build`, `artifact build`, and `artifact verify` validate every
 static `MpData.loadJsonAsset` reference. Referenced files must exist under the
 mini-program `assets/` directory, use a relative `.json` path, parse to an
