@@ -288,6 +288,8 @@ MiniProgramSdkScope _mpPanelSdkScope(
   capabilityRegistry: s.capabilityRegistry,
   latexRenderer: s.latexRenderer,
   imagePolicy: s.imagePolicy,
+  realtimeManager: s.realtimeManager,
+  nativeOwnerCurrent: s.nativeOwnerCurrent,
   managerAccess: s,
   resources: s.resources,
   workOwner: s.workOwner,

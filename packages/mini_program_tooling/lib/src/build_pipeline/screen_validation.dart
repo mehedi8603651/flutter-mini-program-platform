@@ -59,6 +59,7 @@ Future<Map<String, dynamic>> validateMiniProgramBuildEntryScreen({
 Future<(Map<String, int>?, Map<String, dynamic>)>
 validateMiniProgramBuildScreens({
   required MiniProgramBuildPaths paths,
+  required String miniProgramId,
   required String? sdkVersionRange,
   required String screensDirectoryPath,
   required String entryScreenJsonPath,
@@ -103,6 +104,25 @@ validateMiniProgramBuildScreens({
     final report = await buildImages(paths, screens);
     final requirements = MpRuntime.inspect(screens.values);
     final effective = requirements.effectiveRange(declared);
+    if (requirements.features.contains(MpRuntimeFeature.realtime.id)) {
+      final file = File(
+        p.join(paths.miniProgramRootPath, 'publisher_backend.json'),
+      );
+      if (!await file.exists()) {
+        throw const FormatException(
+          'Realtime requires publisher_backend.json.',
+        );
+      }
+      final publisher = MiniProgramPublisherBackendContract.fromJson(
+        jsonDecode(await file.readAsString()),
+      );
+      if (publisher.appId != miniProgramId) {
+        throw const FormatException(
+          'Publisher API appId does not match this mini-program.',
+        );
+      }
+      validateRealtimePublisher(publisher);
+    }
     if (report != null) {
       screens.forEach(
         (id, screen) => MpScreenLimits.validate(screen, screenId: id),

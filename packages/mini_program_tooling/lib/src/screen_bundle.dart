@@ -1,6 +1,14 @@
 import 'package:mini_program_contracts/mini_program_contracts.dart';
 import 'package:pub_semver/pub_semver.dart';
 
+/// Validate the same origin constraints as the runtime before publishing.
+void validateRealtimePublisher(MiniProgramPublisherBackendContract? publisher) {
+  if (publisher == null) {
+    throw const FormatException('Realtime requires publisher_backend.json.');
+  }
+  MpRealtimeWire.validateBase(publisher.backendBaseUri);
+}
+
 /// Cross-screen checks shared by local builds and untrusted artifact verification.
 void validateScreenBundle({
   required String entry,
@@ -100,6 +108,14 @@ void _checkTheme(
   if (node is! Map<String, dynamic>) return;
   final props = node['props'];
   final type = node['type'];
+  if (type is String && type.startsWith('realtime.')) {
+    if (props is! Map<String, dynamic> ||
+        node.keys.any((key) => key != 'type' && key != 'props')) {
+      throw FormatException('Invalid realtime action at $path.');
+    }
+    MpRealtimeWire.validate(type, props);
+    return;
+  }
   if (type is String && props is Map<String, dynamic>) {
     _checkProperties(type, props, '$path.props');
   }

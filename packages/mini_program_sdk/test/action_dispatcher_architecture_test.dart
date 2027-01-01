@@ -54,6 +54,7 @@ void main() {
       'microphone.dart',
       'navigation.dart',
       'qr.dart',
+      'realtime.dart',
       'share.dart',
       'shared.dart',
       'system.dart',

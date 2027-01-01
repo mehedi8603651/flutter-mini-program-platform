@@ -38,6 +38,9 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   int _loadGeneration = 0;
   int _navigationGeneration = 0;
   MiniProgramManifest? _manifest;
+  MiniProgramRealtimeManager? _realtimeManager;
+  VoidCallback? _detachRealtimeAuth;
+
   String? _activeCacheAppId;
   MiniProgramCachePolicy? _activeCachePolicy;
   MiniProgramBackendConnector? _activeBackendConnector;
@@ -163,6 +166,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
         widget.capabilityRegistry != oldWidget.capabilityRegistry ||
         widget.latexRenderer != oldWidget.latexRenderer ||
         widget.backendConnector != oldWidget.backendConnector ||
+        widget.realtime != oldWidget.realtime ||
         widget.locationProvider != oldWidget.locationProvider ||
         widget.fileTransferProvider != oldWidget.fileTransferProvider ||
         widget.displayBrightnessProvider !=
@@ -366,6 +370,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
 
   void _scheduleForegroundLifecycle({bool detached = false}) {
     _updatePhase();
+    _realtimeManager?.setForeground(_shouldKeepForegroundResources);
     final appId = _manifest?.id;
     if (_shouldKeepForegroundResources) {
       if (appId != null) _mediaPlaybackManager?.resumeFor(appId);

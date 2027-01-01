@@ -23,6 +23,7 @@ import 'observability/sdk_logger.dart';
 import 'qr/mini_program_qr.dart';
 import 'rendering/mini_program_latex_renderer.dart';
 import 'image/mini_program_image_policy.dart';
+import 'realtime/mini_program_realtime.dart';
 import 'share/mini_program_share.dart';
 import 'system/mini_program_system.dart';
 import 'maps/mini_program_maps.dart';
@@ -44,6 +45,7 @@ class MiniProgramRuntime {
     this.interactionController,
     this.latexRenderer,
     this.imagePolicy,
+    this.realtime,
     this.locationProvider,
     this.fileTransferProvider,
     this.displayBrightnessProvider,
@@ -77,6 +79,7 @@ class MiniProgramRuntime {
   final MiniProgramInteractionController? interactionController;
   final MiniProgramLatexRenderer? latexRenderer;
   final MiniProgramImagePolicy? imagePolicy;
+  final MiniProgramRealtimeConfig? realtime;
   final MiniProgramLocationProvider? locationProvider;
   final MiniProgramFileTransferProvider? fileTransferProvider;
   final MiniProgramDisplayBrightnessProvider? displayBrightnessProvider;
@@ -111,6 +114,7 @@ class MiniProgramRuntime {
     MiniProgramInteractionController? interactionController,
     MiniProgramLatexRenderer? latexRenderer,
     MiniProgramImagePolicy? imagePolicy,
+    MiniProgramRealtimeConfig? realtime,
     MiniProgramLocationProvider? locationProvider,
     MiniProgramFileTransferProvider? fileTransferProvider,
     MiniProgramDisplayBrightnessProvider? displayBrightnessProvider,
@@ -143,6 +147,7 @@ class MiniProgramRuntime {
       capabilityRegistry: capabilityRegistry ?? this.capabilityRegistry,
       latexRenderer: latexRenderer ?? this.latexRenderer,
       imagePolicy: imagePolicy ?? this.imagePolicy,
+      realtime: realtime ?? this.realtime,
       backendConnector: backendConnector ?? this.backendConnector,
       interactionController:
           interactionController ?? this.interactionController,
@@ -229,6 +234,7 @@ class MiniProgramRuntimeScope extends InheritedWidget {
         runtime.capabilityRegistry != oldWidget.runtime.capabilityRegistry ||
         runtime.latexRenderer != oldWidget.runtime.latexRenderer ||
         runtime.imagePolicy != oldWidget.runtime.imagePolicy ||
+        runtime.realtime != oldWidget.runtime.realtime ||
         runtime.backendConnector != oldWidget.runtime.backendConnector ||
         runtime.locationProvider != oldWidget.runtime.locationProvider ||
         runtime.fileTransferProvider !=

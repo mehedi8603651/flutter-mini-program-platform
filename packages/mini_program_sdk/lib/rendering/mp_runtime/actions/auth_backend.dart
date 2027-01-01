@@ -47,6 +47,7 @@ abstract final class _MpAuthBackendActionHandler {
   static Future<MiniProgramAuthResult?> _signOut(
     MiniProgramSdkScope scope,
   ) async {
+    scope.realtimeManager?.disconnectAll();
     final result = await scope.authController?.signOut(
       miniProgramId: scope.miniProgramId,
       connector: scope.backendConnector,

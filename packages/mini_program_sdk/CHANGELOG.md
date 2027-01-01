@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add host-approved foreground WebSocket channels with bounded JSON event envelopes, exact Publisher API paths, reconnection backoff, rate limits, stale-generation isolation and lifecycle cleanup.
+
 - Share camera and microphone reservations across hosts in one isolate. Pause
   playback before recording and reject stale starts, results and progress.
   Delegated Android camera and QR providers can implement

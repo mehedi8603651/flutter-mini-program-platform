@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Validate realtime artifacts against matching Publisher API contracts and report realtime workflow usage.
+
 - Coordinate Android permission requests, camera access, recording and media
   playback across engines. Isolate picker callbacks and unbind only owned
   CameraX use cases. Refresh recognized Android adapters on capability init.

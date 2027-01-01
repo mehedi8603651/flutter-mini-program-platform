@@ -124,6 +124,7 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
           capabilityRegistry: widget.capabilityRegistry,
           latexRenderer: widget.latexRenderer,
           imagePolicy: widget.imagePolicy,
+          realtimeManager: _realtimeManager,
           managerAccess: _managers,
           resources: _resources,
           workOwner: _workOwner,

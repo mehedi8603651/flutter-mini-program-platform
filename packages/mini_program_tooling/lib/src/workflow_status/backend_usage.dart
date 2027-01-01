@@ -80,6 +80,9 @@ Future<Map<String, Object?>> detectWorkflowBackendUsage(
       joined.contains('"actionType": "miniProgramLoadMore"') ||
       joined.contains('"type":"backend.loadMore"') ||
       joined.contains('"type": "backend.loadMore"');
+  final usesRealtime =
+      joined.contains('MpRealtime.') ||
+      RegExp(r'"type"\s*:\s*"realtime[.]').hasMatch(joined);
   final usesAuthBuilder =
       joined.contains('MpAuthBuilder(') ||
       joined.contains('"type":"authBuilder"') ||
@@ -98,7 +101,9 @@ Future<Map<String, Object?>> detectWorkflowBackendUsage(
         usesPagedBuilder ||
         usesLazyChunk ||
         usesLoadMore,
+    'usesRealtime': usesRealtime,
     'usesPublisherBackend':
+        usesRealtime ||
         usesAction ||
         usesQueryAction ||
         usesBuilder ||

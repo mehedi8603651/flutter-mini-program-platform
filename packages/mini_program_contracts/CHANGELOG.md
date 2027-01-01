@@ -1,5 +1,7 @@
 ## 0.3.23
 
+- Add realtime action names, host capability network.realtime, strict JSON event envelopes and runtime feature floor 2.2.0.
+
 - Add shared route tables, design tokens and motion limits for schema 2. Handle the new MiniProgramCacheMode.cacheFirst value in exhaustive switches.
 - Validate responsive typography, OpenType tags, inherited themes, paragraph controls and aggregate rich text limits.
 

@@ -1,5 +1,13 @@
 /// Stable error code constants shared across contracts, SDK, and hosts.
 abstract final class MiniProgramErrorCodes {
+  static const realtimeNotAccepted = 'realtime_not_accepted';
+  static const realtimeUnavailable = 'realtime_unavailable';
+  static const realtimeNotConnected = 'realtime_not_connected';
+  static const realtimeLimitExceeded = 'realtime_limit_exceeded';
+  static const realtimeInvalidEvent = 'realtime_invalid_event';
+  static const realtimeCancelled = 'realtime_cancelled';
+  static const realtimeChannelBusy = 'realtime_channel_busy';
+
   static const nfcNotAccepted = 'nfc_not_accepted';
   static const nfcUnavailable = 'nfc_unavailable';
   static const nfcDisabled = 'nfc_disabled';

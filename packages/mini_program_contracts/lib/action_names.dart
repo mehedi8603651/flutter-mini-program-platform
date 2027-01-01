@@ -1,5 +1,11 @@
 /// Stable wire names for host-dispatched mobile MVP actions.
 abstract final class ActionNames {
+  static const realtimeConnect = 'realtime.connect';
+  static const realtimeSubscribe = 'realtime.subscribe';
+  static const realtimeUnsubscribe = 'realtime.unsubscribe';
+  static const realtimeSend = 'realtime.send';
+  static const realtimeDisconnect = 'realtime.disconnect';
+
   static const nfcGetState = 'nfc.getState';
   static const nfcRead = 'nfc.read';
   static const nfcCancel = 'nfc.cancel';

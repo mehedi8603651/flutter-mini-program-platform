@@ -26,15 +26,16 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
     final miniProgramId = host.miniProgramId;
     final manifestCache = widget.manifestCache ?? _delivery.$1;
     final screenCache = _screens;
-    final capabilityRegistry =
-        widget.latexRenderer == null &&
-            widget.capabilityRegistry.supports(CapabilityIds.renderLatex)
+    final unsupported = <CapabilityId>{
+      if (host.latexRenderer == null) CapabilityIds.renderLatex,
+      if (host.realtime?.apps[miniProgramId] == null) CapabilityIds.realtime,
+    };
+    final registered = host.capabilityRegistry.supportedCapabilities;
+    final capabilityRegistry = registered.any(unsupported.contains)
         ? CapabilityRegistry(
-            widget.capabilityRegistry.supportedCapabilities.where(
-              (capability) => capability != CapabilityIds.renderLatex,
-            ),
+            registered.where((id) => !unsupported.contains(id)),
           )
-        : widget.capabilityRegistry;
+        : host.capabilityRegistry;
 
     final loader = _manifestLoader;
     final pool = _resources;
@@ -113,18 +114,29 @@ extension _MiniProgramHostLoading on _MiniProgramHostState {
     _activeCacheAppId = miniProgramId;
     _activeCachePolicy = cachePolicy;
     try {
+      // A warm launch can paint before the Publisher API contract is ready.
+      // Only the accepted contract path may supply the WebSocket origin.
+      Uri? realtimeBase;
+      MiniProgramBackendConnector? resolve(LoadedMiniProgram loaded) =>
+          current()
+          ? _backendConnectorFor(
+              loaded,
+              onAccepted: (uri) => realtimeBase = uri,
+            )
+          : null;
       if (cached != null &&
           host.source is MiniProgramPublisherBackendContractSource) {
         final pending = _manifestLoader
             .resolveCachedBackend(cached, host.source, host.logger)
-            .then(
-              (resolved) => current() ? _backendConnectorFor(resolved) : null,
-            );
-        _setActiveBackendConnector(
-          _PendingConnector(pending, host.backendConnector),
+            .then(resolve);
+        final deferred = _PendingConnector(pending, host.backendConnector);
+        _setActiveBackendConnector(deferred);
+        _installRealtime(
+          deferred.ready.then((_) => current() ? realtimeBase : null),
         );
       } else {
-        _setActiveBackendConnector(_backendConnectorFor(loadedMiniProgram));
+        _setActiveBackendConnector(resolve(loadedMiniProgram));
+        _installRealtime(Future.value(realtimeBase));
       }
       final restore = host.authController?.restore(
         miniProgramId: miniProgramId,

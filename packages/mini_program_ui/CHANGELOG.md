@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Add MpRealtime connect, subscribe, unsubscribe, send and disconnect authoring actions for bounded foreground JSON events.
+
 - Use Mp-prefixed constructors and static services. Migrate buttons to onPressed, text to typed properties and components to MpStatelessWidget. The Mp facade has been removed.
 
 ## Unreleased

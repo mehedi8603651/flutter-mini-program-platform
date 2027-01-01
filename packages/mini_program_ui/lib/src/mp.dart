@@ -45,6 +45,7 @@ export 'features/system/system_actions.dart'
     show MpClipboard, MpVibration, MpVibrationEffect, MpPhone;
 export 'features/auth/auth_actions.dart' show MpAuth;
 export 'features/backend/backend_actions.dart' show MpBackend;
+export 'features/realtime/realtime_actions.dart' show MpRealtime;
 export 'features/backend/search.dart' show MpSearch;
 export 'features/cache/cache_actions.dart' show MpCache, MpCacheBucketActions;
 export 'features/camera/camera_actions.dart' show MpCamera;

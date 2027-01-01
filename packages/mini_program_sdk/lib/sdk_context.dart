@@ -23,6 +23,7 @@ import 'observability/sdk_logger.dart';
 import 'qr/mini_program_qr.dart';
 import 'rendering/mini_program_latex_renderer.dart';
 import 'image/mini_program_image_policy.dart';
+import 'realtime/mini_program_realtime.dart';
 import 'share/mini_program_share.dart';
 import 'system/mini_program_system.dart';
 import 'maps/mini_program_maps.dart';
@@ -93,6 +94,7 @@ class MiniProgramSdkScope extends InheritedWidget
     required this.capabilityRegistry,
     this.latexRenderer,
     this.imagePolicy,
+    this.realtimeManager,
     this.managerAccess,
     this.resources,
     this.workOwner,
@@ -170,6 +172,7 @@ class MiniProgramSdkScope extends InheritedWidget
   final CapabilityRegistry capabilityRegistry;
   final MiniProgramLatexRenderer? latexRenderer;
   final MiniProgramImagePolicy? imagePolicy;
+  final MiniProgramRealtimeManager? realtimeManager;
   final bool allowImageCache;
   final MiniProgramBackendConnector? backendConnector;
   final MiniProgramLocationProvider? locationProvider;
@@ -282,6 +285,7 @@ class MiniProgramSdkScope extends InheritedWidget
         capabilityRegistry != oldWidget.capabilityRegistry ||
         latexRenderer != oldWidget.latexRenderer ||
         imagePolicy != oldWidget.imagePolicy ||
+        realtimeManager != oldWidget.realtimeManager ||
         allowImageCache != oldWidget.allowImageCache ||
         backendConnector != oldWidget.backendConnector ||
         locationProvider != oldWidget.locationProvider ||

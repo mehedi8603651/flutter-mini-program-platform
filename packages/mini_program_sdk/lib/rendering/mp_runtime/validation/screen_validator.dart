@@ -865,6 +865,14 @@ class MpScreenValidator {
     final type = _requiredStableString(json, 'type', path: path);
     final props = _optionalMap(json['props'], path: '$path.props');
     _MpBindingResolver.validateSafeBindings(props, path: '$path.props');
+    if (MpRealtimeWire.actions.containsKey(type)) {
+      try {
+        MpRealtimeWire.validate(type, props);
+      } on FormatException {
+        _fail('Invalid realtime action properties.', path: '$path.props');
+      }
+      return _MpAction(type: type, props: props);
+    }
     return switch (type) {
       'auth.showEmailAuth' => _parseShowEmailAuthAction(type, props, path),
       'auth.signOut' ||

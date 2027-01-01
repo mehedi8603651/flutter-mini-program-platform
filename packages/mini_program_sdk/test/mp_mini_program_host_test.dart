@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'package:mini_program_ui/mini_program_ui.dart' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +11,131 @@ import 'package:mini_program_contracts/mini_program_contracts.dart'
 import 'package:mini_program_sdk/mini_program_sdk.dart';
 
 void main() {
+  testWidgets(
+    'requiring realtime needs an app grant as well as host registration',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MiniProgramHost(
+            miniProgramId: 'publisher_test',
+            source: _LiveSource(enabled: true),
+            hostBridge: const _HostBridge(),
+            capabilityRegistry: CapabilityRegistry([CapabilityIds.realtime]),
+            realtime: MiniProgramRealtimeConfig(
+              apps: {
+                'other': MiniProgramRealtimePolicy(endpoints: {'/ws'}),
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Join'), findsNothing);
+      expect(find.byType(SdkErrorView), findsOneWidget);
+    },
+  );
+  for (final accepted in [false, true]) {
+    testWidgets(
+      'realtime publisher acceptance $accepted, state bindings, warm launch and lifecycle',
+      (tester) async {
+        final opened = <Uri>[];
+        final sockets = <_LiveSocket>[];
+        final runtime = MiniProgramConfig(
+          source: _LiveSource(enabled: accepted),
+          hostBridge: const _HostBridge(),
+          capabilityRegistry: CapabilityRegistry([CapabilityIds.realtime]),
+          cacheBundle: MiniProgramCacheBundle.inMemory(),
+          realtime: MiniProgramRealtimeConfig(
+            apps: {
+              'publisher_test': MiniProgramRealtimePolicy(
+                endpoints: {'/ws'},
+                sendEvents: {'chat'},
+              ),
+            },
+            dialer: (id, uri) async {
+              opened.add(uri);
+              final socket = _LiveSocket();
+              sockets.add(socket);
+              return socket;
+            },
+          ),
+        ).createRuntime().copyWith();
+        Future<void> show(MiniProgramVisibility visibility) async {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: MiniProgramPage(
+                miniProgramId: 'publisher_test',
+                runtime: runtime,
+                visibility: visibility,
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+        }
+
+        await show(MiniProgramVisibility.foreground);
+        await tester.tap(find.text('Join'));
+        await tester.pumpAndSettle();
+        if (!accepted) {
+          expect(opened, isEmpty);
+          expect(find.text('Status error'), findsOneWidget);
+          return;
+        }
+        expect(opened.single.toString(), 'wss://api.example.org/v1/ws');
+        expect(find.text('Status connected'), findsOneWidget);
+        sockets.single.events.add('{"event":"chat","data":{"body":"hello"}}');
+        await tester.pumpAndSettle();
+        expect(find.text('Latest hello'), findsOneWidget);
+        await tester.tap(find.text('Reply'));
+        await tester.pumpAndSettle();
+        expect(find.text('Sent true'), findsOneWidget);
+        expect(jsonDecode(sockets.single.sent.single), {
+          'event': 'chat',
+          'data': {'echo': 'hello'},
+        });
+        await show(MiniProgramVisibility.hidden);
+        expect(sockets.single.closed, isTrue);
+        sockets.single.events.add('{"event":"chat","data":{"body":"stale"}}');
+        await show(MiniProgramVisibility.foreground);
+        expect(sockets.length, 2);
+        expect(find.text('Latest hello'), findsOneWidget);
+        sockets.last.events.add('{"event":"chat","data":{"body":"resumed"}}');
+        await tester.pumpAndSettle();
+        expect(find.text('Latest resumed'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox.shrink());
+        expect(sockets.last.closed, isTrue);
+        await show(MiniProgramVisibility.foreground);
+        await tester.tap(find.text('Join'));
+        await tester.pumpAndSettle();
+        expect(opened.length, 3);
+        expect(opened.last, opened.first);
+      },
+    );
+  }
+
+  test('untrusted realtime JSON rejects extra keys and dynamic endpoints', () {
+    for (final extra in [
+      {'headers': {}},
+      {'endpoint': '/{{state.path}}'},
+      {'endpoint': '//other'},
+    ]) {
+      expect(
+        () => const MpScreenValidator().validate({
+          'schemaVersion': 2,
+          'screenId': 'live',
+          'root': ui.MpButton(
+            label: 'Join',
+            onPressed: ui.MpAction(
+              'realtime.connect',
+              props: {'channel': 'room', 'endpoint': '/ws', ...extra},
+            ),
+          ).toJson(),
+        }, expectedScreenId: 'live'),
+        throwsA(isA<MiniProgramRenderException>()),
+      );
+    }
+  });
+
   testWidgets(
     'host pressure only evicts opted-in hidden sessions and reopens',
     (tester) async {
@@ -855,4 +982,66 @@ class _HostBridge implements HostBridge {
   @override
   Future<HostActionResult> trackEvent(TrackEventActionPayload payload) async =>
       HostActionResult.success(actionName: ActionNames.trackEvent);
+}
+
+class _LiveSocket implements MiniProgramRealtimeSocket {
+  final events = StreamController<Object?>.broadcast();
+  final sent = <String>[];
+  bool closed = false;
+  @override
+  Stream<Object?> get messages => events.stream;
+  @override
+  void send(String text) => sent.add(text);
+  @override
+  Future<void> close() async {
+    closed = true;
+  }
+}
+
+class _LiveSource extends _PublisherApiMpSource {
+  _LiveSource({required super.enabled})
+    : super(baseUri: Uri.parse('https://api.example.org/v1'));
+  @override
+  Future<MiniProgramManifest> loadManifest(String miniProgramId) async =>
+      (await super.loadManifest(miniProgramId)).copyWith(
+        sdkVersionRange: const SdkVersionRange(value: '>=2.2.0 <3.0.0'),
+        requiredCapabilities: const [CapabilityIds.realtime],
+        screenSchemaVersion: 2,
+      );
+  @override
+  Future<Map<String, dynamic>> loadScreen({
+    required String miniProgramId,
+    required String version,
+    required String screenId,
+  }) async => {
+    'schemaVersion': 2,
+    'screenId': screenId,
+    'root': ui.MpColumn(
+      children: [
+        ui.MpButton(
+          label: 'Join',
+          onPressed: ui.MpRealtime.connect(
+            channel: 'room',
+            endpoint: '/ws',
+            statusState: 'status',
+            subscriptions: {'chat': 'latest'},
+          ),
+        ),
+        ui.MpText('Status {{state.status}}'),
+        ui.MpText('Latest {{state.latest.body}}'),
+        ui.MpText('Sent {{state.sent}}'),
+        ui.MpButton(
+          label: 'Reply',
+          onPressed: ui.MpAction.sequence([
+            ui.MpRealtime.send(
+              channel: 'room',
+              event: 'chat',
+              data: {'echo': '{{state.latest.body}}'},
+            ),
+            ui.MpState.set('sent', true),
+          ]),
+        ),
+      ],
+    ).toJson(),
+  };
 }

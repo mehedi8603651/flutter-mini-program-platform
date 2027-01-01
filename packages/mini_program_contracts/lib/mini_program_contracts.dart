@@ -1,5 +1,6 @@
 // Stable wire names for host-dispatched actions.
 export 'action_names.dart';
+export 'mini_program_realtime.dart';
 export 'mini_program_bluetooth.dart';
 export 'mini_program_nfc.dart';
 export 'mini_program_interaction.dart';

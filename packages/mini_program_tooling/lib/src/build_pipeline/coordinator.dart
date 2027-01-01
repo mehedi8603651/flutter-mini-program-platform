@@ -53,6 +53,7 @@ Future<MiniProgramBuildResult> buildMiniProgramDevelopmentOutput(
   if (manifest.screenFormat == 'mp') {
     (imageReport, compatibility) = await validateMiniProgramBuildScreens(
       paths: paths,
+      miniProgramId: manifest.miniProgramId,
       sdkVersionRange: manifest.sdkVersionRange,
       screensDirectoryPath: paths.screensDirectoryPath,
       entryScreenJsonPath: paths.entryScreenJsonPath,

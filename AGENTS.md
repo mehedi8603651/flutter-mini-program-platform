@@ -190,6 +190,8 @@ These are system invariants, not preferences:
     and callbacks on surface loss, provider replacement, or disposal. Preserve
     legitimate delegated activity results through transient OS pauses.
 
+39. Foreground realtime channels use only the accepted Publisher API HTTPS origin, converted to WSS with an artifact-relative path. Host policy controls endpoints, send events, frame size, rates, attempts and channel count. WebSocket frames are bounded inert JSON and may update only validated state paths. Lifecycle cleanup closes sockets and invalidates stale generations. This capability is a data transport and does not provide WebRTC media. See docs/realtime.md.
+
 38. Generated Android adapters share the permission queue in
     `MiniProgramNativeSetup.kt`. Use request-specific callback identity and
     release only resources owned by the request. Preserve host policy and

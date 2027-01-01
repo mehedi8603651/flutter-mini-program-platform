@@ -60,6 +60,7 @@ export 'rendering/mini_program_latex_renderer.dart';
 export 'rendering/mini_program_screen_renderer.dart';
 export 'rendering/mp_screen_renderer.dart';
 export 'sdk_context.dart';
+export 'realtime/mini_program_realtime.dart';
 export 'state/mp_state.dart';
 export 'version_validator.dart';
 export 'widgets/sdk_error_view.dart';

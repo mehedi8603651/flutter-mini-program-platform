@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:path/path.dart' as path;
+import 'package:mini_program_contracts/mini_program_contracts.dart'
+    show MiniProgramPublisherBackendContract, MpRuntime, MpRuntimeFeature;
 
 import '../../screen_bundle.dart';
 import '../models.dart';
@@ -62,8 +64,9 @@ Future<ArtifactMetrics> verifyArtifactVersion(
   }
 
   final publisherBackendPath = path.join(versionRoot, 'publisher_backend.json');
+  MiniProgramPublisherBackendContract? publisher;
   if (await File(publisherBackendPath).exists()) {
-    await readArtifactPublisherBackend(
+    publisher = await readArtifactPublisherBackend(
       publisherBackendPath,
       expectedAppId: expectedAppId,
     );
@@ -106,6 +109,11 @@ Future<ArtifactMetrics> verifyArtifactVersion(
     );
   }
   try {
+    if (MpRuntime.inspect(
+      screens.values,
+    ).features.contains(MpRuntimeFeature.realtime.id)) {
+      validateRealtimePublisher(publisher);
+    }
     validateScreenBundle(
       entry: manifest.entry,
       schemaVersion: manifest.screenSchemaVersion ?? 1,

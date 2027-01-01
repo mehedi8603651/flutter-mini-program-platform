@@ -74,6 +74,9 @@ abstract final class CapabilityIds {
   /// Host can temporarily override the active mini-program window brightness.
   static const CapabilityId displayBrightness = 'display.brightness';
 
+  /// Host accepts foreground WSS connections to an approved Publisher API.
+  static const CapabilityId realtime = 'network.realtime';
+
   /// Host can typeset math through an installed LaTeX renderer.
   static const CapabilityId renderLatex = 'render.latex';
 
@@ -107,6 +110,7 @@ abstract final class CapabilityIds {
     bluetoothBle,
     nfcRead,
     renderLatex,
+    realtime,
   ];
 
   static final RegExp _capabilityIdPattern = RegExp(

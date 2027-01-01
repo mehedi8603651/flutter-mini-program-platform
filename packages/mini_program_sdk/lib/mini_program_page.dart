@@ -49,6 +49,7 @@ class MiniProgramPage extends StatelessWidget {
         capabilityRegistry: resolvedRuntime.capabilityRegistry,
         latexRenderer: resolvedRuntime.latexRenderer,
         imagePolicy: resolvedRuntime.imagePolicy,
+        realtime: resolvedRuntime.realtime,
         visibility: visibility,
         interactionController: resolvedRuntime.interactionController,
         backendConnector: resolvedRuntime.backendConnector,

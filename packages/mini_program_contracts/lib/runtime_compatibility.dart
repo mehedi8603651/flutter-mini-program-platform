@@ -11,7 +11,8 @@ enum MpRuntimeFeature {
   navigation('navigation', '1.0.0'),
   backend('backend', '1.0.0'),
   typography('typography', '2.0.0'),
-  responsiveImage('image.responsive', '2.1.0');
+  responsiveImage('image.responsive', '2.1.0'),
+  realtime('network.realtime', '2.2.0');
 
   const MpRuntimeFeature(this.id, this.since);
   final String id;
@@ -48,7 +49,7 @@ class MpRuntimeRequirements {
 }
 
 abstract final class MpRuntime {
-  static const current = '2.1.0';
+  static const current = '2.2.0';
   static const schemas = {1, 2};
 
   // Existing v1 nodes/actions form the baseline. Register later wire additions here.
@@ -69,6 +70,7 @@ abstract final class MpRuntime {
     'navigation.': MpRuntimeFeature.navigation,
     'state.': MpRuntimeFeature.state,
     'backend.': MpRuntimeFeature.backend,
+    'realtime.': MpRuntimeFeature.realtime,
   };
 
   static bool requiresUpdate(String range, String runtime) {
@@ -110,6 +112,8 @@ abstract final class MpRuntime {
         for (final entry in actions.entries) {
           if (type.startsWith(entry.key)) used.add(entry.value);
         }
+        // Event payloads are inert data, even when they resemble widgets.
+        if (type.startsWith('realtime.')) return;
         final props = value['props'];
         if (props is Map) {
           for (final key in props.keys) {

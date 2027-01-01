@@ -50,6 +50,14 @@ abstract final class _MpActionDispatcher {
 
     final props = bindings.resolveMap(action.props);
     try {
+      if (MpRealtimeWire.actions.containsKey(action.type)) {
+        return await _MpRealtimeActionHandler.run(
+          context,
+          scope,
+          action.type,
+          props,
+        );
+      }
       final result = switch (action.type) {
         'auth.showEmailAuth' => _MpAuthBackendActionHandler._showEmailAuth(
           context,
