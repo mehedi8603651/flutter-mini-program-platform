@@ -150,6 +150,18 @@ MpNode detail(Product g) => page([
   title(g.$2),
   MpText('৳${g.$3}   /   ${g.$4}', weight: MpFontWeight.bold),
   MpText(g.$5),
+  MpDivider(),
+  MpText(
+    'Ready for local pickup in Dhanmondi. Packed with care and available for demo checkout.',
+    color: '#52675E',
+  ),
+  MpRow(
+    spacing: 10,
+    children: [
+      MpChip(label: '1–2 day pickup'),
+      MpChip(label: 'Demo stock'),
+    ],
+  ),
   button('Add to bag', add(g)),
   cart(),
 ]);
@@ -180,6 +192,10 @@ MpNode bag() => page([
 ]);
 MpNode review() => page([
   title('Review order'),
+  MpText(
+    'Check the items below before placing this simulated order.',
+    color: '#52675E',
+  ),
   summary(),
   MpCard(
     child: MpText(
