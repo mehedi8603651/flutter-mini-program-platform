@@ -5,11 +5,14 @@ Widget _routeTransition(
   Widget child,
   Animation<double> animation,
 ) {
+  final reversing = animation.status == AnimationStatus.reverse;
+  Offset slide(Offset incoming) =>
+      reversing ? Offset(-incoming.dx, -incoming.dy) : incoming;
   switch (type) {
     case 'slideLeft':
       return SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(1, 0),
+          begin: slide(const Offset(1, 0)),
           end: Offset.zero,
         ).animate(animation),
         child: child,
@@ -17,7 +20,7 @@ Widget _routeTransition(
     case 'slideRight':
       return SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(-1, 0),
+          begin: slide(const Offset(-1, 0)),
           end: Offset.zero,
         ).animate(animation),
         child: child,
@@ -25,7 +28,7 @@ Widget _routeTransition(
     case 'slideUp':
       return SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, 1),
+          begin: slide(const Offset(0, 1)),
           end: Offset.zero,
         ).animate(animation),
         child: child,
@@ -33,7 +36,7 @@ Widget _routeTransition(
     case 'slideDown':
       return SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(0, -1),
+          begin: slide(const Offset(0, -1)),
           end: Offset.zero,
         ).animate(animation),
         child: child,
