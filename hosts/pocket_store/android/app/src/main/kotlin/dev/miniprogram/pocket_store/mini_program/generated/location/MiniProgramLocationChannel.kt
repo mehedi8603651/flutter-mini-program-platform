@@ -107,7 +107,6 @@ internal class MiniProgramLocationChannel :
     private fun attachToActivity(binding: ActivityPluginBinding) {
         activityBinding = binding
         activity = binding.activity
-        binding.addRequestPermissionsResultListener(this)
         (binding.activity as? LifecycleOwner)?.lifecycle?.addObserver(this)
     }
 
@@ -119,7 +118,6 @@ internal class MiniProgramLocationChannel :
         if (currentActivity is LifecycleOwner) {
             currentActivity.lifecycle.removeObserver(this)
         }
-        activityBinding?.removeRequestPermissionsResultListener(this)
         activityBinding = null
         activity = null
     }
@@ -202,12 +200,12 @@ internal class MiniProgramLocationChannel :
         }
 
         awaitingPermission = true
-        preferences.edit().putBoolean(PREF_PERMISSION_REQUESTED, true).apply()
-        ActivityCompat.requestPermissions(
-            currentActivity,
-            arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION),
-            LOCATION_PERMISSION_REQUEST,
-        )
+        val permissions = arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+        MiniProgramNativeQueue.request(activityBinding, permissions,
+            { pendingResult === result && awaitingPermission }) { grants ->
+            if (grants.isNotEmpty()) preferences.edit().putBoolean(PREF_PERMISSION_REQUESTED, true).apply()
+            onRequestPermissionsResult(LOCATION_PERMISSION_REQUEST, permissions, grants)
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -235,7 +233,7 @@ internal class MiniProgramLocationChannel :
             return true
         }
         val currentActivity = activity
-        val permanentlyDenied = permissionHadBeenRequested &&
+        val permanentlyDenied = grantResults.isNotEmpty() && permissionHadBeenRequested &&
             currentActivity != null &&
             !ActivityCompat.shouldShowRequestPermissionRationale(
                 currentActivity,
@@ -456,7 +454,7 @@ internal class MiniProgramLocationChannel :
     }
 
     override fun onStop(owner: LifecycleOwner) {
-        if (pendingResult != null && !awaitingPermission) {
+        if (pendingResult != null) {
             failPending(
                 "location_unavailable",
                 "The location request stopped when the host left the foreground.",

@@ -181,6 +181,13 @@ void main() {
       final manifest = await File(
         p.join(hostRootPath, 'android/app/src/main/AndroidManifest.xml'),
       ).readAsString();
+      final channel = await _nativeGeneratedFile(
+        hostRootPath,
+        'bluetooth',
+        'MiniProgramBluetoothChannel.kt',
+      ).readAsString();
+      expect(channel, contains('MiniProgramNativeQueue.request('));
+      expect(channel, contains('operation.permissionReady && active()'));
       expect(manifest, contains('android.permission.BLUETOOTH_SCAN'));
       expect(
         manifest,
@@ -407,6 +414,14 @@ void main() {
         await _nativeSetupFile(hostRootPath).readAsString(),
         contains('MiniProgramMicrophoneChannel.register'),
       );
+      final channel = await _nativeGeneratedFile(
+        hostRootPath,
+        'microphone',
+        'MiniProgramMicrophoneChannel.kt',
+      ).readAsString();
+      expect(channel, contains('MiniProgramNativeQueue.request('));
+      expect(channel, contains('MiniProgramNativeQueue.beginRecording()'));
+      expect(channel, contains('MiniProgramNativeQueue.endRecording()'));
       expect(manifest, contains('android.permission.RECORD_AUDIO'));
       expect(await _nativeCapabilityGradleFile(hostRootPath).exists(), isFalse);
     },
@@ -595,6 +610,15 @@ void main() {
           ),
         ).readAsString();
         expect(plugin, contains('MiniProgramHostMediaRegistry.findOwned('));
+        expect(
+          plugin,
+          contains('MiniProgramNativeQueue.registerPlayer(this, ::pauseAll)'),
+        );
+        expect(
+          plugin,
+          contains('MiniProgramNativeQueue.unregisterPlayer(this)'),
+        );
+        expect(plugin, contains('!MiniProgramNativeQueue.recording'));
         expect(
           plugin,
           contains('DefaultDataSource.Factory(context, httpFactory)'),
@@ -937,6 +961,7 @@ void main() {
     expect(nativeSource, contains('class MiniProgramLocationChannel'));
     expect(nativeSource, contains('LocationManager.NETWORK_PROVIDER'));
     expect(nativeSource, contains('location_permission_denied_permanently'));
+    expect(nativeSource, contains('MiniProgramNativeQueue.request('));
     expect(nativeSource, contains('location_timeout'));
     expect(nativeSource, isNot(contains('LocationManager.GPS_PROVIDER')));
     expect(nativeSource, isNot(contains('ACCESS_FINE_LOCATION')));
@@ -1012,6 +1037,8 @@ void main() {
       'file',
       'MiniProgramFileTransferChannel.kt',
     ).readAsString();
+    expect(native, contains('requestCode != pending.activityCode'));
+    expect(native, contains('MiniProgramNativeQueue.nextCode()'));
     expect(native, contains('Intent.ACTION_OPEN_DOCUMENT'));
     expect(native, contains('Intent.ACTION_CREATE_DOCUMENT'));
     expect(native, contains('multipart/form-data'));
@@ -1091,7 +1118,15 @@ void main() {
       'MiniProgramCameraChannel.kt',
     ).readAsString();
     expect(native, contains('ActivityResultContracts.TakePicture'));
-    expect(native, contains('ActivityResultContracts.RequestPermission'));
+    expect(native, contains('if (pending === owner) completeCapture(success)'));
+    expect(native, contains('launcher?.unregister()'));
+    expect(native, contains('MiniProgramNativeQueue.request('));
+    expect(native, contains('MiniProgramNativeQueue.withCamera('));
+    final queueSource = await _nativeSetupFile(hostRootPath).readAsString();
+    expect(queueSource, contains('internal object MiniProgramNativeQueue'));
+    expect(queueSource, contains('active !== job'));
+    expect(queueSource, contains('postDelayed'));
+    expect(queueSource, contains('removeRequestPermissionsResultListener'));
     expect(native, contains('Manifest.permission.CAMERA'));
     expect(native, contains('requestedPermissions'));
     expect(native, contains('camera_permission_denied'));
@@ -1148,7 +1183,9 @@ void main() {
     expect(native, contains('turnOffBestEffort'));
     expect(native, contains('torchOwnedByChannel'));
     expect(native, contains('if (!torchOwnedByChannel || !torchEnabled'));
-    expect(native, contains('pendingEnableActive'));
+    expect(native, contains('MiniProgramNativeQueue.request('));
+    expect(native, contains('cancelPendingEnable()'));
+    expect(native, contains('if (!enabled && !torchOwnedByChannel)'));
     expect(native, isNot(contains('CameraX')));
 
     final runtimeSetup = await File(
@@ -1231,6 +1268,10 @@ void main() {
     expect(scanner, contains('Barcode.FORMAT_QR_CODE'));
     expect(scanner, contains('ProcessCameraProvider'));
     expect(scanner, contains('enableTorch'));
+    expect(scanner, isNot(contains('unbindAll(')));
+    expect(scanner, contains('unbind(*ownedUseCases)'));
+    expect(channel, contains('MiniProgramNativeQueue.request('));
+    expect(channel, contains('requestCode != request.activityCode'));
     expect(scanner, isNot(contains('ACTION_VIEW')));
 
     final gradle = await File(

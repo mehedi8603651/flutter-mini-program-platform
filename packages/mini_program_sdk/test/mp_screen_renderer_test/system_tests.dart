@@ -1,6 +1,87 @@
 part of '../mp_screen_renderer_test.dart';
 
+class _DelayedNativeProvider
+    implements MiniProgramLocationProvider, MiniProgramShareProvider {
+  final location = Completer<MiniProgramLocationResult>();
+  final share = Completer<MiniProgramShareResult>();
+
+  @override
+  Future<MiniProgramLocationResult> getCurrentLocation({
+    required MiniProgramLocationAccuracy accuracy,
+    required Duration timeout,
+  }) => location.future;
+
+  @override
+  Future<MiniProgramShareResult> open(MiniProgramShareRequest request) =>
+      share.future;
+}
+
 void _mpSystemTests() {
+  testWidgets(
+    'replacing providers discards location and share results even with the same app and store',
+    (tester) async {
+      final state = MpStateManager();
+      addTearDown(state.dispose);
+      Future<void> install(_DelayedNativeProvider provider) async {
+        final manager = MiniProgramShareManager(provider);
+        addTearDown(manager.dispose);
+        await _runMpAction(
+          tester,
+          MpState.set('ready', true).toJson(),
+          stateManager: state,
+          locationProvider: provider,
+          locationPolicy: const MiniProgramLocationPolicy(enabled: true),
+          shareManager: manager,
+          sharePolicy: const MiniProgramSharePolicy(enabled: true),
+        );
+      }
+
+      final old = _DelayedNativeProvider();
+      await install(old);
+      final context = tester.element(find.byType(SizedBox).last);
+      final location = const MpActionRunner().run(context, {
+        'type': 'location.getCurrent',
+        'props': {
+          'targetState': 'position',
+          'accuracy': 'approximate',
+          'timeoutMs': 5000,
+          'statusState': 'locating',
+        },
+      }, userGesture: true);
+      final share = const MpActionRunner().run(context, {
+        'type': 'share.open',
+        'props': {
+          'text': 'example',
+          'targetState': 'shared',
+          'statusState': 'sharing',
+        },
+      }, userGesture: true);
+      await tester.pump();
+      expect(state.get('locating'), 'loading');
+      expect(state.get('sharing'), 'loading');
+      await install(_DelayedNativeProvider());
+      state.set('locating', 'idle');
+      state.set('sharing', 'idle');
+      old.location.complete(
+        MiniProgramLocationResult(
+          latitude: 23,
+          longitude: 90,
+          accuracyMeters: 100,
+          capturedAtUtc: DateTime.utc(2026),
+        ),
+      );
+      old.share.complete(const MiniProgramShareResult(chooserOpened: true));
+      await tester.pump();
+      for (final result in [await location, await share]) {
+        expect((result as HostActionResult).status, HostActionStatus.cancelled);
+      }
+      expect(state.get('locating'), 'idle');
+      expect(state.get('sharing'), 'idle');
+      expect(state.contains('position'), isFalse);
+      expect(state.contains('shared'), isFalse);
+    },
+  );
+
   testWidgets('accepted system actions fail cleanly without native providers', (
     tester,
   ) async {

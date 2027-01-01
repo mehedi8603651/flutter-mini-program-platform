@@ -85,15 +85,16 @@ class MiniProgramCameraManager {
   MiniProgramCameraManager(
     this.provider, {
     this.mediaManager,
-    this.coordinator,
-  });
+    MiniProgramNativeCapabilityCoordinator? coordinator,
+  }) : coordinator =
+           coordinator ?? MiniProgramNativeCapabilityCoordinator.shared;
 
   final MiniProgramCameraProvider provider;
   final MiniProgramMediaManager? mediaManager;
-  final MiniProgramNativeCapabilityCoordinator? coordinator;
+  final MiniProgramNativeCapabilityCoordinator coordinator;
   final Map<String, String> _activeByApp = <String, String>{};
   final Set<String> _cancelledCaptureIds = <String>{};
-  final Set<String> _invalidatedApps = <String>{};
+  MiniProgramNativeLease? _lease;
   final Map<String, String> _mediaOwners = <String, String>{};
   int _sequence = 0;
   bool _disposed = false;
@@ -114,20 +115,20 @@ class MiniProgramCameraManager {
     _sequence++;
     final captureId =
         'capture_${DateTime.now().microsecondsSinceEpoch}_$_sequence';
-    if (coordinator != null &&
-        !coordinator!.acquire(
-          MiniProgramNativeResource.camera,
-          miniProgramId,
-        )) {
+    final lease = coordinator.reserve(
+      MiniProgramNativeResource.camera,
+      miniProgramId,
+    );
+    if (lease == null) {
       throw const MiniProgramCameraException(
         errorCode: MiniProgramErrorCodes.cameraRequestInProgress,
         message: 'The camera is in use by another host capability.',
       );
     }
     _activeByApp[miniProgramId] = captureId;
-    _invalidatedApps.remove(miniProgramId);
+    _lease = lease;
     try {
-      final result = await provider.capturePhoto(
+      final pending = provider.capturePhoto(
         MiniProgramCameraCaptureRequest(
           captureId: captureId,
           miniProgramId: miniProgramId,
@@ -136,10 +137,26 @@ class MiniProgramCameraManager {
           maxHeight: maxHeight,
         ),
       );
+      final result = await pending.timeout(
+        const Duration(minutes: 5),
+        onTimeout: () {
+          unawaited(
+            pending.then<void>(
+              (photo) => _discard(photo.mediaRef),
+              onError: (Object _) {},
+            ),
+          );
+          if (lease.active) unawaited(_cancelNative(captureId));
+          throw const MiniProgramCameraException(
+            errorCode: MiniProgramErrorCodes.cameraCaptureCancelled,
+            message: 'The camera request timed out.',
+          );
+        },
+      );
       if (_disposed ||
-          _invalidatedApps.contains(miniProgramId) ||
+          !lease.active ||
           _cancelledCaptureIds.remove(captureId)) {
-        await _releaseBestEffort(result.mediaRef);
+        await _discard(result.mediaRef);
         throw const MiniProgramCameraException(
           errorCode: MiniProgramErrorCodes.cameraCaptureCancelled,
           message: 'Photo capture was cancelled.',
@@ -148,13 +165,18 @@ class MiniProgramCameraManager {
       if (result.captureId != captureId ||
           _mediaOwners.containsKey(result.mediaRef) ||
           (mediaManager?.owns(miniProgramId, result.mediaRef) ?? false)) {
-        await _releaseBestEffort(result.mediaRef);
+        await _discard(result.mediaRef);
         throw const MiniProgramCameraException(
           errorCode: MiniProgramErrorCodes.cameraInvalidResult,
           message: 'The host returned an invalid camera reference.',
         );
       }
-      result.validate();
+      try {
+        result.validate();
+      } on FormatException {
+        await _discard(result.mediaRef);
+        rethrow;
+      }
       final sharedMedia = mediaManager;
       if (sharedMedia == null) {
         _mediaOwners[result.mediaRef] = miniProgramId;
@@ -165,7 +187,7 @@ class MiniProgramCameraManager {
             mediaRef: result.mediaRef,
           );
         } on MiniProgramMediaException {
-          await _releaseBestEffort(result.mediaRef);
+          await _discard(result.mediaRef);
           throw const MiniProgramCameraException(
             errorCode: MiniProgramErrorCodes.cameraInvalidResult,
             message: 'The host returned an invalid camera reference.',
@@ -179,10 +201,11 @@ class MiniProgramCameraManager {
         message: error.message.toString(),
       );
     } finally {
+      lease.release();
       _cancelledCaptureIds.remove(captureId);
       if (_activeByApp[miniProgramId] == captureId) {
         _activeByApp.remove(miniProgramId);
-        coordinator?.release(MiniProgramNativeResource.camera, miniProgramId);
+        _lease = null;
       }
     }
   }
@@ -193,23 +216,48 @@ class MiniProgramCameraManager {
     if (captureId == null) {
       return false;
     }
+    return _cancelCapture(miniProgramId, captureId);
+  }
+
+  Future<bool> _cancelNative(String captureId) async {
+    try {
+      return await provider
+          .cancel(captureId)
+          .timeout(const Duration(seconds: 2));
+    } on Object {
+      return false;
+    }
+  }
+
+  Future<bool> _cancelCapture(String appId, String captureId) async {
     _cancelledCaptureIds.add(captureId);
-    final cancelled = await provider.cancel(captureId);
+    final lease = _lease;
+    final cancelled = await _cancelNative(captureId);
+    if (_activeByApp[appId] == captureId) {
+      _activeByApp.remove(appId);
+      _lease = null;
+      lease?.release();
+    }
     return cancelled;
+  }
+
+  /// Discard a capture that could not be committed to its originating store.
+  Future<void> releasePhoto(String appId, String ref) async {
+    if (_mediaOwners[ref] == appId) {
+      _mediaOwners.remove(ref);
+      await _releaseBestEffort(ref);
+    } else if (mediaManager?.owns(appId, ref) ?? false) {
+      try {
+        await mediaManager!.release(miniProgramId: appId, mediaRef: ref);
+      } on Object {
+        // The host may already be disposing its media registry.
+      }
+    }
   }
 
   Future<void> releaseAllFor(String miniProgramId) async {
     final captureId = _activeByApp[miniProgramId];
-    _invalidatedApps.add(miniProgramId);
-    if (captureId != null) {
-      try {
-        if (await provider.cancel(captureId)) {
-          _cancelledCaptureIds.add(captureId);
-        }
-      } on Object {
-        // Host lifecycle cleanup is best effort.
-      }
-    }
+    if (captureId != null) await _cancelCapture(miniProgramId, captureId);
     final mediaRefs = _mediaOwners.entries
         .where((entry) => entry.value == miniProgramId)
         .map((entry) => entry.key)
@@ -230,14 +278,22 @@ class MiniProgramCameraManager {
       await releaseAllFor(appId);
     }
     _activeByApp.clear();
-    _invalidatedApps.clear();
+    _lease?.release();
+    _lease = null;
     _cancelledCaptureIds.clear();
     _mediaOwners.clear();
   }
 
+  Future<void> _discard(String ref) async {
+    if (!_mediaOwners.containsKey(ref) &&
+        !(mediaManager?.isRegistered(ref) ?? false)) {
+      await _releaseBestEffort(ref);
+    }
+  }
+
   Future<void> _releaseBestEffort(String mediaRef) async {
     try {
-      await provider.release(mediaRef);
+      await provider.release(mediaRef).timeout(const Duration(seconds: 2));
     } on Object {
       // Temporary host media cleanup must not leak provider exceptions.
     }

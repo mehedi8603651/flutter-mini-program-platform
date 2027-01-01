@@ -1,5 +1,45 @@
 part of '../../mp_screen_renderer.dart';
 
+/// Recheck the originating surface and store after asynchronous native work.
+final class _NativeActionOwner {
+  _NativeActionOwner(
+    this.context,
+    this.scope,
+    this.action, {
+    this.delegated = false,
+  });
+  final BuildContext context;
+  final MiniProgramSdkScope scope;
+  final String action;
+  final bool delegated;
+
+  bool get current {
+    if (!context.mounted ||
+        scope.nativeOwnerCurrent?.call(delegated) == false) {
+      return false;
+    }
+    final next = context.getInheritedWidgetOfExactType<MiniProgramSdkScope>();
+    return next != null &&
+        next.miniProgramId == scope.miniProgramId &&
+        identical(next.stateManager, scope.stateManager) &&
+        identical(next.managerAccess, scope.managerAccess) &&
+        (next.isForeground ||
+            (delegated && scope.nativeOwnerCurrent != null)) &&
+        (action != ActionNames.locationGetCurrent ||
+            (identical(next.locationProvider, scope.locationProvider) &&
+                next.locationPolicy == scope.locationPolicy)) &&
+        (action != ActionNames.shareOpen ||
+            (identical(next.shareManager, scope.shareManager) &&
+                next.sharePolicy == scope.sharePolicy));
+  }
+
+  HostActionResult get cancelled => HostActionResult(
+    actionName: action,
+    status: HostActionStatus.cancelled,
+    message: 'The native request is no longer active.',
+  );
+}
+
 Future<MiniProgramBackendRequest> _authorize(
   MiniProgramSdkScope scope,
   MiniProgramBackendRequest request,

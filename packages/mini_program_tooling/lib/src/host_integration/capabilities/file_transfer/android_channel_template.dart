@@ -54,8 +54,6 @@ internal class MiniProgramFileTransferChannel :
     PluginRegistry.ActivityResultListener {
     companion object {
         private const val CHANNEL_NAME = "mini_program/files"
-        private const val PICK_UPLOAD_REQUEST = 4201
-        private const val PICK_DOWNLOAD_REQUEST = 4202
         private const val BUFFER_SIZE = 64 * 1024
 
         fun register(flutterEngine: FlutterEngine) {
@@ -213,9 +211,10 @@ internal class MiniProgramFileTransferChannel :
             }
             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, args["multiple"] == true)
         }
-        pendingPicker = PendingPicker(transferId, "upload", args, result)
+        val picker = PendingPicker(transferId, "upload", args, result)
+        pendingPicker = picker
         try {
-            currentActivity.startActivityForResult(intent, PICK_UPLOAD_REQUEST)
+            currentActivity.startActivityForResult(intent, picker.activityCode)
         } catch (error: Exception) {
             pendingPicker = null
             result.error(
@@ -255,9 +254,10 @@ internal class MiniProgramFileTransferChannel :
             type = args["expectedMimeType"]?.toString() ?: "application/octet-stream"
             putExtra(Intent.EXTRA_TITLE, name)
         }
-        pendingPicker = PendingPicker(transferId, "download", args, result)
+        val picker = PendingPicker(transferId, "download", args, result)
+        pendingPicker = picker
         try {
-            currentActivity.startActivityForResult(intent, PICK_DOWNLOAD_REQUEST)
+            currentActivity.startActivityForResult(intent, picker.activityCode)
         } catch (error: Exception) {
             pendingPicker = null
             result.error(
@@ -269,16 +269,14 @@ internal class MiniProgramFileTransferChannel :
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
-        if (requestCode != PICK_UPLOAD_REQUEST && requestCode != PICK_DOWNLOAD_REQUEST) {
-            return false
-        }
-        val pending = pendingPicker ?: return true
+        val pending = pendingPicker ?: return false
+        if (requestCode != pending.activityCode) return false
         pendingPicker = null
         if (resultCode != Activity.RESULT_OK) {
             pending.fail("file_picker_cancelled", "The Android document picker was cancelled.")
             return true
         }
-        if (requestCode == PICK_DOWNLOAD_REQUEST) {
+        if (pending.direction == "download") {
             val outputUri = data?.data
             if (outputUri == null) {
                 pending.fail("file_invalid_result", "Android returned no save destination.")
@@ -707,7 +705,7 @@ internal class MiniProgramFileTransferChannel :
         val separator = if (url.contains('?')) '&' else '?'
         val query = request.entries.joinToString("&") { (key, value) ->
             val encodedValue = when (value) {
-                is Map<*, *>, is List<*> -> JSONObject.wrap(value).toString()
+                is Map<*, *>, is List<*> -> JSONObject.wrap(value)?.toString() ?: "null"
                 null -> ""
                 else -> value.toString()
             }
@@ -764,7 +762,7 @@ internal class MiniProgramFileTransferChannel :
     }
 
     private fun formValue(value: Any?): String = when (value) {
-        is Map<*, *>, is List<*> -> JSONObject.wrap(value).toString()
+        is Map<*, *>, is List<*> -> JSONObject.wrap(value)?.toString() ?: "null"
         null -> ""
         else -> value.toString()
     }
@@ -878,6 +876,7 @@ internal class MiniProgramFileTransferChannel :
         val args: Map<String, Any?>,
         val result: MethodChannel.Result,
     ) {
+        val activityCode = MiniProgramNativeQueue.nextCode()
         fun fail(code: String, message: String) = result.error(code, message, null)
     }
 

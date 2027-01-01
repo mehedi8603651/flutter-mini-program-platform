@@ -131,6 +131,7 @@ class MiniProgramSdkScope extends InheritedWidget
     this.phonePolicy = const MiniProgramPhonePolicy(),
     this.mapsPolicy = const MiniProgramMapsPolicy(),
     this.isForeground = true,
+    this.nativeOwnerCurrent,
     MiniProgramShareManager? shareManager,
     this.sharePolicy = const MiniProgramSharePolicy(),
     this.authController,
@@ -236,6 +237,7 @@ class MiniProgramSdkScope extends InheritedWidget
   final MiniProgramPhonePolicy phonePolicy;
   final MiniProgramMapsPolicy mapsPolicy;
   final bool isForeground;
+  final bool Function(bool delegated)? nativeOwnerCurrent;
   final MiniProgramShareManager? _shareManager;
   @override
   MiniProgramShareManager? get shareManager =>

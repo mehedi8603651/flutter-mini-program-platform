@@ -55,7 +55,7 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
         val id: String, val appId: String, val seconds: Int, val maxBytes: Long,
         val result: MethodChannel.Result,
         var recorder: MediaRecorder? = null, var file: File? = null,
-        var started: Boolean = false, var permissionPending: Boolean = false,
+        var started: Boolean = false,
         @Volatile var cancelled: Boolean = false, var replied: Boolean = false,
         var finished: Boolean = false, var timeout: Runnable? = null,
     )
@@ -94,25 +94,26 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
         activity = value.activity
         activityStarted = (value.activity as? LifecycleOwner)?.lifecycle?.currentState
             ?.isAtLeast(Lifecycle.State.STARTED) == true
-        value.addRequestPermissionsResultListener(this)
         (value.activity as? LifecycleOwner)?.lifecycle?.addObserver(this)
     }
     private fun detach() {
         activityStarted = false
-        pending?.cancelled = true
+        val detached = pending
+        detached?.cancelled = true
         handler.post {
-            pending?.let { discard(it, "microphone_recording_cancelled", "The recording activity detached.", terminal = true) }
+            detached?.let { discard(it, "microphone_recording_cancelled", "The recording activity detached.") }
         }
         (activity as? LifecycleOwner)?.lifecycle?.removeObserver(this)
-        binding?.removeRequestPermissionsResultListener(this)
         binding = null
         activity = null
     }
     override fun onStart(owner: LifecycleOwner) { activityStarted = true }
     override fun onStop(owner: LifecycleOwner) {
         activityStarted = false
+        val stopped = pending ?: return
         handler.post {
-            pending?.let {
+            if (pending !== stopped) return@post
+            stopped.let {
                 if (it.started) finishRecording(it, "background")
                 else discard(it, "microphone_recording_cancelled", "Recording stopped before it began.")
             }
@@ -174,19 +175,30 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
         }
         val recording = Recording(id, appId, seconds, maxBytes, result)
         pending = recording
+        if (!mainHandler.post {
+                if (pending === recording && !recording.cancelled) {
+                    MiniProgramNativeQueue.beginRecording()
+                    handler.post { if (pending === recording && !recording.cancelled) prepareRecording(recording, appContext, current) }
+                }
+            }) discard(recording, "microphone_unavailable", "Recorder is unavailable.")
+    }
+
+    private fun prepareRecording(recording: Recording, appContext: Context, current: Activity) {
         if (appContext.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             start(recording)
         } else {
-            recording.permissionPending = true
             mainHandler.post {
                 if (activity !== current || !activityStarted) {
-                    handler.post { discard(recording, "microphone_recording_cancelled", "The recording activity closed.", terminal = true) }
+                    handler.post { discard(recording, "microphone_recording_cancelled", "The recording activity closed.") }
                 } else try {
-                    current.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PERMISSION_REQUEST)
+                    val permissions = arrayOf(Manifest.permission.RECORD_AUDIO)
+                    MiniProgramNativeQueue.request(binding, permissions,
+                        { pending === recording && !recording.cancelled && activity === current }) { grants ->
+                        onRequestPermissionsResult(PERMISSION_REQUEST, permissions, grants)
+                    }
                 } catch (_: Exception) {
                     handler.post {
-                        recording.permissionPending = false
-                        discard(recording, "microphone_unavailable", "Android could not request microphone permission.", terminal = true)
+                        discard(recording, "microphone_unavailable", "Android could not request microphone permission.")
                     }
                 }
             }
@@ -196,20 +208,20 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, grants: IntArray): Boolean {
         if (code != PERMISSION_REQUEST) return false
         val granted = grants.isNotEmpty() && grants[0] == PackageManager.PERMISSION_GRANTED
-        val permanent = activity?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
-        handler.post { permissionResult(granted, permanent) }
+        val permanent = grants.isNotEmpty() && activity?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
+        val recording = pending ?: return true
+        handler.post { if (pending === recording) permissionResult(granted, permanent) }
         return true
     }
     private fun permissionResult(granted: Boolean, permanent: Boolean) {
         val recording = pending ?: return
-        recording.permissionPending = false
         if (recording.cancelled) {
-            discard(recording, "microphone_recording_cancelled", "Microphone recording was cancelled.", terminal = true)
+            discard(recording, "microphone_recording_cancelled", "Microphone recording was cancelled.")
             return
         }
         if (!granted) {
             discard(recording, if (permanent) "microphone_permission_denied_permanently" else "microphone_permission_denied",
-                "Microphone permission was not granted.", terminal = true)
+                "Microphone permission was not granted.")
         } else {
             // The permission callback can precede the activity's resumed event.
             start(recording)
@@ -223,19 +235,19 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
         if (pending !== recording || recording.cancelled || recording.finished) return
         val appContext = context
         if (appContext == null || !foreground()) {
-            discard(recording, "microphone_unavailable", "Recording requires a foreground activity.", terminal = true)
+            discard(recording, "microphone_unavailable", "Recording requires a foreground activity.")
             return
         }
         val audioManager = appContext.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (audioManager.isMicrophoneMute) {
-            discard(recording, "microphone_unavailable", "The microphone is muted by the system.", terminal = true)
+            discard(recording, "microphone_unavailable", "The microphone is muted by the system.")
             return
         }
         try {
             val directory = File(appContext.cacheDir, "mini_program_microphone")
             if ((!directory.exists() && !directory.mkdirs()) ||
                 StatFs(appContext.cacheDir.absolutePath).availableBytes < 64L * 1024 * 1024) {
-                discard(recording, "microphone_storage_unavailable", "There is not enough space for recording.", terminal = true)
+                discard(recording, "microphone_storage_unavailable", "There is not enough space for recording.")
                 return
             }
             if (cleanedPreviousProcess.compareAndSet(false, true)) {
@@ -264,17 +276,17 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
                 }
             }
             recorder.setOnErrorListener { _, _, _ ->
-                if (pending === recording) discard(recording, "microphone_operation_failed", "Android could not continue recording.", terminal = true)
+                if (pending === recording) discard(recording, "microphone_operation_failed", "Android could not continue recording.")
             }
             recorder.prepare()
             if (recording.cancelled || !foreground()) {
-                discard(recording, "microphone_recording_cancelled", "Recording stopped before it began.", terminal = true)
+                discard(recording, "microphone_recording_cancelled", "Recording stopped before it began.")
                 return
             }
             recorder.start()
             recording.started = true
             if (recording.cancelled) {
-                discard(recording, "microphone_recording_cancelled", "Microphone recording was cancelled.", terminal = true)
+                discard(recording, "microphone_recording_cancelled", "Microphone recording was cancelled.")
                 return
             }
             if (!foreground()) { finishRecording(recording, "background"); return }
@@ -287,9 +299,9 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
                 }
             }
         } catch (_: SecurityException) {
-            discard(recording, "microphone_permission_denied", "Microphone permission is unavailable.", terminal = true)
+            discard(recording, "microphone_permission_denied", "Microphone permission is unavailable.")
         } catch (_: Exception) {
-            discard(recording, "microphone_operation_failed", "Android could not start microphone recording.", terminal = true)
+            discard(recording, "microphone_operation_failed", "Android could not start microphone recording.")
         }
     }
 
@@ -308,7 +320,7 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
                 retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
             } finally { retriever.release() }
             if (file.length() !in 1..recording.maxBytes || duration !in 1..(recording.seconds * 1000L + 1000L)) {
-                discard(recording, "microphone_limit_exceeded", "The recording exceeds accepted limits or is empty.", terminal = true)
+                discard(recording, "microphone_limit_exceeded", "The recording exceeds accepted limits or is empty.")
                 return
             }
             val ref = "voice_${file.nameWithoutExtension}"
@@ -329,18 +341,17 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
             } else MiniProgramHostMediaRegistry.releaseOwned(recording.appId, ref)
             cleanup(recording)
         } catch (_: Exception) {
-            discard(recording, "microphone_operation_failed", "Recording could not be finalized; try recording for at least one second.", terminal = true)
+            discard(recording, "microphone_operation_failed", "Recording could not be finalized; try recording for at least one second.")
         }
     }
 
-    private fun discard(recording: Recording, code: String, message: String, terminal: Boolean = false) {
+    private fun discard(recording: Recording, code: String, message: String) {
         recording.cancelled = true
         if (!recording.replied) {
             recording.replied = true
             recording.result.error(code, message, null)
         }
-        if (terminal || !recording.permissionPending) cleanup(recording)
-        // Permission-dialog cancellation keeps the guard until its callback.
+        cleanup(recording)
     }
     private fun cleanup(recording: Recording) {
         if (recording.finished) return
@@ -352,6 +363,7 @@ internal class MiniProgramMicrophoneChannel : FlutterPlugin, ActivityAware,
         recording.file?.delete()
         recording.file = null
         if (pending === recording) pending = null
+        mainHandler.post { MiniProgramNativeQueue.endRecording() }
         recordingInProgress.set(false)
     }
 }

@@ -87,7 +87,8 @@ class MiniProgramShareManager {
   MiniProgramShareManager(this.provider);
 
   final MiniProgramShareProvider provider;
-  bool _requestInProgress = false;
+  Object? _request;
+  String? _appId;
   bool _disposed = false;
 
   Future<MiniProgramShareResult> open({
@@ -98,7 +99,7 @@ class MiniProgramShareManager {
     List<String> mediaRefs = const <String>[],
   }) async {
     _ensureActive();
-    if (_requestInProgress) {
+    if (_request != null) {
       throw const MiniProgramShareException(
         errorCode: MiniProgramErrorCodes.shareRequestInProgress,
         message: 'A system share request is already in progress.',
@@ -111,9 +112,18 @@ class MiniProgramShareManager {
       url: url,
       mediaRefs: mediaRefs,
     );
-    _requestInProgress = true;
+    final token = _request = Object();
+    _appId = miniProgramId;
     try {
-      final result = await provider.open(request);
+      final result = await provider
+          .open(request)
+          .timeout(const Duration(seconds: 30));
+      if (_disposed || !identical(_request, token)) {
+        throw const MiniProgramShareException(
+          errorCode: MiniProgramErrorCodes.shareUnavailable,
+          message: 'The share request is no longer active.',
+        );
+      }
       result.validate();
       return result;
     } on FormatException catch (error) {
@@ -122,8 +132,14 @@ class MiniProgramShareManager {
         message: error.message.toString(),
       );
     } finally {
-      _requestInProgress = false;
+      if (identical(_request, token)) releaseFor(miniProgramId);
     }
+  }
+
+  void releaseFor(String appId) {
+    if (_appId != appId) return;
+    _request = null;
+    _appId = null;
   }
 
   void dispose() {

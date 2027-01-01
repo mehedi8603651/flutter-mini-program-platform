@@ -227,6 +227,7 @@ class MiniProgramFileTransferManager {
 
   final MiniProgramFileTransferProvider provider;
   final Map<String, String> _owners = <String, String>{};
+  final _cancelled = <String>{};
   int _sequence = 0;
   bool _disposed = false;
 
@@ -266,7 +267,10 @@ class MiniProgramFileTransferManager {
     if (_owners[transferId] != miniProgramId) {
       return false;
     }
-    return provider.cancel(transferId);
+    _cancelled.add(transferId);
+    return provider
+        .cancel(transferId)
+        .timeout(const Duration(seconds: 2), onTimeout: () => false);
   }
 
   Future<void> cancelAllFor(String miniProgramId) async {
@@ -274,6 +278,7 @@ class MiniProgramFileTransferManager {
         .where((entry) => entry.value == miniProgramId)
         .map((entry) => entry.key)
         .toList(growable: false);
+    _cancelled.addAll(ids);
     await Future.wait(ids.map(_cancelBestEffort));
   }
 
@@ -303,14 +308,29 @@ class MiniProgramFileTransferManager {
         },
       );
     }
+    var finished = false;
     _owners[transferId] = miniProgramId;
     try {
-      return await operation((progress) {
-        if (!_disposed && _owners[transferId] == miniProgramId) {
+      bool current() =>
+          !finished &&
+          !_disposed &&
+          !_cancelled.contains(transferId) &&
+          _owners[transferId] == miniProgramId;
+      final result = await operation((progress) {
+        if (current()) {
           onProgress(progress);
         }
       });
+      if (!current()) {
+        throw const MiniProgramFileException(
+          errorCode: MiniProgramErrorCodes.fileTransferCancelled,
+          message: 'The file transfer was cancelled.',
+        );
+      }
+      return result;
     } finally {
+      finished = true;
+      _cancelled.remove(transferId);
       _owners.remove(transferId);
     }
   }
@@ -327,7 +347,7 @@ class MiniProgramFileTransferManager {
 
   Future<void> _cancelBestEffort(String transferId) async {
     try {
-      await provider.cancel(transferId);
+      await provider.cancel(transferId).timeout(const Duration(seconds: 2));
     } on Object {
       // Lifecycle cleanup must not surface an unhandled provider exception.
     }

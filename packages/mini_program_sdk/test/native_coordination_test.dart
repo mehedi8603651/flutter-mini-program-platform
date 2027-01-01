@@ -89,6 +89,54 @@ void main() {
     await qr.dispose();
     await capture.dispose();
   });
+  test('release while checking status cannot enable the torch', () async {
+    final pending = light.turnOn('a');
+    final check = expectLater(
+      pending,
+      throwsA(isA<MiniProgramFlashlightException>()),
+    );
+    await light.releaseFor('a');
+    await check;
+    expect(torch.writes, isEmpty);
+    expect(coordinator.ownerOf(MiniProgramNativeResource.camera), isNull);
+  });
+  test(
+    'hiding during a second status check turns off the owned torch',
+    () async {
+      await light.turnOn('a');
+      final pending = light.turnOff('a');
+      final cancelled = expectLater(
+        pending,
+        throwsA(isA<MiniProgramFlashlightException>()),
+      );
+      await light.releaseFor('a');
+      await cancelled;
+      expect(torch.writes, [true, false]);
+      expect(torch.lit, isFalse);
+      expect(coordinator.ownerOf(MiniProgramNativeResource.camera), isNull);
+    },
+  );
+  test('ownership starts before the first provider await', () async {
+    final pending = light.turnOn('a');
+    expect(coordinator.ownerOf(MiniProgramNativeResource.camera), 'a');
+    await pending;
+  });
+  test(
+    'separate default managers coordinate even for the same app ID',
+    () async {
+      final one = MiniProgramFlashlightManager(_Torch());
+      final two = MiniProgramFlashlightManager(_Torch());
+      addTearDown(one.dispose);
+      addTearDown(two.dispose);
+      await one.turnOn('a');
+      await expectLater(
+        two.turnOn('a'),
+        throwsA(isA<MiniProgramFlashlightException>()),
+      );
+      await one.dispose();
+      await two.turnOn('a');
+    },
+  );
   test('never adopts a torch already lit outside the mini app', () async {
     torch.lit = true;
     await expectLater(
@@ -174,12 +222,27 @@ void main() {
       await light.turnOn('a');
     },
   );
+  test(
+    'late capture cannot release a replacement lease for the same app',
+    () async {
+      final pending = capture.capturePhoto(miniProgramId: 'a', quality: 90);
+      await capture.cancelFor('a');
+      expect(coordinator.ownerOf(MiniProgramNativeResource.camera), isNull);
+      await light.turnOn('a');
+      camera.photo.complete();
+      await expectLater(pending, throwsA(isA<MiniProgramCameraException>()));
+      expect(camera.released, ['photo-id']);
+      expect(coordinator.ownerOf(MiniProgramNativeResource.camera), 'a');
+      await expectLater(scan(), throwsA(isA<MiniProgramQrException>()));
+    },
+  );
   test('disposed camera never registers delayed capture results', () async {
     final pending = capture.capturePhoto(miniProgramId: 'a', quality: 90);
     await capture.dispose();
     camera.photo.complete();
     await expectLater(pending, throwsA(isA<MiniProgramCameraException>()));
     expect(camera.released, ['photo-id']);
+    expect(coordinator.ownerOf(MiniProgramNativeResource.camera), isNull);
   });
   test(
     'camera late completion is discarded when native cancellation fails',

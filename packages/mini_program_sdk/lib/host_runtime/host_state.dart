@@ -23,7 +23,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   MiniProgramFlashlightManager? _flashlightManager;
   MiniProgramQrManager? _qrManager;
   final MiniProgramNativeCapabilityCoordinator _nativeCoordinator =
-      MiniProgramNativeCapabilityCoordinator();
+      MiniProgramNativeCapabilityCoordinator.shared;
   MiniProgramShareManager? _shareManager;
   MiniProgramBluetoothManager? _bluetoothManager;
   MiniProgramNfcManager? _nfcManager;
@@ -71,6 +71,8 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   List<_RenderedMiniProgramScreen> _screenStack =
       const <_RenderedMiniProgramScreen>[];
   bool _appIsForeground = true;
+  int _surfaceEpoch = 0;
+  int _foregroundEpoch = 0;
   bool _foregroundResourcesSuspended = false;
   bool _hostDisposed = false;
   MiniProgramLifecycle? _phase;
@@ -121,6 +123,11 @@ class _MiniProgramHostState extends State<MiniProgramHost>
       WidgetsBinding.instance.addTimingsCallback(_frames);
     }
     _stateManager.store.onDiagnostics = widget.onStateDiagnostics;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _appIsForeground =
+        lifecycle == null ||
+        lifecycle == AppLifecycleState.resumed ||
+        lifecycle == AppLifecycleState.inactive;
     _surfaceVisibility = widget.visibility;
     WidgetsBinding.instance.addObserver(this);
     _cacheManager = widget.cacheManager ?? MiniProgramCacheManager.inMemory();
@@ -258,6 +265,7 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     _transition(MiniProgramLifecycle.loading);
     final activeAppId = _manifest?.id;
     if (activeAppId != null) {
+      _shareManager?.releaseFor(activeAppId);
       unawaited(_fileTransferManager?.cancelAllFor(activeAppId));
       unawaited(_displayBrightnessManager?.releaseAllFor(activeAppId));
       unawaited(_cameraManager?.releaseAllFor(activeAppId));
@@ -334,35 +342,64 @@ class _MiniProgramHostState extends State<MiniProgramHost>
       // Flutter inactive. Keep their pending native request alive.
       return;
     }
-    if (state != AppLifecycleState.hidden &&
-        state != AppLifecycleState.paused &&
-        state != AppLifecycleState.detached) {
-      return;
-    }
-    if (state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      final appId = _manifest?.id;
+    final detached = state == AppLifecycleState.detached;
+    if (!_appIsForeground && !detached) return;
+    if (_appIsForeground) setState(() => _appIsForeground = false);
+    _scheduleForegroundLifecycle(detached: detached);
+  }
+
+  bool Function(bool) _captureNativeOwner() {
+    final surface = _surfaceEpoch;
+    final foreground = _foregroundEpoch;
+    final generation = _loadGeneration;
+    return (delegated) =>
+        !_hostDisposed &&
+        generation == _loadGeneration &&
+        surface == _surfaceEpoch &&
+        _surfaceVisibility == MiniProgramVisibility.foreground &&
+        (delegated || (foreground == _foregroundEpoch && _appIsForeground));
+  }
+
+  bool get _shouldKeepForegroundResources =>
+      _appIsForeground &&
+      _surfaceVisibility == MiniProgramVisibility.foreground;
+
+  void _scheduleForegroundLifecycle({bool detached = false}) {
+    _updatePhase();
+    final appId = _manifest?.id;
+    if (_shouldKeepForegroundResources) {
+      if (appId != null) _mediaPlaybackManager?.resumeFor(appId);
+    } else {
+      _foregroundEpoch++;
+      _resources.cancelQueued(_workOwner);
+      final lostSurface =
+          detached || _surfaceVisibility != MiniProgramVisibility.foreground;
+      if (lostSurface) _surfaceEpoch++;
+      // Invalidate immediately, even if a rapid resume beats queued cleanup.
       if (appId != null) {
         unawaited(_bestEffort(_bluetoothManager?.releaseFor(appId)));
         unawaited(_bestEffort(_nfcManager?.releaseFor(appId)));
         unawaited(
           _bestEffort(_microphoneManager?.stopFor(appId, background: true)),
         );
+        unawaited(_bestEffort(_mediaPlaybackManager?.pauseAllFor(appId)));
+        unawaited(_bestEffort(_flashlightManager?.releaseFor(appId)));
+        if (lostSurface) {
+          _shareManager?.releaseFor(appId);
+          unawaited(_bestEffort(_galleryManager?.cancelFor(appId)));
+          unawaited(_bestEffort(_fileTransferManager?.cancelAllFor(appId)));
+        }
+        // Android's delegated camera and scanner temporarily cover the host.
+        if (lostSurface ||
+            widget.cameraProvider is! MiniProgramDelegatedActivity) {
+          unawaited(_bestEffort(_cameraManager?.cancelFor(appId)));
+        }
+        if (lostSurface ||
+            widget.qrScannerProvider is! MiniProgramDelegatedActivity) {
+          unawaited(_bestEffort(_qrManager?.releaseFor(appId)));
+        }
       }
     }
-    if (_appIsForeground) setState(() => _appIsForeground = false);
-    _scheduleForegroundLifecycle();
-  }
-
-  bool get _shouldKeepForegroundResources {
-    return _appIsForeground &&
-        _surfaceVisibility == MiniProgramVisibility.foreground;
-  }
-
-  void _scheduleForegroundLifecycle() {
-    _updatePhase();
-    if (!_shouldKeepForegroundResources) _resources.cancelQueued(_workOwner);
     _foregroundLifecycleTail = _foregroundLifecycleTail
         .then<void>((_) => _applyForegroundLifecycle())
         .catchError((Object _, StackTrace __) {
@@ -373,15 +410,6 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   Future<void> _applyForegroundLifecycle() async {
     if (_hostDisposed) {
       return;
-    }
-    final recordingAppId = _manifest?.id;
-    if (_surfaceVisibility != MiniProgramVisibility.foreground &&
-        recordingAppId != null) {
-      await _bestEffort(_bluetoothManager?.releaseFor(recordingAppId));
-      await _bestEffort(_nfcManager?.releaseFor(recordingAppId));
-      await _bestEffort(
-        _microphoneManager?.stopFor(recordingAppId, background: true),
-      );
     }
     if (_shouldKeepForegroundResources) {
       if (_foregroundResourcesSuspended) {
@@ -396,15 +424,6 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     }
     _foregroundResourcesSuspended = true;
     await _bestEffort(_displayBrightnessManager?.suspend());
-
-    final appId = _manifest?.id;
-    if (appId == null) {
-      return;
-    }
-    await _bestEffort(_mediaPlaybackManager?.pauseAllFor(appId));
-    await _bestEffort(_cameraManager?.cancelFor(appId));
-    await _bestEffort(_flashlightManager?.releaseFor(appId));
-    await _bestEffort(_qrManager?.releaseFor(appId));
   }
 
   Future<void> _bestEffort<T>(Future<T>? operation) async {
@@ -480,7 +499,11 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     MiniProgramMediaManager? mediaManager,
   ) => provider == null || mediaManager == null
       ? null
-      : MiniProgramMicrophoneManager(provider, mediaManager: mediaManager);
+      : MiniProgramMicrophoneManager(
+          provider,
+          mediaManager: mediaManager,
+          coordinator: _nativeCoordinator,
+        );
 
   MiniProgramDisplayBrightnessManager? _displayBrightnessManagerFor(
     MiniProgramDisplayBrightnessProvider? provider,
@@ -507,7 +530,12 @@ class _MiniProgramHostState extends State<MiniProgramHost>
 
   MiniProgramMediaPlaybackManager? _mediaPlaybackManagerFor(
     MiniProgramMediaPlaybackProvider? provider,
-  ) => provider == null ? null : MiniProgramMediaPlaybackManager(provider);
+  ) => provider == null
+      ? null
+      : MiniProgramMediaPlaybackManager(
+          provider,
+          coordinator: _nativeCoordinator,
+        );
 }
 
 class _HostManagers implements MiniProgramManagerAccess {

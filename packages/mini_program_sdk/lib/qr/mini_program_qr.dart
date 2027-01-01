@@ -68,12 +68,16 @@ class MiniProgramQrException implements Exception {
 
 /// Owns one active scanner request and enforces app-scoped cancellation.
 class MiniProgramQrManager {
-  MiniProgramQrManager(this.provider, {this.coordinator});
+  MiniProgramQrManager(
+    this.provider, {
+    MiniProgramNativeCapabilityCoordinator? coordinator,
+  }) : coordinator =
+           coordinator ?? MiniProgramNativeCapabilityCoordinator.shared;
 
   final MiniProgramQrScannerProvider provider;
-  final MiniProgramNativeCapabilityCoordinator? coordinator;
+  final MiniProgramNativeCapabilityCoordinator coordinator;
   final Map<String, String> _activeByApp = <String, String>{};
-  final Set<String> _cancelledScanIds = <String>{};
+  MiniProgramNativeLease? _lease;
   int _sequence = 0;
   bool _disposed = false;
 
@@ -91,16 +95,17 @@ class MiniProgramQrManager {
     }
     _sequence++;
     final scanId = 'qr_${DateTime.now().microsecondsSinceEpoch}_$_sequence';
-    if (coordinator != null &&
-        !coordinator!.acquire(
-          MiniProgramNativeResource.camera,
-          miniProgramId,
-        )) {
+    final lease = coordinator.reserve(
+      MiniProgramNativeResource.camera,
+      miniProgramId,
+    );
+    if (lease == null) {
       throw const MiniProgramQrException(
         errorCode: MiniProgramErrorCodes.qrCameraInUse,
         message: 'The camera is in use by another host capability.',
       );
     }
+    _lease = lease;
     _activeByApp[miniProgramId] = scanId;
     try {
       final result = await provider
@@ -122,7 +127,7 @@ class MiniProgramQrManager {
               );
             },
           );
-      if (_disposed || _cancelledScanIds.remove(scanId)) {
+      if (_disposed || _activeByApp[miniProgramId] != scanId) {
         throw const MiniProgramQrException(
           errorCode: MiniProgramErrorCodes.qrScanCancelled,
           message: 'QR scanning was cancelled.',
@@ -138,37 +143,31 @@ class MiniProgramQrManager {
     } finally {
       if (_activeByApp[miniProgramId] == scanId) {
         _activeByApp.remove(miniProgramId);
+        _lease = null;
       }
-      coordinator?.release(MiniProgramNativeResource.camera, miniProgramId);
+      lease.release();
     }
   }
 
   Future<void> releaseFor(String miniProgramId) async {
     final scanId = _activeByApp.remove(miniProgramId);
     if (scanId != null) {
-      _cancelledScanIds.add(scanId);
+      final lease = _lease;
+      _lease = null;
       await _cancelBestEffort(scanId);
+      lease?.release();
     }
   }
 
   Future<void> dispose() async {
     if (_disposed) return;
-    final activeEntries = _activeByApp.entries.toList(growable: false);
-    final scanIds = activeEntries
-        .map((entry) => entry.value)
-        .toList(growable: false);
-    _activeByApp.clear();
-    _cancelledScanIds.addAll(scanIds);
-    for (final scanId in scanIds) {
-      await _cancelBestEffort(scanId);
-    }
-    _cancelledScanIds.clear();
     _disposed = true;
+    if (_activeByApp.isNotEmpty) await releaseFor(_activeByApp.keys.first);
   }
 
   Future<void> _cancelBestEffort(String scanId) async {
     try {
-      await provider.cancel(scanId);
+      await provider.cancel(scanId).timeout(const Duration(seconds: 2));
     } on Object {
       // Host lifecycle cleanup must not leak provider failures.
     }

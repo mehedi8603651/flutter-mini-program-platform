@@ -155,7 +155,8 @@ initializeMiniProgramHostCameraCapability(
     pathsSource: pathsSource,
   );
   final writes = <String, String>{
-    if (dartSource == null) dartProvider.path: androidCameraProviderSource,
+    if (needsDelegatedActivityMarker(dartSource, androidCameraProviderSource))
+      dartProvider.path: androidCameraProviderSource,
     ...nativeMigration.writes,
     ...mediaRegistryMigration.writes,
     ...nativeIntegration.writes,

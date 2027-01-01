@@ -2,10 +2,18 @@ part of '../../mp_screen_renderer.dart';
 
 abstract final class _MpFlashlightActionHandler {
   static Future<HostActionResult> _run(
+    BuildContext context,
     MiniProgramSdkScope scope,
     String actionName,
     Map<String, dynamic> props,
   ) async {
+    final owner = _NativeActionOwner(
+      context,
+      scope,
+      actionName,
+      delegated: false,
+    );
+    if (scope.isForeground && !owner.current) return owner.cancelled;
     final requestId = _optionalStringProp(props, 'requestId');
     final state = scope.stateManager;
     if (state == null) {
@@ -57,6 +65,7 @@ abstract final class _MpFlashlightActionHandler {
         ActionNames.flashlightGetStatus => manager.getStatus(),
         _ => throw const FormatException('Unsupported flashlight action.'),
       };
+      if (!owner.current) return owner.cancelled;
       final data = result.toJson();
       try {
         state.batchUpdates(() {
@@ -73,6 +82,7 @@ abstract final class _MpFlashlightActionHandler {
           }
         });
       } on MiniProgramStateLimitException catch (error) {
+        if (!owner.current) return owner.cancelled;
         return _failure(
           state: state,
           props: props,
@@ -89,6 +99,7 @@ abstract final class _MpFlashlightActionHandler {
         data: data,
       );
     } on MiniProgramFlashlightException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -99,6 +110,7 @@ abstract final class _MpFlashlightActionHandler {
         data: Map<String, dynamic>.from(error.details),
       );
     } on FormatException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -108,6 +120,7 @@ abstract final class _MpFlashlightActionHandler {
         message: error.message.toString(),
       );
     } catch (error, stackTrace) {
+      if (!owner.current) return owner.cancelled;
       scope.logger.error(
         'Flashlight provider failed.',
         error: error,

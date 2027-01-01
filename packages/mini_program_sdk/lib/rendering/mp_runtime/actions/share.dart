@@ -2,11 +2,19 @@ part of '../../mp_screen_renderer.dart';
 
 abstract final class _MpShareActionHandler {
   static Future<HostActionResult> _open(
+    BuildContext context,
     MiniProgramSdkScope scope,
     Map<String, dynamic> props, {
     required bool userGesture,
   }) async {
     const actionName = ActionNames.shareOpen;
+    final owner = _NativeActionOwner(
+      context,
+      scope,
+      actionName,
+      delegated: true,
+    );
+    if (!scope.isForeground || !owner.current) return owner.cancelled;
     final requestId = _optionalStringProp(props, 'requestId');
     final state = scope.stateManager;
     final usesState =
@@ -98,6 +106,7 @@ abstract final class _MpShareActionHandler {
         url: url,
         mediaRefs: mediaRefs,
       );
+      if (!owner.current) return owner.cancelled;
       final data = result.toJson();
       if (state != null) {
         try {
@@ -109,6 +118,7 @@ abstract final class _MpShareActionHandler {
             if (errorState != null) state.remove(errorState);
           });
         } on MiniProgramStateLimitException catch (error) {
+          if (!owner.current) return owner.cancelled;
           return _failure(
             state: state,
             props: props,
@@ -125,6 +135,7 @@ abstract final class _MpShareActionHandler {
         data: data,
       );
     } on MiniProgramShareException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -134,6 +145,7 @@ abstract final class _MpShareActionHandler {
         data: Map<String, dynamic>.from(error.details),
       );
     } catch (error, stackTrace) {
+      if (!owner.current) return owner.cancelled;
       scope.logger.error(
         'System share provider failed.',
         error: error,

@@ -25,10 +25,18 @@ abstract final class _MpMediaPlaybackActionHandler {
   };
 
   static Future<HostActionResult> _run(
+    BuildContext context,
     MiniProgramSdkScope scope,
     String actionName,
     Map<String, dynamic> props,
   ) async {
+    final owner = _NativeActionOwner(
+      context,
+      scope,
+      actionName,
+      delegated: false,
+    );
+    if (!scope.isForeground || !owner.current) return owner.cancelled;
     final requestId = _optionalStringProp(props, 'requestId');
     final playerId = _stringProp(props, 'playerId');
     final kind = actionName.startsWith('audio.')
@@ -94,7 +102,10 @@ abstract final class _MpMediaPlaybackActionHandler {
               ),
             ),
             ActionNames.audioStop || ActionNames.videoStop => session.stop(),
-            ActionNames.videoPlay => session.play(),
+            ActionNames.videoPlay => manager.play(
+              scope.miniProgramId,
+              playerId,
+            ),
             ActionNames.videoSetMuted => session.setMuted(
               _boolProp(props, 'muted'),
             ),
@@ -135,6 +146,7 @@ abstract final class _MpMediaPlaybackActionHandler {
           };
         }
       }
+      if (!owner.current) return owner.cancelled;
       final snapshot = releasedSnapshot ?? session.snapshot.toJson();
       final state = scope.stateManager;
       if (state != null) {
@@ -152,6 +164,7 @@ abstract final class _MpMediaPlaybackActionHandler {
         data: snapshot,
       );
     } on MiniProgramMediaPlaybackException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         scope,
         props,
@@ -162,6 +175,7 @@ abstract final class _MpMediaPlaybackActionHandler {
         data: Map<String, dynamic>.from(error.details),
       );
     } on MiniProgramBackendTransferResolutionException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         scope,
         props,
@@ -171,6 +185,7 @@ abstract final class _MpMediaPlaybackActionHandler {
         error.message,
       );
     } catch (error, stackTrace) {
+      if (!owner.current) return owner.cancelled;
       scope.logger.error(
         'Media playback operation failed.',
         error: error,
@@ -259,7 +274,14 @@ Future<MiniProgramMediaPlaybackSession> _loadMediaSession(
       message: 'App-owned recordings support direct audio playback only.',
     );
   }
+  final epoch = manager.epochFor(scope.miniProgramId);
   final resolved = await _resolveMediaPlaybackSource(scope, source);
+  if (!scope.isForeground || epoch != manager.epochFor(scope.miniProgramId)) {
+    throw const MiniProgramMediaPlaybackException(
+      errorCode: MiniProgramErrorCodes.mediaSourceExpired,
+      message: 'The player is no longer active.',
+    );
+  }
   final bucket = kind == MiniProgramMediaPlaybackKind.audio
       ? MiniProgramCacheBucket.audio
       : MiniProgramCacheBucket.video;

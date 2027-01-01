@@ -47,180 +47,147 @@ class MiniProgramFlashlightException implements Exception {
 
 /// Tracks flashlight ownership and guarantees foreground cleanup.
 class MiniProgramFlashlightManager {
-  MiniProgramFlashlightManager(this.provider, {this.coordinator});
+  MiniProgramFlashlightManager(
+    this.provider, {
+    MiniProgramNativeCapabilityCoordinator? coordinator,
+  }) : coordinator =
+           coordinator ?? MiniProgramNativeCapabilityCoordinator.shared;
 
   final MiniProgramFlashlightProvider provider;
-  final MiniProgramNativeCapabilityCoordinator? coordinator;
-  String? _ownerAppId;
-  bool _ownedBySdk = false;
-  int _requestSequence = 0;
-  int? _pendingRequest;
-  final Set<int> _invalidatedRequests = <int>{};
+  final MiniProgramNativeCapabilityCoordinator coordinator;
+  MiniProgramNativeLease? _lease;
+  bool _enabled = false;
+  int _revision = 0;
+  bool _changing = false;
+  bool _enabling = false;
+  bool _cancelled = false;
   bool _disposed = false;
+  Future<void>? _cleanup;
 
-  Future<MiniProgramFlashlightStatus> turnOn(String miniProgramId) async {
+  static const _busy = MiniProgramFlashlightException(
+    errorCode: MiniProgramErrorCodes.flashlightInUse,
+    message: 'The camera or flashlight is already in use.',
+  );
+  static const _stopped = MiniProgramFlashlightException(
+    errorCode: MiniProgramErrorCodes.flashlightOperationFailed,
+    message: 'The flashlight request is no longer active.',
+  );
+
+  Future<MiniProgramFlashlightStatus> turnOn(String appId) =>
+      _change(appId, true);
+  Future<MiniProgramFlashlightStatus> turnOff(String appId) =>
+      _change(appId, false);
+  Future<MiniProgramFlashlightStatus> toggle(String appId) =>
+      _change(appId, null);
+
+  Future<MiniProgramFlashlightStatus> _change(
+    String appId,
+    bool? target,
+  ) async {
     _ensureActive();
-    final owner = _ownerAppId;
-    if (owner != null && owner != miniProgramId) {
-      throw const MiniProgramFlashlightException(
-        errorCode: MiniProgramErrorCodes.flashlightInUse,
-        message: 'The flashlight is controlled by another mini-program.',
-      );
+    if (_changing ||
+        _cleanup != null ||
+        (_lease != null && _lease!.appId != appId)) {
+      throw _busy;
     }
-    if (_pendingRequest != null) {
-      throw const MiniProgramFlashlightException(
-        errorCode: MiniProgramErrorCodes.flashlightInUse,
-        message: 'A flashlight request is already in progress.',
-      );
-    }
-    if (owner == miniProgramId && _ownedBySdk) {
-      final existing = await provider.getStatus();
-      existing.validate();
-      if (existing.enabled) {
-        return existing;
-      }
-      _ownerAppId = null;
-      _ownedBySdk = false;
-      coordinator?.release(MiniProgramNativeResource.camera, miniProgramId);
-    }
-    final status = await provider.getStatus();
-    status.validate();
-    if (!status.available) {
-      throw const MiniProgramFlashlightException(
-        errorCode: MiniProgramErrorCodes.flashlightUnavailable,
-        message: 'The flashlight is unavailable.',
-      );
-    }
-    if (status.enabled && !_ownedBySdk) {
-      throw const MiniProgramFlashlightException(
-        errorCode: MiniProgramErrorCodes.flashlightInUse,
-        message:
-            'The flashlight is already controlled outside this mini-program.',
-      );
-    }
-    if (coordinator != null &&
-        !coordinator!.acquire(
-          MiniProgramNativeResource.camera,
-          miniProgramId,
-        )) {
-      throw const MiniProgramFlashlightException(
-        errorCode: MiniProgramErrorCodes.flashlightInUse,
-        message: 'The camera is in use by another host capability.',
-      );
-    }
-    final requestId = ++_requestSequence;
-    _pendingRequest = requestId;
-    _ownerAppId = miniProgramId;
-    _ownedBySdk = true;
+    final lease =
+        _lease ?? coordinator.reserve(MiniProgramNativeResource.camera, appId);
+    if (lease == null) throw _busy;
+    _lease = lease;
+    _revision++;
+    _changing = true;
+    _cancelled = false;
     try {
-      final enabledStatus = await provider.setEnabled(true);
-      enabledStatus.validate();
-      if (_invalidatedRequests.remove(requestId) ||
-          _disposed ||
-          _ownerAppId != miniProgramId) {
-        if (enabledStatus.enabled) {
-          try {
-            await provider.setEnabled(false);
-          } on Object {
-            // Best-effort rollback of a late native completion.
-          }
-        }
-        throw const MiniProgramFlashlightException(
-          errorCode: MiniProgramErrorCodes.flashlightOperationFailed,
-          message: 'The flashlight request was cancelled.',
-        );
-      }
-      if (!enabledStatus.available || !enabledStatus.enabled) {
+      final status = await _read();
+      if (_cancelled || _disposed) throw _stopped;
+      if (status.enabled && !_enabled) throw _busy;
+      if (!status.enabled) _enabled = false;
+      final enable = target ?? !status.enabled;
+      if (enable == status.enabled) return status;
+      if (!status.available) {
         throw const MiniProgramFlashlightException(
           errorCode: MiniProgramErrorCodes.flashlightUnavailable,
-          message: 'The flashlight could not be enabled.',
+          message: 'The flashlight is unavailable.',
         );
       }
-      _pendingRequest = null;
-      return enabledStatus;
-    } on Object {
-      _pendingRequest = null;
-      _ownedBySdk = false;
-      _ownerAppId = null;
-      coordinator?.release(MiniProgramNativeResource.camera, miniProgramId);
-      rethrow;
+      _enabling = enable;
+      final next = await provider
+          .setEnabled(enable)
+          .timeout(
+            const Duration(seconds: 65),
+            onTimeout: () async {
+              await _disable();
+              throw _stopped;
+            },
+          );
+      _enabled = next.enabled;
+      if (_cancelled || _disposed) {
+        if (_enabled) await _disable();
+        throw _stopped;
+      }
+      next.validate();
+      if (next.enabled != enable) throw _stopped;
+      return next;
+    } finally {
+      _changing = false;
+      _enabling = false;
+      if ((!_enabled || _cancelled) && _cleanup == null) _drop(lease);
     }
   }
 
-  Future<MiniProgramFlashlightStatus> turnOff(String miniProgramId) async {
-    _ensureActive();
-    final owner = _ownerAppId;
-    if (owner != null && owner != miniProgramId) {
-      throw const MiniProgramFlashlightException(
-        errorCode: MiniProgramErrorCodes.flashlightInUse,
-        message: 'The flashlight is controlled by another mini-program.',
-      );
-    }
-    if (owner == null || !_ownedBySdk) {
-      return provider.getStatus();
-    }
-    if (_pendingRequest != null) {
-      await releaseFor(miniProgramId);
-      return provider.getStatus();
-    }
-    final status = await provider.setEnabled(false);
+  Future<MiniProgramFlashlightStatus> _read() async {
+    final status = await provider.getStatus().timeout(
+      const Duration(seconds: 3),
+    );
     status.validate();
-    _ownerAppId = null;
-    _ownedBySdk = false;
-    _pendingRequest = null;
-    coordinator?.release(MiniProgramNativeResource.camera, miniProgramId);
     return status;
-  }
-
-  Future<MiniProgramFlashlightStatus> toggle(String miniProgramId) async {
-    final status = await getStatus();
-    return status.enabled ? turnOff(miniProgramId) : turnOn(miniProgramId);
   }
 
   Future<MiniProgramFlashlightStatus> getStatus() async {
     _ensureActive();
-    final status = await provider.getStatus();
-    status.validate();
-    if (!status.enabled && _pendingRequest == null) {
-      final owner = _ownerAppId;
-      _ownerAppId = null;
-      _ownedBySdk = false;
-      if (owner != null) {
-        coordinator?.release(MiniProgramNativeResource.camera, owner);
-      }
+    final lease = _lease;
+    final revision = _changing ? null : _revision;
+    final status = await _read();
+    if (revision == _revision &&
+        lease != null &&
+        !_changing &&
+        !status.enabled) {
+      _drop(lease);
     }
     return status;
   }
 
-  Future<void> releaseFor(String miniProgramId) async {
-    if (_ownerAppId != miniProgramId || !_ownedBySdk) return;
-    final pendingRequest = _pendingRequest;
-    if (pendingRequest != null) {
-      _invalidatedRequests.add(pendingRequest);
-    }
+  void _drop(MiniProgramNativeLease lease) {
+    if (!identical(_lease, lease)) return;
+    lease.release();
+    _lease = null;
+    _enabled = false;
+  }
+
+  Future<void> _disable() async {
     try {
-      await provider.setEnabled(false);
+      await provider.setEnabled(false).timeout(const Duration(seconds: 2));
     } on Object {
-      // Foreground lifecycle cleanup is best effort.
-    } finally {
-      _ownerAppId = null;
-      _ownedBySdk = false;
-      if (pendingRequest == null) {
-        coordinator?.release(MiniProgramNativeResource.camera, miniProgramId);
-      }
+      // Native lifecycle cleanup independently checks channel ownership.
     }
+    _enabled = false;
+  }
+
+  Future<void> releaseFor(String appId) async {
+    final lease = _lease;
+    if (lease == null || lease.appId != appId) return;
+    _cancelled = true;
+    if (_changing && !_enabling && !_enabled) return;
+    await (_cleanup ??= _disable());
+    _cleanup = null;
+    if (!_changing) _drop(lease);
   }
 
   Future<void> dispose() async {
-    if (_disposed) {
-      return;
-    }
-    final owner = _ownerAppId;
-    if (owner != null) {
-      await releaseFor(owner);
-      coordinator?.release(MiniProgramNativeResource.camera, owner);
-    }
+    if (_disposed) return;
     _disposed = true;
+    final lease = _lease;
+    if (lease != null) await releaseFor(lease.appId);
   }
 
   void _ensureActive() {

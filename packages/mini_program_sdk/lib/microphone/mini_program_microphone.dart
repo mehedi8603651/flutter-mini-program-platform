@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import '../native_capability_coordinator.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -73,7 +75,14 @@ class MiniProgramMicrophoneException implements Exception {
 
 /// Owns one pending recording and validates app-owned completed audio references.
 class MiniProgramMicrophoneManager {
-  MiniProgramMicrophoneManager(this.provider, {required this.mediaManager});
+  MiniProgramMicrophoneManager(
+    this.provider, {
+    required this.mediaManager,
+    MiniProgramNativeCapabilityCoordinator? coordinator,
+  }) : coordinator =
+           coordinator ?? MiniProgramNativeCapabilityCoordinator.shared;
+  final MiniProgramNativeCapabilityCoordinator coordinator;
+  MiniProgramNativeLease? _lease;
   final MiniProgramMicrophoneProvider provider;
   final MiniProgramMediaManager mediaManager;
   final Map<String, String> _owners = {};
@@ -105,7 +114,11 @@ class MiniProgramMicrophoneManager {
         message: 'The recording request or accepted limits are invalid.',
       );
     }
-    if (_active != null) {
+    final lease = coordinator.reserve(
+      MiniProgramNativeResource.microphone,
+      miniProgramId,
+    );
+    if (lease == null) {
       throw const MiniProgramMicrophoneException(
         errorCode: MiniProgramErrorCodes.microphoneRequestInProgress,
         message: 'A microphone recording is already in progress.',
@@ -116,12 +129,30 @@ class MiniProgramMicrophoneManager {
       miniProgramId,
     );
     _active = operation;
+    _lease = lease;
     final duration = math.min(maxDurationSeconds, policy.maxDurationSeconds);
     MiniProgramMicrophoneResult? result;
     bool registered = false;
     Object? callbackError;
     try {
-      result = await provider.record(
+      if (coordinator.hasPlayers) {
+        try {
+          await coordinator.pauseForRecording();
+        } on Object {
+          throw const MiniProgramMicrophoneException(
+            errorCode: MiniProgramErrorCodes.microphoneOperationFailed,
+            message: 'Playback could not be paused.',
+          );
+        }
+        if (!lease.active || operation.cancelled || _disposed) {
+          throw const MiniProgramMicrophoneException(
+            errorCode: MiniProgramErrorCodes.microphoneRecordingCancelled,
+            message: 'Recording was cancelled.',
+          );
+        }
+      }
+      operation.sent = true;
+      final recording = provider.record(
         MiniProgramMicrophoneRequest(
           recordingId: operation.id,
           miniProgramId: miniProgramId,
@@ -140,8 +171,29 @@ class MiniProgramMicrophoneManager {
             onStarted?.call();
           } on Object catch (error) {
             callbackError = error;
+            if (identical(_active, operation)) {
+              unawaited(cancelFor(miniProgramId));
+            }
+          }
+        },
+      );
+      result = await recording.timeout(
+        Duration(seconds: duration + 70),
+        onTimeout: () {
+          unawaited(
+            recording.then<void>((late) async {
+              if (!mediaManager.isRegistered(late.mediaRef)) {
+                await _releaseNative(miniProgramId, late.mediaRef);
+              }
+            }, onError: (Object _) {}),
+          );
+          if (identical(_active, operation)) {
             unawaited(cancelFor(miniProgramId));
           }
+          throw const MiniProgramMicrophoneException(
+            errorCode: MiniProgramErrorCodes.microphoneRecordingCancelled,
+            message: 'Recording timed out.',
+          );
         },
       );
       if (operation.cancelled || _disposed) {
@@ -190,13 +242,20 @@ class MiniProgramMicrophoneManager {
       }
       rethrow;
     } finally {
-      if (identical(_active, operation)) _active = null;
+      lease.release();
+      if (identical(_active, operation)) {
+        _active = null;
+        _lease = null;
+      }
     }
   }
 
   Future<bool> stopFor(String miniProgramId, {bool background = false}) async {
     final operation = _active;
     if (operation == null || operation.appId != miniProgramId) return false;
+    if (!operation.sent || (background && !operation.started)) {
+      return cancelFor(miniProgramId);
+    }
     return provider.stop(operation.id, background: background);
   }
 
@@ -204,10 +263,19 @@ class MiniProgramMicrophoneManager {
     final operation = _active;
     if (operation == null || operation.appId != miniProgramId) return false;
     operation.cancelled = true;
+    final lease = _lease;
     try {
-      await provider.cancel(operation.id);
+      if (operation.sent) {
+        await provider.cancel(operation.id).timeout(const Duration(seconds: 2));
+      }
     } on Object {
       /* Logical cancellation applies. */
+    } finally {
+      lease?.release();
+      if (identical(_active, operation)) {
+        _active = null;
+        _lease = null;
+      }
     }
     return true;
   }
@@ -276,4 +344,5 @@ class _MicrophoneOperation {
   final String appId;
   bool cancelled = false;
   bool started = false;
+  bool sent = false;
 }

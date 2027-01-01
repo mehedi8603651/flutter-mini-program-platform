@@ -121,17 +121,27 @@ abstract final class _MpActionDispatcher {
         ),
         'data.search' => _MpDataActionHandler._searchJsonData(scope, props),
         'location.getCurrent' => _MpLocationActionHandler._getCurrentLocation(
+          context,
           scope,
           props,
         ),
-        'file.upload' => _MpFileActionHandler._upload(scope, props),
-        'file.download' => _MpFileActionHandler._download(scope, props),
-        'file.cancel' => _MpFileActionHandler._cancel(scope, props),
+        'file.upload' => _MpFileActionHandler._upload(context, scope, props),
+        'file.download' => _MpFileActionHandler._download(
+          context,
+          scope,
+          props,
+        ),
+        'file.cancel' => _MpFileActionHandler._cancel(context, scope, props),
         'camera.capturePhoto' => _MpCameraActionHandler._capturePhoto(
+          context,
           scope,
           props,
         ),
-        'camera.cancel' => _MpCameraActionHandler._cancel(scope, props),
+        'camera.cancel' => _MpCameraActionHandler._cancel(
+          context,
+          scope,
+          props,
+        ),
         'gallery.pickImages' => _MpGalleryActionHandler._pickImages(
           context,
           scope,
@@ -152,12 +162,14 @@ abstract final class _MpActionDispatcher {
         'flashlight.turnOff' ||
         'flashlight.toggle' ||
         'flashlight.getStatus' => _MpFlashlightActionHandler._run(
+          context,
           scope,
           action.type,
           props,
         ),
         'media.release' => _MpMediaActionHandler._release(scope, props),
         'qr.scan' => _MpQrActionHandler._scan(
+          context,
           scope,
           props,
           userGesture: callContext.userGesture,
@@ -186,12 +198,18 @@ abstract final class _MpActionDispatcher {
           userGesture: callContext.userGesture,
         ),
         'share.open' => _MpShareActionHandler._open(
+          context,
           scope,
           props,
           userGesture: callContext.userGesture,
         ),
         final type when _MpMediaPlaybackActionHandler._actions.contains(type) =>
-          _MpMediaPlaybackActionHandler._run(scope, action.type, props),
+          _MpMediaPlaybackActionHandler._run(
+            context,
+            scope,
+            action.type,
+            props,
+          ),
         'cache.set' => _MpCacheActionHandler._cacheSet(scope, props),
         'cache.get' => _MpCacheActionHandler._cacheGet(scope, props),
         'cache.has' => _MpCacheActionHandler._cacheHas(scope, props),

@@ -95,11 +95,9 @@ internal class MiniProgramBluetoothChannel : FlutterPlugin, ActivityAware,
     }
     override fun onAttachedToActivity(value: ActivityPluginBinding) {
         binding = value; activity = value.activity; foreground = true
-        value.addRequestPermissionsResultListener(this)
         value.activity.application.registerActivityLifecycleCallbacks(this)
     }
     private fun detachActivity() {
-        binding?.removeRequestPermissionsResultListener(this)
         activity?.application?.unregisterActivityLifecycleCallbacks(this)
         binding = null; activity = null; foreground = false
     }
@@ -207,7 +205,10 @@ internal class MiniProgramBluetoothChannel : FlutterPlugin, ActivityAware,
             if (!permitted()) {
                 if (Build.VERSION.SDK_INT >= 23) {
                     operation.waitingPermission = true
-                    activity!!.requestPermissions(permissions(), PERMISSION_REQUEST)
+                    MiniProgramNativeQueue.request(binding, permissions(),
+                        { pending === operation && operation.waitingPermission }) { grants ->
+                        onRequestPermissionsResult(PERMISSION_REQUEST, permissions(), grants)
+                    }
                 } else start(operation)
             } else start(operation)
         } catch (_: IllegalArgumentException) {
@@ -228,7 +229,7 @@ internal class MiniProgramBluetoothChannel : FlutterPlugin, ActivityAware,
         operation.waitingPermission = false
         if (!permitted()) { failPending("permission_denied"); release(); return true }
         operation.permissionReady = true
-        handler.post { if (pending === operation && active()) { operation.permissionReady = false; start(operation) } }
+        handler.post { if (pending === operation && operation.permissionReady && active()) { operation.permissionReady = false; start(operation) } }
         return true
     }
     private fun start(operation: Pending) {

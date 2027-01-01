@@ -8,7 +8,7 @@ import 'package:mini_program_sdk/mini_program_sdk.dart';
 /// Native paths and content URIs remain private to the host. Tooling creates
 /// this file once and never overwrites host edits.
 class AppAndroidCameraProvider
-    implements MiniProgramCameraProvider, MiniProgramMediaProvider {
+    implements MiniProgramCameraProvider, MiniProgramMediaProvider, MiniProgramDelegatedActivity {
   const AppAndroidCameraProvider({
     MethodChannel channel = const MethodChannel(channelName),
   }) : _channel = channel;

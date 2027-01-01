@@ -1,8 +1,12 @@
 ## Unreleased
 
+- Share camera and microphone reservations across hosts in one isolate. Pause
+  playback before recording and reject stale starts, results and progress.
+  Delegated Android camera and QR providers can implement
+  `MiniProgramDelegatedActivity` to preserve requests across OS pauses.
 - Rename the host router to MpRuntimeRouter so the UI and SDK can be imported together.
 - Coordinate camera capture, QR scanning, and standalone flashlight through a
-  host-scoped exclusive resource lease. Invalidate cancelled and late native
+  shared exclusive resource lease. Invalidate cancelled and late native
   results, preserve requests across transient inactive lifecycle states, and
   protect externally enabled torches from SDK cleanup.
 

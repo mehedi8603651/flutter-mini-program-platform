@@ -2,11 +2,19 @@ part of '../../mp_screen_renderer.dart';
 
 abstract final class _MpQrActionHandler {
   static Future<HostActionResult> _scan(
+    BuildContext context,
     MiniProgramSdkScope scope,
     Map<String, dynamic> props, {
     required bool userGesture,
   }) async {
     const actionName = ActionNames.qrScan;
+    final owner = _NativeActionOwner(
+      context,
+      scope,
+      actionName,
+      delegated: true,
+    );
+    if (scope.isForeground && !owner.current) return owner.cancelled;
     final requestId = _optionalStringProp(props, 'requestId');
     final state = scope.stateManager;
     if (state == null) {
@@ -63,6 +71,7 @@ abstract final class _MpQrActionHandler {
           milliseconds: _intProp(props, 'timeoutMs', fallback: 60000),
         ),
       );
+      if (!owner.current) return owner.cancelled;
       final data = result.toJson();
       try {
         state.batchUpdates(() {
@@ -72,6 +81,7 @@ abstract final class _MpQrActionHandler {
           if (errorState != null) state.remove(errorState);
         });
       } on MiniProgramStateLimitException catch (error) {
+        if (!owner.current) return owner.cancelled;
         return _failure(
           state: state,
           props: props,
@@ -87,6 +97,7 @@ abstract final class _MpQrActionHandler {
         data: data,
       );
     } on MiniProgramQrException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -96,6 +107,7 @@ abstract final class _MpQrActionHandler {
         data: Map<String, dynamic>.from(error.details),
       );
     } catch (error, stackTrace) {
+      if (!owner.current) return owner.cancelled;
       scope.logger.error(
         'QR scanner provider failed.',
         error: error,

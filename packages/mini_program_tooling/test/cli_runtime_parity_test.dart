@@ -34,6 +34,7 @@ Commands:
   publish [mini-program-id] [--target local|static] [--output <folder>] [--clean]
   workflow status [--workspace <path>] [--env <env-name>] [--remote] [--json]
   partner package <mini-program-id> --artifact-base-url <url>
+  host compatibility check --runtime <version> --catalog <file> [--json]
   host run -d <device>
   host endpoint add <mini-program-id> --artifact-base-url <url> [--title <title>]
   host endpoint import <partner-package.json>

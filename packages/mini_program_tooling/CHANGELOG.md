@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Coordinate Android permission requests, camera access, recording and media
+  playback across engines. Isolate picker callbacks and unbind only owned
+  CameraX use cases. Refresh recognized Android adapters on capability init.
 - Generate constructor-based projects, check native declarations and diagnose renamed button and text parameters.
 - Generate flashlight adapters with explicit channel ownership and active
   permission-request tracking so lifecycle cleanup cannot disable an external

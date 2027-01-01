@@ -66,7 +66,16 @@ void main() {
     expect(await manager.cancel('drive', 'transfer-1'), isTrue);
     expect(provider.cancelled, contains('transfer-1'));
     provider.complete();
-    await running;
+    await expectLater(
+      running,
+      throwsA(
+        isA<MiniProgramFileException>().having(
+          (e) => e.errorCode,
+          'code',
+          MiniProgramErrorCodes.fileTransferCancelled,
+        ),
+      ),
+    );
     await manager.dispose();
   });
 
@@ -95,7 +104,16 @@ void main() {
 
     await expectLater(manager.dispose(), completes);
     provider.complete();
-    await running;
+    await expectLater(
+      running,
+      throwsA(
+        isA<MiniProgramFileException>().having(
+          (e) => e.errorCode,
+          'code',
+          MiniProgramErrorCodes.fileTransferCancelled,
+        ),
+      ),
+    );
   });
 }
 

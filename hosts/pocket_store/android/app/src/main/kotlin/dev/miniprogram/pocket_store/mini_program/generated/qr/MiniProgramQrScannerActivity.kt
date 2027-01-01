@@ -62,6 +62,7 @@ internal class MiniProgramQrScannerActivity : ComponentActivity() {
                 return true
             }
             cancelledBeforeStart.add(scanId)
+            Handler(Looper.getMainLooper()).postDelayed({ clearPendingCancellation(scanId) }, 120000L)
             return true
         }
 
@@ -77,6 +78,7 @@ internal class MiniProgramQrScannerActivity : ComponentActivity() {
     private lateinit var scanner: BarcodeScanner
     private lateinit var previewView: PreviewView
     private var cameraProvider: ProcessCameraProvider? = null
+    private var ownedUseCases = emptyArray<androidx.camera.core.UseCase>()
     private var camera: Camera? = null
     private var torchButton: TextView? = null
     private var torchEnabled = false
@@ -182,7 +184,7 @@ internal class MiniProgramQrScannerActivity : ComponentActivity() {
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener(
             {
-                if (completed.get()) return@addListener
+                if (completed.get() || isFinishing || isDestroyed) return@addListener
                 try {
                     val provider = future.get()
                     cameraProvider = provider
@@ -193,7 +195,7 @@ internal class MiniProgramQrScannerActivity : ComponentActivity() {
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build()
                     analysis.setAnalyzer(analysisExecutor, ::analyze)
-                    provider.unbindAll()
+                    ownedUseCases = arrayOf(preview, analysis)
                     camera = provider.bindToLifecycle(
                         this,
                         CameraSelector.DEFAULT_BACK_CAMERA,
@@ -301,7 +303,7 @@ internal class MiniProgramQrScannerActivity : ComponentActivity() {
         mainHandler.removeCallbacks(timeoutRunnable)
         try {
             camera?.cameraControl?.enableTorch(false)
-            cameraProvider?.unbindAll()
+            cameraProvider?.unbind(*ownedUseCases)
         } catch (_: Exception) {
             // Lifecycle cleanup is best effort.
         }

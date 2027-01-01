@@ -177,12 +177,23 @@ These are system invariants, not preferences:
     work must honor foreground lifecycle and host image policy, and any decoded
     image eviction must target only its own Flutter cache entry.
 
-36. Camera capture, QR scanning, and standalone flashlight share a host-scoped
-    exclusive camera-resource reservation. A capability must reserve it before
+36. Camera capture, QR scanning, and standalone flashlight share an exclusive
+    reservation across host widgets in one Dart isolate. Android also enforces
+    ownership across engines in the same process. A capability must reserve it before
     native work, release only its own reservation, and discard late results
     after cancellation, hiding, app changes, or disposal. QR scanner torch
     state remains scanner-local and external flashlight state must never be
     adopted or turned off by SDK cleanup.
+
+37. A microphone reservation pauses managed playback before capture. Recording
+    completion never automatically resumes a player. Invalidate deferred starts
+    and callbacks on surface loss, provider replacement, or disposal. Preserve
+    legitimate delegated activity results through transient OS pauses.
+
+38. Generated Android adapters share the permission queue in
+    `MiniProgramNativeSetup.kt`. Use request-specific callback identity and
+    release only resources owned by the request. Preserve host policy and
+    customized adapters during upgrades. See `docs/native-capability-safety.md`.
 
 ## Repository Map
 

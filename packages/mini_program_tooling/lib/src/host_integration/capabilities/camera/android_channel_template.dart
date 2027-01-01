@@ -56,7 +56,6 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
         val maxWidth: Int?,
         val maxHeight: Int?,
         val result: MethodChannel.Result,
-        var cancelled: Boolean = false,
     )
 
     private data class PendingCapture(
@@ -68,13 +67,12 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
         val maxWidth: Int?,
         val maxHeight: Int?,
         val result: MethodChannel.Result,
-        var cancelled: Boolean = false,
     )
 
     private var channel: MethodChannel? = null
     private var activity: ComponentActivity? = null
     private var launcher: ActivityResultLauncher<Uri>? = null
-    private var permissionLauncher: ActivityResultLauncher<String>? = null
+    private var activityBinding: ActivityPluginBinding? = null
     private var pendingPermission: CaptureRequest? = null
     private var permissionHadBeenRequested = false
     private var pending: PendingCapture? = null
@@ -121,18 +119,7 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
             return
         }
         activity = componentActivity
-        launcher?.unregister()
-        launcher = componentActivity.activityResultRegistry.register(
-            "mini_program_camera_capture",
-            ActivityResultContracts.TakePicture(),
-            ::completeCapture,
-        )
-        permissionLauncher?.unregister()
-        permissionLauncher = componentActivity.activityResultRegistry.register(
-            "mini_program_camera_permission",
-            ActivityResultContracts.RequestPermission(),
-            ::completePermissionRequest,
-        )
+        activityBinding = binding
     }
 
     private fun detach(message: String) {
@@ -142,14 +129,15 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
         failPendingPermission("camera_unavailable", message)
         launcher?.unregister()
         launcher = null
-        permissionLauncher?.unregister()
-        permissionLauncher = null
+        activityBinding = null
         activity = null
     }
 
     private fun handleCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "capturePhoto" -> capturePhoto(call, result)
+            "capturePhoto" -> MiniProgramNativeQueue.withCamera(result, "camera_request_in_progress") {
+                capturePhoto(call, it)
+            }
             "cancel" -> cancel(call, result)
             "release" -> release(call, result)
             "loadPreview" -> loadPreview(call, result)
@@ -168,7 +156,7 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
             return
         }
         val currentActivity = activity
-        if (currentActivity == null || launcher == null) {
+        if (currentActivity == null) {
             result.error(
                 "camera_unavailable",
                 "Android system-camera capture requires a foreground activity.",
@@ -209,15 +197,6 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
                 Manifest.permission.CAMERA,
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            val currentPermissionLauncher = permissionLauncher
-            if (currentPermissionLauncher == null) {
-                result.error(
-                    "camera_unavailable",
-                    "Android camera permission handling is unavailable.",
-                    null,
-                )
-                return
-            }
             val preferences = currentActivity.getSharedPreferences(
                 PREFS_NAME,
                 Context.MODE_PRIVATE,
@@ -227,8 +206,12 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
                 false,
             )
             pendingPermission = request
-            preferences.edit().putBoolean(PREF_PERMISSION_REQUESTED, true).apply()
-            currentPermissionLauncher.launch(Manifest.permission.CAMERA)
+            MiniProgramNativeQueue.request(activityBinding, arrayOf(Manifest.permission.CAMERA),
+                { pendingPermission === request }) { grants ->
+                if (grants.isNotEmpty()) preferences.edit().putBoolean(PREF_PERMISSION_REQUESTED, true).apply()
+                if (grants.isEmpty()) failPendingPermission("camera_unavailable", "Camera permission request interrupted.")
+                else completePermissionRequest(grants[0] == PackageManager.PERMISSION_GRANTED)
+            }
             return
         }
         launchCapture(request)
@@ -250,14 +233,6 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
     private fun completePermissionRequest(granted: Boolean) {
         val request = pendingPermission ?: return
         pendingPermission = null
-        if (request.cancelled) {
-            request.result.error(
-                "camera_capture_cancelled",
-                "Photo capture was cancelled.",
-                null,
-            )
-            return
-        }
         if (granted) {
             launchCapture(request)
             return
@@ -286,8 +261,7 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
 
     private fun launchCapture(request: CaptureRequest) {
         val currentActivity = activity
-        val currentLauncher = launcher
-        if (currentActivity == null || currentLauncher == null) {
+        if (currentActivity == null) {
             request.result.error(
                 "camera_unavailable",
                 "Android system-camera capture requires a foreground activity.",
@@ -336,9 +310,17 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
                 maxHeight = request.maxHeight,
                 result = request.result,
             )
-            currentLauncher.launch(uri)
+            val owner = pending
+            launcher = currentActivity.activityResultRegistry.register(
+                "mini_program_camera_capture_${UUID.randomUUID()}",
+                ActivityResultContracts.TakePicture(),
+            ) { success -> if (pending === owner) completeCapture(success) }
+            launcher!!.launch(uri)
         } catch (_: Exception) {
-            pending = null
+            if (pending != null) {
+                failPending("camera_storage_unavailable", "Camera launch failed.")
+                return
+            }
             request.result.error(
                 "camera_storage_unavailable",
                 "The host could not prepare private camera storage.",
@@ -350,8 +332,10 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
     private fun completeCapture(success: Boolean) {
         val request = pending ?: return
         pending = null
+        launcher?.unregister()
+        launcher = null
         revoke(request.uri)
-        if (request.cancelled || !success) {
+        if (!success) {
             request.file.delete()
             request.result.error(
                 "camera_capture_cancelled",
@@ -407,7 +391,7 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
         val captureId = (call.arguments as? Map<*, *>)?.get("captureId") as? String
         val permissionRequest = pendingPermission
         if (permissionRequest != null && permissionRequest.captureId == captureId) {
-            permissionRequest.cancelled = true
+            failPendingPermission("camera_capture_cancelled", "Camera request was cancelled.")
             result.success(true)
             return
         }
@@ -416,9 +400,8 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
             result.success(false)
             return
         }
-        // Android cannot reliably close another app's camera activity. Marking
-        // the request cancelled guarantees its eventual output is discarded.
-        request.cancelled = true
+        // The external camera may return later. Retire its launcher and URI now.
+        failPending("camera_capture_cancelled", "Camera request was cancelled.")
         result.success(true)
     }
 
@@ -539,6 +522,8 @@ internal class MiniProgramCameraChannel : FlutterPlugin, ActivityAware {
     private fun failPending(code: String, message: String) {
         val request = pending ?: return
         pending = null
+        launcher?.unregister()
+        launcher = null
         revoke(request.uri)
         request.file.delete()
         request.result.error(code, message, null)

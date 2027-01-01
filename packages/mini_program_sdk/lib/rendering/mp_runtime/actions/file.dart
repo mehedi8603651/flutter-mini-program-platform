@@ -9,9 +9,11 @@ abstract final class _MpFileActionHandler {
   static final RegExp _mimeToken = RegExp(r'^[a-z0-9!#$&^_.+-]+$');
 
   static Future<HostActionResult> _upload(
+    BuildContext context,
     MiniProgramSdkScope scope,
     Map<String, dynamic> props,
   ) => _runTransfer(
+    context: context,
     scope: scope,
     props: props,
     actionName: ActionNames.fileUpload,
@@ -19,9 +21,11 @@ abstract final class _MpFileActionHandler {
   );
 
   static Future<HostActionResult> _download(
+    BuildContext context,
     MiniProgramSdkScope scope,
     Map<String, dynamic> props,
   ) => _runTransfer(
+    context: context,
     scope: scope,
     props: props,
     actionName: ActionNames.fileDownload,
@@ -29,11 +33,19 @@ abstract final class _MpFileActionHandler {
   );
 
   static Future<HostActionResult> _runTransfer({
+    required BuildContext context,
     required MiniProgramSdkScope scope,
     required Map<String, dynamic> props,
     required String actionName,
     required MiniProgramFileTransferDirection direction,
   }) async {
+    final owner = _NativeActionOwner(
+      context,
+      scope,
+      actionName,
+      delegated: true,
+    );
+    if (!scope.isForeground || !owner.current) return owner.cancelled;
     final requestId = _optionalStringProp(props, 'requestId');
     final state = scope.stateManager;
     if (state == null) {
@@ -161,6 +173,7 @@ abstract final class _MpFileActionHandler {
     }
 
     final progress = _FileProgressWriter(
+      owner: owner,
       state: state,
       key: _stringProp(props, 'progressState'),
       transferId: transferId,
@@ -183,6 +196,7 @@ abstract final class _MpFileActionHandler {
             : _mapProp(props, 'request'),
       );
       backendRequest = await _authorize(scope, backendRequest);
+      if (!owner.current) return owner.cancelled;
       final backend = transferResolver.resolveTransfer(backendRequest);
       final downloadDestination =
           direction == MiniProgramFileTransferDirection.download
@@ -228,6 +242,7 @@ abstract final class _MpFileActionHandler {
               ),
               onProgress: progress.add,
             );
+      if (!owner.current) return owner.cancelled;
       progress.flush();
       _validateResult(
         result: result,
@@ -260,6 +275,7 @@ abstract final class _MpFileActionHandler {
         data: data,
       );
     } on MiniProgramStateLimitException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -270,6 +286,7 @@ abstract final class _MpFileActionHandler {
         data: error.details,
       );
     } on MiniProgramFileException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -280,6 +297,7 @@ abstract final class _MpFileActionHandler {
         data: Map<String, dynamic>.from(error.details),
       );
     } on MiniProgramBackendTransferResolutionException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -290,6 +308,7 @@ abstract final class _MpFileActionHandler {
         data: <String, dynamic>{'backendErrorCode': error.errorCode},
       );
     } on TimeoutException {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -299,6 +318,7 @@ abstract final class _MpFileActionHandler {
         message: 'The file transfer timed out.',
       );
     } catch (error, stackTrace) {
+      if (!owner.current) return owner.cancelled;
       scope.logger.error(
         'Publisher file transfer failed.',
         error: error,
@@ -324,10 +344,13 @@ abstract final class _MpFileActionHandler {
   }
 
   static Future<HostActionResult> _cancel(
+    BuildContext context,
     MiniProgramSdkScope scope,
     Map<String, dynamic> props,
   ) async {
     const actionName = ActionNames.fileCancel;
+    final owner = _NativeActionOwner(context, scope, actionName);
+    if (!owner.current) return owner.cancelled;
     final requestId = _optionalStringProp(props, 'requestId');
     final state = scope.stateManager;
     if (state == null) {
@@ -360,6 +383,7 @@ abstract final class _MpFileActionHandler {
     final transferId = _stringProp(props, 'transferId');
     try {
       final cancelled = await manager.cancel(scope.miniProgramId, transferId);
+      if (!owner.current) return owner.cancelled;
       if (!cancelled) {
         return _failure(
           state: state,
@@ -383,6 +407,7 @@ abstract final class _MpFileActionHandler {
         },
       );
     } on MiniProgramFileException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -393,6 +418,7 @@ abstract final class _MpFileActionHandler {
         data: Map<String, dynamic>.from(error.details),
       );
     } catch (error, stackTrace) {
+      if (!owner.current) return owner.cancelled;
       scope.logger.error(
         'File transfer cancellation failed.',
         error: error,
@@ -609,7 +635,9 @@ abstract final class _MpFileActionHandler {
 }
 
 final class _FileProgressWriter {
+  final _NativeActionOwner owner;
   _FileProgressWriter({
+    required this.owner,
     required this.state,
     required this.key,
     required this.transferId,
@@ -631,7 +659,7 @@ final class _FileProgressWriter {
   bool _disposed = false;
 
   void add(MiniProgramFileTransferProgress value) {
-    if (_disposed) {
+    if (_disposed || !owner.current) {
       return;
     }
     if (value.transferId != transferId ||
@@ -658,7 +686,7 @@ final class _FileProgressWriter {
   }
 
   void _writePending() {
-    if (_disposed) {
+    if (_disposed || !owner.current) {
       return;
     }
     _timer?.cancel();

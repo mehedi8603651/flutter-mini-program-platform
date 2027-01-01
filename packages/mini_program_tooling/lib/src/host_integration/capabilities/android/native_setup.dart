@@ -64,6 +64,9 @@ String _renderAndroidNativeSetupSource(
     'package $packageName',
     '',
     'import io.flutter.embedding.engine.FlutterEngine',
+    'import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding',
+    'import io.flutter.plugin.common.MethodChannel',
+    'import io.flutter.plugin.common.PluginRegistry',
     '',
     androidNativeSetupGeneratedMarker,
     'internal object MiniProgramNativeSetup {',
@@ -73,6 +76,138 @@ String _renderAndroidNativeSetupSource(
     '    }',
     '}',
     '',
+    _nativeQueue,
   ];
   return lines.join('\n');
 }
+
+const _nativeQueue =
+    r'''// Permission jobs and camera ownership are serialized on Android's main thread
+// across engines in this process. A cancelled job cannot satisfy a later one.
+internal object MiniProgramNativeQueue {
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private val waiting = java.util.ArrayDeque<Job>()
+    private var active: Job? = null
+    private var code = 0x5000
+    private var cameraOwner: Any? = null
+    private val players = mutableMapOf<Any, () -> Unit>()
+    @Volatile var recording = false
+        private set
+
+    fun registerPlayer(owner: Any, pause: () -> Unit) { players[owner] = pause }
+    fun unregisterPlayer(owner: Any) { players.remove(owner) }
+    fun beginRecording() {
+        recording = true
+        players.values.toList().forEach { it() }
+    }
+    fun endRecording() { recording = false }
+
+    fun nextCode(): Int {
+        code = if (code == 0xefff) 0x5000 else code + 1
+        return code
+    }
+
+    fun claimCamera(owner: Any): Boolean {
+        if (cameraOwner != null) return false
+        cameraOwner = owner
+        return true
+    }
+
+    fun releaseCamera(owner: Any) {
+        if (cameraOwner === owner) cameraOwner = null
+    }
+
+    fun withCamera(result: MethodChannel.Result, busy: String, start: (MethodChannel.Result) -> Unit) {
+        val token = Any()
+        if (!claimCamera(token)) {
+            result.error(busy, "The camera is busy.", null)
+            return
+        }
+        val guarded = object : MethodChannel.Result by result {
+            override fun success(value: Any?) {
+                releaseCamera(token)
+                result.success(value)
+            }
+            override fun error(code: String, message: String?, details: Any?) {
+                releaseCamera(token)
+                result.error(code, message, details)
+            }
+        }
+        try { start(guarded) } catch (_: Exception) {
+            guarded.error(busy, "Camera operation failed.", null)
+        }
+    }
+
+    private class Job(
+        val binding: ActivityPluginBinding,
+        val permissions: Array<String>,
+        val current: () -> Boolean,
+        val reply: (IntArray) -> Unit,
+    ) {
+        val code = nextCode()
+        var listener: PluginRegistry.RequestPermissionsResultListener? = null
+        var timeout: Runnable? = null
+    }
+
+    fun request(binding: ActivityPluginBinding?, permissions: Array<String>,
+                current: () -> Boolean, reply: (IntArray) -> Unit) {
+        if (binding == null || waiting.size >= 16) {
+            if (current()) reply(intArrayOf())
+            return
+        }
+        val job = Job(binding, permissions, current, reply)
+        waiting.addLast(job)
+        job.timeout = Runnable {
+            if (active === job) finish(job, intArrayOf())
+            else if (waiting.remove(job) && job.current()) job.reply(intArrayOf())
+        }.also { main.postDelayed(it, 60000L) }
+        drain()
+    }
+
+    private fun drain() {
+        if (active != null) return
+        while (waiting.isNotEmpty()) {
+            val job = waiting.removeFirst()
+            if (!job.current()) {
+                job.timeout?.let { main.removeCallbacks(it) }
+                continue
+            }
+            active = job
+            val activity = job.binding.activity
+            if (activity.isDestroyed || activity.isFinishing ||
+                (activity is androidx.lifecycle.LifecycleOwner &&
+                 !activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))) {
+                finish(job, intArrayOf())
+                return
+            }
+            val listener = PluginRegistry.RequestPermissionsResultListener { requestCode, names, grants ->
+                if (requestCode != job.code || active !== job) false
+                else {
+                    val matched = names.contentEquals(job.permissions) && names.size == grants.size
+                    // Flutter iterates listeners during dispatch. Unregister on the next turn.
+                    main.post { finish(job, if (matched) grants else intArrayOf()) }
+                    true
+                }
+            }
+            job.listener = listener
+            try {
+                job.binding.addRequestPermissionsResultListener(listener)
+                androidx.core.app.ActivityCompat.requestPermissions(activity, job.permissions, job.code)
+            } catch (_: Exception) {
+                finish(job, intArrayOf())
+            }
+            return
+        }
+    }
+
+    private fun finish(job: Job, grants: IntArray) {
+        if (active !== job) return
+        active = null
+        job.timeout?.let { main.removeCallbacks(it) }
+        job.listener?.let { job.binding.removeRequestPermissionsResultListener(it) }
+        try {
+            if (job.current()) job.reply(grants)
+        } finally { main.post { drain() } }
+    }
+}
+''';

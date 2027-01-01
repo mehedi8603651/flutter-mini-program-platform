@@ -194,7 +194,11 @@ initializeMiniProgramHostQrCapability(
   );
 
   final writes = <String, String>{
-    if (dartSource == null) dartProvider.path: androidQrScannerProviderSource,
+    if (needsDelegatedActivityMarker(
+      dartSource,
+      androidQrScannerProviderSource,
+    ))
+      dartProvider.path: androidQrScannerProviderSource,
     ...nativeMigration.writes,
     ...scannerMigration.writes,
     ...nativeIntegration.writes,

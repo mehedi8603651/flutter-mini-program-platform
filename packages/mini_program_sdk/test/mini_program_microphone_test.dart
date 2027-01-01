@@ -176,6 +176,15 @@ void main() {
       manager.record(miniProgramId: 'b', policy: allowed),
       throwsA(_error(MiniProgramErrorCodes.microphoneRequestInProgress)),
     );
+    final other = MiniProgramMicrophoneManager(
+      _Provider(),
+      mediaManager: media,
+    );
+    addTearDown(other.dispose);
+    await expectLater(
+      other.record(miniProgramId: 'a', policy: allowed),
+      throwsA(_error(MiniProgramErrorCodes.microphoneRequestInProgress)),
+    );
     expect(await manager.cancelFor('b'), isFalse);
     expect(await manager.cancelFor('a'), isTrue);
     final check = expectLater(

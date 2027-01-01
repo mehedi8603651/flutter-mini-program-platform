@@ -49,7 +49,6 @@ internal class MiniProgramFlashlightChannel :
     private var torchEnabled = false
     private var torchOwnedByChannel = false
     private var pendingEnable: MethodChannel.Result? = null
-    private var pendingEnableActive = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val torchCallback = object : CameraManager.TorchCallback() {
@@ -57,6 +56,7 @@ internal class MiniProgramFlashlightChannel :
             if (cameraId == torchCameraId) {
                 torchAvailable = true
                 torchEnabled = enabled
+                if (!enabled) forgetOwnership()
             }
         }
 
@@ -64,6 +64,7 @@ internal class MiniProgramFlashlightChannel :
             if (cameraId == torchCameraId) {
                 torchAvailable = false
                 torchEnabled = false
+                forgetOwnership()
             }
         }
     }
@@ -87,14 +88,8 @@ internal class MiniProgramFlashlightChannel :
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        cancelPendingEnable()
         turnOffBestEffort()
-        pendingEnable?.error(
-            "flashlight_unavailable",
-            "The flashlight provider detached from the Flutter engine.",
-            null,
-        )
-        pendingEnable = null
-        pendingEnableActive = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             cameraManager?.unregisterTorchCallback(torchCallback)
         }
@@ -109,35 +104,32 @@ internal class MiniProgramFlashlightChannel :
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) =
         attach(binding)
 
-    override fun onDetachedFromActivityForConfigChanges() = detach(false)
+    override fun onDetachedFromActivityForConfigChanges() = detach()
 
-    override fun onDetachedFromActivity() = detach(true)
+    override fun onDetachedFromActivity() = detach()
 
     override fun onStop(owner: LifecycleOwner) {
+        cancelPendingEnable()
         turnOffBestEffort()
     }
 
     private fun attach(binding: ActivityPluginBinding) {
         activityBinding = binding
         activity = binding.activity
-        binding.addRequestPermissionsResultListener(this)
         (binding.activity as? LifecycleOwner)?.lifecycle?.addObserver(this)
     }
 
-    private fun detach(permanent: Boolean) {
+    private fun cancelPendingEnable() {
+        val result = pendingEnable ?: return
+        pendingEnable = null
+        result.error("flashlight_unavailable", "The flashlight request was cancelled.", null)
+    }
+
+    private fun detach() {
+        cancelPendingEnable()
         turnOffBestEffort()
-        if (permanent) {
-            pendingEnable?.error(
-                "flashlight_unavailable",
-                "The flashlight permission request stopped because the host activity detached.",
-                null,
-            )
-            pendingEnable = null
-            pendingEnableActive = false
-        }
         val current = activity
         if (current is LifecycleOwner) current.lifecycle.removeObserver(this)
-        activityBinding?.removeRequestPermissionsResultListener(this)
         activityBinding = null
         activity = null
     }
@@ -156,6 +148,7 @@ internal class MiniProgramFlashlightChannel :
                 } else if (enabled) {
                     requestEnable(result)
                 } else {
+                    cancelPendingEnable()
                     setTorch(false, result)
                 }
             }
@@ -209,13 +202,12 @@ internal class MiniProgramFlashlightChannel :
             return
         }
         pendingEnable = result
-        pendingEnableActive = true
-        preferences.edit().putBoolean(PREF_PERMISSION_REQUESTED, true).apply()
-        ActivityCompat.requestPermissions(
-            currentActivity,
-            arrayOf(Manifest.permission.CAMERA),
-            CAMERA_PERMISSION_REQUEST,
-        )
+        val permissions = arrayOf(Manifest.permission.CAMERA)
+        MiniProgramNativeQueue.request(activityBinding, permissions,
+            { pendingEnable === result }) { grants ->
+            if (grants.isNotEmpty()) preferences.edit().putBoolean(PREF_PERMISSION_REQUESTED, true).apply()
+            onRequestPermissionsResult(CAMERA_PERMISSION_REQUEST, permissions, grants)
+        }
     }
 
     override fun onRequestPermissionsResult(
@@ -225,9 +217,7 @@ internal class MiniProgramFlashlightChannel :
     ): Boolean {
         if (requestCode != CAMERA_PERMISSION_REQUEST) return false
         val pending = pendingEnable ?: return false
-        if (!pendingEnableActive) return false
         pendingEnable = null
-        pendingEnableActive = false
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
         if (granted) {
@@ -235,7 +225,7 @@ internal class MiniProgramFlashlightChannel :
             return true
         }
         val currentActivity = activity
-        val permanentlyDenied = currentActivity != null &&
+        val permanentlyDenied = grantResults.isNotEmpty() && currentActivity != null &&
             !ActivityCompat.shouldShowRequestPermissionRationale(
                 currentActivity,
                 Manifest.permission.CAMERA,
@@ -257,6 +247,21 @@ internal class MiniProgramFlashlightChannel :
     }
 
     private fun setTorch(enabled: Boolean, result: MethodChannel.Result) {
+        if (!enabled && !torchOwnedByChannel) {
+            result.success(statusMap())
+            return
+        }
+        if (enabled && torchEnabled) {
+            if (torchOwnedByChannel) result.success(statusMap())
+            else result.error("flashlight_in_use", "The torch is already active.", null)
+            return
+        }
+        if (enabled && (activity == null || activity?.isFinishing != false ||
+                (activity as? LifecycleOwner)?.lifecycle?.currentState
+                    ?.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) != true)) {
+            result.error("flashlight_unavailable", "A foreground activity is required.", null)
+            return
+        }
         if (enabled && !hasCameraPermission()) {
             result.error(
                 "flashlight_permission_denied",
@@ -275,11 +280,15 @@ internal class MiniProgramFlashlightChannel :
             )
             return
         }
+        if (enabled && !MiniProgramNativeQueue.claimCamera(this)) {
+            result.error("flashlight_in_use", "The camera is busy.", null)
+            return
+        }
         try {
             manager.setTorchMode(cameraId, enabled)
             torchAvailable = true
             torchEnabled = enabled
-            torchOwnedByChannel = if (enabled) true else false
+            torchOwnedByChannel = enabled
             result.success(statusMap())
         } catch (error: CameraAccessException) {
             result.error(
@@ -305,7 +314,14 @@ internal class MiniProgramFlashlightChannel :
                 "Android could not change the flashlight state.",
                 null,
             )
+        } finally {
+            if (!torchOwnedByChannel) MiniProgramNativeQueue.releaseCamera(this)
         }
+    }
+
+    private fun forgetOwnership() {
+        torchOwnedByChannel = false
+        MiniProgramNativeQueue.releaseCamera(this)
     }
 
     private fun turnOffBestEffort() {
@@ -318,7 +334,7 @@ internal class MiniProgramFlashlightChannel :
             // Foreground cleanup is best effort.
         }
         torchEnabled = false
-        torchOwnedByChannel = false
+        forgetOwnership()
     }
 
     private fun hasCameraPermission(): Boolean {

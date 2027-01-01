@@ -1,48 +1,79 @@
 # Native capability safety
 
-Camera capture, QR scanning and standalone flashlight are separate declarative
-capabilities. On Android they can still share the camera hardware. The SDK now
-uses a host-scoped `MiniProgramNativeCapabilityCoordinator` to reserve that
-resource before calling a provider. A second mini-program receives a stable
-busy error and its native provider is not called. A reservation remains held
-until the provider completes after a failed native cancellation, so a late
-camera activity cannot race a new request.
+A publisher declares capabilities. The host accepts policy per mini-program and
+supplies providers. A resource reservation never grants permission. No native
+capability is installed or accepted just because another one uses the same
+hardware.
 
-The coordinator is created per `MiniProgramHost` and passed to camera, QR and
-flashlight managers. It is not a global permission grant. A provider must still
-enforce its own platform policy. QR scanner torch is scanner-local and does not
-claim the standalone flashlight resource.
+## Resource ownership
 
-Managers check app ownership, request identity, disposed state and late
-completion. Camera and QR releases invalidate late results even when a native
-cancel cannot complete. Flashlight reads the current torch status before claiming
-it. If it was already on before the mini-program request, the SDK rejects the
-request and never turns it off during cleanup. A provider release only runs for
-an SDK-owned torch.
+| Resource | Ownership and lifecycle |
+| --- | --- |
+| Camera, QR scanner and standalone flashlight | One exclusive reservation across host widgets in the same Dart isolate. The generated Android channels also coordinate across Flutter engines in the same process. Each reservation belongs to a specific operation, even when two hosts open the same app ID. |
+| QR scanner torch | Local to the active scanner. CameraX releases only use cases bound by the scanner. |
+| External flashlight | The SDK checks torch status before enabling it. Cleanup targets a torch enabled by the channel. Display brightness only changes the host window. |
+| Microphone and playback | Recording first pauses managed playback and invalidates deferred autoplay. Playback stays paused after recording ends. The user or mini-program must start it again. Generated Android Media3 players also check the recording state. |
+| Location, sharing and file transfer | Results and progress must still belong to the originating host generation, mounted surface and state store. Cancelled transfers cannot report late success. |
+| Bluetooth and NFC | Releasing a surface stops foreground access. BLE permission dialogs preserve pending work. NFC retains its stricter Activity pause cancellation. |
 
-The Android flashlight template now keeps a native ownership flag separate from
-the observed CameraManager state. Permission callbacks check that the pending
-request still exists, is active and has not been cancelled. Activity/engine
-cleanup only turns off a torch enabled by this channel. The Camera permission is
-still required by Android for torch control. Display brightness uses the window
-attribute only and never opens camera or torch APIs.
+The SDK defaults to `MiniProgramNativeCapabilityCoordinator.shared`. A custom
+manager using an isolated coordinator coordinates only with peers given that
+instance. For custom native bridges, enforce cross-engine exclusivity in the
+platform adapter. The SDK cannot control other processes or third-party players.
 
-Host lifecycle policy cancels camera, QR and flashlight when a mini-program
-loses the foreground. An Android permission dialog or delegated camera activity
-may briefly make Flutter inactive. The provider must preserve its pending native
-request until the callback returns, while the SDK invalidates it when the
-mini-program actually hides, changes, or disposes.
+## Lifecycle and recovery
 
-### Host checklist
+- Transient Flutter inactivity can be a permission dialog. A real background
+  transition pauses playback, stops recording, and releases foreground hardware.
+- A delegated system camera, scanner, chooser or picker can temporarily cover
+  the host. Hiding the mini-program surface, replacing the app, or disposing the
+  host invalidates the operation. A late camera result is discarded and its
+  temporary media released. An external camera app can remain visible after
+  cancellation.
+- Android serializes permission requests on the main thread. A request has its
+  own callback identity and a 60-second deadline including time in the queue.
+  The queue accepts at most 16 waiting jobs. An expired request cannot authorize
+  a replacement. Picker results also have request-specific IDs.
+- SDK limits include five minutes for photo capture, 30 seconds for sharing,
+  60 seconds for player preparation and three seconds for pausing players
+  before recording. Camera, scanner, recording and transfer cancellation use
+  a two-second native wait. Timeouts limit SDK waiting. Providers still own
+  cancellation and disposal of the underlying OS work.
 
-1. Create the generated provider with `miniprogram host capability init`.
-2. Register only accepted capability IDs and per-app policies.
-3. Do not add Camera permission for brightness.
-4. Do not enable standalone flashlight when only QR scanning is intended.
-5. Keep QR `allowTorch` separate from `flashlight.control`.
-6. Re-run generated native capability tests after tooling updates.
-7. Test permission denial, an external torch, camera/QR contention, app switch,
-   background cleanup and late callbacks on physical Android devices.
+## Updating an Android host
 
-A host should never show raw native paths, camera IDs, permission stack traces or
-provider exception messages to mini-program state.
+Update the SDK and tooling together. In an embedded host, rerun the command
+for each **already installed** capability that applies. For example, a host
+using both camera and QR can run the following from the host root.
+
+```sh
+miniprogram host capability init camera --platform android --project-root .
+miniprogram host capability init qr --platform android --project-root .
+```
+
+The affected Android integrations are `camera`, `qr`, `flashlight`, `location`,
+`bluetooth`, `microphone`, `file`, `audio` and `video`. Rebuild the host after
+regeneration. No artifact schema change is required.
+
+The installer refreshes recognized generated files. For older unmarked
+channels it compares the previous generated body, excluding the Kotlin package
+line. Review any customized channels against freshly generated ones. Keep the
+shared setup and adapters in the same Kotlin package. Custom Android providers
+that delegate camera or QR to another Activity should implement
+`MiniProgramDelegatedActivity` and cancel by request ID. Preserve the host's
+existing policy and never expose paths, camera IDs or raw platform errors.
+
+## Device verification
+
+1. Open two hosts, including two instances of the same mini-program. Hold the
+   camera or a scan in one and request the other capability in the second.
+   Verify a busy result, then retry after release.
+2. Turn on the torch from Android first. Confirm mini-program cleanup leaves
+   it on. Repeat with a mini-program-owned torch and background the host.
+3. Request two different permissions. Deny one, switch surfaces, then finish
+   the dialog. Verify the new surface receives no old result.
+4. Cancel a camera, scanner or document picker and immediately reopen it.
+   Verify a late result cannot satisfy the new request.
+5. Play audio or video, start recording from another host and return from
+   background. Confirm playback requires an explicit restart. Repeat with
+   permission denial and with a player still preparing.

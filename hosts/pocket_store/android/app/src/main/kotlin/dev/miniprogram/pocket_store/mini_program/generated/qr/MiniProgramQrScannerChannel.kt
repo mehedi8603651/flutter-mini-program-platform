@@ -23,7 +23,6 @@ internal class MiniProgramQrScannerChannel :
     PluginRegistry.RequestPermissionsResultListener {
     companion object {
         private const val CHANNEL_NAME = "mini_program/qr_scanner"
-        private const val SCAN_REQUEST_CODE = 4210
         private const val CAMERA_PERMISSION_REQUEST_CODE = 4211
         private const val PREFS_NAME = "mini_program_qr_scanner"
         private const val PREF_PERMISSION_REQUESTED = "camera_permission_requested"
@@ -39,7 +38,8 @@ internal class MiniProgramQrScannerChannel :
         val allowTorch: Boolean,
         val timeoutMs: Long,
         val result: MethodChannel.Result,
-        var cancelled: Boolean = false,
+        var launched: Boolean = false,
+        val activityCode: Int = MiniProgramNativeQueue.nextCode(),
     )
 
     private var channel: MethodChannel? = null
@@ -76,16 +76,13 @@ internal class MiniProgramQrScannerChannel :
 
     private fun attach(binding: ActivityPluginBinding) {
         activityBinding?.removeActivityResultListener(this)
-        activityBinding?.removeRequestPermissionsResultListener(this)
         activityBinding = binding
         activity = binding.activity
         binding.addActivityResultListener(this)
-        binding.addRequestPermissionsResultListener(this)
     }
 
     private fun detach(message: String) {
         activityBinding?.removeActivityResultListener(this)
-        activityBinding?.removeRequestPermissionsResultListener(this)
         activityBinding = null
         activity = null
         failPending("qr_unavailable", message)
@@ -93,7 +90,9 @@ internal class MiniProgramQrScannerChannel :
 
     private fun handleCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "scan" -> scan(call, result)
+            "scan" -> MiniProgramNativeQueue.withCamera(result, "qr_camera_in_use") {
+                scan(call, it)
+            }
             "cancel" -> cancel(call, result)
             else -> result.notImplemented()
         }
@@ -149,13 +148,13 @@ internal class MiniProgramQrScannerChannel :
             PREF_PERMISSION_REQUESTED,
             false,
         )
-        preferences.edit().putBoolean(PREF_PERMISSION_REQUESTED, true).apply()
         waitingForPermission = true
-        ActivityCompat.requestPermissions(
-            currentActivity,
-            arrayOf(Manifest.permission.CAMERA),
-            CAMERA_PERMISSION_REQUEST_CODE,
-        )
+        val permissions = arrayOf(Manifest.permission.CAMERA)
+        MiniProgramNativeQueue.request(activityBinding, permissions,
+            { pending === request && waitingForPermission }) { grants ->
+            if (grants.isNotEmpty()) preferences.edit().putBoolean(PREF_PERMISSION_REQUESTED, true).apply()
+            onRequestPermissionsResult(CAMERA_PERMISSION_REQUEST_CODE, permissions, grants)
+        }
     }
 
     private fun launchScanner(request: ScanRequest) {
@@ -167,16 +166,14 @@ internal class MiniProgramQrScannerChannel :
             )
             return
         }
-        if (request.cancelled) {
-            failPending("qr_scan_cancelled", "QR scanning was cancelled.")
-            return
-        }
+
         try {
             val intent = Intent(currentActivity, MiniProgramQrScannerActivity::class.java)
                 .putExtra(MiniProgramQrScannerActivity.EXTRA_SCAN_ID, request.scanId)
                 .putExtra(MiniProgramQrScannerActivity.EXTRA_ALLOW_TORCH, request.allowTorch)
                 .putExtra(MiniProgramQrScannerActivity.EXTRA_TIMEOUT_MS, request.timeoutMs)
-            currentActivity.startActivityForResult(intent, SCAN_REQUEST_CODE)
+            currentActivity.startActivityForResult(intent, request.activityCode)
+            request.launched = true
         } catch (_: Exception) {
             failPending(
                 "qr_unavailable",
@@ -192,12 +189,7 @@ internal class MiniProgramQrScannerChannel :
             result.success(false)
             return
         }
-        request.cancelled = true
-        MiniProgramQrScannerActivity.cancel(scanId)
-        if (waitingForPermission) {
-            MiniProgramQrScannerActivity.clearPendingCancellation(scanId)
-            failPending("qr_scan_cancelled", "QR scanning was cancelled.")
-        }
+        failPending("qr_scan_cancelled", "QR scanning was cancelled.")
         result.success(true)
     }
 
@@ -209,10 +201,7 @@ internal class MiniProgramQrScannerChannel :
         if (requestCode != CAMERA_PERMISSION_REQUEST_CODE) return false
         waitingForPermission = false
         val request = pending ?: return true
-        if (request.cancelled) {
-            failPending("qr_scan_cancelled", "QR scanning was cancelled.")
-            return true
-        }
+
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
         if (granted) {
@@ -220,7 +209,7 @@ internal class MiniProgramQrScannerChannel :
             return true
         }
         val currentActivity = activity
-        val permanentlyDenied = permissionHadBeenRequested &&
+        val permanentlyDenied = grantResults.isNotEmpty() && permissionHadBeenRequested &&
             currentActivity != null &&
             !ActivityCompat.shouldShowRequestPermissionRationale(
                 currentActivity,
@@ -242,14 +231,11 @@ internal class MiniProgramQrScannerChannel :
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
-        if (requestCode != SCAN_REQUEST_CODE) return false
-        val request = pending ?: return true
+        val request = pending ?: return false
+        if (requestCode != request.activityCode || waitingForPermission) return false
         pending = null
         waitingForPermission = false
-        if (request.cancelled) {
-            request.result.error("qr_scan_cancelled", "QR scanning was cancelled.", null)
-            return true
-        }
+
         if (resultCode != Activity.RESULT_OK) {
             request.result.error(
                 data?.getStringExtra(MiniProgramQrScannerActivity.EXTRA_ERROR_CODE)
@@ -288,6 +274,7 @@ internal class MiniProgramQrScannerChannel :
 
     private fun failPending(code: String, message: String) {
         val request = pending ?: return
+        if (request.launched) MiniProgramQrScannerActivity.cancel(request.scanId)
         pending = null
         waitingForPermission = false
         request.result.error(code, message, null)

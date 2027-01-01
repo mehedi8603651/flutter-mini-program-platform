@@ -6,7 +6,8 @@ import 'package:mini_program_sdk/mini_program_sdk.dart';
 ///
 /// Created once by `miniprogram host capability init qr`; tooling never
 /// overwrites host edits. Scanned values remain inert data.
-class AppAndroidQrScannerProvider implements MiniProgramQrScannerProvider {
+class AppAndroidQrScannerProvider
+    implements MiniProgramQrScannerProvider, MiniProgramDelegatedActivity {
   const AppAndroidQrScannerProvider({
     this._channel = const MethodChannel(channelName),
   });

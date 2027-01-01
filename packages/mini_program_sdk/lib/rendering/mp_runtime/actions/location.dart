@@ -5,10 +5,18 @@ abstract final class _MpLocationActionHandler {
       Expando<Set<String>>('miniProgramLocationRequests');
 
   static Future<HostActionResult> _getCurrentLocation(
+    BuildContext context,
     MiniProgramSdkScope scope,
     Map<String, dynamic> props,
   ) async {
     const actionName = ActionNames.locationGetCurrent;
+    final owner = _NativeActionOwner(
+      context,
+      scope,
+      actionName,
+      delegated: false,
+    );
+    if (!scope.isForeground || !owner.current) return owner.cancelled;
     final requestId = _optionalStringProp(props, 'requestId');
     final state = scope.stateManager;
     if (state == null) {
@@ -85,10 +93,12 @@ abstract final class _MpLocationActionHandler {
               message: 'The current-location request timed out.',
             ),
           );
+      if (!owner.current) return owner.cancelled;
       late final Map<String, dynamic> data;
       try {
         data = result.toJson();
       } on FormatException catch (error) {
+        if (!owner.current) return owner.cancelled;
         return _locationFailure(
           state: state,
           props: props,
@@ -126,6 +136,7 @@ abstract final class _MpLocationActionHandler {
         data: data,
       );
     } on MiniProgramLocationException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _locationFailure(
         state: state,
         props: props,
@@ -135,6 +146,7 @@ abstract final class _MpLocationActionHandler {
         data: Map<String, dynamic>.from(error.details),
       );
     } on TimeoutException {
+      if (!owner.current) return owner.cancelled;
       return _locationFailure(
         state: state,
         props: props,
@@ -143,6 +155,7 @@ abstract final class _MpLocationActionHandler {
         message: 'The current-location request timed out.',
       );
     } catch (error, stackTrace) {
+      if (!owner.current) return owner.cancelled;
       scope.logger.error(
         'Current-location provider failed.',
         error: error,

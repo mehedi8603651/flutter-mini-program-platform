@@ -2,10 +2,18 @@ part of '../../mp_screen_renderer.dart';
 
 abstract final class _MpCameraActionHandler {
   static Future<HostActionResult> _capturePhoto(
+    BuildContext context,
     MiniProgramSdkScope scope,
     Map<String, dynamic> props,
   ) async {
     const actionName = ActionNames.cameraCapturePhoto;
+    final owner = _NativeActionOwner(
+      context,
+      scope,
+      actionName,
+      delegated: true,
+    );
+    if (scope.isForeground && !owner.current) return owner.cancelled;
     final requestId = _optionalStringProp(props, 'requestId');
     final state = scope.stateManager;
     if (state == null) {
@@ -54,6 +62,10 @@ abstract final class _MpCameraActionHandler {
         maxWidth: _optionalIntProp(props, 'maxWidth'),
         maxHeight: _optionalIntProp(props, 'maxHeight'),
       );
+      if (!owner.current) {
+        await manager.releasePhoto(scope.miniProgramId, result.mediaRef);
+        return owner.cancelled;
+      }
       final data = result.toJson();
       try {
         state.batchUpdates(() {
@@ -61,6 +73,8 @@ abstract final class _MpCameraActionHandler {
           _setSuccess(state, props);
         });
       } on MiniProgramStateLimitException catch (error) {
+        await manager.releasePhoto(scope.miniProgramId, result.mediaRef);
+        if (!owner.current) return owner.cancelled;
         return _failure(
           state: state,
           props: props,
@@ -77,6 +91,7 @@ abstract final class _MpCameraActionHandler {
         data: data,
       );
     } on MiniProgramCameraException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -87,6 +102,7 @@ abstract final class _MpCameraActionHandler {
         data: Map<String, dynamic>.from(error.details),
       );
     } catch (error, stackTrace) {
+      if (!owner.current) return owner.cancelled;
       scope.logger.error(
         'Camera provider failed.',
         error: error,
@@ -105,10 +121,13 @@ abstract final class _MpCameraActionHandler {
   }
 
   static Future<HostActionResult> _cancel(
+    BuildContext context,
     MiniProgramSdkScope scope,
     Map<String, dynamic> props,
   ) async {
     const actionName = ActionNames.cameraCancel;
+    final owner = _NativeActionOwner(context, scope, actionName);
+    if (!owner.current) return owner.cancelled;
     final requestId = _optionalStringProp(props, 'requestId');
     final state = scope.stateManager;
     if (state == null) {
@@ -141,6 +160,7 @@ abstract final class _MpCameraActionHandler {
     }
     try {
       final cancelled = await manager.cancelFor(scope.miniProgramId);
+      if (!owner.current) return owner.cancelled;
       final data = <String, dynamic>{'cancelled': cancelled};
       state.batchUpdates(() {
         final targetState = _optionalStringProp(props, 'targetState');
@@ -155,6 +175,7 @@ abstract final class _MpCameraActionHandler {
         data: data,
       );
     } on MiniProgramCameraException catch (error) {
+      if (!owner.current) return owner.cancelled;
       return _failure(
         state: state,
         props: props,
@@ -164,6 +185,7 @@ abstract final class _MpCameraActionHandler {
         message: error.message,
       );
     } catch (error, stackTrace) {
+      if (!owner.current) return owner.cancelled;
       scope.logger.error(
         'Camera cancellation failed.',
         error: error,

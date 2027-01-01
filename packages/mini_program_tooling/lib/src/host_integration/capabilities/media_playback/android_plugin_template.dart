@@ -73,6 +73,7 @@ internal class MiniProgramMediaPlaybackPlugin :
     private var cachePool: MediaCachePool? = null
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        MiniProgramNativeQueue.registerPlayer(this, ::pauseAll)
         applicationContext = binding.applicationContext
         cachePool = MediaCachePool(binding.applicationContext)
         channel = MethodChannel(binding.binaryMessenger, CHANNEL_NAME).also {
@@ -85,6 +86,7 @@ internal class MiniProgramMediaPlaybackPlugin :
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        MiniProgramNativeQueue.unregisterPlayer(this)
         releaseAll()
         cachePool?.close()
         cachePool = null
@@ -450,12 +452,12 @@ private class NativeSession(
         }, timeoutMs.coerceIn(1_000L, 60_000L))
         handler.post(progressTick)
         player.prepare()
-        player.playWhenReady = autoplay
+        player.playWhenReady = autoplay && !MiniProgramNativeQueue.recording
     }
 
     fun play() {
         ensureActive()
-        player.play()
+        if (!MiniProgramNativeQueue.recording) player.play()
     }
 
     fun pause() {
@@ -639,6 +641,7 @@ private class NativeSession(
     }
 
     override fun onIsPlayingChanged(isPlaying: Boolean) {
+        if (isPlaying && MiniProgramNativeQueue.recording) player.pause()
         emitSnapshot()
     }
 

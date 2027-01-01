@@ -241,6 +241,70 @@ void _mpMediaPlaybackTests() {
       backendStore.dispose();
     });
 
+    test('recording preempts playback and requires explicit restart', () async {
+      final coordinator = MiniProgramNativeCapabilityCoordinator();
+      final provider = _TestPlaybackProvider();
+      final manager = MiniProgramMediaPlaybackManager(
+        provider,
+        coordinator: coordinator,
+      );
+      addTearDown(manager.dispose);
+      final request = _testPlaybackRequest(sourceKey: 'first', autoplay: true);
+      await manager.load(request);
+      expect(provider.lastRequest!.autoplay, isFalse);
+      expect(
+        provider.lastSession!.status,
+        MiniProgramMediaPlaybackStatus.playing,
+      );
+      final mic = coordinator.reserve(
+        MiniProgramNativeResource.microphone,
+        'other',
+      )!;
+      await coordinator.pauseForRecording();
+      expect(
+        provider.lastSession!.status,
+        MiniProgramMediaPlaybackStatus.paused,
+      );
+      await expectLater(
+        manager.load(request),
+        throwsA(isA<MiniProgramMediaPlaybackException>()),
+      );
+      mic.release();
+      expect(
+        provider.lastSession!.status,
+        MiniProgramMediaPlaybackStatus.paused,
+      );
+      await manager.load(request);
+      expect(
+        provider.lastSession!.status,
+        MiniProgramMediaPlaybackStatus.playing,
+      );
+    });
+
+    test(
+      'background invalidates delayed autoplay before it can play',
+      () async {
+        final provider = _DelayedPlaybackProvider();
+        final manager = MiniProgramMediaPlaybackManager(provider);
+        addTearDown(manager.dispose);
+        final request = _testPlaybackRequest(
+          sourceKey: 'first',
+          autoplay: true,
+        );
+        final load = manager.load(request);
+        await provider.started.future;
+        await manager.pauseAllFor('media-app');
+        final session = _TestPlaybackSession(request);
+        provider.completer.complete(session);
+        await expectLater(
+          load,
+          throwsA(isA<MiniProgramMediaPlaybackException>()),
+        );
+        expect(session.disposed, isTrue);
+        expect(manager.sessionFor('media-app', 'player'), isNull);
+      },
+    );
+
     test('release invalidates an in-flight player load', () async {
       final provider = _DelayedPlaybackProvider();
       final manager = MiniProgramMediaPlaybackManager(provider);
@@ -272,6 +336,7 @@ void _mpMediaPlaybackTests() {
 
 MiniProgramMediaPlaybackRequest _testPlaybackRequest({
   required String sourceKey,
+  bool autoplay = false,
   MiniProgramMediaPlaybackKind kind = MiniProgramMediaPlaybackKind.audio,
 }) => MiniProgramMediaPlaybackRequest(
   miniProgramId: 'media-app',
@@ -282,7 +347,7 @@ MiniProgramMediaPlaybackRequest _testPlaybackRequest({
     candidateUris: <Uri>[Uri.parse('https://assets.example/audio.mp3')],
   ),
   cacheMode: MiniProgramMediaCacheMode.streaming,
-  autoplay: false,
+  autoplay: autoplay,
   loop: false,
   volume: 1,
   speed: 1,

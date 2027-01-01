@@ -153,6 +153,7 @@ extension _MiniProgramHostRendering on _MiniProgramHostState {
           phonePolicy: _phonePolicyFor(manifest.id),
           mapsPolicy: _mapsPolicyFor(manifest.id),
           isForeground: _shouldKeepForegroundResources,
+          nativeOwnerCurrent: _captureNativeOwner(),
           sharePolicy: _sharePolicyFor(manifest.id),
           authController: widget.authController,
           cacheManager: _cacheManager,
