@@ -55,30 +55,36 @@ class _MpTapButtonState extends State<_MpTapButton> {
           onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
           onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
           onTap: enabled ? widget.onTap : null,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: background,
-              border: Border.all(color: border),
-              borderRadius: BorderRadius.circular(
-                widget.theme?.radius('control', 8) ?? 8,
+          child: AnimatedScale(
+            scale: _pressed ? .985 : 1,
+            duration: const Duration(milliseconds: 90),
+            curve: Curves.easeOut,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: background,
+                border: Border.all(color: border),
+                borderRadius: BorderRadius.circular(
+                  widget.theme?.radius('control', 8) ?? 8,
+                ),
               ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: widget.theme?.space('controlHorizontal', 16) ?? 16,
-                vertical: widget.theme?.space('controlVertical', 11) ?? 11,
-              ),
-              child: Center(
-                widthFactor: 1,
-                child: Text(
-                  widget.label,
-                  style: _mpThemeTextStyle(
-                    context,
-                    _MpRenderBindings(theme: widget.theme),
-                    'button',
-                    defaultColor: foreground,
-                    defaultSize: 15,
-                    defaultWeight: 'semibold',
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal:
+                      widget.theme?.space('controlHorizontal', 16) ?? 16,
+                  vertical: widget.theme?.space('controlVertical', 11) ?? 11,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    widget.label,
+                    style: _mpThemeTextStyle(
+                      context,
+                      _MpRenderBindings(theme: widget.theme),
+                      'button',
+                      defaultColor: foreground,
+                      defaultSize: 15,
+                      defaultWeight: 'semibold',
+                    ),
                   ),
                 ),
               ),
@@ -226,57 +232,62 @@ class _MpButtonState extends State<_MpButton> {
           onTapCancel: enabled ? () => setState(() => _pressed = false) : null,
           onTapUp: enabled ? (_) => setState(() => _pressed = false) : null,
           onTap: enabled ? activate : null,
-          child: Container(
-            constraints: BoxConstraints(
-              minWidth: _double(node, 'minWidth', fallback: 0),
-              minHeight: math.max(
-                _double(node, 'minHeight', fallback: 0),
-                _double(node, 'height', fallback: 0),
-              ),
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: pressedBackground,
-                border: Border.all(
-                  color: border,
-                  width: showFocus ? math.max(2.0, borderWidth) : borderWidth,
+          child: AnimatedScale(
+            scale: _pressed ? .985 : 1,
+            duration: const Duration(milliseconds: 90),
+            curve: Curves.easeOut,
+            child: Container(
+              constraints: BoxConstraints(
+                minWidth: _double(node, 'minWidth', fallback: 0),
+                minHeight: math.max(
+                  _double(node, 'minHeight', fallback: 0),
+                  _double(node, 'height', fallback: 0),
                 ),
-                borderRadius: BorderRadius.circular(
-                  _double(
-                    node,
-                    'borderRadius',
-                    fallback: theme.radius('control', 8),
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: pressedBackground,
+                  border: Border.all(
+                    color: border,
+                    width: showFocus ? math.max(2.0, borderWidth) : borderWidth,
+                  ),
+                  borderRadius: BorderRadius.circular(
+                    _double(
+                      node,
+                      'borderRadius',
+                      fallback: theme.radius('control', 8),
+                    ),
                   ),
                 ),
-              ),
-              child: Padding(
-                padding: node.props['padding'] != null
-                    ? _mpInsets(node.props['padding'] as Map<String, dynamic>)
-                    : EdgeInsets.symmetric(
-                        horizontal: theme.space(
-                          'controlHorizontal',
-                          styled ? 8 : 16,
-                        ),
-                        vertical: styled
-                            ? 0
-                            : theme.space('controlVertical', 11),
-                      ),
-                child: Center(
-                  widthFactor: 1,
-                  child: customChild == null
-                      ? Text(
-                          widget.bindings.resolveString(
-                            node.props['label'] as String,
+                child: Padding(
+                  padding: node.props['padding'] != null
+                      ? _mpInsets(node.props['padding'] as Map<String, dynamic>)
+                      : EdgeInsets.symmetric(
+                          horizontal: theme.space(
+                            'controlHorizontal',
+                            styled ? 8 : 16,
                           ),
-                          style: style,
-                          textAlign: TextAlign.center,
-                        )
-                      : IgnorePointer(
-                          child: DefaultTextStyle(
+                          vertical: styled
+                              ? 0
+                              : theme.space('controlVertical', 11),
+                        ),
+                  child: Center(
+                    widthFactor: 1,
+                    child: customChild == null
+                        ? Text(
+                            widget.bindings.resolveString(
+                              node.props['label'] as String,
+                            ),
                             style: style,
-                            child: customChild,
+                            textAlign: TextAlign.center,
+                          )
+                        : IgnorePointer(
+                            child: DefaultTextStyle(
+                              style: style,
+                              child: customChild,
+                            ),
                           ),
-                        ),
+                  ),
                 ),
               ),
             ),
@@ -324,33 +335,38 @@ class _MpIconButtonState extends State<_MpIconButton> {
             const _MpActionCallContext(userGesture: true),
           ),
         ),
-        child: SizedBox.square(
-          dimension: size,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: _pressed
-                  ? Color.lerp(background, const Color(0xFFFFFFFF), 0.12)
-                  : background,
-              border: Border.all(
-                color: _mpColor(
-                  node.props['borderColor'] as String?,
-                  fallback: const Color(0x00000000),
+        child: AnimatedScale(
+          scale: _pressed ? .94 : 1,
+          duration: const Duration(milliseconds: 90),
+          curve: Curves.easeOut,
+          child: SizedBox.square(
+            dimension: size,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: _pressed
+                    ? Color.lerp(background, const Color(0xFFFFFFFF), 0.12)
+                    : background,
+                border: Border.all(
+                  color: _mpColor(
+                    node.props['borderColor'] as String?,
+                    fallback: const Color(0x00000000),
+                  ),
+                  width: (node.props['borderWidth'] as num).toDouble(),
                 ),
-                width: (node.props['borderWidth'] as num).toDouble(),
+                borderRadius: BorderRadius.circular(
+                  (node.props['borderRadius'] as num).toDouble(),
+                ),
               ),
-              borderRadius: BorderRadius.circular(
-                (node.props['borderRadius'] as num).toDouble(),
-              ),
-            ),
-            child: Center(
-              child: Icon(
-                _mpIconData(node.props['name'] as String),
-                size: (node.props['iconSize'] as num).toDouble(),
-                color: _mpColor(
-                  node.props['color'] as String?,
-                  fallback:
-                      _MpAppBarScope.maybeOf(context)?.foregroundColor ??
-                      const Color(0xFF9CA3AF),
+              child: Center(
+                child: Icon(
+                  _mpIconData(node.props['name'] as String),
+                  size: (node.props['iconSize'] as num).toDouble(),
+                  color: _mpColor(
+                    node.props['color'] as String?,
+                    fallback:
+                        _MpAppBarScope.maybeOf(context)?.foregroundColor ??
+                        const Color(0xFF9CA3AF),
+                  ),
                 ),
               ),
             ),
@@ -486,7 +502,7 @@ class _MpListTile extends StatelessWidget {
   }
 }
 
-class _MpActionTap extends StatelessWidget {
+class _MpActionTap extends StatefulWidget {
   const _MpActionTap({
     required this.label,
     required this.action,
@@ -500,23 +516,39 @@ class _MpActionTap extends StatelessWidget {
   final Widget child;
 
   @override
+  @override
+  State<_MpActionTap> createState() => _MpActionTapState();
+}
+
+class _MpActionTapState extends State<_MpActionTap> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: label,
+      label: widget.label,
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapCancel: () => setState(() => _pressed = false),
+          onTapUp: (_) => setState(() => _pressed = false),
           onTap: () => unawaited(
             _MpActionDispatcher.dispatch(
               context,
-              action,
-              bindings,
+              widget.action,
+              widget.bindings,
               const _MpActionCallContext(userGesture: true),
             ),
           ),
-          child: child,
+          child: AnimatedScale(
+            scale: _pressed ? .985 : 1,
+            duration: const Duration(milliseconds: 90),
+            curve: Curves.easeOut,
+            child: widget.child,
+          ),
         ),
       ),
     );
