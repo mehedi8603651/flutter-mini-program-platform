@@ -96,6 +96,11 @@ void main() {
             outputPath,
           ],
           'pubGetRan': true,
+          'compatibility': {
+            'sdkVersionRange': '>=1.0.0',
+            'minimumRuntime': '1.0.0',
+            'features': [],
+          },
         });
       },
     );

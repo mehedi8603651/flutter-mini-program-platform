@@ -74,7 +74,7 @@ class MiniProgramHost extends StatefulWidget {
     required this.miniProgramId,
     this.routing,
     this.launchPolicy = const MiniProgramLaunchPolicy(),
-    required this.sdkVersion,
+    this.sdkVersion = MpRuntime.current,
     required this.source,
     required this.hostBridge,
     required this.capabilityRegistry,

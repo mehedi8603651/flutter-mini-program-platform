@@ -42,6 +42,17 @@ extension _ManifestHostValidation on ManifestLoader {
     required FeatureFlagEvaluator featureFlagEvaluator,
     required SdkLogger logger,
   }) {
+    final denied = compatibility.denied(manifest.id, manifest.version);
+    if (denied != null) throw MiniProgramLoadException(denied);
+    if (manifest.usesMpScreenFormat &&
+        !MpRuntime.schemas.contains(manifest.screenSchemaVersion)) {
+      throw const MiniProgramLoadException(
+        MiniProgramFailure(
+          errorCode: 'unsupported_schema',
+          message: 'Unsupported screen schema.',
+        ),
+      );
+    }
     final versionFailure = versionValidator.validate(
       manifest: manifest,
       sdkVersion: sdkVersion,
@@ -100,6 +111,7 @@ extension _ManifestHostValidation on ManifestLoader {
       );
       throw MiniProgramLoadException(
         MiniProgramFailure(
+          errorCode: 'feature_disabled',
           message:
               'Required feature flags are disabled: ${disabledFlags.join(', ')}.',
           fallback: manifest.fallback,

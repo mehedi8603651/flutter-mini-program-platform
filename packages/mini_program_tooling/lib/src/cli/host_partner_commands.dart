@@ -1,6 +1,7 @@
 import 'package:path/path.dart' as p;
 
 import 'support.dart';
+import '../compatibility_audit.dart';
 
 extension CliHostPartnerCommands on CliContext {
   StringSink get _stdout => stdoutSink;
@@ -48,6 +49,18 @@ extension CliHostPartnerCommands on CliContext {
     }
 
     switch (arguments.first) {
+      case 'compatibility':
+        if (arguments.length < 2 || arguments[1] != 'check') {
+          _stdout.writeln(
+            'Usage: miniprogram host compatibility check --runtime <version> --catalog <file>',
+          );
+          return arguments.contains('--help') ? 0 : 64;
+        }
+        return auditRuntime(
+          arguments.sublist(2),
+          _stdout,
+          cwd: workingDirectory,
+        );
       case 'run':
         return _runHostRun(arguments.sublist(1));
       case 'endpoint':

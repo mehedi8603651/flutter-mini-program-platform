@@ -56,7 +56,8 @@ Future<Map<String, dynamic>> validateMiniProgramBuildEntryScreen({
   return json;
 }
 
-Future<Map<String, int>?> validateMiniProgramBuildScreens({
+Future<(Map<String, int>?, Map<String, dynamic>)>
+validateMiniProgramBuildScreens({
   required MiniProgramBuildPaths paths,
   required String? sdkVersionRange,
   required String screensDirectoryPath,
@@ -87,8 +88,21 @@ Future<Map<String, int>?> validateMiniProgramBuildScreens({
       );
     }
   }
-  final report = await buildImages(paths, screens);
   try {
+    final declared = sdkVersionRange ?? '>=1.0.0';
+    for (final id in screens.keys.toList()) {
+      final screen = screens[id]!;
+      if (jsonEncode(screen).contains('"compatible"')) {
+        final resolved = MpRuntime.resolveAlternatives(screen, declared);
+        screens[id] = resolved;
+        await File(
+          p.join(screensDirectoryPath, '$id.json'),
+        ).writeAsString(jsonEncode(resolved));
+      }
+    }
+    final report = await buildImages(paths, screens);
+    final requirements = MpRuntime.inspect(screens.values);
+    final effective = requirements.effectiveRange(declared);
     if (report != null) {
       screens.forEach(
         (id, screen) => MpScreenLimits.validate(screen, screenId: id),
@@ -100,8 +114,8 @@ Future<Map<String, int>?> validateMiniProgramBuildScreens({
       screens: screens,
       sdkVersionRange: sdkVersionRange,
     );
+    return (report, {'sdkVersionRange': effective, ...requirements.toJson()});
   } on FormatException catch (e) {
     throw MiniProgramBuildException(e.message);
   }
-  return report;
 }

@@ -13,3 +13,6 @@ export 'src/features/skeleton/skeleton_nodes.dart';
 export 'src/program/mp_build_output.dart';
 export 'src/program/mp_program.dart';
 export 'src/program/mp_schema.dart';
+
+export 'package:mini_program_contracts/runtime_compatibility.dart'
+    show MpRuntime, MpRuntimeFeature;

@@ -2248,3 +2248,12 @@ See [Milestone 13](docs/milestone-13.md) for cache-first delivery. Both manifest
 See [Milestone 12](docs/milestone-12.md) for scalable projects, typed application state, lifecycle ownership, generators and diagnostics. Food Order uses mp/app/router.dart and mp/features. Keep authoring pure Dart and compile events to validated actions.
 
 See [Milestone 18](docs/milestone-18.md). Keep optional Pages bundles versioned alongside canonical artifacts. Pocket Store permits only public static UI. Keep speculative fetches bounded and use the SDK validation and cache scope for every screen. Persistent network image caching requires an explicit domain allowlist and host disk cache. Only public, fresh, headerless HTTPS images qualify.
+
+## Runtime compatibility maintenance
+
+Keep runtime identification in packages/mini_program_contracts/lib/runtime_compatibility.dart,
+independent of pub versions. Register wire feature floors there. Preserve
+schema 1 adaptations and strict validation. Verify changes with the runtime
+compatibility tests and the local catalog audit described in
+[docs/runtime-compatibility.md](docs/runtime-compatibility.md). Only a host
+policy can approve older releases, maintenance and revocations.

@@ -11,6 +11,7 @@ import 'network/mini_program_source_exception.dart';
 import 'observability/sdk_logger.dart';
 import 'rendering/mp_screen_renderer.dart' show MpScreenValidator;
 import 'version_validator.dart';
+import 'compatibility_policy.dart';
 
 part 'delivery_loading/manifest_cache.dart';
 part 'delivery_loading/models.dart';
@@ -20,16 +21,19 @@ part 'delivery_loading/screen_cache.dart';
 part 'delivery_loading/stale_cache.dart';
 part 'delivery_loading/validation.dart';
 part 'delivery_loading/cache_first.dart';
+part 'delivery_loading/selection.dart';
 
 /// Loads, validates, and resolves the entry screen for a mini-program.
 class ManifestLoader {
   final MiniProgramResources? resources;
   const ManifestLoader({
     this.resources,
+    this.compatibility = const MiniProgramCompatibilityPolicy(),
     this.versionValidator = const VersionValidator(),
   });
 
   final VersionValidator versionValidator;
+  final MiniProgramCompatibilityPolicy compatibility;
 
   Future<LoadedMiniProgram> load({
     required String miniProgramId,

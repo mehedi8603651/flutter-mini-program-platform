@@ -4,7 +4,10 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     with WidgetsBindingObserver {
   MiniProgramResources get _resources =>
       widget.launchPolicy.resources ?? MiniProgramResources.shared;
-  ManifestLoader get _manifestLoader => ManifestLoader(resources: _resources);
+  ManifestLoader get _manifestLoader => ManifestLoader(
+    resources: _resources,
+    compatibility: widget.launchPolicy.compatibility,
+  );
   final AssetResolver _assetResolver = AssetResolver();
   final MiniProgramBackendStore _backendStore = MiniProgramBackendStore();
   final MpStateManager _stateManager = MpStateManager();

@@ -917,3 +917,17 @@ Pure-Dart `MpNfc` actions read bounded standard NDEF Text and HTTPS URI records
 through an optional native Android adapter. Hosts accept access and limits per
 mini-program; task switches cancel reading while retaining UI state. Install with
 `miniprogram host capability init nfc --platform android`. See the [NFC guide](https://github.com/mehedi8603651/flutter-mini-program-platform/blob/main/docs/android_nfc_ndef.md).
+
+## Target older hosts
+
+```dart
+MpCompatible(
+  feature: MpRuntimeFeature.responsiveImage,
+  child: MpResponsiveImage.asset('images/hero.png', preferred: MpImageVariant.medium),
+  fallback: MpText('Today’s specials'),
+)
+```
+
+The CLI emits the fallback if the source manifest targets any runtime below
+2.1.0. A target starting at 2.1.0 emits the responsive image. Build and
+publish separate immutable versions for different targets.

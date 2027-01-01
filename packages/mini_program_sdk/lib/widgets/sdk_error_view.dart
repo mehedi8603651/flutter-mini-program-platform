@@ -1,19 +1,43 @@
 import 'package:flutter/material.dart';
-import 'package:mini_program_contracts/mini_program_contracts.dart';
-
+import '../compatibility_policy.dart';
 import '../mini_program_failure.dart';
 
-/// Default fallback error view when a mini-program cannot be loaded or rendered.
+/// Only the host supplies actions. Raw diagnostics and publisher text stay out of this view.
 class SdkErrorView extends StatelessWidget {
-  const SdkErrorView({super.key, required this.failure});
-
+  const SdkErrorView({
+    super.key,
+    required this.failure,
+    this.onRetry,
+    this.onUpdate,
+    this.onClose,
+  });
   final MiniProgramFailure failure;
-
+  final VoidCallback? onRetry, onUpdate, onClose;
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final diagnostics = _buildDiagnostics(failure.details);
-
+    final state = MiniProgramAvailability.fromFailure(failure);
+    final update = state == MiniProgramAvailability.updateRequired;
+    final retry =
+        state == MiniProgramAvailability.offline ||
+        state == MiniProgramAvailability.serviceUnavailable;
+    final navigator = Navigator.maybeOf(context);
+    final close =
+        onClose ??
+        (navigator != null && navigator.canPop()
+            ? () => navigator.maybePop()
+            : null);
+    final message = switch (state) {
+      MiniProgramAvailability.offline =>
+        'Check your internet connection and try again.',
+      MiniProgramAvailability.updateRequired =>
+        'Update the host app to open this mini app.',
+      MiniProgramAvailability.removed => 'This mini app has been removed.',
+      MiniProgramAvailability.capabilityMissing =>
+        'This app does not support a required feature.',
+      MiniProgramAvailability.maintenance =>
+        'This mini app is being maintained. Please try again later.',
+      _ => 'This mini app cannot open right now. Please try again later.',
+    };
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -22,151 +46,30 @@ class SdkErrorView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.error_outline,
-                size: 40,
-                color: theme.colorScheme.error,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                _titleForFailure(failure),
-                style: theme.textTheme.titleMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                failure.displayMessage,
-                style: theme.textTheme.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-              if (failure.errorCode != null) ...[
-                const SizedBox(height: 12),
-                Text(
-                  'Error code: ${failure.errorCode}',
-                  style: theme.textTheme.bodySmall,
+              Semantics(
+                header: true,
+                liveRegion: true,
+                child: Text(
+                  state.label,
+                  style: Theme.of(context).textTheme.titleMedium,
                   textAlign: TextAlign.center,
                 ),
-              ],
-              if (diagnostics.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                for (final line in diagnostics)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text(
-                      line,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-              ],
+              ),
+              const SizedBox(height: 8),
+              Text(message, textAlign: TextAlign.center),
+              if (retry && onRetry != null)
+                TextButton(onPressed: onRetry, child: const Text('Retry')),
+              if (update && onUpdate != null)
+                TextButton(
+                  onPressed: onUpdate,
+                  child: const Text('Update app'),
+                ),
+              if (close != null)
+                TextButton(onPressed: close, child: const Text('Back')),
             ],
           ),
         ),
       ),
     );
-  }
-
-  static String _titleForFailure(MiniProgramFailure failure) {
-    final errorCode = failure.errorCode;
-    final cacheExpired =
-        failure.details['manifestCacheExpired'] == true ||
-        failure.details['entryScreenCacheExpired'] == true;
-
-    switch (errorCode) {
-      case MiniProgramErrorCodes.backendUnreachable:
-      case MiniProgramErrorCodes.backendTimeout:
-        if (cacheExpired) {
-          return 'Offline copy unavailable';
-        }
-        return 'Backend unavailable';
-      case MiniProgramErrorCodes.secureApiSessionMissing:
-      case MiniProgramErrorCodes.secureApiSessionExpired:
-      case MiniProgramErrorCodes.secureApiUnauthorized:
-        return 'Sign-in required';
-      case MiniProgramErrorCodes.secureApiForbidden:
-      case MiniProgramErrorCodes.secureApiNotAllowlisted:
-        return 'Secure request blocked';
-      case MiniProgramErrorCodes.secureApiInvalidPayload:
-      case MiniProgramErrorCodes.secureApiValidationFailed:
-        return 'Secure request invalid';
-      case 'host_not_enabled':
-      case 'delivery_rule_disabled':
-      case 'manifest_context_required':
-        return 'Release unavailable';
-      case 'unsupported_sdk_version':
-      case 'incompatible_sdk_version':
-        return 'SDK update required';
-      case 'missing_capabilities':
-      case 'unsupported_capability':
-        return 'Host capability mismatch';
-      case 'artifact_not_found':
-        return 'Release artifact missing';
-      default:
-        return 'Mini-program unavailable';
-    }
-  }
-
-  static List<String> _buildDiagnostics(Map<String, dynamic> details) {
-    final diagnostics = <String>[];
-
-    final requestedPinnedVersion = details['requestedPinnedVersion'];
-    if (requestedPinnedVersion is String && requestedPinnedVersion.isNotEmpty) {
-      diagnostics.add('Pinned version: $requestedPinnedVersion');
-    }
-
-    final resolvedVersion = details['resolvedVersion'];
-    if (resolvedVersion is String && resolvedVersion.isNotEmpty) {
-      diagnostics.add('Resolved version: $resolvedVersion');
-    }
-
-    final matchedRuleId = details['matchedRuleId'];
-    if (matchedRuleId is String && matchedRuleId.isNotEmpty) {
-      diagnostics.add('Matched rule: $matchedRuleId');
-    }
-
-    final decisionReason = details['decisionReason'];
-    if (decisionReason is String && decisionReason.isNotEmpty) {
-      diagnostics.add('Decision reason: $decisionReason');
-    }
-
-    if (details['manifestCacheExpired'] == true ||
-        details['entryScreenCacheExpired'] == true) {
-      diagnostics.add(
-        'Cached offline copy is older than the allowed stale window.',
-      );
-    }
-
-    final missingCapabilities = details['missingCapabilities'];
-    if (missingCapabilities is Iterable) {
-      final values = missingCapabilities
-          .map((value) => value.toString())
-          .where((value) => value.isNotEmpty)
-          .toList();
-      if (values.isNotEmpty) {
-        diagnostics.add('Missing capabilities: ${values.join(', ')}');
-      }
-    }
-
-    final deliveryContext = details['deliveryContext'];
-    if (deliveryContext is Map) {
-      final hostApp = deliveryContext['hostApp'];
-      if (hostApp is String && hostApp.isNotEmpty) {
-        diagnostics.add('Host app: $hostApp');
-      }
-    } else {
-      final hostApp = details['hostApp'];
-      if (hostApp is String && hostApp.isNotEmpty) {
-        diagnostics.add('Host app: $hostApp');
-      }
-    }
-
-    final traceId = details['traceId'] ?? details['backendTraceId'];
-    if (traceId is String && traceId.isNotEmpty) {
-      diagnostics.add('Trace ID: $traceId');
-    }
-
-    return diagnostics;
   }
 }

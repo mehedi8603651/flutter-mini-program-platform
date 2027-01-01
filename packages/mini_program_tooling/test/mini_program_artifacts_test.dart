@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:mini_program_tooling/mini_program_tooling.dart';
+import 'package:mini_program_tooling/src/compatibility_audit.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
@@ -27,6 +28,13 @@ void main() {
     test(
       'automatic variants reach the manifest and reuse encoded bytes',
       () async {
+        final metadata = File(p.join(miniProgramRoot, 'manifest.json'));
+        await metadata.writeAsString(
+          (await metadata.readAsString()).replaceFirst(
+            '>=1.0.0 <2.0.0',
+            '>=2.0.0 <3.0.0',
+          ),
+        );
         final script = File(p.join(miniProgramRoot, 'tool', 'build_mp.dart'));
         await script.writeAsString(
           (await script.readAsString()).replaceFirst(
@@ -58,6 +66,12 @@ void main() {
         );
         final first = await build();
         final root = first.versionArtifactsPath;
+        expect(
+          jsonDecode(
+            await File(p.join(root, 'manifest.json')).readAsString(),
+          )['sdkVersionRange'],
+          '>=2.1.0 <3.0.0',
+        );
         final props = jsonDecode(
           await File(
             p.join(root, 'screens', 'calculator_home.json'),
@@ -112,6 +126,27 @@ for label, size in [('thumb',(20,10)),('full',(60,30))]:
         ),
       );
 
+      final report = StringBuffer();
+      expect(
+        await auditRuntime([
+          '--runtime',
+          '1.1.0',
+          '--catalog',
+          result.catalogPath,
+          '--json',
+        ], report),
+        0,
+      );
+      expect(jsonDecode(report.toString())['apps'][0]['status'], 'legacy');
+      expect(
+        await auditRuntime([
+          '--runtime',
+          '3.0.0',
+          '--catalog',
+          result.catalogPath,
+        ], StringBuffer()),
+        1,
+      );
       expect(result.created, isTrue);
       expect(result.latestUpdated, isTrue);
       expect(

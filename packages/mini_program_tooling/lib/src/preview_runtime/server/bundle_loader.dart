@@ -25,6 +25,7 @@ Future<MiniProgramPreviewBundle> loadMiniProgramPreviewBundle(
     manifestFile,
     label: 'preview manifest',
   );
+  manifestJson.addAll(buildResult.runtimeOverrides);
   final title = _resolveTitle(
     manifestJson: manifestJson,
     miniProgramId: buildResult.miniProgramId,

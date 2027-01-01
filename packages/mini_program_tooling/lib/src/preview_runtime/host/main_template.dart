@@ -92,7 +92,7 @@ class _PreviewHostAppState extends State<PreviewHostApp> {
         ? _status.title!
         : _configuredTitle;
     final runtime = MiniProgramRuntime(
-      sdkVersion: '2.0.0',
+      sdkVersion: MpRuntime.current,
       source: _source,
       hostBridge: _hostBridge,
       authController: _auth,

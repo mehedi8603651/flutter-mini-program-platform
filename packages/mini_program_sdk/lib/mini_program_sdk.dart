@@ -23,6 +23,7 @@ export 'location/mini_program_location.dart';
 export 'media/mini_program_media.dart';
 export 'media_playback/mini_program_media_playback.dart';
 export 'manifest_loader.dart';
+export 'compatibility_policy.dart';
 export 'mini_program_config.dart';
 export 'mini_program_controller.dart';
 export 'mini_program_discovery.dart';
@@ -69,3 +70,6 @@ export 'maps/mini_program_maps.dart';
 export 'bluetooth/mini_program_bluetooth.dart';
 export 'nfc/mini_program_nfc.dart';
 export 'interaction/mini_program_interaction.dart';
+
+export 'package:mini_program_contracts/runtime_compatibility.dart'
+    show MpRuntime, MpRuntimeFeature;

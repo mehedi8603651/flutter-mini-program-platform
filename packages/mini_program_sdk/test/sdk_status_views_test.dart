@@ -33,12 +33,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.ensureVisible(find.text('Error code: artifact_not_found'));
+    await tester.ensureVisible(find.text('Temporarily unavailable'));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Error code: artifact_not_found').hitTestable(),
-      findsOneWidget,
-    );
+    expect(find.text('Temporarily unavailable').hitTestable(), findsOneWidget);
   });
 }
 

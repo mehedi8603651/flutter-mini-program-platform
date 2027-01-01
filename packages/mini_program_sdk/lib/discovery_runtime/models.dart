@@ -32,6 +32,7 @@ class MiniProgramDiscoveryState {
     required this.status,
     this.manifest,
     this.message,
+    this.availability,
     this.errorCode,
     this.manifestCachedAt,
     this.entryScreenCachedAt,
@@ -42,6 +43,7 @@ class MiniProgramDiscoveryState {
   final MiniProgramDiscoveryStatus status;
   final MiniProgramManifest? manifest;
   final String? message;
+  final MiniProgramAvailability? availability;
   final String? errorCode;
   final DateTime? manifestCachedAt;
   final DateTime? entryScreenCachedAt;
@@ -53,7 +55,8 @@ class MiniProgramDiscoveryState {
     MiniProgramDiscoveryStatus.live => 'Live',
     MiniProgramDiscoveryStatus.cached => 'Cached',
     MiniProgramDiscoveryStatus.staleButAllowed => 'Offline',
-    MiniProgramDiscoveryStatus.unavailable => 'Unavailable',
+    MiniProgramDiscoveryStatus.unavailable =>
+      availability?.label ?? 'Unavailable',
   };
 
   String get displayMessage =>

@@ -49,8 +49,9 @@ Future<MiniProgramBuildResult> buildMiniProgramDevelopmentOutput(
   }
   final manifest = specification.manifest;
   Map<String, int>? imageReport;
+  Map<String, dynamic>? compatibility;
   if (manifest.screenFormat == 'mp') {
-    imageReport = await validateMiniProgramBuildScreens(
+    (imageReport, compatibility) = await validateMiniProgramBuildScreens(
       paths: paths,
       sdkVersionRange: manifest.sdkVersionRange,
       screensDirectoryPath: paths.screensDirectoryPath,
@@ -81,6 +82,7 @@ Future<MiniProgramBuildResult> buildMiniProgramDevelopmentOutput(
     invocation: <String>[command.executable, ...command.arguments],
     pubGetRan: !specification.skipPubGet,
     imageReport: imageReport,
+    compatibility: compatibility,
   );
 }
 

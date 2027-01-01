@@ -35,6 +35,7 @@ void main() {
       'pipeline.dart',
       'publisher_backend.dart',
       'screen_cache.dart',
+      'selection.dart',
       'stale_cache.dart',
       'validation.dart',
     });

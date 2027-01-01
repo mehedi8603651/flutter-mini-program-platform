@@ -13,6 +13,12 @@ abstract interface class MiniProgramSource {
   });
 }
 
+/// Optional bounded access to immutable releases under the same app endpoint.
+abstract interface class MiniProgramReleaseSource {
+  Future<List<String>> loadReleaseVersions(String appId, String latest);
+  Future<MiniProgramManifest> loadReleaseManifest(String appId, String version);
+}
+
 /// Optional source capability for immutable JSON files under artifact assets.
 abstract interface class MiniProgramJsonAssetSource {
   Future<List<int>> loadJsonAsset({

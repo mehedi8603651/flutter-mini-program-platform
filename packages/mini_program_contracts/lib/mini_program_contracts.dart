@@ -66,3 +66,5 @@ export 'mini_program_maps.dart';
 
 // Canonical civil date, clock time, and inclusive date-range values.
 export 'mini_program_date_time.dart';
+
+export 'runtime_compatibility.dart';

@@ -94,7 +94,8 @@ void main() {
     }
 
     await open();
-    expect(find.text('Missing capabilities: render.latex'), findsOneWidget);
+    expect(find.text('Feature unavailable'), findsOneWidget);
+    expect(find.textContaining('Missing capabilities:'), findsNothing);
     await open(
       renderer:
           (

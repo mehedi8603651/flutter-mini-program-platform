@@ -16,10 +16,10 @@ void validateScreenBundle({
       ? null
       : VersionConstraint.parse(sdkVersionRange);
   if (supported == null ||
-      !supported.allows(Version(2, 0, 0)) ||
+      supported.isEmpty ||
       supported.allowsAny(VersionRange(max: Version(2, 0, 0)))) {
     throw FormatException(
-      'Screen $entry uses schema 2. Expected a 2.0.0 runtime range, got $sdkVersionRange.',
+      'Screen $entry uses schema 2. Expected a runtime range starting at 2.0.0 or later, got $sdkVersionRange.',
     );
   }
   final initial = screens[entry];

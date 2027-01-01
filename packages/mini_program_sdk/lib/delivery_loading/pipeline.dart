@@ -14,6 +14,8 @@ extension _ManifestLoadingPipeline on ManifestLoader {
     required FeatureFlagEvaluator featureFlagEvaluator,
     required SdkLogger logger,
   }) async {
+    final denied = compatibility.denied(miniProgramId);
+    if (denied != null) throw MiniProgramLoadException(denied);
     final owners = _latestLoads[manifestCache] ??= {};
     final token = Object();
     owners[miniProgramId] = token;
@@ -40,7 +42,17 @@ extension _ManifestLoadingPipeline on ManifestLoader {
         featureFlagEvaluator: featureFlagEvaluator,
         logger: logger,
       );
-      validateHost();
+      manifest = await selectRelease(
+        latest: manifest,
+        miniProgramId: miniProgramId,
+        source: source,
+        sdkVersion: sdkVersion,
+        capabilityRegistry: capabilityRegistry,
+        featureFlagEvaluator: featureFlagEvaluator,
+        logger: logger,
+        allowFallback: !manifestResult.usedStaleCache,
+      );
+      final selectedOlder = manifest.version != manifestResult.manifest.version;
       late final _ScreenLoadResult screenResult;
       var staleManifest = manifestResult.usedStaleCache;
       try {
@@ -54,7 +66,8 @@ extension _ManifestLoadingPipeline on ManifestLoader {
         );
       } on MiniProgramLoadException catch (error) {
         final cause = error.failure.cause;
-        if (staleManifest ||
+        if (selectedOlder ||
+            staleManifest ||
             !manifest.allowsManifestStaleCache ||
             !manifest.allowsEntryScreenStaleCache ||
             cause is! MiniProgramSourceException ||
@@ -130,7 +143,10 @@ extension _ManifestLoadingPipeline on ManifestLoader {
             screenCache: screenCache,
           );
         }
-        if (current() && !staleManifest && manifest.allowsManifestStaleCache) {
+        if (current() &&
+            !selectedOlder &&
+            !staleManifest &&
+            manifest.allowsManifestStaleCache) {
           await manifestCache.write(
             CachedManifestEntry(
               deliveryScope: deliveryScopeOf(source, miniProgramId),
@@ -167,6 +183,8 @@ extension _ManifestLoadingPipeline on ManifestLoader {
     required SdkLogger logger,
   }) async {
     _checkIdentity(miniProgramId, manifest);
+    final denied = compatibility.denied(miniProgramId, manifest.version);
+    if (denied != null) throw MiniProgramLoadException(denied);
     final screenResult = await _loadScreenWithCache(
       miniProgramId: miniProgramId,
       manifest: manifest,

@@ -1,3 +1,4 @@
+import 'package:mini_program_contracts/runtime_compatibility.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -34,7 +35,7 @@ import 'rendering/mini_program_screen_renderer.dart';
 @immutable
 class MiniProgramRuntime {
   const MiniProgramRuntime({
-    required this.sdkVersion,
+    this.sdkVersion = MpRuntime.current,
     required this.source,
     required this.hostBridge,
     required this.capabilityRegistry,

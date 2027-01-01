@@ -8,6 +8,7 @@ typedef ManifestRequestQueryParametersBuilder =
 class HttpMiniProgramSource
     implements
         DisposableMiniProgramSource,
+        MiniProgramReleaseSource,
         MiniProgramDeliveryScope,
         MiniProgramJsonAssetSource,
         MiniProgramMediaAssetSource,
@@ -109,6 +110,37 @@ class HttpMiniProgramSource
     if (_ownsClient) {
       _client.close();
     }
+  }
+
+  @override
+  Future<List<String>> loadReleaseVersions(String appId, String latest) async {
+    final json = await _loadJsonObject(
+      _resolve('artifacts/$appId/catalog.json'),
+      resourceLabel: 'release catalog',
+    );
+    if (json['appId'] != appId ||
+        json['latestVersion'] != latest ||
+        json['schemaVersion'] != 1) {
+      throw const FormatException('Mismatched release catalog.');
+    }
+    return MpRuntime.olderVersions(json['versions'], latest);
+  }
+
+  @override
+  Future<MiniProgramManifest> loadReleaseManifest(
+    String appId,
+    String version,
+  ) async {
+    if (!RegExp(
+      r'^[0-9]+\.[0-9]+\.[0-9]+(?:\+[a-zA-Z0-9.-]+)?$',
+    ).hasMatch(version)) {
+      throw const FormatException('Invalid release.');
+    }
+    final json = await _loadJsonObject(
+      _resolve('artifacts/$appId/$version/manifest.json'),
+      resourceLabel: 'manifest',
+    );
+    return MiniProgramManifest.fromJson(json);
   }
 
   @override

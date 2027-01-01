@@ -234,7 +234,7 @@ class _ProgramViewState extends State<ProgramView> {
         child: MiniProgramHost(
           key: ValueKey(epoch),
           miniProgramId: widget.item.id,
-          sdkVersion: '2.0.0',
+          sdkVersion: MpRuntime.current,
           source: source,
           hostBridge: const AppHostBridge(),
           capabilityRegistry: CapabilityRegistry([

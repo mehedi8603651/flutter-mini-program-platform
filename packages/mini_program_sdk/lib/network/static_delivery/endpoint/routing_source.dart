@@ -4,6 +4,7 @@ part of '../../mini_program_endpoint.dart';
 class EndpointRoutingMiniProgramSource
     implements
         DisposableMiniProgramSource,
+        MiniProgramReleaseSource,
         MiniProgramCachePolicyProvider,
         MiniProgramDeliveryScope,
         MiniProgramLiveStatePolicyProvider,
@@ -60,6 +61,25 @@ class EndpointRoutingMiniProgramSource
 
   @override
   MiniProgramDeliveryContext get deliveryContext => _deliveryContext;
+
+  @override
+  Future<List<String>> loadReleaseVersions(String appId, String latest) async {
+    final delegate = _sourceFor(appId);
+    if (delegate is! MiniProgramReleaseSource) return const [];
+    return (delegate as MiniProgramReleaseSource).loadReleaseVersions(
+      appId,
+      latest,
+    );
+  }
+
+  @override
+  Future<MiniProgramManifest> loadReleaseManifest(
+    String appId,
+    String version,
+  ) => (_sourceFor(appId) as MiniProgramReleaseSource).loadReleaseManifest(
+    appId,
+    version,
+  );
 
   @override
   Future<MiniProgramManifest> loadManifest(String miniProgramId) {

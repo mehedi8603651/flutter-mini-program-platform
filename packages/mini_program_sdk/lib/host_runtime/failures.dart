@@ -69,6 +69,19 @@ extension _MiniProgramHostFailures on _MiniProgramHostState {
 
   Widget _buildError(BuildContext context, MiniProgramFailure failure) {
     return widget.errorBuilder?.call(context, failure) ??
-        SdkErrorView(failure: failure);
+        SdkErrorView(
+          failure: failure,
+          onRetry: () => _updateState(_restartLoad),
+          onUpdate: widget.launchPolicy.compatibility.onUpdate == null
+              ? null
+              : () => widget.launchPolicy.compatibility.onUpdate!(
+                  widget.miniProgramId,
+                ),
+          onClose: widget.launchPolicy.compatibility.onClose == null
+              ? null
+              : () => widget.launchPolicy.compatibility.onClose!(
+                  widget.miniProgramId,
+                ),
+        );
   }
 }

@@ -946,3 +946,11 @@ fail before any write. Currently requires Android/Kotlin separate tasks and one
 MaterialApp or MaterialApp.router root under lib/. See the
 [setup guide](https://github.com/mehedi8603651/flutter-mini-program-platform/blob/main/docs/host_ai_assistant_setup.md)
 for server JSON, custom models, host actions and supported integration layouts.
+
+## Host compatibility audit
+
+Run `miniprogram host compatibility check --runtime 2.1.0 --catalog catalog.json --capability render.latex`
+before rollout. Add `--json` for CI. A blocked app returns exit code 1. Only
+host-approved older releases qualify via `--approve appId@version`.
+The CLI computes feature floors across all screens and narrows the artifact
+runtime range while preserving publisher upper bounds.

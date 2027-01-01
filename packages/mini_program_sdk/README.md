@@ -385,3 +385,12 @@ the host's Flutter accessibility settings for reduced motion.
 ### Artifact asset metadata
 
 Static artifact hosts may use `asset-manifest.json` to select a responsive image variant before requesting `assets/<path>`. Hosts that own the transport can verify the selected record's SHA-256 after download. The SDK file-backed asset resolver stores explicitly extensioned downloaded images under their content hash, while remaining compatible with older source-keyed entries.
+
+## Runtime upgrades
+
+The default host runtime is `MpRuntime.current`. Use
+`MiniProgramLaunchPolicy(compatibility: MiniProgramCompatibilityPolicy(...))`
+for host maintenance, revocations, approved rollback versions, update and close
+actions. Pass the same policy, runtime and capabilities to discovery. See the
+[runtime compatibility guide](https://github.com/mehedi8603651/flutter-mini-program-platform/blob/main/docs/runtime-compatibility.md)
+for rollout checks and the supported schema 1 aliases.

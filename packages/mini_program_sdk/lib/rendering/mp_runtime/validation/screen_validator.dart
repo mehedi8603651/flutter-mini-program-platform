@@ -29,7 +29,17 @@ class MpScreenRenderer extends MiniProgramScreenRenderer {
 /// Validates Mp screen documents against the SDK-supported schema.
 class MpScreenValidator {
   /// Creates an Mp validator.
-  const MpScreenValidator();
+  const MpScreenValidator() : _legacy = false;
+  const MpScreenValidator._legacy() : _legacy = true;
+  final bool _legacy;
+  Map<String, dynamic> _adapt(Map<String, dynamic> input, String path) {
+    if (!_legacy) return input;
+    try {
+      return MpRuntime.adaptLegacy(input);
+    } on FormatException catch (e) {
+      _fail(e.message, path: path);
+    }
+  }
 
   /// Maximum encoded screen payload accepted by the SDK.
   static const int maxPayloadBytes = MpScreenLimits.maxPayloadBytes;
@@ -306,12 +316,13 @@ class MpScreenValidator {
     }
 
     final state = _MpValidationState();
-    final root = _parseNode(
-      Map<String, dynamic>.from(rawRoot),
-      path: r'$.root',
-      depth: 1,
-      state: state,
-    );
+    final root = (schemaVersion == 1 ? const MpScreenValidator._legacy() : this)
+        ._parseNode(
+          Map<String, dynamic>.from(rawRoot),
+          path: r'$.root',
+          depth: 1,
+          state: state,
+        );
     return _MpScreen(screenId: screenId, root: root);
   }
 
@@ -329,6 +340,7 @@ class MpScreenValidator {
         details: <String, dynamic>{'maxDepth': maxDepth},
       );
     }
+    json = _adapt(json, path);
     state.nodeCount += 1;
     if (state.nodeCount > maxNodes) {
       _fail(
@@ -848,7 +860,7 @@ class MpScreenValidator {
     if (value is! Map) {
       _fail('Mp action must be an object.', path: path);
     }
-    final json = Map<String, dynamic>.from(value);
+    final json = _adapt(Map<String, dynamic>.from(value), path);
     _validateObjectKeys(json, const <String>{'type', 'props'}, path: path);
     final type = _requiredStableString(json, 'type', path: path);
     final props = _optionalMap(json['props'], path: '$path.props');

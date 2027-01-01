@@ -9,6 +9,7 @@ import 'features/collections/collection_nodes.dart';
 import 'features/collections/scroll_section_nodes.dart';
 
 import 'features/content/display_nodes.dart';
+import 'package:mini_program_contracts/runtime_compatibility.dart';
 import 'features/content/image_models.dart';
 import 'features/content/image_nodes.dart';
 import 'features/content/text_nodes.dart';
@@ -1665,6 +1666,19 @@ final class MpEmptyState extends MpNode {
              'actionChild': actionChild?.toNode(MpContext.current),
            },
          ),
+       );
+}
+
+/// Build-time choice for hosts with older runtime targets.
+final class MpCompatible extends MpNode {
+  MpCompatible({
+    required MpRuntimeFeature feature,
+    required MpWidget child,
+    required MpWidget fallback,
+  }) : super(
+         'compatible',
+         props: {'feature': feature.id},
+         children: [MpContext.resolve(child), MpContext.resolve(fallback)],
        );
 }
 

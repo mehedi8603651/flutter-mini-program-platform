@@ -245,6 +245,9 @@ class _MiniProgramListPageState extends State<MiniProgramListPage> {
         () => _discoveryResolver.resolve(
           miniProgramId: program.id,
           source: widget.config.source,
+          sdkVersion: widget.config.sdkVersion,
+          capabilityRegistry: widget.config.capabilityRegistry,
+          featureFlagEvaluator: widget.config.featureFlagEvaluator,
           manifestCache: widget.cacheBundle.manifestCache,
           screenCache: widget.cacheBundle.screenCache,
           sourceKind: widget.discoverySourceKind,

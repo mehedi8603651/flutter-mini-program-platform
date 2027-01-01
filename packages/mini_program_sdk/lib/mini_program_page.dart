@@ -6,7 +6,6 @@ import 'mini_program_launch_policy.dart';
 import 'mini_program_host.dart';
 import 'mini_program_runtime.dart';
 import 'mini_program_visibility.dart';
-import 'widgets/sdk_error_view.dart';
 import 'widgets/sdk_loading_view.dart';
 
 /// High-level embedded page wrapper for existing Flutter apps.
@@ -83,9 +82,6 @@ class MiniProgramPage extends StatelessWidget {
             title: 'Loading $resolvedTitle',
             message: 'Fetching the latest mini-program release.',
           );
-        },
-        errorBuilder: (context, failure) {
-          return SdkErrorView(failure: failure);
         },
       ),
     );

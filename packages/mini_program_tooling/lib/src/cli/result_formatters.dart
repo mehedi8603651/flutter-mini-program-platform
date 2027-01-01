@@ -118,6 +118,9 @@ extension CliResultFormatters on CliContext {
     return lines.join('\n');
   }
 
+  String _runtimeSummary(Map<String, dynamic> report) =>
+      "Runtime: ${report['sdkVersionRange']} (detected minimum ${report['minimumRuntime']}, features ${report['features']})";
+
   String _imageSummary(Map<String, int> report) =>
       'Images: ${report['originals']} originals (${report['originalBytes']} bytes), '
       '${report['variants']} variants (${report['variantBytes']} bytes), '
@@ -133,6 +136,7 @@ extension CliResultFormatters on CliContext {
       'Output directory: ${result.outputDirectoryPath}',
       'Entry screen JSON: ${result.entryScreenJsonPath}',
       'Ran pub get: ${result.pubGetRan}',
+      if (result.compatibility case final runtime?) _runtimeSummary(runtime),
       if (result.imageReport case final report?) _imageSummary(report),
     ];
     return lines.join('\n');
@@ -152,6 +156,8 @@ extension CliResultFormatters on CliContext {
       'Latest updated: ${result.latestUpdated}',
       'Files: ${result.fileCount}',
       'Bytes: ${result.totalBytes}',
+      if (result.buildResult.compatibility case final runtime?)
+        _runtimeSummary(runtime),
       if (result.buildResult.imageReport case final report?)
         _imageSummary(report),
     ].join('\n');

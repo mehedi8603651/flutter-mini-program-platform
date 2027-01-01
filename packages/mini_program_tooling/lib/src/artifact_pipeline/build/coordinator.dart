@@ -85,6 +85,7 @@ Future<MiniProgramArtifactBuildResult> buildPortableMiniProgramArtifact(
 
     final generatedManifest = <String, Object?>{
       ...sourceManifest,
+      ...buildResult.runtimeOverrides,
       'artifactLayoutVersion': artifactLayoutVersion,
     };
     await writeCanonicalArtifactJson(

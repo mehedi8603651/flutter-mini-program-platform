@@ -10,11 +10,54 @@ class MiniProgramDiscoveryResolver {
   Future<MiniProgramDiscoveryState> resolve({
     required String miniProgramId,
     required MiniProgramSource source,
+    String? sdkVersion,
+    CapabilityRegistry? capabilityRegistry,
+    FeatureFlagEvaluator featureFlagEvaluator =
+        const AllowAllFeatureFlagEvaluator(),
+    MiniProgramCompatibilityPolicy compatibility =
+        const MiniProgramCompatibilityPolicy(),
     required ManifestCache manifestCache,
     required ScreenCache screenCache,
     required MiniProgramDiscoverySourceKind sourceKind,
   }) async {
-    final stored = await manifestCache.read(miniProgramId);
+    MiniProgramDiscoveryState blocked(MiniProgramFailure failure) {
+      final availability = MiniProgramAvailability.fromFailure(failure);
+      return MiniProgramDiscoveryState(
+        miniProgramId: miniProgramId,
+        status: MiniProgramDiscoveryStatus.unavailable,
+        availability: availability,
+        errorCode: failure.errorCode,
+        message: availability.label,
+      );
+    }
+
+    final denied = compatibility.denied(miniProgramId);
+    if (denied != null) return blocked(denied);
+    Future<MiniProgramManifest> check(
+      MiniProgramManifest m, {
+      bool offline = false,
+    }) async {
+      final rejection = compatibility.denied(miniProgramId, m.version);
+      if (rejection != null) throw MiniProgramLoadException(rejection);
+      if (sdkVersion == null && capabilityRegistry == null) return m;
+      return ManifestLoader(compatibility: compatibility).selectRelease(
+        latest: m,
+        miniProgramId: miniProgramId,
+        source: source,
+        sdkVersion: sdkVersion ?? MpRuntime.current,
+        capabilityRegistry: capabilityRegistry ?? CapabilityRegistry(const []),
+        featureFlagEvaluator: featureFlagEvaluator,
+        logger: const DebugPrintSdkLogger(),
+        allowFallback: !offline,
+      );
+    }
+
+    CachedManifestEntry? stored;
+    try {
+      stored = await manifestCache.read(miniProgramId);
+    } catch (_) {
+      /* A cache miss can use the live source. */
+    }
     final cachedManifest =
         stored != null &&
             stored.deliveryScope == deliveryScopeOf(source, miniProgramId)
@@ -28,8 +71,9 @@ class MiniProgramDiscoveryResolver {
       message: 'Manifest app ID does not match the requested mini-program.',
     );
     try {
-      final manifest = await source.loadManifest(miniProgramId);
-      if (manifest.id != miniProgramId) return mismatch();
+      final latest = await source.loadManifest(miniProgramId);
+      if (latest.id != miniProgramId) return mismatch();
+      final manifest = await check(latest);
       if (sourceKind == MiniProgramDiscoverySourceKind.remote) {
         await _updateManifestCache(
           miniProgramId: miniProgramId,
@@ -48,6 +92,8 @@ class MiniProgramDiscoveryResolver {
         },
         manifest: manifest,
       );
+    } on MiniProgramLoadException catch (e) {
+      return blocked(e.failure);
     } catch (error) {
       if (cachedManifest != null &&
           (cachedManifest.miniProgramId != miniProgramId ||
@@ -65,6 +111,11 @@ class MiniProgramDiscoveryResolver {
         screenCache: screenCache,
       );
       if (offlineState != null) {
+        try {
+          await check(offlineState.manifest!, offline: true);
+        } on MiniProgramLoadException catch (e) {
+          return blocked(e.failure);
+        }
         return offlineState;
       }
 

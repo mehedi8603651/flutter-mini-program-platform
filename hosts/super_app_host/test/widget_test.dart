@@ -195,18 +195,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await _pumpUntilFound(tester, find.text('Host capability mismatch'));
-
-    expect(find.text('Host capability mismatch'), findsOneWidget);
+    await _pumpUntilFound(tester, find.text('Feature unavailable'));
+    expect(find.text('Feature unavailable'), findsOneWidget);
+    expect(find.textContaining('Error code:'), findsNothing);
     expect(
-      find.text(
-        'Mp Profile Center is temporarily unavailable in this host app.',
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Error code: ${MiniProgramErrorCodes.unsupportedCapability}'),
-      findsOneWidget,
+      find.textContaining('Mp Profile Center is temporarily unavailable'),
+      findsNothing,
     );
   });
 

@@ -38,6 +38,7 @@ class MiniProgramBuildResult {
     required this.invocation,
     required this.pubGetRan,
     this.imageReport,
+    this.compatibility,
   });
 
   final String? repoRootPath;
@@ -52,6 +53,17 @@ class MiniProgramBuildResult {
   final List<String> invocation;
   final bool pubGetRan;
   final Map<String, int>? imageReport;
+  final Map<String, dynamic>? compatibility;
+  Map<String, dynamic> get runtimeOverrides => {
+    if (compatibility != null)
+      'sdkVersionRange': compatibility!['sdkVersionRange'],
+    if (compatibility != null &&
+        (compatibility!['features'] as List).isNotEmpty)
+      'runtimeCompatibility': {
+        'minimumRuntime': compatibility!['minimumRuntime'],
+        'features': compatibility!['features'],
+      },
+  };
 
   String get assetRoot => imageReport == null
       ? '$miniProgramRootPath/assets'
@@ -70,6 +82,7 @@ class MiniProgramBuildResult {
     'invocation': invocation,
     'pubGetRan': pubGetRan,
     if (imageReport != null) 'imageReport': imageReport,
+    if (compatibility != null) 'compatibility': compatibility,
   };
 }
 
