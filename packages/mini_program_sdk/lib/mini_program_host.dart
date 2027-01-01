@@ -28,6 +28,7 @@ import 'location/mini_program_location.dart';
 import 'media/mini_program_media.dart';
 import 'media_playback/mini_program_media_playback.dart';
 import 'manifest_loader.dart';
+import 'native_capability_coordinator.dart';
 import 'mini_program_failure.dart';
 import 'mini_program_visibility.dart';
 import 'interaction/mini_program_interaction.dart';

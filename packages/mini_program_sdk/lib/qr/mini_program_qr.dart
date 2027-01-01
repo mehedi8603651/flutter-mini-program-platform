@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart';
+import '../native_capability_coordinator.dart';
 
 /// Host authority for one-time QR scanning.
 @immutable
@@ -67,10 +68,12 @@ class MiniProgramQrException implements Exception {
 
 /// Owns one active scanner request and enforces app-scoped cancellation.
 class MiniProgramQrManager {
-  MiniProgramQrManager(this.provider);
+  MiniProgramQrManager(this.provider, {this.coordinator});
 
   final MiniProgramQrScannerProvider provider;
+  final MiniProgramNativeCapabilityCoordinator? coordinator;
   final Map<String, String> _activeByApp = <String, String>{};
+  final Set<String> _cancelledScanIds = <String>{};
   int _sequence = 0;
   bool _disposed = false;
 
@@ -88,6 +91,16 @@ class MiniProgramQrManager {
     }
     _sequence++;
     final scanId = 'qr_${DateTime.now().microsecondsSinceEpoch}_$_sequence';
+    if (coordinator != null &&
+        !coordinator!.acquire(
+          MiniProgramNativeResource.camera,
+          miniProgramId,
+        )) {
+      throw const MiniProgramQrException(
+        errorCode: MiniProgramErrorCodes.qrCameraInUse,
+        message: 'The camera is in use by another host capability.',
+      );
+    }
     _activeByApp[miniProgramId] = scanId;
     try {
       final result = await provider
@@ -109,6 +122,12 @@ class MiniProgramQrManager {
               );
             },
           );
+      if (_disposed || _cancelledScanIds.remove(scanId)) {
+        throw const MiniProgramQrException(
+          errorCode: MiniProgramErrorCodes.qrScanCancelled,
+          message: 'QR scanning was cancelled.',
+        );
+      }
       result.validate();
       return result;
     } on FormatException catch (error) {
@@ -120,23 +139,30 @@ class MiniProgramQrManager {
       if (_activeByApp[miniProgramId] == scanId) {
         _activeByApp.remove(miniProgramId);
       }
+      coordinator?.release(MiniProgramNativeResource.camera, miniProgramId);
     }
   }
 
   Future<void> releaseFor(String miniProgramId) async {
     final scanId = _activeByApp.remove(miniProgramId);
     if (scanId != null) {
+      _cancelledScanIds.add(scanId);
       await _cancelBestEffort(scanId);
     }
   }
 
   Future<void> dispose() async {
     if (_disposed) return;
-    final scanIds = _activeByApp.values.toList(growable: false);
+    final activeEntries = _activeByApp.entries.toList(growable: false);
+    final scanIds = activeEntries
+        .map((entry) => entry.value)
+        .toList(growable: false);
     _activeByApp.clear();
+    _cancelledScanIds.addAll(scanIds);
     for (final scanId in scanIds) {
       await _cancelBestEffort(scanId);
     }
+    _cancelledScanIds.clear();
     _disposed = true;
   }
 

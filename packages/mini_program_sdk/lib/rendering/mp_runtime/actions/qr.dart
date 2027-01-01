@@ -17,6 +17,15 @@ abstract final class _MpQrActionHandler {
     }
     final statusState = _optionalStringProp(props, 'statusState');
     if (statusState != null) state.set(statusState, 'loading');
+    if (!scope.isForeground) {
+      return _failure(
+        state: state,
+        props: props,
+        requestId: requestId,
+        code: MiniProgramErrorCodes.qrUnavailable,
+        message: 'QR scanning requires a foreground mini-program.',
+      );
+    }
     if (!userGesture) {
       return _failure(
         state: state,

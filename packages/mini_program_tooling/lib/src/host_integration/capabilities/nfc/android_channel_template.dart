@@ -246,7 +246,9 @@ internal class MiniProgramNfcChannel : FlutterPlugin, ActivityAware,
         else failure(operation.result, "operation_failed")
     }
     override fun onActivityResumed(value: Activity) { if (value === activity) foreground = true }
-    override fun onActivityPaused(value: Activity) { if (value === activity) { foreground = false; finish(error = "request_cancelled") } }
+    // Permission dialogs make the Activity paused without leaving the host.
+    // Keep the pending request alive until onStop or an explicit release.
+    override fun onActivityPaused(value: Activity) { if (value === activity) foreground = false }
     override fun onActivityStopped(value: Activity) { if (value === activity) { foreground = false; finish(error = "request_cancelled") } }
     override fun onActivityDestroyed(value: Activity) { if (value === activity) finish(error = "request_cancelled") }
     override fun onActivityCreated(value: Activity, state: Bundle?) {}

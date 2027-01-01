@@ -22,6 +22,8 @@ class _MiniProgramHostState extends State<MiniProgramHost>
   MiniProgramMicrophoneManager? _microphoneManager;
   MiniProgramFlashlightManager? _flashlightManager;
   MiniProgramQrManager? _qrManager;
+  final MiniProgramNativeCapabilityCoordinator _nativeCoordinator =
+      MiniProgramNativeCapabilityCoordinator();
   MiniProgramShareManager? _shareManager;
   MiniProgramBluetoothManager? _bluetoothManager;
   MiniProgramNfcManager? _nfcManager;
@@ -327,8 +329,12 @@ class _MiniProgramHostState extends State<MiniProgramHost>
       _scheduleForegroundLifecycle();
       return;
     }
-    if (state != AppLifecycleState.inactive &&
-        state != AppLifecycleState.hidden &&
+    if (state == AppLifecycleState.inactive) {
+      // Permission dialogs and delegated camera activities temporarily make
+      // Flutter inactive. Keep their pending native request alive.
+      return;
+    }
+    if (state != AppLifecycleState.hidden &&
         state != AppLifecycleState.paused &&
         state != AppLifecycleState.detached) {
       return;
@@ -456,7 +462,11 @@ class _MiniProgramHostState extends State<MiniProgramHost>
     MiniProgramMediaManager? mediaManager,
   ) => provider == null
       ? null
-      : MiniProgramCameraManager(provider, mediaManager: mediaManager);
+      : MiniProgramCameraManager(
+          provider,
+          mediaManager: mediaManager,
+          coordinator: _nativeCoordinator,
+        );
 
   MiniProgramGalleryManager? _galleryManagerFor(
     MiniProgramGalleryProvider? provider,
@@ -482,10 +492,14 @@ class _MiniProgramHostState extends State<MiniProgramHost>
 
   MiniProgramFlashlightManager? _flashlightManagerFor(
     MiniProgramFlashlightProvider? provider,
-  ) => provider == null ? null : MiniProgramFlashlightManager(provider);
+  ) => provider == null
+      ? null
+      : MiniProgramFlashlightManager(provider, coordinator: _nativeCoordinator);
 
   MiniProgramQrManager? _qrManagerFor(MiniProgramQrScannerProvider? provider) =>
-      provider == null ? null : MiniProgramQrManager(provider);
+      provider == null
+      ? null
+      : MiniProgramQrManager(provider, coordinator: _nativeCoordinator);
 
   MiniProgramShareManager? _shareManagerFor(
     MiniProgramShareProvider? provider,

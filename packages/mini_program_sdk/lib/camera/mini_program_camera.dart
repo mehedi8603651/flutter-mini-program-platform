@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:mini_program_contracts/mini_program_contracts.dart';
 
 import '../media/mini_program_media.dart';
+import '../native_capability_coordinator.dart';
 
 /// Host authority for delegated still-photo capture.
 @immutable
@@ -81,12 +82,18 @@ class MiniProgramCameraException implements Exception {
 
 /// Owns camera request identity and temporary media lifetime per app.
 class MiniProgramCameraManager {
-  MiniProgramCameraManager(this.provider, {this.mediaManager});
+  MiniProgramCameraManager(
+    this.provider, {
+    this.mediaManager,
+    this.coordinator,
+  });
 
   final MiniProgramCameraProvider provider;
   final MiniProgramMediaManager? mediaManager;
+  final MiniProgramNativeCapabilityCoordinator? coordinator;
   final Map<String, String> _activeByApp = <String, String>{};
   final Set<String> _cancelledCaptureIds = <String>{};
+  final Set<String> _invalidatedApps = <String>{};
   final Map<String, String> _mediaOwners = <String, String>{};
   int _sequence = 0;
   bool _disposed = false;
@@ -107,7 +114,18 @@ class MiniProgramCameraManager {
     _sequence++;
     final captureId =
         'capture_${DateTime.now().microsecondsSinceEpoch}_$_sequence';
+    if (coordinator != null &&
+        !coordinator!.acquire(
+          MiniProgramNativeResource.camera,
+          miniProgramId,
+        )) {
+      throw const MiniProgramCameraException(
+        errorCode: MiniProgramErrorCodes.cameraRequestInProgress,
+        message: 'The camera is in use by another host capability.',
+      );
+    }
     _activeByApp[miniProgramId] = captureId;
+    _invalidatedApps.remove(miniProgramId);
     try {
       final result = await provider.capturePhoto(
         MiniProgramCameraCaptureRequest(
@@ -118,7 +136,9 @@ class MiniProgramCameraManager {
           maxHeight: maxHeight,
         ),
       );
-      if (_cancelledCaptureIds.remove(captureId)) {
+      if (_disposed ||
+          _invalidatedApps.contains(miniProgramId) ||
+          _cancelledCaptureIds.remove(captureId)) {
         await _releaseBestEffort(result.mediaRef);
         throw const MiniProgramCameraException(
           errorCode: MiniProgramErrorCodes.cameraCaptureCancelled,
@@ -162,6 +182,7 @@ class MiniProgramCameraManager {
       _cancelledCaptureIds.remove(captureId);
       if (_activeByApp[miniProgramId] == captureId) {
         _activeByApp.remove(miniProgramId);
+        coordinator?.release(MiniProgramNativeResource.camera, miniProgramId);
       }
     }
   }
@@ -172,15 +193,14 @@ class MiniProgramCameraManager {
     if (captureId == null) {
       return false;
     }
+    _cancelledCaptureIds.add(captureId);
     final cancelled = await provider.cancel(captureId);
-    if (cancelled) {
-      _cancelledCaptureIds.add(captureId);
-    }
     return cancelled;
   }
 
   Future<void> releaseAllFor(String miniProgramId) async {
     final captureId = _activeByApp[miniProgramId];
+    _invalidatedApps.add(miniProgramId);
     if (captureId != null) {
       try {
         if (await provider.cancel(captureId)) {
@@ -210,6 +230,7 @@ class MiniProgramCameraManager {
       await releaseAllFor(appId);
     }
     _activeByApp.clear();
+    _invalidatedApps.clear();
     _cancelledCaptureIds.clear();
     _mediaOwners.clear();
   }

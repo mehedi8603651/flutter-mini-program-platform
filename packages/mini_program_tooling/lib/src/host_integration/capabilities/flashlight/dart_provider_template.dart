@@ -5,6 +5,9 @@ import 'package:mini_program_sdk/mini_program_sdk.dart';
 
 /// Host-owned Android CameraManager adapter for foreground torch control.
 ///
+/// The native channel tracks whether this channel enabled the torch. It never
+/// turns off an externally enabled torch during lifecycle cleanup.
+///
 /// Tooling creates this file once and never overwrites host edits.
 class AppAndroidFlashlightProvider implements MiniProgramFlashlightProvider {
   const AppAndroidFlashlightProvider({

@@ -15,6 +15,16 @@ abstract final class _MpFlashlightActionHandler {
       );
     }
     final statusState = _optionalStringProp(props, 'statusState');
+    if (!scope.isForeground) {
+      return _failure(
+        state: state,
+        props: props,
+        actionName: actionName,
+        requestId: requestId,
+        code: MiniProgramErrorCodes.flashlightUnavailable,
+        message: 'Flashlight control requires a foreground mini-program.',
+      );
+    }
     if (statusState != null) {
       state.set(statusState, 'loading');
     }

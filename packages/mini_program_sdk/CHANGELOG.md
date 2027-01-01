@@ -1,6 +1,10 @@
 ## Unreleased
 
 - Rename the host router to MpRuntimeRouter so the UI and SDK can be imported together.
+- Coordinate camera capture, QR scanning, and standalone flashlight through a
+  host-scoped exclusive resource lease. Invalidate cancelled and late native
+  results, preserve requests across transient inactive lifecycle states, and
+  protect externally enabled torches from SDK cleanup.
 
 ## 0.8.3
 

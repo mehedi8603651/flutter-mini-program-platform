@@ -24,6 +24,7 @@ export 'media/mini_program_media.dart';
 export 'media_playback/mini_program_media_playback.dart';
 export 'manifest_loader.dart';
 export 'compatibility_policy.dart';
+export 'native_capability_coordinator.dart';
 export 'mini_program_config.dart';
 export 'mini_program_controller.dart';
 export 'mini_program_discovery.dart';

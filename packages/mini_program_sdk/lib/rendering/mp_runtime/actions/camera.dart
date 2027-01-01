@@ -15,6 +15,16 @@ abstract final class _MpCameraActionHandler {
       );
     }
     _setLoading(state, props);
+    if (!scope.isForeground) {
+      return _failure(
+        state: state,
+        props: props,
+        actionName: actionName,
+        requestId: requestId,
+        code: MiniProgramErrorCodes.cameraUnavailable,
+        message: 'Photo capture requires a foreground mini-program.',
+      );
+    }
     final policy = scope.cameraPolicy;
     if (!policy.enabled || !policy.allowPhotoCapture) {
       return _failure(

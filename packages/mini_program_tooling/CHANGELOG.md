@@ -1,6 +1,9 @@
 ## Unreleased
 
 - Generate constructor-based projects, check native declarations and diagnose renamed button and text parameters.
+- Generate flashlight adapters with explicit channel ownership and active
+  permission-request tracking so lifecycle cleanup cannot disable an external
+  torch or complete a stale permission callback.
 
 ## Unreleased
 

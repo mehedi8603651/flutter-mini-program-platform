@@ -106,6 +106,18 @@ void main() {
         await _nativeSetupFile(hostRootPath).readAsString(),
         contains('MiniProgramNfcChannel.register(flutterEngine)'),
       );
+      final native = await _nativeGeneratedFile(
+        hostRootPath,
+        'nfc',
+        'MiniProgramNfcChannel.kt',
+      ).readAsString();
+      expect(native, contains('Keep the pending request alive'));
+      expect(
+        native,
+        contains(
+          'override fun onActivityPaused(value: Activity) { if (value === activity) foreground = false }',
+        ),
+      );
       final runtime = await File(
         p.join(
           hostRootPath,
@@ -1135,6 +1147,9 @@ void main() {
     expect(native, contains('CameraManager.TorchCallback'));
     expect(native, contains('setTorchMode'));
     expect(native, contains('turnOffBestEffort'));
+    expect(native, contains('torchOwnedByChannel'));
+    expect(native, contains('if (!torchOwnedByChannel || !torchEnabled'));
+    expect(native, contains('pendingEnableActive'));
     expect(native, isNot(contains('CameraX')));
 
     final runtimeSetup = await File(

@@ -47,7 +47,9 @@ internal class MiniProgramFlashlightChannel :
     private var torchCameraId: String? = null
     private var torchAvailable = false
     private var torchEnabled = false
+    private var torchOwnedByChannel = false
     private var pendingEnable: MethodChannel.Result? = null
+    private var pendingEnableActive = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val torchCallback = object : CameraManager.TorchCallback() {
@@ -92,6 +94,7 @@ internal class MiniProgramFlashlightChannel :
             null,
         )
         pendingEnable = null
+        pendingEnableActive = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             cameraManager?.unregisterTorchCallback(torchCallback)
         }
@@ -130,6 +133,7 @@ internal class MiniProgramFlashlightChannel :
                 null,
             )
             pendingEnable = null
+            pendingEnableActive = false
         }
         val current = activity
         if (current is LifecycleOwner) current.lifecycle.removeObserver(this)
@@ -205,6 +209,7 @@ internal class MiniProgramFlashlightChannel :
             return
         }
         pendingEnable = result
+        pendingEnableActive = true
         preferences.edit().putBoolean(PREF_PERMISSION_REQUESTED, true).apply()
         ActivityCompat.requestPermissions(
             currentActivity,
@@ -220,7 +225,9 @@ internal class MiniProgramFlashlightChannel :
     ): Boolean {
         if (requestCode != CAMERA_PERMISSION_REQUEST) return false
         val pending = pendingEnable ?: return false
+        if (!pendingEnableActive) return false
         pendingEnable = null
+        pendingEnableActive = false
         val granted = grantResults.isNotEmpty() &&
             grantResults[0] == PackageManager.PERMISSION_GRANTED
         if (granted) {
@@ -272,6 +279,7 @@ internal class MiniProgramFlashlightChannel :
             manager.setTorchMode(cameraId, enabled)
             torchAvailable = true
             torchEnabled = enabled
+            torchOwnedByChannel = if (enabled) true else false
             result.success(statusMap())
         } catch (error: CameraAccessException) {
             result.error(
@@ -301,7 +309,7 @@ internal class MiniProgramFlashlightChannel :
     }
 
     private fun turnOffBestEffort() {
-        if (!torchEnabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        if (!torchOwnedByChannel || !torchEnabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         try {
             val manager = cameraManager
             val cameraId = torchCameraId
@@ -310,6 +318,7 @@ internal class MiniProgramFlashlightChannel :
             // Foreground cleanup is best effort.
         }
         torchEnabled = false
+        torchOwnedByChannel = false
     }
 
     private fun hasCameraPermission(): Boolean {

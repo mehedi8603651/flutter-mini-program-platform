@@ -177,6 +177,13 @@ These are system invariants, not preferences:
     work must honor foreground lifecycle and host image policy, and any decoded
     image eviction must target only its own Flutter cache entry.
 
+36. Camera capture, QR scanning, and standalone flashlight share a host-scoped
+    exclusive camera-resource reservation. A capability must reserve it before
+    native work, release only its own reservation, and discard late results
+    after cancellation, hiding, app changes, or disposal. QR scanner torch
+    state remains scanner-local and external flashlight state must never be
+    adopted or turned off by SDK cleanup.
+
 ## Repository Map
 
 The trees below list maintained source and important generated boundaries. Flutter platform boilerplate (`android/`, `ios/`, `web/`, and similar generated runner files), package build output, and repetitive test fixtures are grouped instead of listing every generated file.
