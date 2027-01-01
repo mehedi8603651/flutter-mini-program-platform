@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../image/image_disk_cache.dart';
 import 'asset_cache.dart';
 import 'manifest_cache.dart';
 import 'runtime_file_cache.dart';
@@ -18,6 +19,7 @@ class MiniProgramCacheBundle {
     required this.screenCache,
     required this.assetCache,
     required this.runtimeCache,
+    this.imageCache,
   });
 
   factory MiniProgramCacheBundle.inMemory() {
@@ -38,6 +40,9 @@ class MiniProgramCacheBundle {
       ),
       screenCache: FileScreenCache(
         directory: Directory(p.join(rootDirectory.path, 'screens')),
+      ),
+      imageCache: MiniProgramImageDiskCache(
+        directory: Directory(p.join(rootDirectory.path, 'public-images')),
       ),
       assetCache: FileAssetCache(
         directory: Directory(p.join(rootDirectory.path, 'assets')),
@@ -68,5 +73,6 @@ class MiniProgramCacheBundle {
   final ManifestCache manifestCache;
   final ScreenCache screenCache;
   final AssetCache assetCache;
+  final MiniProgramImageDiskCache? imageCache;
   final MiniProgramCacheManager runtimeCache;
 }

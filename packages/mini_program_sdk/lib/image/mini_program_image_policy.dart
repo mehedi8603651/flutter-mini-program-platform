@@ -1,5 +1,7 @@
 import 'package:mini_program_contracts/mini_program_contracts.dart';
 
+import 'image_disk_cache.dart';
+
 /// Host-owned upper bounds. Empty domains disable external images.
 /// Domain matching is exact, without implicit subdomains or wildcard suffixes.
 final class MiniProgramImagePolicy {
@@ -9,6 +11,7 @@ final class MiniProgramImagePolicy {
     this.maxDecodePixels = 4 * 1024 * 1024,
     this.allowLocalPreview = false,
     this.allowCache = true,
+    this.diskCache,
     Set<String> allowedHeaders = MpImageRules.safeHeaders,
   }) : allowedDomains = allowedDomains == null
            ? null
@@ -39,6 +42,9 @@ final class MiniProgramImagePolicy {
   final int maxDecodePixels;
   final bool allowLocalPreview;
   final bool allowCache;
+
+  /// Opt in only for public image origins explicitly listed in allowedDomains.
+  final MiniProgramImageDiskCache? diskCache;
 
   bool permits(String src, Map<String, String> headers) {
     final uri = MpImageRules.network(src, allowLocalPreview: allowLocalPreview);

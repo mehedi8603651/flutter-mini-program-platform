@@ -156,9 +156,12 @@ class ProgramView extends StatefulWidget {
 
 class _ProgramViewState extends State<ProgramView> {
   late final source = widget.source ?? StoreSource(widget.item, widget.pack);
-  static final imagePolicy = MiniProgramImagePolicy(
-    allowedDomains: {Uri.parse(site).host},
-  );
+  static final _policies = Expando<MiniProgramImagePolicy>();
+  MiniProgramImagePolicy get imagePolicy =>
+      _policies[widget.cache] ??= MiniProgramImagePolicy(
+        diskCache: widget.cache.imageCache,
+        allowedDomains: {Uri.parse(site).host},
+      );
   final counts = <String, int>{};
   final timings = <String, int>{};
   int epoch = 0;

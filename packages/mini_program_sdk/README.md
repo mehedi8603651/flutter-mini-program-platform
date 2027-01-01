@@ -2,6 +2,19 @@
 
 Flutter runtime SDK for rendering mini-program UI from static Mp JSON artifacts.
 
+### Persistent public images
+
+Keep one policy per host cache bundle. Pass it to MiniProgramHost.imagePolicy.
+
+```dart
+final policy = MiniProgramImagePolicy(
+  allowedDomains: {'images.example.org'},
+  diskCache: bundle.imageCache, // MiniProgramCacheBundle.fileBacked
+);
+```
+
+Only enable this for public HTTPS origins. Requests with headers or query strings bypass disk. The server must provide a positive Cache-Control max-age. Private, no-cache, no-store, varying and cookie-setting responses bypass disk. Files are scoped to app, version, URL and cache key with a seven-day freshness cap. The default file cache retains up to 128 images and 32 MiB. Use bundle.imageCache?.clear() to clear encoded files. Flutter's decoded image cache has a separate lifecycle.
+
 Handle `MiniProgramAuthStatus.temporarilyUnavailable` with a retry option. Static HTTP reads default to 256 KiB for metadata, 1 MiB per screen and 2 MiB per JSON data asset. The Publisher API GET cache defaults to 64 entries and 4 MiB per connector.
 
 Host applications should use the supported package barrel:

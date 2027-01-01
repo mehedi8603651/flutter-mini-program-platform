@@ -1,7 +1,7 @@
 name: pocket_store
 description: Android playground for the mini-program platform.
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.2.0+3
 
 environment:
   sdk: ^3.13.1

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show HttpDate, HttpException;
 import 'dart:typed_data' show BytesBuilder;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -12,12 +13,48 @@ import 'package:mini_program_contracts/mini_program_contracts.dart';
 import 'mini_program_image_policy.dart';
 import '../performance/resources.dart';
 
+// Persist only explicitly fresh, public, unvarying responses.
+DateTime? _expiry(Map<String, String> headers, DateTime started) {
+  if (headers.containsKey('set-cookie') || headers.containsKey('vary')) {
+    return null;
+  }
+  final control = headers['cache-control']?.toLowerCase() ?? '';
+  final matches = RegExp(
+    r'(?:^|,)\s*max-age\s*=\s*(\d+)\s*(?=,|$)',
+  ).allMatches(control);
+  if (matches.length != 1 ||
+      RegExp(r'private|no-store|no-cache').hasMatch(control)) {
+    return null;
+  }
+  final age = int.tryParse(headers['age'] ?? '0');
+  final max = int.tryParse(matches.single[1]!);
+  if (age == null || age < 0 || max == null || age >= max) return null;
+  var elapsed = age;
+  final date = headers['date'];
+  if (date != null) {
+    try {
+      elapsed = math.max(
+        age,
+        started.difference(HttpDate.parse(date)).inSeconds,
+      );
+    } on HttpException {
+      return null;
+    } on FormatException {
+      return null;
+    }
+  }
+  if (elapsed >= max) return null;
+  return started.add(Duration(seconds: (max - elapsed).clamp(0, 604800)));
+}
+
 /// Never follow a redirect outside the host's approved origin. All failures
 /// returned to the widget are inert and contain no URL, headers or body.
 Future<({Uint8List bytes, bool reusable})> downloadImage(
   String src,
   Map<String, String> headers,
   MiniProgramImagePolicy policy, {
+  (String, String?)? owner,
+  String? cacheKey,
   http.Client Function()? createClient,
   http.Client? client,
   Duration? timeout = const Duration(seconds: 15),
@@ -25,6 +62,28 @@ Future<({Uint8List bytes, bool reusable})> downloadImage(
   if (!policy.permits(src, headers)) {
     throw const FormatException('Image denied');
   }
+  final uri = Uri.parse(src);
+  final disk = policy.diskCache;
+  final id =
+      disk != null &&
+          owner != null &&
+          owner.$1.isNotEmpty &&
+          (owner.$2?.isNotEmpty ?? false) &&
+          policy.allowCache &&
+          policy.allowedDomains != null &&
+          headers.isEmpty &&
+          uri.scheme == 'https' &&
+          !uri.hasQuery &&
+          !uri.hasFragment &&
+          uri.userInfo.isEmpty
+      ? disk.key(owner, src, cacheKey)
+      : null;
+  final generation = disk?.generation;
+  if (id != null) {
+    final hit = await disk!.read(id, policy.maxDownloadBytes);
+    if (hit != null) return (bytes: hit, reusable: true);
+  }
+  final started = DateTime.now();
   final requestClient = client ?? createClient?.call() ?? http.Client();
   Future<({Uint8List bytes, bool reusable})> read() async {
     final request = http.Request('GET', Uri.parse(src))
@@ -52,8 +111,15 @@ Future<({Uint8List bytes, bool reusable})> downloadImage(
     }
     if (bytes.isEmpty) throw const FormatException();
     final directives = response.headers['cache-control']?.toLowerCase() ?? '';
+    final data = bytes.takeBytes();
+    final expiry = id == null ? null : _expiry(response.headers, started);
+    if (id != null &&
+        expiry != null &&
+        (timeout == null || DateTime.now().difference(started) < timeout)) {
+      await disk!.write(id, data, expiry, generation!);
+    }
     return (
-      bytes: bytes.takeBytes(),
+      bytes: data,
       reusable: !RegExp(
         r'no-store|no-cache|private|max-age\s*=\s*0',
       ).hasMatch(directives),
@@ -226,6 +292,8 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
             src,
             headers,
             policy,
+            owner: reusable ? owner : null,
+            cacheKey: cacheKey,
             client: requestClient = http.Client(),
             timeout: null,
           ),
@@ -245,7 +313,13 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
         case 'network':
           final pool = resources;
           final result = pool == null
-              ? await downloadImage(src, headers, policy)
+              ? await downloadImage(
+                  src,
+                  headers,
+                  policy,
+                  owner: reusable ? owner : null,
+                  cacheKey: cacheKey,
+                )
               : await _loadNetworkWithResources(pool, src, headers, policy);
           if (reusable && !result.reusable) {
             PaintingBinding.instance.imageCache.evict(this);
@@ -265,11 +339,23 @@ final class MpBoundedImage extends ImageProvider<MpBoundedImage> {
         default:
           throw const FormatException();
       }
-      final codec = await decode(
-        await ui.ImmutableBuffer.fromUint8List(data),
-        getTargetSize: (w, h) =>
-            imageTarget(w, h, width, height, fit, policy.maxDecodePixels),
-      );
+      late final ui.Codec codec;
+      try {
+        codec = await decode(
+          await ui.ImmutableBuffer.fromUint8List(data),
+          getTargetSize: (w, h) =>
+              imageTarget(w, h, width, height, fit, policy.maxDecodePixels),
+        );
+      } catch (_) {
+        final disk = policy.diskCache;
+        if (reusable &&
+            source == 'network' &&
+            headers.isEmpty &&
+            disk != null) {
+          await disk.remove(disk.key(owner, src, cacheKey));
+        }
+        rethrow;
+      }
       if (reusable && resources != null) {
         final estimatedPixels = (width ?? 256) * (height ?? 256);
         final bytes = (estimatedPixels * 4).clamp(
